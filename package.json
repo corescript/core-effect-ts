@@ -1,0 +1,26 @@
+{
+    "name": "core-effect-ts",
+    "version": "0.0.0",
+    "private": true,
+    "description": "The TypeScript-first projection of Effect 4: @corescript/std and @corescript/vitest.",
+    "homepage": "https://github.com/corescript/core-effect-ts#readme",
+    "bugs": {
+        "url": "https://github.com/corescript/core-effect-ts/issues"
+    },
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/corescript/core-effect-ts.git"
+    },
+    "license": "MIT",
+    "type": "module",
+    "devDependencies": {
+        "oxfmt": "catalog:",
+        "oxlint": "catalog:",
+        "oxlint-tsgolint": "catalog:",
+        "publint": "catalog:",
+        "tsdown": "catalog:",
+        "tsrs": "catalog:",
+        "vitest": "catalog:"
+    },
+    "packageManager": "pnpm@12.21.0"
+}

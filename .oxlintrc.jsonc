@@ -1,0 +1,26 @@
+{
+    "$schema": "./node_modules/oxlint/configuration_schema.json",
+    "ignorePatterns": [
+        "**/dist/**",
+        "**/artifacts/**",
+        // A consumer resolves its package only after `mise run <package>:consumer` installs the
+        // packed tarball into a temporary copy, where tsrs type-checks it.
+        "packages/*/consumer/**"
+    ],
+    "options": {
+        // Type-aware rules run through oxlint-tsgolint against each package's tsconfig.json.
+        "typeAware": true
+    },
+    "rules": {
+        // A leading underscore marks a binding that exists for its position or type only, the
+        // convention TypeScript's own `noUnusedParameters` follows.
+        "no-unused-vars": [
+            "warn",
+            {
+                "argsIgnorePattern": "^_",
+                "varsIgnorePattern": "^_",
+                "caughtErrorsIgnorePattern": "^_"
+            }
+        ]
+    }
+}

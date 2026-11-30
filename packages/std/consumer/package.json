@@ -1,0 +1,5 @@
+{
+    "name": "corescript-std-consumer",
+    "private": true,
+    "type": "module"
+}

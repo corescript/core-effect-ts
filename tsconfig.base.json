@@ -1,0 +1,25 @@
+{
+    // The strict settings every TypeScript project in the workspace extends. `lib` is the web
+    // platform's (ECMAScript plus DOM) with no `@types/*`: published code may use only APIs that
+    // browsers, Node and Cloudflare Workers all provide.
+    "compilerOptions": {
+        "target": "es2023",
+        "lib": ["es2023", "dom"],
+        "module": "preserve",
+        "moduleResolution": "bundler",
+        "moduleDetection": "force",
+        "types": [],
+        "strict": true,
+        "exactOptionalPropertyTypes": true,
+        "noImplicitOverride": true,
+        "noFallthroughCasesInSwitch": true,
+        "noUnusedLocals": true,
+        "noUnusedParameters": true,
+        "verbatimModuleSyntax": true,
+        "erasableSyntaxOnly": true,
+        "allowImportingTsExtensions": true,
+        "noEmit": true,
+        "skipLibCheck": true,
+        "noErrorTruncation": true
+    }
+}

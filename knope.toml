@@ -1,0 +1,68 @@
+# Knope owns each package's version, changelog and GitHub release. Change files in `.changeset/` are
+# the only source of version bumps: Scoped Commits subjects are not Conventional Commits.
+#
+# Every published package is its own Knope package, released independently and tagged
+# `<package>/v<version>`; change files name it (`workbench change-files create --package std`).
+
+[packages.std]
+versioned_files = [
+    # A regex rather than Knope's package.json support, which rewrites the whole file with 2-space
+    # indentation that dprint then rejects on the release pull request. The top-level `version` is
+    # the first one in the file: dprint keeps package.json keys in their conventional order.
+    { path = "packages/std/package.json", regex = '"version": "(?<version>[^"]+)"' },
+]
+changelog = "packages/std/CHANGELOG.md"
+
+[changes]
+ignore_conventional_commits = true
+
+[release_notes]
+change_templates = [
+    "### $summary\n\n$details",
+    "* $summary by @$pr_author_login in #$pr_number",
+    "* $summary",
+]
+
+[github]
+owner = "corescript"
+repo = "core-effect-ts"
+
+# `.github/workflows/prepare-release.yml` runs this on every push to `main`: it keeps one release
+# pull request open from the `release` branch, showing each package's next version and changelog
+# entry in its diff. Knope's `$version` and `$changelog` variables exist only for a single
+# `[package]`, so the subject and body name no version.
+[[workflows]]
+name = "prepare-release"
+
+[[workflows.steps]]
+type = "Command"
+command = "git switch -c release"
+
+[[workflows.steps]]
+type = "PrepareRelease"
+
+[[workflows.steps]]
+type = "Command"
+command = "git commit -m \"release: prepare package releases\""
+
+[[workflows.steps]]
+type = "Command"
+command = "git push --force --set-upstream origin release"
+
+[[workflows.steps]]
+type = "CreatePullRequest"
+base = "main"
+
+[workflows.steps.title]
+template = "release: prepare package releases"
+
+[workflows.steps.body]
+template = "Merging this pull request releases every package whose version this pull request raises: it reruns `mise run check` on the merged commit, publishes each checked tarball whose version is not yet on npm with provenance (once trusted publishing is configured), tags each package `<package>/v<version>`, and publishes a GitHub release per package with its changelog entry as the notes. Each package's `CHANGELOG.md` in the diff shows what it releases."
+
+# `.github/workflows/release.yml` runs this when the release pull request merges, last: after the
+# gate has passed and, once trusted publishing is enabled, after the tarballs are on npm.
+[[workflows]]
+name = "release"
+
+[[workflows.steps]]
+type = "Release"

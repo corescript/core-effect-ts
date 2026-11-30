@@ -1,0 +1,172 @@
+#:schema https://mise.jdx.dev/schema/mise.json
+min_version = "2026.11.9"
+
+[settings]
+lockfile = true
+# Without this, the first `mise install` in a fresh copy adds more platforms to mise.lock.
+lockfile_platforms = ["macos-arm64", "macos-x64", "linux-x64", "linux-arm64"]
+
+[tools]
+"github:markmals/workbench" = "3.0.1"
+hk = "2.8.1" # must match hk.pkl's amends/import URLs
+gh = "2.103.2"
+"github:gastownhall/beads" = "1.3.2" # provides `bd`
+actionlint = "1.7.12"
+dprint = "0.64.3"
+worktrunk = "0.81.0" # provides `wt`
+"github:knope-dev/knope" = { version = "0.24.0", version_prefix = "knope/v" }
+"github:dmno-dev/varlock" = "1.25.0"
+# The development runtime and package manager. pnpm matches `packageManager` in package.json. CI's
+# consumer matrix overrides the Node line with MISE_NODE_VERSION.
+node = "26.13.1"
+pnpm = "12.21.0"
+
+[hooks]
+postinstall = 'ln -sfn "$(mise where github:markmals/workbench)" "{{config_root}}/.workbench"'
+
+[env]
+# Workspace CLIs (tsdown, vitest, oxfmt, oxlint, tsrs, publint) without a runner prefix. The root
+# manifest installs every shared tool, so one entry covers each member's tasks too.
+_.path = ["{{config_root}}/node_modules/.bin"]
+
+# ── The task interface ───────────────────────────────────────────────────────
+
+[tasks.setup]
+description = "Idempotent bootstrap: dependencies, Beads, git hooks"
+depends = ["deps"]
+run = [
+    "if [ -f .beads/config.yaml ]; then bd bootstrap --yes; else bd init --non-interactive --prefix core-effect-ts --skip-agents --skip-hooks; fi",
+    "bd config set export.auto true",
+    "bd config set dolt.auto-push false",
+    "hk install --mise",
+]
+
+[tasks.check]
+alias = "c"
+description = "The blocking gate: tests, the packed-tarball consumers, every hk linter, records"
+# `hk check --all` runs Oxfmt, Oxlint, tsrs (through `mise run typecheck`), dprint, actionlint and
+# the whitespace checks. Each `<package>:consumer` builds and packs its tarball, so the builds are
+# covered too.
+depends = ["test", "std:consumer"]
+run = ["hk check --all", "mise run validate"]
+
+[tasks.fmt]
+alias = "f"
+description = "Format and apply safe lint fixes (all files when none are given)"
+usage = 'arg "[files]" help="Files to format" var=#true'
+run = "hk fix ${usage_files:---all}"
+
+[tasks.status]
+description = "Where the work stands: current phase, next action, who acts, and Beads"
+run = "workbench workflow status --output text"
+
+[tasks.validate]
+description = "Check the project's records and its Workbench setup"
+run = ["workbench records validate --output text", "workbench project validate --output text"]
+
+[tasks."beads:sync"]
+description = "Sync this machine's Beads replica with the project's remote"
+run = "workbench beads sync --output text"
+
+[tasks."beads:claim"]
+description = "Claim a Beads item as this machine and confirm the claim survived a sync: `mise run beads:claim -- <id>`"
+run = "workbench beads claim --output text"
+
+[tasks."beads:close"]
+description = """Close a Beads item as this machine's claimant, then sync: `mise run beads:close -- <id> --reason "<reason>"`"""
+run = "workbench beads close --output text"
+
+# ── The workspace ────────────────────────────────────────────────────────────
+
+[tasks.deps]
+description = "Install dependencies exactly as pnpm-lock.yaml records them"
+run = "pnpm install --frozen-lockfile"
+
+[tasks.build]
+alias = "b"
+description = "Build every published package's dist/ with tsdown"
+depends = ["std:build"]
+
+[tasks.test]
+alias = "t"
+description = "Run every package's own unit tests once (Vitest)"
+depends = ["std:test"]
+
+[tasks.lint]
+alias = "l"
+description = "Lint with Oxlint, type-aware (hk runs the same check on changed files)"
+depends = ["deps"]
+run = "oxlint --deny-warnings"
+
+[tasks.typecheck]
+description = "Type-check every package's source with tsrs"
+depends = ["deps"]
+run = ["tsrs --project packages/std"]
+
+# ── @corescript/std (packages/std) ───────────────────────────────────────────
+
+[tasks."std:build"]
+description = "Build packages/std/dist/esm with tsdown: one ES module and declaration per source module"
+depends = ["deps"]
+dir = "packages/std"
+run = "tsdown"
+
+[tasks."std:test"]
+description = "Run @corescript/std's own unit tests once (Vitest)"
+depends = ["deps"]
+dir = "packages/std"
+# The tests live beside the code in src/. `--dir` keeps other members' tests out of the run.
+run = "vitest run --dir src --passWithNoTests"
+
+[tasks."std:pack"]
+description = "Pack @corescript/std into packages/std/artifacts/package.tgz and lint it with publint"
+depends = ["std:build"]
+dir = "packages/std"
+# npm packs a package directory's own LICENSE whatever `files` says; the repository's one license
+# is copied in for the pack and stays untracked.
+run = [
+    "rm -rf artifacts",
+    "cp ../../LICENSE LICENSE",
+    "pnpm pack --out artifacts/package.tgz",
+    "publint run artifacts/package.tgz --strict",
+]
+
+[tasks."std:consumer"]
+description = "Install the packed @corescript/std with npm into a fresh project; type-check it with tsrs and run it under Node"
+depends = ["std:pack"]
+dir = "packages/std"
+# consumer/ is copied to a fresh temporary directory first. Inside this checkout, module resolution
+# could reach the workspace's node_modules or tsconfig.json instead of the installed tarball.
+run = '''
+consumer="$(mktemp -d)"
+trap 'rm -rf "$consumer"' EXIT
+cp -R consumer/. "$consumer"
+cd "$consumer"
+npm install --no-audit --no-fund "{{config_root}}/packages/std/artifacts/package.tgz"
+tsrs --project tsconfig.json
+node index.ts
+node require.cjs
+echo "The packed @corescript/std installs, type-checks and runs under Node $(node --version)."
+'''
+
+# ── Releasing ────────────────────────────────────────────────────────────────
+
+[tasks."release:publish"]
+description = "Publish every packed package whose version is not yet on npm, with provenance (the release workflow's publish job)"
+# Each package releases independently, so a release usually raises only some versions. npm trusted
+# publishing needs npm 11.5.1 or later and Node 22.14 or later; Node 26 bundles npm 11. Locally,
+# `mise run release:publish --dry-run` checks the tarballs without credentials. `./` matters: npm
+# reads `packages/std/artifacts/package.tgz` as a GitHub repository without it.
+usage = 'flag "--dry-run" help="Check the tarballs without publishing"'
+run = '''
+for tarball in packages/*/artifacts/package.tgz; do
+    manifest="$(dirname "$(dirname "$tarball")")/package.json"
+    name="$(node -p "require('./$manifest').name")"
+    version="$(node -p "require('./$manifest').version")"
+    if npm view "$name@$version" version >/dev/null 2>&1; then
+        echo "$name@$version is already on npm; skipping it."
+        continue
+    fi
+    npm publish "./$tarball" --provenance --access public ${usage_dry_run:+--dry-run}
+done
+'''

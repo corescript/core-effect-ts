@@ -1,0 +1,45 @@
+{
+    "name": "@corescript/std",
+    "version": "0.0.0",
+    "description": "Effect 4's standard library as one host-native projection: a drop-in for effect@4.1.7 on browsers, Node and Cloudflare Workers.",
+    "keywords": [
+        "effect",
+        "corescript",
+        "typescript",
+        "concurrency",
+        "schema"
+    ],
+    "homepage": "https://github.com/corescript/core-effect-ts/tree/main/packages/std#readme",
+    "bugs": {
+        "url": "https://github.com/corescript/core-effect-ts/issues"
+    },
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/corescript/core-effect-ts.git",
+        "directory": "packages/std"
+    },
+    "license": "MIT",
+    "sideEffects": false,
+    "type": "module",
+    "exports": {
+        "./package.json": "./package.json",
+        ".": {
+            "types": "./dist/esm/index.d.ts",
+            "default": "./dist/esm/index.js"
+        },
+        "./*": {
+            "types": "./dist/esm/*.d.ts",
+            "default": "./dist/esm/*.js"
+        },
+        "./internal/*": null,
+        "./index": null
+    },
+    "types": "./dist/esm/index.d.ts",
+    "files": [
+        "dist",
+        "THIRD_PARTY_NOTICES.md"
+    ],
+    "engines": {
+        "node": ">=22.12"
+    }
+}
