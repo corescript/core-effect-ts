@@ -1,0 +1,26 @@
+# This project's commit scopes, one per line. Blank lines and # comments are ignored.
+#
+# `workbench commits check` also accepts Workbench's process scopes (agents, ci, decision, deps,
+# docs, guides, policy, release, rules, skills, templates, treewide, vision) and the
+# name of any proposal file: `proposals/<NNNN>-<slug>.md` is the scope `<NNNN>-<slug>`, so
+# feature work needs no entry here.
+#
+# Add product scopes below as the project grows. Prefer the narrowest scope that accurately
+# describes the change.
+
+# @corescript/std's public API and its implementation in packages/std/src/.
+std
+# @corescript/vitest's public API and its implementation in packages/vitest/src/.
+vitest
+# How the packages are built, described and packed: tsdown, package.json exports and files, the
+# consumer fixtures, and the npm publish step.
+packaging
+# tooling/oracle/: upstream effect@4.1.7 runtime and type tests, the API diff, and the conformance
+# runner, run against @corescript/std.
+oracle
+# tooling/benchmarks/: bundle-size budgets, attribution and the serial performance suite.
+benchmarks
+# tooling/docgen/: the generated LLMS.md agent guide and its checked examples.
+docgen
+# examples/: the browser, Node and Cloudflare Workers smoke apps.
+examples
