@@ -1,0 +1,9 @@
+{
+    "extends": "../../tsconfig.base.json",
+    "compilerOptions": {
+        // The tool runs under Node. The fixtures are checked against effect@4.1.7's declarations,
+        // the API both targets share.
+        "types": ["node"]
+    },
+    "include": ["*.ts", "src/**/*.ts", "fixtures/**/*.ts"]
+}
