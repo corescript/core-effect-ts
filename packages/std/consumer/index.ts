@@ -1,7 +1,20 @@
 // An ESM consumer of the packed tarball. `mise run std:consumer` type-checks it against the
 // published declarations and runs it under Node.
-import { Function as Fn, flow, pipe } from "@corescript/std";
+import {
+    Context,
+    Effect,
+    Fiber,
+    Function as Fn,
+    flow,
+    Layer,
+    ManagedRuntime,
+    pipe,
+    Schema,
+    Stream,
+} from "@corescript/std";
 import { dual } from "@corescript/std/Function";
+import { SchemaAOTCompiler } from "@corescript/std/schema";
+import { TestClock } from "@corescript/std/testing";
 
 function expectEqual(actual: unknown, expected: unknown, what: string): void {
     if (actual !== expected) {
@@ -23,10 +36,47 @@ const add: {
 expectEqual(add(1, 2), 3, "dual, data-first");
 expectEqual(pipe(1, add(2)), 3, "dual, data-last");
 
+const Person = Schema.Struct({ name: Schema.String, age: Schema.Number });
+expectEqual(Schema.decodeUnknownSync(Person)({ name: "Ada", age: 36 }).name, "Ada", "Schema");
+expectEqual(typeof SchemaAOTCompiler.compile, "function", "the schema subpath");
+
+const Greeter = Context.Service<{ readonly greet: (name: string) => string }>("consumer/Greeter");
+const runtime = ManagedRuntime.make(Layer.succeed(Greeter, { greet: name => `Hello, ${name}` }));
+const greeting = await runtime.runPromise(
+    Effect.gen(function* () {
+        const greeter = yield* Greeter;
+        return greeter.greet("CoreScript");
+    }),
+);
+expectEqual(greeting, "Hello, CoreScript", "ManagedRuntime with a Layer");
+await runtime.dispose();
+
+const total = await Effect.runPromise(
+    Stream.range(1, 10).pipe(
+        Stream.filter(n => n % 2 === 0),
+        Stream.runFold(
+            () => 0,
+            (sum, n) => sum + n,
+        ),
+    ),
+);
+expectEqual(total, 30, "Stream");
+
+const slept = await Effect.runPromise(
+    Effect.gen(function* () {
+        const fiber = yield* Effect.forkChild(Effect.sleep("1 hour").pipe(Effect.as("woke")));
+        yield* TestClock.adjust("1 hour");
+        return yield* Fiber.join(fiber);
+    }).pipe(Effect.provide(TestClock.layer())),
+);
+expectEqual(slept, "woke", "TestClock from the testing subpath");
+
 // Never called: these lines prove the declarations are precise and the exports map is closed.
 export async function publishedContract(): Promise<void> {
     // @ts-expect-error pipe's second argument must accept the first.
     pipe("text", increment);
     // @ts-expect-error internal modules are not exported.
     await import("@corescript/std/internal/effect");
+    // @ts-expect-error SchemaJITCompiler is omitted (DEV-001).
+    await import("@corescript/std/schema/SchemaJITCompiler");
 }

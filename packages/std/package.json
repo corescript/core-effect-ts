@@ -27,16 +27,34 @@
             "types": "./dist/esm/index.d.ts",
             "default": "./dist/esm/index.js"
         },
+        "./schema": {
+            "types": "./dist/esm/schema/index.d.ts",
+            "default": "./dist/esm/schema/index.js"
+        },
+        "./testing": {
+            "types": "./dist/esm/testing/index.d.ts",
+            "default": "./dist/esm/testing/index.js"
+        },
         "./*": {
             "types": "./dist/esm/*.d.ts",
             "default": "./dist/esm/*.js"
         },
         "./internal/*": null,
-        "./index": null
+        "./index": null,
+        "./*/index": null,
+        "./TxRef": null,
+        "./crypto/*": null,
+        "./encoding/*": null,
+        "./http/*": null,
+        "./net/*": null,
+        "./persistence/*": null,
+        "./reactivity/*": null,
+        "./sql/*": null
     },
     "types": "./dist/esm/index.d.ts",
     "files": [
         "dist",
+        "src",
         "THIRD_PARTY_NOTICES.md"
     ],
     "engines": {

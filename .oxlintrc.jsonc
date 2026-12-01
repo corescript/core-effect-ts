@@ -5,7 +5,9 @@
         "**/artifacts/**",
         // A consumer resolves its package only after `mise run <package>:consumer` installs the
         // packed tarball into a temporary copy, where tsrs type-checks it.
-        "packages/*/consumer/**"
+        "packages/*/consumer/**",
+        // Upstream Effect's tests, trimmed only of cases that import deferred module families.
+        "tooling/oracle/adapted/**"
     ],
     "options": {
         // Type-aware rules run through oxlint-tsgolint against each package's tsconfig.json.
@@ -21,6 +23,8 @@
                 "varsIgnorePattern": "^_",
                 "caughtErrorsIgnorePattern": "^_"
             }
-        ]
+        ],
+        // Preallocating an array by its length is deliberate in hot paths.
+        "unicorn/no-new-array": "off"
     }
 }
