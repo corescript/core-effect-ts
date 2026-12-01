@@ -26,25 +26,25 @@ import * as effect from "./internal/effect.ts";
  * @since 2.0.0
  */
 export interface Console {
-    assert(condition: boolean, ...args: ReadonlyArray<any>): void;
+    assert(condition: boolean, ...args: ReadonlyArray<unknown>): void;
     clear(): void;
     count(label?: string): void;
     countReset(label?: string): void;
-    debug(...args: ReadonlyArray<any>): void;
-    dir(item: any, options?: any): void;
-    dirxml(...args: ReadonlyArray<any>): void;
-    error(...args: ReadonlyArray<any>): void;
-    group(...args: ReadonlyArray<any>): void;
-    groupCollapsed(...args: ReadonlyArray<any>): void;
+    debug(...args: ReadonlyArray<unknown>): void;
+    dir(item: unknown, options?: unknown): void;
+    dirxml(...args: ReadonlyArray<unknown>): void;
+    error(...args: ReadonlyArray<unknown>): void;
+    group(...args: ReadonlyArray<unknown>): void;
+    groupCollapsed(...args: ReadonlyArray<unknown>): void;
     groupEnd(): void;
-    info(...args: ReadonlyArray<any>): void;
-    log(...args: ReadonlyArray<any>): void;
-    table(tabularData: any, properties?: ReadonlyArray<string>): void;
+    info(...args: ReadonlyArray<unknown>): void;
+    log(...args: ReadonlyArray<unknown>): void;
+    table(tabularData: unknown, properties?: ReadonlyArray<string>): void;
     time(label?: string): void;
     timeEnd(label?: string): void;
-    timeLog(label?: string, ...args: ReadonlyArray<any>): void;
-    trace(...args: ReadonlyArray<any>): void;
-    warn(...args: ReadonlyArray<any>): void;
+    timeLog(label?: string, ...args: ReadonlyArray<unknown>): void;
+    trace(...args: ReadonlyArray<unknown>): void;
+    warn(...args: ReadonlyArray<unknown>): void;
 }
 
 /**
@@ -145,7 +145,7 @@ export const consoleWith = <A, E, R>(
  * @category accessors
  * @since 2.0.0
  */
-export const assert = (condition: boolean, ...args: ReadonlyArray<any>): Effect.Effect<void> =>
+export const assert = (condition: boolean, ...args: ReadonlyArray<unknown>): Effect.Effect<void> =>
     consoleWith(console =>
         effect.sync(() => {
             console.assert(condition, ...args);
@@ -304,7 +304,7 @@ export const countReset = (label?: string): Effect.Effect<void> =>
  * @category accessors
  * @since 2.0.0
  */
-export const debug = (...args: ReadonlyArray<any>): Effect.Effect<void> =>
+export const debug = (...args: ReadonlyArray<unknown>): Effect.Effect<void> =>
     consoleWith(console =>
         effect.sync(() => {
             console.debug(...args);
@@ -341,7 +341,7 @@ export const debug = (...args: ReadonlyArray<any>): Effect.Effect<void> =>
  * @category accessors
  * @since 2.0.0
  */
-export const dir = (item: any, options?: any): Effect.Effect<void> =>
+export const dir = (item: unknown, options?: unknown): Effect.Effect<void> =>
     consoleWith(console =>
         effect.sync(() => {
             console.dir(item, options);
@@ -372,7 +372,7 @@ export const dir = (item: any, options?: any): Effect.Effect<void> =>
  * @category accessors
  * @since 2.0.0
  */
-export const dirxml = (...args: ReadonlyArray<any>): Effect.Effect<void> =>
+export const dirxml = (...args: ReadonlyArray<unknown>): Effect.Effect<void> =>
     consoleWith(console =>
         effect.sync(() => {
             console.dirxml(...args);
@@ -412,7 +412,7 @@ export const dirxml = (...args: ReadonlyArray<any>): Effect.Effect<void> =>
  * @category accessors
  * @since 2.0.0
  */
-export const error = (...args: ReadonlyArray<any>): Effect.Effect<void> =>
+export const error = (...args: ReadonlyArray<unknown>): Effect.Effect<void> =>
     consoleWith(console =>
         effect.sync(() => {
             console.error(...args);
@@ -511,7 +511,7 @@ export const group = (
  * @category accessors
  * @since 2.0.0
  */
-export const info = (...args: ReadonlyArray<any>): Effect.Effect<void> =>
+export const info = (...args: ReadonlyArray<unknown>): Effect.Effect<void> =>
     consoleWith(console =>
         effect.sync(() => {
             console.info(...args);
@@ -549,7 +549,7 @@ export const info = (...args: ReadonlyArray<any>): Effect.Effect<void> =>
  * @category accessors
  * @since 2.0.0
  */
-export const log = (...args: ReadonlyArray<any>): Effect.Effect<void> =>
+export const log = (...args: ReadonlyArray<unknown>): Effect.Effect<void> =>
     consoleWith(console =>
         effect.sync(() => {
             console.log(...args);
@@ -589,7 +589,10 @@ export const log = (...args: ReadonlyArray<any>): Effect.Effect<void> =>
  * @category accessors
  * @since 2.0.0
  */
-export const table = (tabularData: any, properties?: ReadonlyArray<string>): Effect.Effect<void> =>
+export const table = (
+    tabularData: unknown,
+    properties?: ReadonlyArray<string>,
+): Effect.Effect<void> =>
     consoleWith(console =>
         effect.sync(() => {
             console.table(tabularData, properties);
@@ -675,7 +678,7 @@ export const time = (label?: string | undefined): Effect.Effect<void, never, Sco
  * @category accessors
  * @since 2.0.0
  */
-export const timeLog = (label?: string, ...args: ReadonlyArray<any>): Effect.Effect<void> =>
+export const timeLog = (label?: string, ...args: ReadonlyArray<unknown>): Effect.Effect<void> =>
     consoleWith(console =>
         effect.sync(() => {
             console.timeLog(label, ...args);
@@ -709,7 +712,7 @@ export const timeLog = (label?: string, ...args: ReadonlyArray<any>): Effect.Eff
  * @category accessors
  * @since 2.0.0
  */
-export const trace = (...args: ReadonlyArray<any>): Effect.Effect<void> =>
+export const trace = (...args: ReadonlyArray<unknown>): Effect.Effect<void> =>
     consoleWith(console =>
         effect.sync(() => {
             console.trace(...args);
@@ -748,7 +751,7 @@ export const trace = (...args: ReadonlyArray<any>): Effect.Effect<void> =>
  * @category accessors
  * @since 2.0.0
  */
-export const warn = (...args: ReadonlyArray<any>): Effect.Effect<void> =>
+export const warn = (...args: ReadonlyArray<unknown>): Effect.Effect<void> =>
     consoleWith(console =>
         effect.sync(() => {
             console.warn(...args);

@@ -306,7 +306,7 @@ export type Case = When | Not;
 export interface When {
     readonly _tag: "When";
     guard(u: unknown): boolean;
-    evaluate(input: unknown, ...args: Array<any>): any;
+    evaluate(input: unknown, ...args: Array<unknown>): any;
 }
 
 /**
@@ -341,7 +341,7 @@ export interface When {
 export interface Not {
     readonly _tag: "Not";
     guard(u: unknown): boolean;
-    evaluate(input: unknown, ...args: Array<any>): any;
+    evaluate(input: unknown, ...args: Array<unknown>): any;
 }
 
 /**

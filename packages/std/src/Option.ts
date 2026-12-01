@@ -105,7 +105,7 @@ export interface None<out A> extends Pipeable, Inspectable {
  * @since 4.0.0
  */
 export interface OptionIterator<T extends Option<any>> {
-    next(...args: ReadonlyArray<any>): IteratorResult<T, Option.Value<T>>;
+    next(...args: ReadonlyArray<unknown>): IteratorResult<T, Option.Value<T>>;
 }
 
 /**

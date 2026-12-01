@@ -127,7 +127,7 @@ export interface Failure<out A, out E> extends Pipeable, Inspectable {
  * @since 4.0.0
  */
 export interface ResultIterator<T extends Result<any, any>> {
-    next(...args: ReadonlyArray<any>): IteratorResult<T, Result.Success<T>>;
+    next(...args: ReadonlyArray<unknown>): IteratorResult<T, Result.Success<T>>;
 }
 
 /**

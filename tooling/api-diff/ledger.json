@@ -76,6 +76,23 @@
         "SchemaAST#UniqueSymbol": "DEV-004: SchemaAST nodes are data; their getParser method moved to the sync Schema kernel (CS-0002 Layer 4, departure 1).",
         "SchemaAST#Unknown": "DEV-004: SchemaAST nodes are data; their getParser method moved to the sync Schema kernel (CS-0002 Layer 4, departure 1).",
         "SchemaAST#Void": "DEV-004: SchemaAST nodes are data; their getParser method moved to the sync Schema kernel (CS-0002 Layer 4, departure 1).",
-        "schema/SchemaCompiler/runtime#runtime": "DEV-004: the @internal runtime of generated codecs speaks the sync Schema kernel’s result protocol instead of Exits (CS-0002 Layer 4, departure 1)."
+        "schema/SchemaCompiler/runtime#runtime": "DEV-004: the @internal runtime of generated codecs speaks the sync Schema kernel’s result protocol instead of Exits (CS-0002 Layer 4, departure 1).",
+        "Console#Console": "DEV-007: Console method parameters typed any in effect@4.1.7 are unknown (CS-0002 Part A item 4).",
+        "Console#assert": "DEV-007: Console method parameters typed any in effect@4.1.7 are unknown (CS-0002 Part A item 4).",
+        "Console#debug": "DEV-007: Console method parameters typed any in effect@4.1.7 are unknown (CS-0002 Part A item 4).",
+        "Console#dir": "DEV-007: Console method parameters typed any in effect@4.1.7 are unknown (CS-0002 Part A item 4).",
+        "Console#dirxml": "DEV-007: Console method parameters typed any in effect@4.1.7 are unknown (CS-0002 Part A item 4).",
+        "Console#error": "DEV-007: Console method parameters typed any in effect@4.1.7 are unknown (CS-0002 Part A item 4).",
+        "Console#info": "DEV-007: Console method parameters typed any in effect@4.1.7 are unknown (CS-0002 Part A item 4).",
+        "Console#log": "DEV-007: Console method parameters typed any in effect@4.1.7 are unknown (CS-0002 Part A item 4).",
+        "Console#table": "DEV-007: Console method parameters typed any in effect@4.1.7 are unknown (CS-0002 Part A item 4).",
+        "Console#timeLog": "DEV-007: Console method parameters typed any in effect@4.1.7 are unknown (CS-0002 Part A item 4).",
+        "Console#trace": "DEV-007: Console method parameters typed any in effect@4.1.7 are unknown (CS-0002 Part A item 4).",
+        "Console#warn": "DEV-007: Console method parameters typed any in effect@4.1.7 are unknown (CS-0002 Part A item 4).",
+        "Effect#EffectIterator": "DEV-007: the iterator next(...args) parameters typed any in effect@4.1.7 are unknown (CS-0002 Part A item 4).",
+        "Option#OptionIterator": "DEV-007: the iterator next(...args) parameters typed any in effect@4.1.7 are unknown (CS-0002 Part A item 4).",
+        "Result#ResultIterator": "DEV-007: the iterator next(...args) parameters typed any in effect@4.1.7 are unknown (CS-0002 Part A item 4).",
+        "Match#Not": "DEV-007: Match predicate evaluate(...args) rest parameters typed any in effect@4.1.7 are unknown (CS-0002 Part A item 4).",
+        "Match#When": "DEV-007: Match predicate evaluate(...args) rest parameters typed any in effect@4.1.7 are unknown (CS-0002 Part A item 4)."
     }
 }

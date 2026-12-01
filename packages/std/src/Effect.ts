@@ -274,7 +274,7 @@ export const isEffect: (u: unknown) => u is Effect<unknown, unknown, unknown> = 
  * @since 4.0.0
  */
 export interface EffectIterator<T extends Effect<any, any, any>> {
-    next(...args: ReadonlyArray<any>): IteratorResult<T, Success<T>>;
+    next(...args: ReadonlyArray<unknown>): IteratorResult<T, Success<T>>;
 }
 
 // ========================================================================
