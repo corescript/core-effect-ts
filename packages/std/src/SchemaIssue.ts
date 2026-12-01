@@ -16,9 +16,9 @@ import type { StandardSchemaV1 } from "./StandardSchema.ts";
  */
 import * as Arr from "./Array.ts";
 import { format, formatPath, type Formatter as FormatterI } from "./Formatter.ts";
+import { hasProperty } from "./internal/predicate.ts";
 import * as InternalAnnotations from "./internal/schema/annotations.ts";
 import * as InternalParser from "./internal/schema/parser.ts";
-import { hasProperty } from "./Predicate.ts";
 
 const TypeId = "~effect/SchemaIssue/Issue";
 
@@ -1104,7 +1104,9 @@ export function normalizeFilterOutput(
             ? makeFilterIssue(out[0], input, options)
             : new Composite(
                   ast,
-                  Arr.map(out, entry => makeFilterIssue(entry, input, options)),
+                  out.map(entry =>
+                      makeFilterIssue(entry, input, options),
+                  ) as Arr.NonEmptyArray<Issue>,
                   input,
                   options,
               );

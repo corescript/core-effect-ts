@@ -11,6 +11,7 @@
  * @since 2.0.0
  */
 import { format, formatJson } from "./Formatter.ts";
+import { hasProperty } from "./internal/predicate.ts";
 import * as Predicate from "./Predicate.ts";
 import { redact } from "./Redactable.ts";
 
@@ -159,7 +160,7 @@ export const toJson = (input: unknown): unknown => {
     try {
         input = redact(input);
         if (
-            Predicate.hasProperty(input, "toJSON") &&
+            hasProperty(input, "toJSON") &&
             Predicate.isFunction(input["toJSON"]) &&
             input["toJSON"].length === 0
         ) {

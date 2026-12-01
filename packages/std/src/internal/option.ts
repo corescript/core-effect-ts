@@ -5,10 +5,10 @@ import type * as Option from "../Option.ts";
  */
 import { format } from "../Formatter.ts";
 import { toJson } from "../Inspectable.ts";
-import { hasProperty } from "../Predicate.ts";
 import { SingleShotGen } from "../Utils.ts";
 import { PipeInspectableProto } from "./core.ts";
 import { combine, equals, equalSymbol, hash, hashString, hashSymbol } from "./equal.ts";
+import { hasProperty } from "./predicate.ts";
 
 const TypeId = "~effect/Option";
 
