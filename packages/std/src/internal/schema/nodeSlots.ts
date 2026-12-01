@@ -56,7 +56,7 @@ export function indexSignatureSupport<K extends "recurIndexSignatures" | "indexS
     const support = nodeSlots[slot];
     if (support === undefined) {
         throw new Error(
-            "An Objects node has an index signature that the SchemaAST.IndexSignature constructor did not build, and this program never constructs one, so it holds no index signature support. Build index signatures with new SchemaAST.IndexSignature(parameter, type).",
+            "Index signatures need the SchemaAST.IndexSignature constructor, which this program never calls",
         );
     }
     return support;

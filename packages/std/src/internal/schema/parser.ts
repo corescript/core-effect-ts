@@ -283,7 +283,7 @@ export const effectAdapter = (): EffectAdapter | undefined => installed;
 export const adapterNotLoaded = (): Failure =>
     die(
         new Error(
-            "Schema got an Effect that is not an Exit, which needs the Schema Effect adapter, and this program never loaded it. Build effectful schema parts with Schema.declare, SchemaGetter, SchemaTransformation or Schema.withConstructorDefault rather than constructing SchemaAST nodes or getters directly, or use an Effect API such as SchemaParser.decodeUnknownEffect, which load it.",
+            "Schema got an Effect that is not an Exit and needs the Schema Effect adapter, which this program never loaded: build effectful parts with Schema.declare, SchemaGetter, SchemaTransformation or Schema.withConstructorDefault, or use an Effect API.",
         ),
     );
 
