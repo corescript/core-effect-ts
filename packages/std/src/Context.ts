@@ -12,15 +12,15 @@
  * @since 4.0.0
  */
 import type { Effect, EffectIterator } from "./Effect.ts";
+import type * as Equal from "./Equal.ts";
 import type { Inspectable } from "./Inspectable.ts";
 import type { Pipeable } from "./Pipeable.ts";
 import type * as Types from "./Types.ts";
 
 import * as Effectable from "./Effectable.ts";
-import * as Equal from "./Equal.ts";
 import { dual, identity, type LazyArg } from "./Function.ts";
-import * as Hash from "./Hash.ts";
 import { contextMaker, exitSucceed, PipeInspectableProto, withFiber } from "./internal/core.ts";
+import { equals, equalSymbol, hashNumber, hashSymbol } from "./internal/equal.ts";
 import { fiberCachedKeys } from "./internal/fiberCachedKeys.ts";
 import { hasProperty } from "./internal/predicate.ts";
 import * as Option from "./Option.ts";
@@ -681,18 +681,18 @@ const Proto: Omit<
             services: Array.from(this.mapUnsafe, ([key, value]) => ({ key, value })),
         };
     },
-    [Equal.symbol]<A>(this: Context<A>, that: unknown): boolean {
+    [equalSymbol]<A>(this: Context<A>, that: unknown): boolean {
         if (!isContext(that)) return false;
         const self = this.mapUnsafe;
         const other = that.mapUnsafe;
         if (self.size !== other.size) return false;
         for (const [key, value] of self) {
-            if (!other.has(key) || !Equal.equals(value, other.get(key))) return false;
+            if (!other.has(key) || !equals(value, other.get(key))) return false;
         }
         return true;
     },
-    [Hash.symbol]<A>(this: Context<A>): number {
-        return Hash.number(this.mapUnsafe.size);
+    [hashSymbol]<A>(this: Context<A>): number {
+        return hashNumber(this.mapUnsafe.size);
     },
 };
 

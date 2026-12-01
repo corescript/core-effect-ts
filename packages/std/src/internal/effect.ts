@@ -33,7 +33,6 @@ import type { Primitive } from "./core.ts";
 import * as Arr from "../Array.ts";
 import * as Context from "../Context.ts";
 import * as Duration from "../Duration.ts";
-import * as Equal from "../Equal.ts";
 import * as Filter from "../Filter.ts";
 import { formatJson } from "../Formatter.ts";
 import {
@@ -45,7 +44,6 @@ import {
     dual,
     identity,
 } from "../Function.ts";
-import * as Hash from "../Hash.ts";
 import { toJson, toStringUnknown } from "../Inspectable.ts";
 import * as Iterable from "../Iterable.ts";
 import * as Option from "../Option.ts";
@@ -96,6 +94,7 @@ import {
     Yield,
 } from "./core.ts";
 import * as doNotation from "./doNotation.ts";
+import { equalSymbol, hashString, hashSymbol } from "./equal.ts";
 import {
     CurrentLogLevelKey,
     CurrentStackFrameKey,
@@ -151,17 +150,17 @@ export class Interrupt extends ReasonBase<"Interrupt"> implements Cause.Interrup
             fiberId: this.fiberId,
         };
     }
-    [Equal.symbol](that: any): boolean {
+    [equalSymbol](that: any): boolean {
         return (
             isInterruptReason(that) &&
             this.fiberId === that.fiberId &&
             this.annotations === that.annotations
         );
     }
-    [Hash.symbol](): number {
+    [hashSymbol](): number {
         // Equality compares annotations by reference, so leave them out instead of
         // hashing them randomly.
-        return Hash.string(`${this._tag}:${this.fiberId}`);
+        return hashString(`${this._tag}:${this.fiberId}`);
     }
 }
 

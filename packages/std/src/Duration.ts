@@ -14,11 +14,18 @@ import type { Pipeable } from "./Pipeable.ts";
  * @stability stable
  * @since 2.0.0
  */
+import type * as Equal from "./Equal.ts";
+
 import * as Combiner from "./Combiner.ts";
-import * as Equal from "./Equal.ts";
 import { dual, identity } from "./Function.ts";
-import * as Hash from "./Hash.ts";
 import { NodeInspectSymbol } from "./Inspectable.ts";
+import {
+    equalSymbol,
+    getAllObjectKeys,
+    hash,
+    hashStructureKeys,
+    hashSymbol,
+} from "./internal/equal.ts";
 import * as Option from "./Option.ts";
 import * as order from "./Order.ts";
 import { pipeArguments } from "./Pipeable.ts";
@@ -429,19 +436,19 @@ const negativeInfinityDurationValue: DurationValue = { _tag: "NegativeInfinity" 
 
 const DurationProto: Omit<Duration, "value"> = {
     [TypeId]: TypeId,
-    [Hash.symbol](this: Duration) {
+    [hashSymbol](this: Duration) {
         // Hash equal finite durations using the same canonical nanoseconds
         // representation used by `equals`.
         switch (this.value._tag) {
             case "Millis":
-                return Hash.hash(roundMillisToNanos(this.value.millis));
+                return hash(roundMillisToNanos(this.value.millis));
             case "Nanos":
-                return Hash.hash(this.value.nanos);
+                return hash(this.value.nanos);
             default:
-                return Hash.structure(this.value);
+                return hashStructureKeys(this.value, getAllObjectKeys(this.value));
         }
     },
-    [Equal.symbol](this: Duration, that: unknown): boolean {
+    [equalSymbol](this: Duration, that: unknown): boolean {
         return isDuration(that) && equals(this, that);
     },
     toString(this: Duration) {

@@ -17,9 +17,16 @@ import {
     byReferenceInstances,
     combine as combineDataFirst,
     getAllObjectKeys,
+    hashArray,
     hashCache,
+    hashNumber,
+    hashString,
+    hashStructureKeys,
+    hashUnordered,
+    installHash,
     mix,
     objectKind,
+    optimize as optimizeHash,
     toBytes,
 } from "./internal/equal.ts";
 import { hasProperty } from "./internal/predicate.ts";
@@ -283,7 +290,7 @@ export const combine: {
  * @category hashing
  * @since 2.0.0
  */
-export const optimize = (n: number): number => (n & 0xbfffffff) | ((n >>> 1) & 0x40000000);
+export const optimize: (n: number) => number = optimizeHash;
 
 /**
  * Checks whether a value implements the Hash interface.
@@ -321,8 +328,6 @@ export const optimize = (n: number): number => (n & 0xbfffffff) | ((n >>> 1) & 0
 export const isHash = (u: unknown): u is Hash =>
     hasProperty(u, symbol) && typeof u[symbol] === "function";
 
-const float64 = new DataView(new ArrayBuffer(8));
-
 /**
  * Computes a hash value for a number.
  *
@@ -351,14 +356,7 @@ const float64 = new DataView(new ArrayBuffer(8));
  * @category hashing
  * @since 2.0.0
  */
-export const number = (n: number) => {
-    const h = n | 0;
-    if (h === n) {
-        return optimize(h);
-    }
-    float64.setFloat64(0, n !== n ? NaN : n);
-    return optimize(combineDataFirst(float64.getInt32(0), float64.getInt32(4)));
-};
+export const number: (n: number) => number = hashNumber;
 
 /**
  * Computes a hash value for a string using the djb2 algorithm.
@@ -389,14 +387,7 @@ export const number = (n: number) => {
  * @category hashing
  * @since 2.0.0
  */
-export const string = (str: string) => {
-    let h = 5381,
-        i = str.length;
-    while (i) {
-        h = (h * 33) ^ str.charCodeAt(--i);
-    }
-    return optimize(h);
-};
+export const string: (str: string) => number = hashString;
 
 /**
  * Computes a hash value for an object using only the specified keys.
@@ -433,8 +424,7 @@ export const string = (str: string) => {
  * @category hashing
  * @since 2.0.0
  */
-export const structureKeys = (o: object, keys: Iterable<PropertyKey>) =>
-    hashUnordered(12289, keys, key => combineDataFirst(hash(key), hash((o as any)[key])));
+export const structureKeys: (o: object, keys: Iterable<PropertyKey>) => number = hashStructureKeys;
 
 /**
  * Computes a structural hash for an object using Effect's object key collection.
@@ -468,14 +458,6 @@ export const structureKeys = (o: object, keys: Iterable<PropertyKey>) =>
  * @since 2.0.0
  */
 export const structure = <A extends object>(o: A) => structureKeys(o, getAllObjectKeys(o));
-
-const hashUnordered = <A>(seed: number, iter: Iterable<A>, f: (el: A) => number): number => {
-    let h = seed;
-    for (const element of iter) {
-        h ^= f(element);
-    }
-    return optimize(h);
-};
 
 /**
  * Computes a hash value for an iterable by hashing all of its elements.
@@ -512,13 +494,7 @@ const hashUnordered = <A>(seed: number, iter: Iterable<A>, f: (el: A) => number)
  * @category hashing
  * @since 2.0.0
  */
-export const array = <A>(arr: Iterable<A>): number => {
-    let h = 6151;
-    for (const element of arr) {
-        h = combineDataFirst(h, hash(element));
-    }
-    return optimize(h);
-};
+export const array: <A>(arr: Iterable<A>) => number = hashArray;
 
 const hashIndexed = (arr: ArrayLike<unknown>): number => {
     let h = 6151;
@@ -535,3 +511,5 @@ const hashSetElement = (element: unknown) => combineDataFirst(setSeed, hash(elem
 
 const randomHashCache = new WeakMap<any, number>();
 const visitedObjects = new WeakSet<object>();
+
+installHash(hash);

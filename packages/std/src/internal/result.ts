@@ -1,14 +1,13 @@
 import type { Option } from "../Option.ts";
 import type * as Result from "../Result.ts";
 
-import * as Equal from "../Equal.ts";
 import { format } from "../Formatter.ts";
 import { dual } from "../Function.ts";
-import * as Hash from "../Hash.ts";
 import { toJson } from "../Inspectable.ts";
 import { hasProperty } from "../Predicate.ts";
 import { SingleShotGen } from "../Utils.ts";
 import { PipeInspectableProto } from "./core.ts";
+import { combine, equals, equalSymbol, hash, hashString, hashSymbol } from "./equal.ts";
 import * as option from "./option.ts";
 
 const TypeId = "~effect/Result";
@@ -28,11 +27,11 @@ const CommonProto = {
 const SuccessProto = Object.assign(Object.create(CommonProto), {
     _tag: "Success",
     _op: "Success",
-    [Equal.symbol]<A, E>(this: Result.Success<A, E>, that: unknown): boolean {
-        return isResult(that) && isSuccess(that) && Equal.equals(this.success, that.success);
+    [equalSymbol]<A, E>(this: Result.Success<A, E>, that: unknown): boolean {
+        return isResult(that) && isSuccess(that) && equals(this.success, that.success);
     },
-    [Hash.symbol]<A, E>(this: Result.Success<A, E>) {
-        return Hash.combine(Hash.hash(this._tag))(Hash.hash(this.success));
+    [hashSymbol]<A, E>(this: Result.Success<A, E>) {
+        return combine(hash(this.success), hashString(this._tag));
     },
     toString<A, E>(this: Result.Success<A, E>) {
         return `success(${format(this.success)})`;
@@ -49,11 +48,11 @@ const SuccessProto = Object.assign(Object.create(CommonProto), {
 const FailureProto = Object.assign(Object.create(CommonProto), {
     _tag: "Failure",
     _op: "Failure",
-    [Equal.symbol]<A, E>(this: Result.Failure<A, E>, that: unknown): boolean {
-        return isResult(that) && isFailure(that) && Equal.equals(this.failure, that.failure);
+    [equalSymbol]<A, E>(this: Result.Failure<A, E>, that: unknown): boolean {
+        return isResult(that) && isFailure(that) && equals(this.failure, that.failure);
     },
-    [Hash.symbol]<A, E>(this: Result.Failure<A, E>) {
-        return Hash.combine(Hash.hash(this._tag))(Hash.hash(this.failure));
+    [hashSymbol]<A, E>(this: Result.Failure<A, E>) {
+        return combine(hash(this.failure), hashString(this._tag));
     },
     toString<A, E>(this: Result.Failure<A, E>) {
         return `failure(${format(this.failure)})`;

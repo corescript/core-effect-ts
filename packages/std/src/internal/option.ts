@@ -3,13 +3,12 @@ import type * as Option from "../Option.ts";
 /**
  * @since 2.0.0
  */
-import * as Equal from "../Equal.ts";
 import { format } from "../Formatter.ts";
-import * as Hash from "../Hash.ts";
 import { toJson } from "../Inspectable.ts";
 import { hasProperty } from "../Predicate.ts";
 import { SingleShotGen } from "../Utils.ts";
 import { PipeInspectableProto } from "./core.ts";
+import { combine, equals, equalSymbol, hash, hashString, hashSymbol } from "./equal.ts";
 
 const TypeId = "~effect/Option";
 
@@ -30,11 +29,11 @@ const SomeProto = Object.defineProperty(
     Object.assign(Object.create(CommonProto), {
         _tag: "Some",
         _op: "Some",
-        [Equal.symbol]<A>(this: Option.Some<A>, that: unknown): boolean {
-            return isOption(that) && isSome(that) && Equal.equals(this.value, that.value);
+        [equalSymbol]<A>(this: Option.Some<A>, that: unknown): boolean {
+            return isOption(that) && isSome(that) && equals(this.value, that.value);
         },
-        [Hash.symbol]<A>(this: Option.Some<A>) {
-            return Hash.combine(Hash.hash(this._tag))(Hash.hash(this.value));
+        [hashSymbol]<A>(this: Option.Some<A>) {
+            return combine(hash(this.value), hashString(this._tag));
         },
         toString<A>(this: Option.Some<A>) {
             return `some(${format(this.value)})`;
@@ -55,15 +54,15 @@ const SomeProto = Object.defineProperty(
     },
 );
 
-const NoneHash = Hash.hash("None");
+const NoneHash = hashString("None");
 const NoneProto = Object.assign(Object.create(CommonProto), {
     _tag: "None",
     _op: "None",
     valueOrUndefined: undefined,
-    [Equal.symbol]<A>(this: Option.None<A>, that: unknown): boolean {
+    [equalSymbol]<A>(this: Option.None<A>, that: unknown): boolean {
         return isOption(that) && isNone(that);
     },
-    [Hash.symbol]<A>(this: Option.None<A>) {
+    [hashSymbol]<A>(this: Option.None<A>) {
         return NoneHash;
     },
     toString<A>(this: Option.None<A>) {

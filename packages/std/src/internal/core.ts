@@ -13,7 +13,16 @@ import * as Hash from "../Hash.ts";
 import { NodeInspectSymbol } from "../Inspectable.ts";
 import { pipeArguments } from "../Pipeable.ts";
 import { SingleShotGen } from "../Utils.ts";
-import { combine as hashCombine } from "./equal.ts";
+import {
+    combine as hashCombine,
+    equals as protocolEquals,
+    equalSymbol,
+    hash as protocolHash,
+    hashArray,
+    hashString,
+    hashStructureKeys,
+    hashSymbol,
+} from "./equal.ts";
 import { hasProperty } from "./predicate.ts";
 import * as InternalRecord from "./record.ts";
 
@@ -82,16 +91,16 @@ export const PipeInspectableProto = {
 
 /** @internal */
 export const StructuralProto = {
-    [Hash.symbol](this: any): number {
-        return Hash.structureKeys(this, InternalRecord.ownEnumerableKeys(this));
+    [hashSymbol](this: any): number {
+        return hashStructureKeys(this, InternalRecord.ownEnumerableKeys(this));
     },
-    [Equal.symbol](this: any, that: any): boolean {
+    [equalSymbol](this: any, that: any): boolean {
         const selfKeys = InternalRecord.ownEnumerableKeys(this);
         if (selfKeys.length !== InternalRecord.ownEnumerableKeys(that).length) return false;
         for (const key of selfKeys) {
             if (
                 !Object.prototype.propertyIsEnumerable.call(that, key) ||
-                !Equal.equals(this[key], that[key])
+                !protocolEquals(this[key], that[key])
             ) {
                 return false;
             }
@@ -157,15 +166,15 @@ export class CauseImpl<E> implements Cause.Cause<E> {
     [NodeInspectSymbol]() {
         return this.toJSON();
     }
-    [Equal.symbol](that: any): boolean {
+    [equalSymbol](that: any): boolean {
         return (
             isCause(that) &&
             this.reasons.length === that.reasons.length &&
-            this.reasons.every((e, i) => Equal.equals(e, that.reasons[i]))
+            this.reasons.every((e, i) => protocolEquals(e, that.reasons[i]))
         );
     }
-    [Hash.symbol](): number {
-        return Hash.array(this.reasons);
+    [hashSymbol](): number {
+        return hashArray(this.reasons);
     }
 }
 
@@ -228,8 +237,8 @@ export abstract class ReasonBase<Tag extends string> implements Cause.Cause.Reas
 
     abstract toJSON(): unknown;
     abstract toString(): string;
-    abstract [Equal.symbol](that: any): boolean;
-    abstract [Hash.symbol](): number;
+    abstract [equalSymbol](that: any): boolean;
+    abstract [hashSymbol](): number;
 
     [NodeInspectSymbol]() {
         return this.toString();
@@ -255,17 +264,20 @@ export class Fail<E> extends ReasonBase<"Fail"> implements Cause.Fail<E> {
             error: this.error,
         };
     }
-    [Equal.symbol](that: any): boolean {
+    [equalSymbol](that: any): boolean {
         return (
             isFailReason(that) &&
-            Equal.equals(this.error, that.error) &&
-            Equal.equals(this.annotations, that.annotations)
+            protocolEquals(this.error, that.error) &&
+            protocolEquals(this.annotations, that.annotations)
         );
     }
-    [Hash.symbol](): number {
+    [hashSymbol](): number {
         // The error is hashed before the annotations, as both can run user code
-        const error = Hash.hash(this.error);
-        return hashCombine(hashCombine(Hash.hash(this.annotations), error), Hash.string(this._tag));
+        const error = protocolHash(this.error);
+        return hashCombine(
+            hashCombine(protocolHash(this.annotations), error),
+            hashString(this._tag),
+        );
     }
 }
 
@@ -360,19 +372,19 @@ export class Die extends ReasonBase<"Die"> implements Cause.Die {
             defect: this.defect,
         };
     }
-    [Equal.symbol](that: any): boolean {
+    [equalSymbol](that: any): boolean {
         return (
             isDieReason(that) &&
-            Equal.equals(this.defect, that.defect) &&
-            Equal.equals(this.annotations, that.annotations)
+            protocolEquals(this.defect, that.defect) &&
+            protocolEquals(this.annotations, that.annotations)
         );
     }
-    [Hash.symbol](): number {
+    [hashSymbol](): number {
         // The defect is hashed before the annotations, as both can run user code
-        const defect = Hash.hash(this.defect);
+        const defect = protocolHash(this.defect);
         return hashCombine(
-            hashCombine(Hash.hash(this.annotations), defect),
-            Hash.string(this._tag),
+            hashCombine(protocolHash(this.annotations), defect),
+            hashString(this._tag),
         );
     }
 }
@@ -568,7 +580,7 @@ export const makeExit = <Fn extends (...args: Array<any>) => any, Prop extends s
         fiber: FiberImpl<unknown, unknown>,
     ) => Primitive | Yield;
 }): Fn => {
-    const opHash = Hash.string(options.op);
+    const opHash = hashString(options.op);
     const Proto = {
         [ExitTypeId]: ExitTypeId,
         _tag: options.op,
@@ -589,15 +601,15 @@ export const makeExit = <Fn extends (...args: Array<any>) => any, Prop extends s
                 [options.prop]: this[args],
             };
         },
-        [Equal.symbol](this: any, that: any): boolean {
+        [equalSymbol](this: any, that: any): boolean {
             return (
                 isExit(that) &&
                 that._tag === this._tag &&
-                Equal.equals(this[args], (that as any)[args])
+                protocolEquals(this[args], (that as any)[args])
             );
         },
-        [Hash.symbol](this: any): number {
-            return hashCombine(opHash, Hash.hash(this[args]));
+        [hashSymbol](this: any): number {
+            return hashCombine(opHash, protocolHash(this[args]));
         },
     };
     const ExitPrimitive = function (this: any, value: unknown) {

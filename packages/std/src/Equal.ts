@@ -19,6 +19,7 @@ import {
     byReferenceInstances,
     getAllObjectKeys,
     hashCache,
+    installEquals,
     objectKind,
     toBytes,
 } from "./internal/equal.ts";
@@ -594,3 +595,5 @@ export const byReferenceUnsafe = <T extends object>(obj: T): T => {
     byReferenceInstances.add(obj);
     return obj;
 };
+
+installEquals(compareBoth);
