@@ -23616,6 +23616,30 @@
             "overloads": 1
         },
         {
+            "id": "SchemaAOTCompiler.CompiledModule",
+            "module": "SchemaAOTCompiler",
+            "export": "CompiledModule",
+            "kind": "type"
+        },
+        {
+            "id": "SchemaAOTCompiler.ModuleEntry",
+            "module": "SchemaAOTCompiler",
+            "export": "ModuleEntry",
+            "kind": "type"
+        },
+        {
+            "id": "SchemaAOTCompiler.ModuleFallback",
+            "module": "SchemaAOTCompiler",
+            "export": "ModuleFallback",
+            "kind": "type"
+        },
+        {
+            "id": "SchemaAOTCompiler.ModuleOperation",
+            "module": "SchemaAOTCompiler",
+            "export": "ModuleOperation",
+            "kind": "type"
+        },
+        {
             "id": "SchemaAOTCompiler.Operation",
             "module": "SchemaAOTCompiler",
             "export": "Operation",
@@ -23631,6 +23655,13 @@
             "id": "SchemaAOTCompiler.compile",
             "module": "SchemaAOTCompiler",
             "export": "compile",
+            "kind": "function",
+            "overloads": 1
+        },
+        {
+            "id": "SchemaAOTCompiler.compileModule",
+            "module": "SchemaAOTCompiler",
+            "export": "compileModule",
             "kind": "function",
             "overloads": 1
         },

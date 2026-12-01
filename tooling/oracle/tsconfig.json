@@ -6,7 +6,10 @@
         // At run time the oracle aliases `@effect/vitest` to the staged target's sources; the
         // projection's are the ones its own files are checked against.
         "paths": {
-            "@effect/vitest": ["../../packages/vitest/src/index.ts"]
+            "@effect/vitest": ["../../packages/vitest/src/index.ts"],
+            // conformanceStandalone.test.ts and conformanceSchemas.ts run against the projection.
+            "effect": ["../../packages/std/src/index.ts"],
+            "effect/*": ["../../packages/std/src/*.ts"]
         }
     },
     "include": ["*.ts"]

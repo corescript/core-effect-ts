@@ -43,7 +43,7 @@ Each `fixtures/<name>.ts` is one entry point that imports from `effect` or `effe
 // expect: 42
 ```
 
-Modules the fixtures share live in `fixtures/shared/`. A fixture that imports `./shared/<module>.aot.js` gets the module upstream's `SchemaAOTCompiler/Build` would write for `./shared/<module>.ts`, generated per target by that target's own `SchemaAOTCompiler.compile` at measurement time: it imports the module and installs a decoder for each Schema it exports. A `<module>.aot.d.ts` beside the source lets the import type-check.
+Modules the fixtures share live in `fixtures/shared/`. A fixture that imports `./shared/<module>.codec.js` gets a module exporting `decode<Name>`, which behaves as `Schema.decodeUnknownSync(<Name>)`, for each Schema `./shared/<module>.ts` exports, generated per target by that target's own `SchemaAOTCompiler` at measurement time. For the projection it is the standalone module `SchemaAOTCompiler.compileModule` writes, which imports only the standalone runtime, never `./shared/<module>.ts`; a Schema it cannot specialize fails the run. effect@4.1.7 has no standalone modules, so for it the module is what upstream's `SchemaAOTCompiler/Build` would write, importing `./shared/<module>.ts` and installing a decoder for each Schema, followed by the `decode<Name>` exports. A `<module>.codec.d.ts` beside the source lets the import type-check.
 
 To add a fixture, write `fixtures/<name>.ts` with its `// expect:` line, add its budget to `budgets.json`, and run `mise run bench:size`. The fixtures are type-checked against `effect@4.1.7`'s declarations by `mise run typecheck`.
 

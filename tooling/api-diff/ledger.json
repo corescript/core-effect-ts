@@ -53,7 +53,14 @@
         "SchemaAST#stepArray": "DEV-004: an @internal parsing helper that moved with the AST nodes’ parsers to the sync Schema kernel (CS-0002 Layer 4, departure 1).",
         "SchemaAST#stepProperty": "DEV-004: an @internal parsing helper that moved with the AST nodes’ parsers to the sync Schema kernel (CS-0002 Layer 4, departure 1)."
     },
-    "extra-in-projection": {},
+    "extra-in-projection": {
+        "schema/SchemaAOTCompiler#compileModule": "CS-0002 Layer 4 departure 3: the programmatic AST-free AOT codec API that generates standalone codec modules.",
+        "schema/SchemaAOTCompiler#CompiledModule": "CS-0002 Layer 4 departure 3: what compileModule returns.",
+        "schema/SchemaAOTCompiler#ModuleEntry": "CS-0002 Layer 4 departure 3: one export compileModule generates.",
+        "schema/SchemaAOTCompiler#ModuleFallback": "CS-0002 Layer 4 departure 3: an export compileModule could not specialize.",
+        "schema/SchemaAOTCompiler#ModuleOperation": "CS-0002 Layer 4 departure 3: the Schema functions compileModule generates.",
+        "schema/SchemaCompiler/standalone": "CS-0002 Layer 4 departure 3: the runtime and issue types of standalone AOT codecs, which import no SchemaAST or Effect runtime."
+    },
     "signature-changed": {
         "Schema#makeClassTrusted": "DEV-007: the class constructor parameter is typed unknown instead of any.",
         "Schema#SchemaError": "CS-0002 standalone AOT codecs: the class is declared in internal/schemaError.ts, so generated standalone codecs throw it without loading Schema; the declaration is the same, and only the import paths the emitter writes into its synthesized base type differ.",

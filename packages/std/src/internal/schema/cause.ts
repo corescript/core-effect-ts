@@ -68,6 +68,15 @@ export function getSchemaIssueOrThrow(
 }
 
 /**
+ * The `Error` `getSchemaIssueOrThrow` throws for a failure that is a defect alone, for callers
+ * that catch the defect themselves, such as standalone AOT codecs.
+ *
+ * @internal
+ */
+export const defectError = (defect: unknown, message: string): Error =>
+    new Error(message, { cause: core.causeDie(defect) });
+
+/**
  * Applies `f` to the failure's first Fail error when every reason is a Fail, as upstream's sync
  * adapters do after `Cause.map(cause, f)`; `undefined` otherwise.
  *

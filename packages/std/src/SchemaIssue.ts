@@ -1,4 +1,5 @@
 import type * as Schema from "./Schema.ts";
+import type { Descriptor } from "./schema/SchemaCompiler/standalone.ts";
 import type * as SchemaAST from "./SchemaAST.ts";
 import type { StandardSchemaV1 } from "./StandardSchema.ts";
 
@@ -1191,7 +1192,7 @@ export const defaultLeafHook: LeafHook = (issue): string => {
     if (message !== undefined) return message;
     switch (issue._tag) {
         case "InvalidType":
-            return getExpectedMessage(InternalAnnotations.getExpected(issue.ast), issue);
+            return getExpectedMessage(getExpected(issue.ast), issue);
         case "InvalidValue": {
             const expected = findExpected(issue);
             if (expected !== undefined) return getExpectedMessage(expected, issue);
@@ -1341,6 +1342,12 @@ function getExpectedMessage(expected: string, issue: Issue): string {
     return input === undefined ? `Expected ${expected}` : `Expected ${expected}, got ${input}`;
 }
 
+// Issues from standalone AOT codecs (CS-0002 standalone AOT codecs) hold a descriptor with the
+// expected text precomputed where an AST node would be.
+function getExpected(ast: SchemaAST.AST | Descriptor): string {
+    return "expected" in ast ? ast.expected : InternalAnnotations.getExpected(ast);
+}
+
 function getFilterMessage(issue: Filter, checkHook: CheckHook): string | undefined {
     const message = checkHook(issue);
     if (message !== undefined || issue.issue._tag !== "InvalidValue") return message;
@@ -1389,7 +1396,7 @@ function toDefaultIssues(
                     message:
                         messageOverride ??
                         findMessage(issue) ??
-                        getExpectedMessage(InternalAnnotations.getExpected(issue.ast), issue),
+                        getExpectedMessage(getExpected(issue.ast), issue),
                 },
             ];
         }
@@ -1480,7 +1487,7 @@ function formatIssue(issue: Issue, path: string, messageOverride?: string): stri
             message =
                 messageOverride ??
                 findMessage(issue) ??
-                getExpectedMessage(InternalAnnotations.getExpected(issue.ast), issue);
+                getExpectedMessage(getExpected(issue.ast), issue);
             break;
         }
         default:

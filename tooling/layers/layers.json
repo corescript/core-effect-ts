@@ -214,6 +214,7 @@
             "internal/schema/codeTokens.ts",
             "internal/schema/codecs.ts",
             "internal/schema/codegen.ts",
+            "internal/schema/codegenStandalone.ts",
             "internal/schema/compilerRegistry.ts",
             "internal/schema/content.ts",
             "internal/schema/getter.ts",
@@ -268,6 +269,7 @@
             "persistence/Redis.ts",
             "schema/Model.ts",
             "schema/SchemaAOTCompiler/Build.ts",
+            "schema/SchemaCompiler/standalone.ts",
             "schema/VariantSchema.ts",
             "schema/index.ts",
             "sql/SqlClient.ts",
@@ -354,6 +356,7 @@
         "schema/SchemaAOTCompiler/Build.ts": "Writes generated codecs with FileSystem and Path Effects.",
         "schema/SchemaCompiler.ts": "Sync kernel: installs the compiled parsers synchronous decoding uses.",
         "schema/SchemaCompiler/runtime.ts": "Sync kernel: the runtime compiled parsers call.",
+        "schema/SchemaCompiler/standalone.ts": "The runtime of standalone AOT codecs; it builds the defect Cause through internal/schema/cause.ts, and its isolation keeps SchemaAST and the Effect runtime out.",
         "schema/VariantSchema.ts": "Built on the Schema facade.",
         "schema/index.ts": "The @corescript/std/schema barrel, in the layer of its highest module.",
         "sql/SqlClient.ts": "Deferred SQL family, which sits above Schema: its errors are SqlError.",
@@ -361,5 +364,11 @@
         "sql/SqlError.ts": "Deferred SQL family: a Schema error class.",
         "sql/Statement.ts": "Deferred SQL family, which sits above Schema with SqlError.",
         "testing/index.ts": "The @corescript/std/testing barrel."
+    },
+    "isolated": {
+        "schema/SchemaCompiler/standalone.ts": {
+            "forbidden": ["SchemaAST.ts", "internal/effect.ts", "Effect.ts", "Exit.ts"],
+            "reason": "CS-0002 Layer 4 departure 3: standalone AOT codecs carry 0 bytes of SchemaAST and FiberImpl, so their runtime must not reach SchemaAST or the Effect runtime."
+        }
     }
 }

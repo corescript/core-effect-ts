@@ -15,6 +15,7 @@ import {
 import intrinsics from "@corescript/std/corescript-intrinsics.json" with { type: "json" };
 import { dual } from "@corescript/std/Function";
 import { SchemaAOTCompiler } from "@corescript/std/schema";
+import { formatIssue } from "@corescript/std/schema/SchemaCompiler/standalone";
 import { TestClock } from "@corescript/std/testing";
 
 function expectEqual(actual: unknown, expected: unknown, what: string): void {
@@ -40,6 +41,20 @@ expectEqual(pipe(1, add(2)), 3, "dual, data-last");
 const Person = Schema.Struct({ name: Schema.String, age: Schema.Number });
 expectEqual(Schema.decodeUnknownSync(Person)({ name: "Ada", age: 36 }).name, "Ada", "Schema");
 expectEqual(typeof SchemaAOTCompiler.compile, "function", "the schema subpath");
+const codecs = SchemaAOTCompiler.compileModule({
+    decodePerson: { ast: Person.ast, operation: "decodeUnknownSync" },
+});
+expectEqual(
+    codecs.source.includes("export const decodePerson") && codecs.fallbacks.length === 0,
+    true,
+    "SchemaAOTCompiler.compileModule",
+);
+const failed = Schema.decodeUnknownResult(Person)({ name: "Ada" });
+expectEqual(
+    failed._tag === "Failure" ? formatIssue(failed.failure.issue) : "",
+    'Missing key\n  at ["age"]',
+    "the standalone codec runtime",
+);
 
 const effectMap = intrinsics.intrinsics.find(intrinsic => intrinsic.id === "Effect.map");
 expectEqual(intrinsics.package.name, "@corescript/std", "corescript-intrinsics.json");
