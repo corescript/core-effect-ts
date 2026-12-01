@@ -155,9 +155,12 @@ export const hashSymbol = "~effect/Hash";
 // A data type's protocol methods compare and hash its nested values structurally. That structural
 // equality and hashing live in Equal.ts and Hash.ts, which install them here when they load, so a
 // program that never compares or hashes carries neither (CS-0002 DEV-002). Every caller of a
-// protocol method (Equal.equals, Hash.hash, HashMap, HashSet, Data, the runtime) loads them first.
-let installedEquals: ((self: unknown, that: unknown) => boolean) | undefined;
-let installedHash: ((self: unknown) => number) | undefined;
+// protocol method (Equal.equals, Hash.hash, HashMap, HashSet, Data, the runtime) loads them first,
+// except the runtime's own cause combination, which reads these slots (CS-0002 DEV-006).
+/** @internal */
+export let installedEquals: ((self: unknown, that: unknown) => boolean) | undefined;
+/** @internal */
+export let installedHash: ((self: unknown) => number) | undefined;
 
 /** @internal */
 export const installEquals = (equals: (self: unknown, that: unknown) => boolean): void => {

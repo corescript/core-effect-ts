@@ -6,10 +6,8 @@ import type { StackFrame } from "../References.ts";
 import type * as Types from "../Types.ts";
 import type { FiberImpl } from "./effect.ts";
 
-import * as Equal from "../Equal.ts";
 import { format } from "../Formatter.ts";
 import { dual, identity } from "../Function.ts";
-import * as Hash from "../Hash.ts";
 import { NodeInspectSymbol } from "../Inspectable.ts";
 import { pipeArguments } from "../Pipeable.ts";
 import { SingleShotGen } from "../Utils.ts";
@@ -22,6 +20,8 @@ import {
     hashString,
     hashStructureKeys,
     hashSymbol,
+    installedEquals,
+    installedHash,
 } from "./equal.ts";
 import { hasProperty } from "./predicate.ts";
 import * as InternalRecord from "./record.ts";
@@ -288,17 +288,19 @@ export const causeFromReasons = <E>(reasons: ReadonlyArray<Cause.Reason<E>>): Ca
 const dedupeReasons = <E>(
     self: ReadonlyArray<Cause.Reason<E>>,
     that: ReadonlyArray<Cause.Reason<E>>,
+    equals: (self: unknown, that: unknown) => boolean,
+    hash: (self: unknown) => number,
 ): Array<Cause.Reason<E>> => {
     // Avoid importing Array.ts into the core bundle.
     // Snapshot both arrays before invoking user-defined hash or equality methods.
     const buckets = new Map<number, Array<Cause.Reason<E>>>();
     const out: Array<Cause.Reason<E>> = [];
     for (const reason of self.concat(that)) {
-        const hash = Hash.hash(reason);
-        const bucket = buckets.get(hash);
+        const h = hash(reason);
+        const bucket = buckets.get(h);
         if (bucket === undefined) {
-            buckets.set(hash, [reason]);
-        } else if (bucket.some(previous => Equal.equals(previous, reason))) {
+            buckets.set(h, [reason]);
+        } else if (bucket.some(previous => equals(previous, reason))) {
             continue;
         } else {
             bucket.push(reason);
@@ -308,19 +310,73 @@ const dedupeReasons = <E>(
     return out;
 };
 
-/** @internal */
-export const causeCombine: {
-    <E2>(that: Cause.Cause<E2>): <E>(self: Cause.Cause<E>) => Cause.Cause<E | E2>;
-    <E, E2>(self: Cause.Cause<E>, that: Cause.Cause<E2>): Cause.Cause<E | E2>;
-} = dual(2, <E, E2>(self: Cause.Cause<E>, that: Cause.Cause<E2>): Cause.Cause<E | E2> => {
+/**
+ * `Cause.combine` with the given structural equality and hashing.
+ *
+ * @internal
+ */
+export const causeCombineWith = <E, E2>(
+    self: Cause.Cause<E>,
+    that: Cause.Cause<E2>,
+    equals: (self: unknown, that: unknown) => boolean,
+    hash: (self: unknown) => number,
+): Cause.Cause<E | E2> => {
     if (self.reasons.length === 0) {
         return that as Cause.Cause<E | E2>;
     } else if (that.reasons.length === 0) {
         return self as Cause.Cause<E | E2>;
     }
-    const newCause = new CauseImpl<E | E2>(dedupeReasons<E | E2>(self.reasons, that.reasons));
-    return Equal.equals(self, newCause) ? self : newCause;
-});
+    const newCause = new CauseImpl<E | E2>(
+        dedupeReasons<E | E2>(self.reasons, that.reasons, equals, hash),
+    );
+    return equals(self, newCause) ? self : newCause;
+};
+
+interface ReasonFields {
+    readonly _tag: string;
+    readonly annotations: ReadonlyMap<string, unknown>;
+    readonly error?: unknown;
+    readonly defect?: unknown;
+    readonly fiberId?: number | undefined;
+}
+
+// Two causes with the identical reasons, or two reasons with the same tag and the identical
+// error, defect or fiber id and annotations.
+const identical = (self: unknown, that: unknown): boolean => {
+    if (self === that) return true;
+    if (isCause(self)) {
+        const reasons = (that as Cause.Cause<unknown>).reasons;
+        return (
+            self.reasons.length === reasons.length &&
+            self.reasons.every((reason, i) => identical(reason, reasons[i]))
+        );
+    }
+    const a = self as ReasonFields;
+    const b = that as ReasonFields;
+    return (
+        a._tag === b._tag &&
+        a.annotations === b.annotations &&
+        a.error === b.error &&
+        a.defect === b.defect &&
+        a.fiberId === b.fiberId
+    );
+};
+
+const sameHash = (): number => 0;
+
+/**
+ * The runtime's own cause combination: `Cause.combine` once Equal and Hash are loaded, otherwise
+ * deduplicating only identical reasons (CS-0002 DEV-006).
+ *
+ * @internal
+ */
+export const causeCombine = <E, E2>(
+    self: Cause.Cause<E>,
+    that: Cause.Cause<E2>,
+): Cause.Cause<E | E2> =>
+    installedEquals && installedHash
+        ? causeCombineWith(self, that, installedEquals, installedHash)
+        : causeCombineWith(self, that, identical, sameHash);
 
 /**
  * Appends the interrupts from `interrupts` that `self` does not contain yet.

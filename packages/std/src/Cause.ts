@@ -21,6 +21,9 @@ import type * as Types from "./Types.ts";
  * @since 2.0.0
  */
 import * as Context from "./Context.ts";
+import { equals } from "./Equal.ts";
+import { dual } from "./Function.ts";
+import { hash } from "./Hash.ts";
 import * as core from "./internal/core.ts";
 import * as effect from "./internal/effect.ts";
 
@@ -722,7 +725,9 @@ export const map: {
 export const combine: {
     <E2>(that: Cause<E2>): <E>(self: Cause<E>) => Cause<E | E2>;
     <E, E2>(self: Cause<E>, that: Cause<E2>): Cause<E | E2>;
-} = core.causeCombine;
+} = dual(2, <E, E2>(self: Cause<E>, that: Cause<E2>): Cause<E | E2> =>
+    core.causeCombineWith(self, that, equals, hash),
+);
 
 /**
  * Collapses a `Cause` into a single `unknown` value, picking the "most
