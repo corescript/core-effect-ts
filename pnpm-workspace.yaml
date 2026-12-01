@@ -8,9 +8,10 @@ packages:
 # dependencies. Under pnpm's default `strictDepBuilds`, installing a dependency that wants one fails
 # until it is listed here as `true` (allow) or `false` (deny).
 allowBuilds:
-  # Its postinstall only checks the platform binary that pnpm already installed as an optional
+  # Their postinstalls only check the platform binary that pnpm already installed as an optional
   # dependency.
   esbuild: false
+  workerd: false
 
 # Tool versions every member shares. Name them `"catalog:"` in a manifest and upgrade them here.
 catalog:

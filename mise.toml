@@ -301,6 +301,53 @@ depends = ["deps", "oracle:conformance:fetch", "oracle:fetch"]
 dir = "tooling/oracle"
 run = "vitest run --config vitest.conformance.config.ts"
 
+[tasks."oracle:workers"]
+description = "Run upstream's covered runtime tests against @corescript/std inside workerd, the Cloudflare Workers runtime (ORACLE_TARGET=effect runs them against upstream's own sources)"
+# The tests that use a facility workerd lacks are left out; tooling/oracle/workerd.ts says which
+# and why, and workerd-exclusions.json lists them.
+depends = ["deps", "oracle:stage"]
+dir = "tooling/oracle"
+run = "vitest run --config vitest.workers.config.ts"
+
+[tasks."oracle:workers:exclusions"]
+description = "Regenerate tooling/oracle/workerd-exclusions.json: the oracle's tests that use a facility workerd lacks"
+depends = ["deps", "oracle:fetch"]
+dir = "tooling/oracle"
+run = "node workerdExclusions.ts"
+
+[tasks."oracle:conformance:workers"]
+description = "Run the shared conformance suite's scenarios and vectors against @corescript/std inside workerd (ORACLE_TARGET=effect runs them against upstream's own sources)"
+depends = ["deps", "oracle:conformance:fetch", "oracle:fetch"]
+dir = "tooling/oracle"
+run = "vitest run --config vitest.workers.conformance.config.ts"
+
+[tasks."oracle:workers:global-scope"]
+description = "Start a Worker in workerd whose main module imports every public module of the built @corescript/std, and send it one request that runs an Effect program; fail on any error at startup or in the request"
+# workerd evaluates a Worker's modules in global scope, where it disallows I/O, timers and random
+# values. The Worker runs with the default flags and again without Node.js compatibility.
+depends = ["deps", "std:build"]
+dir = "tooling/oracle"
+run = "node workerdGlobalScope.ts"
+
+[tasks."oracle:browser"]
+description = "Run upstream's covered runtime tests and the shared conformance suite against @corescript/std in headless Chromium (ORACLE_TARGET=effect runs them against upstream's own sources)"
+# The tests that use a facility browsers lack are left out; tooling/oracle/browser.ts says which and
+# why, and browser-exclusions.json lists them. CI installs Chromium's system libraries first, which
+# needs root (`playwright install --with-deps chromium`).
+depends = ["deps", "oracle:stage", "oracle:conformance:fetch"]
+dir = "tooling/oracle"
+run = [
+    "pnpm exec playwright install chromium",
+    "vitest run --config vitest.browser.config.ts",
+    "vitest run --config vitest.conformance.browser.config.ts",
+]
+
+[tasks."oracle:browser:exclusions"]
+description = "Regenerate tooling/oracle/browser-exclusions.json: the oracle's tests that use a facility browsers lack"
+depends = ["deps", "oracle:fetch"]
+dir = "tooling/oracle"
+run = "node browserExclusions.ts"
+
 # ── Benchmarks (tooling/benchmarks) ──────────────────────────────────────────
 
 [tasks."bench:size"]

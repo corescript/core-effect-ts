@@ -26,6 +26,32 @@ jobs:
             - uses: jdx/mise-action@v5
             - run: mise run check
 
+    # CS-0002 requires the core, concurrency, stream and schema suites, and the shared conformance
+    # suite, to pass inside workerd, the Cloudflare Workers runtime, as they do on Node in `check`,
+    # and a Worker to import every public module of @corescript/std in global scope.
+    workers-oracle:
+        name: Workers oracle
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+            - uses: jdx/mise-action@v5
+            - run: mise run oracle:workers
+            - run: mise run oracle:conformance:workers
+            - run: mise run oracle:workers:global-scope
+
+    # CS-0002 requires the core, concurrency, stream and schema suites, and the shared conformance
+    # suite, to pass in headless Chromium too. Chromium's system libraries come from apt, which
+    # needs root, so they are installed here; `oracle:browser` itself installs only the browser.
+    browser-oracle:
+        name: Browser oracle
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+            - uses: jdx/mise-action@v5
+            - run: mise run deps
+            - run: mise exec -- pnpm --dir tooling/oracle exec playwright install --with-deps chromium
+            - run: mise run oracle:browser
+
     # `engines.node` promises every supported Node release line, so each packed tarball is installed
     # with npm, type-checked and run on each. MISE_NODE_VERSION replaces the pinned Node for the job.
     node-consumer:
