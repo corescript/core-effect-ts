@@ -4137,7 +4137,17 @@ const combineFinalizerCause = <A, E, XE, XR>(
               failCause(causeElectDefects(causeCombine(exit_.cause, cause))),
           );
 
-const scopeCloseFinalizers = fnUntraced(function* <A, E>(
+// `fnUntraced` spelled out, so closing a scope does not pull in `fn`'s helpers.
+const scopeCloseFinalizers = <A, E>(
+    self: Scope.Scope,
+    finalizers: NonNullable<Scope.State.Open["finalizers"]>,
+    exit_: Exit.Exit<A, E>,
+): Effect.Effect<void> =>
+    suspend(() =>
+        fromIteratorUnsafe(closeFinalizers(self, finalizers, exit_)),
+    ) as Effect.Effect<void>;
+
+function* closeFinalizers<A, E>(
     self: Scope.Scope,
     finalizers: NonNullable<Scope.State.Open["finalizers"]>,
     exit_: Exit.Exit<A, E>,
@@ -4160,7 +4170,7 @@ const scopeCloseFinalizers = fnUntraced(function* <A, E>(
         exits = yield* fiberAwaitAll(fibers);
     }
     return yield* exitAsVoidAll(exits);
-});
+}
 
 /** @internal */
 export const scopeFork = (scope: Scope.Scope, finalizerStrategy?: "sequential" | "parallel") =>
