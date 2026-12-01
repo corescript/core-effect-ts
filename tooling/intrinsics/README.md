@@ -1,6 +1,6 @@
 # Intrinsic manifest
 
-`packages/std/corescript-intrinsics.json` is CS-0002 Part A's cross-host compiler contract: it maps every public export of `@corescript/std` to a stable intrinsic ID, records how each `dual` export pairs its data-first and data-last overloads, lists the recognized nominal class factories, and marks the `@corescript-js-only` exports. Native CoreScript backends read it beside the published `.d.ts` files to bind calls to their host runtime (`CoreEffectRuntime`, `effect_rt`). It ships in the tarball and is exported as `@corescript/std/corescript-intrinsics.json`.
+`packages/std/corescript-intrinsics.json` is CS-0002 Part A's cross-host compiler contract: it maps every public export of `@corescript/std` to a stable intrinsic ID, records how each `dual` export resolves its data-first and data-last forms, lists the recognized nominal class factories, and marks the `@corescript-js-only` exports. Native CoreScript backends read it beside the published `.d.ts` files to bind calls to their host runtime (`CoreEffectRuntime`, `effect_rt`). It ships in the tarball and is exported as `@corescript/std/corescript-intrinsics.json`.
 
 ```sh
 mise run intrinsics:generate   # rewrite the manifest from the source
@@ -19,16 +19,17 @@ Every public module is mapped, not only the runtime: portable code calls `Option
 
 ## Format
 
-The header names the format (`format`, `formatVersion`), this document, the package and its version (Knope moves it with `package.json`), and the pinned upstream `effect` version and commit (`tooling/oracle/upstream.json`). Then:
+The header names the format (`format`, `formatVersion`), this document, the ID scheme (`idScheme`) and the `dual` record (`dualScheme`), the package and its version (Knope moves it with `package.json`), and the pinned upstream `effect` version and commit (`tooling/oracle/upstream.json`). Format version 2 added `dual.resolution`. Then:
 
 - `modules`: each public module's `name`, `specifier`, the `barrel` exporting it and whether it is a `runtime` module.
 - `aliases`: each barrel's own named exports and the ID each is.
 - `factories`: the nominal factory allowlist (Part A item 2) with the declaration forms a front end recognizes.
 - `portability`: CS-0002's ledger of JS-only exports (`PORT-001`–`PORT-003`, with their portable rewrites) and portability `rules` (`PORT-004`, `PORT-005`).
-- `intrinsics`, sorted by ID: `id`, `module`, `export` and `kind`, which is `function`, `factory` (an allowlisted factory), `class` (a constructible value), `value`, `type` or `namespace`. A value that also declares a type, interface or namespace of its name has `type: true`. A function has `overloads`, its number of declared call signatures; a `dual` export has `dual` with its `arity` (null when a predicate on the arguments picks the form) and the indexes of its `dataFirst` and `dataLast` overloads among those signatures, in declaration order. `jsOnly` holds a JS-only export's ledger ID, and `aliasOf` the ID a re-export stands for.
+- `intrinsics`, sorted by ID: `id`, `module`, `export` and `kind`, which is `function`, `factory` (an allowlisted factory), `class` (a constructible value), `value`, `type` or `namespace`. A value that also declares a type, interface or namespace of its name has `type: true`. A function has `overloads`, its number of declared call signatures. `jsOnly` holds a JS-only export's ledger ID, and `aliasOf` the ID a re-export stands for.
+- A `dual` export has `dual`: its `arity` (null when a predicate on the arguments picks the form) and its `resolution`. With `"resolution": "overloads"`, `dataFirst` and `dataLast` hold the indexes of the data-first and data-last overloads among its declared call signatures, in declaration order, so a backend binds a call statically to the overload it matches. With `"resolution": "signature"`, the export declares one generic signature whose argument types tell the forms apart (`Effect.ignore(effect)` against `Effect.ignore(options)`), as some of effect@4.1.7's do, so a backend resolves the form from the types of the arguments.
 
 ## How it is derived
 
 Exports, `dual` implementations and JSDoc are read from `packages/std/src`; kinds and overloads from `packages/std/dist/esm`, the declarations a native backend binds to, so both tasks build std first. `dual(arity, body)` dispatches on the argument count, so an overload taking `arity` arguments is data-first and one taking one fewer and returning a function is data-last; with a predicate, an overload returning a function is data-last unless its first parameter is `self`.
 
-The check fails when the committed manifest is not the generated one, when a runtime module is not public, when an allowlisted factory or a `PORT` export does not exist, when a `PORT` export lacks `@corescript-js-only PORT-00N` in its JSDoc (or another export carries one), or when a `dual` export lacks a data-first or data-last overload. [`baseline.json`](baseline.json) records the `dual` exports that already lacked one, effect@4.1.7's own single conditional signatures; changing them is an API change that needs a CS-0002 ledger entry. The list may only shrink: an entry whose export now declares both overloads fails the check until it is deleted.
+The check fails when the committed manifest is not the generated one, when a runtime module is not public, when an allowlisted factory or a `PORT` export does not exist, when a `PORT` export lacks `@corescript-js-only PORT-00N` in its JSDoc (or another export carries one), or when a `dual` export has neither shape Part A item 3 allows: data-first and data-last overloads, every one of them classified, or exactly one signature.

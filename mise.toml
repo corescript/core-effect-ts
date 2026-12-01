@@ -433,7 +433,7 @@ dir = "tooling/intrinsics"
 run = "node intrinsics.ts"
 
 [tasks."intrinsics:check"]
-description = "Fail when packages/std/corescript-intrinsics.json is stale, a dual export lacks a data-first or data-last overload and tooling/intrinsics/baseline.json does not record it, a runtime module is not public, an allowlisted factory does not exist, or a PORT export lacks its @corescript-js-only tag"
+description = "Fail when packages/std/corescript-intrinsics.json is stale, a dual export neither declares data-first and data-last overloads nor has exactly one signature, a runtime module is not public, an allowlisted factory does not exist, or a PORT export lacks its @corescript-js-only tag"
 depends = ["deps", "std:build"]
 dir = "tooling/intrinsics"
 run = "node intrinsics.ts --check"

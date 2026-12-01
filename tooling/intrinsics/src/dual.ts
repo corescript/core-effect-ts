@@ -1,6 +1,8 @@
 /**
- * CS-0002 Part A item 3: a `dual` export declares data-first and data-last overloads, and the
- * manifest records which is which.
+ * CS-0002 Part A item 3: a `dual` export either declares data-first and data-last overloads, and
+ * the manifest records which is which, or declares exactly one generic signature that serves both
+ * forms by the type of its arguments, as some of upstream's do (`Effect.ignore`). Any other shape
+ * breaks the contract.
  *
  * `dual(arity, body)` calls `body` when it receives `arity` arguments or more and otherwise
  * returns a function of the data, so an overload is data-first when it takes `arity` arguments and
@@ -14,17 +16,24 @@
 import type { DualImplementation } from "./implementation.ts";
 import type { Signature } from "./shape.ts";
 
-export interface Dual {
-    /** Null when a predicate on the arguments picks the form. */
-    readonly arity: number | null;
-    /** Indexes into the export's declared call signatures, in declaration order. */
-    readonly dataFirst: ReadonlyArray<number>;
-    readonly dataLast: ReadonlyArray<number>;
-}
+export type Dual =
+    | {
+          /** Null when a predicate on the arguments picks the form. */
+          readonly arity: number | null;
+          readonly resolution: "overloads";
+          /** Indexes into the export's declared call signatures, in declaration order. */
+          readonly dataFirst: ReadonlyArray<number>;
+          readonly dataLast: ReadonlyArray<number>;
+      }
+    | {
+          readonly arity: number | null;
+          /** One generic signature; the types of the arguments tell the forms apart. */
+          readonly resolution: "signature";
+      };
 
 export interface ClassifiedDual {
     readonly dual: Dual;
-    /** How the declared overloads fall short of a data-first and a data-last one. */
+    /** How the declarations break Part A item 3; empty when they keep it. */
     readonly shortfalls: ReadonlyArray<string>;
 }
 
@@ -48,12 +57,13 @@ export const classifyDual = (
     { arity }: DualImplementation,
     signatures: ReadonlyArray<Signature> | undefined,
 ): ClassifiedDual => {
+    if (signatures?.length === 1)
+        return { dual: { arity, resolution: "signature" }, shortfalls: [] };
     const dataFirst: Array<number> = [];
     const dataLast: Array<number> = [];
+    const dual: Dual = { arity, resolution: "overloads", dataFirst, dataLast };
+    if (signatures === undefined) return { dual, shortfalls: ["declares no call signatures"] };
     const shortfalls: Array<string> = [];
-    if (signatures === undefined) {
-        return { dual: { arity, dataFirst, dataLast }, shortfalls: ["declares no overloads"] };
-    }
     signatures.forEach((signature, index) => {
         const first = isDataFirst(signature, arity);
         if (first === undefined) {
@@ -66,5 +76,5 @@ export const classifyDual = (
     });
     if (dataFirst.length === 0) shortfalls.push("declares no data-first overload");
     if (dataLast.length === 0) shortfalls.push("declares no data-last overload");
-    return { dual: { arity, dataFirst, dataLast }, shortfalls };
+    return { dual, shortfalls };
 };

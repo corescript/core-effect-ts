@@ -8,7 +8,6 @@ import { readFileSync } from "node:fs";
 
 import type { Hop, Resolved } from "./program.ts";
 
-import { loadBaseline } from "./baseline.ts";
 import {
     factories,
     jsOnlyExports,
@@ -63,6 +62,7 @@ export interface Manifest {
     readonly formatVersion: number;
     readonly documentation: string;
     readonly idScheme: string;
+    readonly dualScheme: string;
     readonly package: { readonly name: string; readonly version: string };
     readonly upstream: {
         readonly name: string;
@@ -83,8 +83,6 @@ export interface Manifest {
 export interface BuiltManifest {
     readonly manifest: Manifest;
     readonly problems: ReadonlyArray<string>;
-    /** The `dual` exports baseline.json records as short of a data-first or data-last overload. */
-    readonly baselined: ReadonlyArray<string>;
 }
 
 interface UpstreamPin {
@@ -111,7 +109,6 @@ export const buildManifest = (): BuiltManifest => {
     const factoryIds = new Set(factories.map(factory => factory.id));
     const jsOnlyById = new Map(jsOnlyExports.map(entry => [entry.id, entry]));
     const intrinsics: Array<Intrinsic> = [];
-    const shortfalls = new Map<string, ReadonlyArray<string>>();
 
     const idOf = (hop: Hop): string | undefined => {
         const module = publicByPath.get(hop.path);
@@ -156,7 +153,8 @@ export const buildManifest = (): BuiltManifest => {
         const classified =
             implementation === undefined ? undefined : classifyDual(implementation, signatures);
         if (classified !== undefined && classified.shortfalls.length > 0) {
-            shortfalls.set(id, classified.shortfalls);
+            const reasons = classified.shortfalls.join("; ");
+            problems.push(`${id} is a dual that ${reasons} (CS-0002 Part A item 3)`);
         }
         const isFactory = factoryIds.has(id);
         if (isFactory && value?.kind !== "function" && value?.kind !== "class") {
@@ -246,27 +244,17 @@ export const buildManifest = (): BuiltManifest => {
         }
     }
 
-    const baseline = loadBaseline();
-    for (const [id, reasons] of shortfalls) {
-        if (baseline.has(id)) continue;
-        problems.push(`${id} is a dual that ${reasons.join("; ")} (CS-0002 Part A item 3)`);
-    }
-    for (const id of baseline) {
-        if (shortfalls.has(id)) continue;
-        problems.push(
-            `baseline.json records ${id}, which now declares both overloads; delete it, so the baseline only shrinks`,
-        );
-    }
-
     const pin = JSON.parse(readFileSync(upstreamPinFile, "utf8")) as UpstreamPin;
     const runtime = new Set(runtimeModules);
     const manifest: Manifest = {
         format: "corescript-intrinsics",
-        formatVersion: 1,
+        formatVersion: 2,
         documentation:
             "https://github.com/corescript/core-effect-ts/blob/main/tooling/intrinsics/README.md",
         idScheme:
             "<Module>.<export>: the namespace a barrel of the package exports the module as, then the export name; a member of an exported namespace appends .<member>.",
+        dualScheme:
+            'dual.resolution is "overloads" when dual.dataFirst and dual.dataLast index the declared call signatures, or "signature" when one generic signature serves both forms by the types of its arguments; dual.arity is null when a predicate on the arguments picks the form.',
         package: { name: surface.packageName, version: surface.version },
         upstream: {
             name: "effect",
@@ -285,5 +273,5 @@ export const buildManifest = (): BuiltManifest => {
         portability: { jsOnly: jsOnlyExports, rules: portabilityRules },
         intrinsics,
     };
-    return { manifest, problems, baselined: [...baseline].filter(id => shortfalls.has(id)) };
+    return { manifest, problems };
 };

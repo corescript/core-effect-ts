@@ -2,8 +2,9 @@
  * Generates packages/std/corescript-intrinsics.json, CS-0002 Part A's cross-host compiler contract,
  * from packages/std/src. With `--check` it writes nothing and fails when the committed manifest is
  * not the one the source produces. Either way it fails on every contract violation it finds: a
- * `dual` export without both overloads, a runtime module that is not public, an allowlisted
- * factory that does not exist, or a PORT export without its `@corescript-js-only` tag.
+ * `dual` export with neither both overloads nor exactly one signature, a runtime module that is
+ * not public, an allowlisted factory that does not exist, or a PORT export without its
+ * `@corescript-js-only` tag.
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { relative } from "node:path";
@@ -14,7 +15,7 @@ import { serialize } from "./src/serialize.ts";
 import { staleness } from "./src/staleness.ts";
 
 const check = process.argv.includes("--check");
-const { manifest, problems, baselined } = buildManifest();
+const { manifest, problems } = buildManifest();
 const text = serialize(manifest);
 const shownFile = relative(process.cwd(), manifestFile);
 
@@ -23,7 +24,8 @@ const kinds = new Map<string, number>();
 for (const { kind } of intrinsics) kinds.set(kind, (kinds.get(kind) ?? 0) + 1);
 const runtime = modules.filter(module => module.runtime).length;
 const aliases = intrinsics.filter(entry => entry.aliasOf !== undefined).length;
-const duals = intrinsics.filter(entry => entry.dual !== undefined).length;
+const duals = intrinsics.flatMap(entry => (entry.dual === undefined ? [] : [entry.dual]));
+const bySignature = duals.filter(dual => dual.resolution === "signature").length;
 const jsOnly = intrinsics.filter(entry => entry.jsOnly !== undefined).length;
 console.log(
     [
@@ -31,9 +33,9 @@ console.log(
         ...[...kinds]
             .sort(([a], [b]) => (a < b ? -1 : 1))
             .map(([kind, count]) => `  ${kind.padEnd(10)} ${count}`),
-        `of which ${aliases} are aliases, ${duals} dual and ${jsOnly} @corescript-js-only;`,
-        `${manifest.aliases.length} barrel aliases and ${manifest.factories.length} nominal factories;`,
-        `${baselined.length} dual exports lack a data-first or data-last overload, as baseline.json records.`,
+        `of which ${aliases} are aliases, ${duals.length} dual and ${jsOnly} @corescript-js-only;`,
+        `${duals.length - bySignature} duals pair data-first and data-last overloads, ${bySignature} resolve by one signature;`,
+        `${manifest.aliases.length} barrel aliases and ${manifest.factories.length} nominal factories.`,
     ].join("\n"),
 );
 
