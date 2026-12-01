@@ -4,9 +4,10 @@ The TypeScript-first projection of [Effect](https://effect.website) 4. `@corescr
 
 ## Packages
 
-| Package                               | npm               | What it is                                   |
-| ------------------------------------- | ----------------- | -------------------------------------------- |
-| [`packages/std`](packages/std#readme) | `@corescript/std` | Effect 4's standard library, as a projection |
+| Package                                     | npm                  | What it is                                   |
+| ------------------------------------------- | -------------------- | -------------------------------------------- |
+| [`packages/std`](packages/std#readme)       | `@corescript/std`    | Effect 4's standard library, as a projection |
+| [`packages/vitest`](packages/vitest#readme) | `@corescript/vitest` | Vitest integration, as `@effect/vitest`      |
 
 ## Develop it
 
@@ -18,28 +19,41 @@ mise run setup               # dependencies, Beads, git hooks
 mise run check               # the blocking gate CI runs
 ```
 
-| Command                 | Does                                                                                 |
-| ----------------------- | ------------------------------------------------------------------------------------ |
-| `mise run test`         | run every package's own Vitest suite once                                            |
-| `mise run build`        | build every package's `dist/`: one ES module, declaration and source map per module  |
-| `mise run std:pack`     | pack `@corescript/std` exactly as npm will receive it; lint it                       |
-| `mise run std:consumer` | install that tarball into a fresh project with npm; type-check and run it under Node |
-| `mise run check`        | the gate: tests, the consumers, formatting, lint, types, records                     |
-| `mise run fmt`          | format and apply safe lint fixes                                                     |
-| `mise run status`       | where the work stands: phase, next action, who acts                                  |
-| `mise tasks`            | everything else, with descriptions                                                   |
+| Command                       | Does                                                                                             |
+| ----------------------------- | ------------------------------------------------------------------------------------------------ |
+| `mise run test`               | run every package's own Vitest suite once                                                        |
+| `mise run build`              | build every package's `dist/`: one ES module, declaration and source map per module              |
+| `mise run std:pack`           | pack `@corescript/std` exactly as npm will receive it; lint it                                   |
+| `mise run std:consumer`       | install that tarball into a fresh project with npm; type-check and run it under Node             |
+| `mise run oracle:test`        | run upstream Effect's own runtime tests against the projection on Node                           |
+| `mise run oracle:typetest`    | run upstream's type-level tests (tstyche) against the projection                                 |
+| `mise run oracle:conformance` | run the shared cross-runtime conformance suite against the projection                            |
+| `mise run oracle:browser`     | run the oracle and the conformance suite in headless Chromium                                    |
+| `mise run oracle:workers`     | run the oracle in workerd; `oracle:conformance:workers` and `oracle:workers:global-scope` beside |
+| `mise run api:diff`           | compare every public declaration with effect@4.1.7's                                             |
+| `mise run layers:check`       | hold the module graph to CS-0002's layers                                                        |
+| `mise run bench:size`         | bundle CS-0002's fixtures against both packages and report gzip and Brotli sizes                 |
+| `mise run check`              | the gate: tests, the consumers, the Node oracle, formatting, lint, types, records                |
+| `mise run fmt`                | format and apply safe lint fixes                                                                 |
+| `mise run status`             | where the work stands: phase, next action, who acts                                              |
+| `mise tasks`                  | everything else, with descriptions                                                               |
 
 ## Layout
 
-| Path                         | Holds                                                                       |
-| ---------------------------- | --------------------------------------------------------------------------- |
-| `packages/std/`              | `@corescript/std`: source in `src/`, its outside consumer in `consumer/`    |
-| `tsconfig.base.json`         | the strict compiler settings every package extends                          |
-| `pnpm-workspace.yaml`        | the workspace members and the shared tool versions                          |
-| `knope.toml`                 | versioning, changelogs and release steps, one Knope package per npm package |
-| `.github/workflows/`         | CI, release preparation, release and npm publishing                         |
-| `.env.schema`                | every environment variable the project reads (Varlock)                      |
-| `proposals/`, `VISION.md`, … | the Workbench process record                                                |
+| Path                         | Holds                                                                         |
+| ---------------------------- | ----------------------------------------------------------------------------- |
+| `packages/std/`              | `@corescript/std`: source in `src/`, its outside consumer in `consumer/`      |
+| `packages/vitest/`           | `@corescript/vitest`, laid out the same way                                   |
+| `tooling/oracle/`            | upstream's tests and the conformance suite, run on Node, Chromium and workerd |
+| `tooling/api-diff/`          | the API comparison with effect@4.1.7 and its ledger                           |
+| `tooling/layers/`            | each module's CS-0002 layer and the recorded violations                       |
+| `tooling/benchmarks/`        | bundle-size fixtures, budgets and attribution                                 |
+| `tsconfig.base.json`         | the strict compiler settings every package extends                            |
+| `pnpm-workspace.yaml`        | the workspace members and the shared tool versions                            |
+| `knope.toml`                 | versioning, changelogs and release steps, one Knope package per npm package   |
+| `.github/workflows/`         | CI, release preparation, release and npm publishing                           |
+| `.env.schema`                | every environment variable the project reads (Varlock)                        |
+| `proposals/`, `VISION.md`, … | the Workbench process record                                                  |
 
 ## Releasing
 
