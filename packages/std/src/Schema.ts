@@ -16245,11 +16245,8 @@ function graphToArbitrary<N, E, T extends Graph_.Kind>(type: T, node: Codec<N>, 
  *   Graph.addEdge(mutable, source, target, 1)
  * })
  *
- * const encoded = Schema.encodeSync(codec)(graph)
- *
- * encoded.type // => "directed"
- * encoded.nodes // => [{ index: 0, data: "A" }, { index: 1, data: "B" }]
- * encoded.edges // => [{ index: 0, source: 0, target: 1, data: 1 }]
+ * // The JSON codec's encoded side is a `Schema.Json` value
+ * Schema.encodeSync(codec)(graph) // => { type: "directed", nodes: [{ index: 0, data: "A" }, { index: 1, data: "B" }], edges: [{ index: 0, source: 0, target: 1, data: 1 }] }
  * ```
  *
  * @stability unstable
@@ -19391,7 +19388,7 @@ export declare namespace Annotations {
      * import { Schema } from "@corescript/std"
      *
      * // Extend the Annotations interface with a custom `version` annotation
-     * declare module "effect/Schema" {
+     * declare module "@corescript/std/Schema" {
      *   namespace Annotations {
      *     interface Annotations {
      *       readonly version?:

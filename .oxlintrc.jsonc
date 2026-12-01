@@ -56,6 +56,14 @@
                     }
                 ]
             }
+        },
+        {
+            // An LLMS.md topic states an expression's value with a trailing `// =>` comment, which
+            // `mise run docs:test` turns into an assertion, so the expression stands alone.
+            "files": ["packages/std/ai-docs/src/**"],
+            "rules": {
+                "no-unused-expressions": "off"
+            }
         }
     ]
 }

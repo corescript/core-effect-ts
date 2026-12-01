@@ -69,7 +69,7 @@ export const TypeId: TypeId = "~effect/reactivity/Reactivity";
  * import { Effect } from "@corescript/std"
  * import { Reactivity } from "@corescript/std/reactivity"
  *
- * declare module "effect/reactivity/Reactivity" {
+ * declare module "@corescript/std/reactivity/Reactivity" {
  *   interface Keys {
  *     readonly users: number
  *     readonly events: never

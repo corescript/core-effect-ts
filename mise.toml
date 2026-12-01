@@ -57,6 +57,8 @@ depends = [
     "oracle:conformance",
     "layers:check",
     "api:diff",
+    "docs:test",
+    "docs:check",
 ]
 run = ["hk check --all", "mise run validate"]
 
@@ -119,6 +121,8 @@ run = [
     "tsrs --project tooling/benchmarks",
     "tsrs --project tooling/api-diff",
     "tsrs --project tooling/layers",
+    "tsrs --project tooling/docgen",
+    "tsrs --project packages/std/ai-docs",
 ]
 
 # ── @corescript/std (packages/std) ───────────────────────────────────────────
@@ -403,6 +407,27 @@ description = "Fail on a value import from a lower CS-0002 layer of @corescript/
 depends = ["deps"]
 dir = "tooling/layers"
 run = "node check.ts"
+
+# ── Docs (tooling/docgen) ────────────────────────────────────────────────────
+
+[tasks."docs:test"]
+description = "Type-check and run under Vitest every JSDoc example of @corescript/std and @corescript/vitest and every LLMS.md topic in packages/std/ai-docs/src (DOCS_TARGET=effect runs upstream's examples of the same modules against upstream's own sources)"
+# Both run against the packages' sources. The `effect` target reads the oracle's checkout.
+depends = ["deps", "oracle:fetch"]
+dir = "tooling/docgen"
+run = ["node typecheck.ts", "vitest run"]
+
+[tasks."docs:llms"]
+description = "Regenerate packages/std/LLMS.md from the topics in packages/std/ai-docs/src"
+depends = ["deps"]
+dir = "tooling/docgen"
+run = "node llms.ts"
+
+[tasks."docs:check"]
+description = "Fail when the committed packages/std/LLMS.md is not what packages/std/ai-docs/src generates"
+depends = ["deps"]
+dir = "tooling/docgen"
+run = "node llms.ts --check"
 
 # ── Releasing ────────────────────────────────────────────────────────────────
 

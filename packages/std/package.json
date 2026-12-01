@@ -56,7 +56,9 @@
         "dist",
         "src",
         "!src/**/*.test.ts",
-        "THIRD_PARTY_NOTICES.md"
+        "THIRD_PARTY_NOTICES.md",
+        "LLMS.md",
+        "ai-docs/src"
     ],
     "engines": {
         "node": ">=22.12"

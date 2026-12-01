@@ -10,6 +10,9 @@ versioned_files = [
     # indentation that dprint then rejects on the release pull request. The top-level `version` is
     # the first one in the file: dprint keeps package.json keys in their conventional order.
     { path = "packages/std/package.json", regex = '"version": "(?<version>[^"]+)"' },
+    # LLMS.md names the version it documents below its title, and `mise run docs:check` fails on the
+    # release pull request unless it moves with package.json.
+    { path = "packages/std/LLMS.md", regex = "pinned to `@corescript/std@(?<version>[^`]+)`" },
 ]
 changelog = "packages/std/CHANGELOG.md"
 

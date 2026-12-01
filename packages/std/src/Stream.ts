@@ -5949,7 +5949,8 @@ export const catchTag: {
  *   constructor(readonly user: string) {}
  * }
  *
- * const stream = Stream.fail(new NotFound("profile"))
+ * // The stream may fail with either error, so a handler for each is allowed
+ * const stream: Stream.Stream<never, NotFound | Unauthorized> = Stream.fail(new NotFound("profile"))
  *
  * const program = Effect.gen(function* () {
  *   const result = yield* stream.pipe(
