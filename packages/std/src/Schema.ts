@@ -18082,7 +18082,7 @@ function makeClass<
  * @internal
  */
 export function makeClassTrusted<Self>(
-    self: new (input: any, options?: MakeOptions) => Self,
+    self: new (input: unknown, options?: MakeOptions) => Self,
     fields: object,
 ): Self {
     return new self(fields, { "~payload": { token: payloadToken, value: fields } });

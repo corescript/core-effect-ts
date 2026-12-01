@@ -55,6 +55,7 @@
     },
     "extra-in-projection": {},
     "signature-changed": {
+        "Schema#makeClassTrusted": "DEV-007: the class constructor parameter is typed unknown instead of any.",
         "SchemaAST#Any": "DEV-004: SchemaAST nodes are data; their getParser method moved to the sync Schema kernel and their toCodecJson/toCodecStringTree methods to internal/schema/codecs.ts (CS-0002 Layer 4, departure 1).",
         "SchemaAST#Arrays": "DEV-004: SchemaAST nodes are data; their getParser method moved to the sync Schema kernel and their toCodecJson/toCodecStringTree methods to internal/schema/codecs.ts (CS-0002 Layer 4, departure 1).",
         "SchemaAST#BigInt": "DEV-004: SchemaAST nodes are data; their getParser method moved to the sync Schema kernel and their toCodecJson/toCodecStringTree methods to internal/schema/codecs.ts (CS-0002 Layer 4, departure 1).",
