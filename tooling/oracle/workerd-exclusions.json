@@ -21,6 +21,15 @@
         "adapted/Request.test.ts": {
             "Request > batches do not retain completed requests (line 945)": "node:v8 (../upstream/packages/effect/test/utils/gc.ts)"
         },
+        "adapted/SchemaAOTCompiler.test.ts": {
+            "SchemaAOTCompiler > uses registry fallbacks for operations that were not requested (line 92)": "node:fs",
+            "SchemaAOTCompiler > honors enumerable excess checking directly in generated operations (line 118)": "node:fs",
+            "SchemaAOTCompiler > initializes dependency operations on first use (line 173)": "node:fs",
+            "SchemaAOTCompiler > runs generated decoders without dynamic code generation (line 258)": "node:fs, node:child_process"
+        },
+        "adapted/SchemaAOTCompilerBuild.test.ts": {
+            "SchemaAOTCompilerBuild > writes a deterministic self-installing module (line 28)": "node:fs"
+        },
         "adapted/Tracer.test.ts": {
             "Tracer > ended spans > are not retained by finished fibers (line 244)": "node:v8 (../upstream/packages/effect/test/utils/gc.ts)"
         },

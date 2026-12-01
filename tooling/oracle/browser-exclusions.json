@@ -24,6 +24,15 @@
         "adapted/Request.test.ts": {
             "Request > batches do not retain completed requests (line 945)": "process.versions.bun, node:v8 (../upstream/packages/effect/test/utils/gc.ts), node:vm (../upstream/packages/effect/test/utils/gc.ts)"
         },
+        "adapted/SchemaAOTCompiler.test.ts": {
+            "SchemaAOTCompiler > uses registry fallbacks for operations that were not requested (line 92)": "node:fs, node:url, node:path",
+            "SchemaAOTCompiler > honors enumerable excess checking directly in generated operations (line 118)": "node:fs, node:url, node:path",
+            "SchemaAOTCompiler > initializes dependency operations on first use (line 173)": "node:fs, node:url, node:path",
+            "SchemaAOTCompiler > runs generated decoders without dynamic code generation (line 258)": "node:fs, node:url, node:path, node:child_process, process.execPath"
+        },
+        "adapted/SchemaAOTCompilerBuild.test.ts": {
+            "SchemaAOTCompilerBuild > writes a deterministic self-installing module (line 28)": "node:fs, node:url, node:path"
+        },
         "adapted/StackCapture.test.ts": {
             "stack capture > module loading bounds probes and restores the stack trace limit (line 41)": "vitest vi.resetModules",
             "stack capture > module loading skips stack formatting at limit zero (line 67)": "vitest vi.resetModules"

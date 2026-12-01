@@ -2,7 +2,7 @@ import type { Alias } from "vite";
 import type { TestProjectInlineConfiguration } from "vitest/config";
 
 import { existsSync, readdirSync } from "node:fs";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 
@@ -53,6 +53,10 @@ const alias: Array<Alias> = [
 
 const isolatedFiles = [...runtime.isolated];
 const excludedFiles = Object.keys(runtime.excluded);
+/** The projection runs the copies in `adapted/` of these instead; `effect` runs them. */
+const replacedFiles = target === "projection" ? Object.keys(runtime.replaced) : [];
+const replacements = Object.keys(runtime.replaced).map(file => basename(file));
+const adaptedDirectory = fileURLToPath(new URL("./adapted/", import.meta.url));
 
 /** Runs every test whose full name neither is nor starts below a skipped name. */
 const escapeRegExp = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -74,9 +78,21 @@ const adapted: TestProjectInlineConfiguration = {
     extends: true,
     test: {
         name: `${target}-adapted`,
-        dir: fileURLToPath(new URL("./adapted/", import.meta.url)),
+        dir: adaptedDirectory,
         include: ["**/*.test.ts"],
+        exclude: replacements,
         isolate: false,
+    },
+};
+
+/** The copies of `runtime.replaced`, each in a module graph of its own like its original. */
+const replaced: TestProjectInlineConfiguration = {
+    extends: true,
+    test: {
+        name: `${target}-replaced`,
+        dir: adaptedDirectory,
+        include: replacements,
+        isolate: true,
     },
 };
 
@@ -92,8 +108,14 @@ export default defineConfig({
         projects: [
             // Node reuses workers across test files, as upstream runs them.
             project(target, [...runtime.included], [...excludedFiles, ...isolatedFiles], false),
-            project(`${target}-isolated`, isolatedFiles, excludedFiles, true),
+            project(
+                `${target}-isolated`,
+                isolatedFiles,
+                [...excludedFiles, ...replacedFiles],
+                true,
+            ),
             adapted,
+            ...(target === "projection" ? [replaced] : []),
         ],
     },
 });

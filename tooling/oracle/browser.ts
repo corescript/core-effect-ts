@@ -77,12 +77,14 @@ export const isUnavailableInBrowsers: IsUnavailable = facility => {
 const stackUrl =
     "Chromium names each frame's module by the URL Vitest's browser mode serves it at, `<file>.ts?import&browserv=<timestamp>:<line>:<column>`, so the stack never shows `<file>.ts:<line>`.";
 const nodeAssertIdentity =
-    "Expects TestSchema's defects to be instances of node:assert's AssertionError. The browser run's node:assert is @jspm/core's port, and the projection, which imports no node:* module, throws its own AssertionError of the same shape wherever `process.getBuiltinModule` is missing (packages/std/src/internal/assert.ts).";
+    "DEV-005: on a host without node:assert, TestSchema throws the projection's own AssertionError of the same shape (packages/std/src/internal/assert.ts); this case expects an instance of node:assert's, which the browser run serves from @jspm/core's port.";
 
 /**
- * Tests that pass under Node and fail in Chromium on both targets because they assert how Node, or
- * Vitest's Node runner, behaves, which reading the test cannot tell. Each was investigated; the
- * reason gives the evidence. Names follow `runtime.skipped` in `manifest.ts`.
+ * Tests that pass under Node and fail in Chromium. Most fail on both targets because they assert
+ * how Node, V8 under Node, or Vitest's Node runner behaves, which reading the test cannot tell;
+ * the rest check what the deviation ledger entry they cite changes on hosts without node:assert.
+ * Each was investigated; the reason gives the evidence. Names follow `runtime.skipped` in
+ * `manifest.ts`.
  */
 export const browserSkipped = [
     [
@@ -151,12 +153,12 @@ export const browserSkipped = [
     [
         "packages/vitest/test/index.test.ts",
         "deepStrictEqual fails with the assertion diff when no message is given",
-        "Expects Node's assert message, `Expected values to be strictly deep-equal`. @corescript/vitest asserts with node:assert only where `process.getBuiltinModule` exists, and with Vitest's chai assert elsewhere (packages/vitest/src/internal/assert.ts), whose message is `expected { a: 1 } to deeply equal { a: 2 }`.",
+        "DEV-005: on a host without node:assert, @corescript/vitest asserts through Vitest's chai assert (packages/vitest/src/internal/assert.ts), whose message is `expected { a: 1 } to deeply equal { a: 2 }`; this case expects Node's `Expected values to be strictly deep-equal`.",
     ],
     [
         "packages/vitest/test/index.test.ts",
         "notDeepStrictEqual fails with the assertion message when no message is given",
-        "Expects Node's assert message, `not to be strictly deep-equal`; in a browser @corescript/vitest asserts with Vitest's chai assert (packages/vitest/src/internal/assert.ts), whose message is `expected { a: 1 } to not deeply equal { a: 1 }`.",
+        "DEV-005: on a host without node:assert, @corescript/vitest asserts through Vitest's chai assert (packages/vitest/src/internal/assert.ts), whose message is `expected { a: 1 } to not deeply equal { a: 1 }`; this case expects Node's `not to be strictly deep-equal`.",
     ],
     [
         "adapted/StackCapture.test.ts",

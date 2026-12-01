@@ -257,14 +257,18 @@ depends = ["oracle:fetch"]
 dir = "tooling/oracle"
 # The tests' subprocesses (`tsc`, `node`) resolve `effect` through the checkout's own package.json
 # files, so the projection's sources must sit where upstream's do. A copy keeps upstream/ pristine
-# for `ORACLE_TARGET=effect`, so both targets can run at once.
+# for `ORACLE_TARGET=effect`, so both targets can run at once. Modules SchemaAOTCompiler generates
+# import `@corescript/std/…` instead (DEV-003); a subprocess resolves that name through a link to the
+# staged package, whose exports point at the projection's sources as they do for `effect`.
 run = '''
 mkdir -p projection
-rsync -a --delete --exclude /.git --exclude /node_modules \
+rsync -a --delete --exclude /.git --exclude /node_modules --exclude /packages/effect/node_modules \
     --exclude /packages/effect/src --exclude /packages/vitest/src upstream/ projection/
 ln -sfn ../node_modules projection/node_modules
 ln -sfn ../../../../../packages/std/src projection/packages/effect/src
 ln -sfn ../../../../../packages/vitest/src projection/packages/vitest/src
+mkdir -p projection/packages/effect/node_modules/@corescript
+ln -sfn ../.. projection/packages/effect/node_modules/@corescript/std
 '''
 
 [tasks."oracle:test"]
@@ -312,7 +316,8 @@ run = "vitest run --config vitest.workers.config.ts"
 
 [tasks."oracle:workers:exclusions"]
 description = "Regenerate tooling/oracle/workerd-exclusions.json: the oracle's tests that use a facility workerd lacks"
-depends = ["deps", "oracle:fetch"]
+# The copies in adapted/ that replace upstream files import the staged projection checkout's fixtures.
+depends = ["deps", "oracle:stage"]
 dir = "tooling/oracle"
 run = "node workerdExclusions.ts"
 
@@ -345,7 +350,8 @@ run = [
 
 [tasks."oracle:browser:exclusions"]
 description = "Regenerate tooling/oracle/browser-exclusions.json: the oracle's tests that use a facility browsers lack"
-depends = ["deps", "oracle:fetch"]
+# The copies in adapted/ that replace upstream files import the staged projection checkout's fixtures.
+depends = ["deps", "oracle:stage"]
 dir = "tooling/oracle"
 run = "node browserExclusions.ts"
 

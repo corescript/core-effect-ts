@@ -276,7 +276,9 @@ export const build: (
             }
             return [
                 ...imports,
-                ...(needsSchemaASTImport ? ['import * as A from "effect/SchemaAST";'] : []),
+                ...(needsSchemaASTImport
+                    ? ['import * as A from "@corescript/std/SchemaAST";']
+                    : []),
                 SchemaAOTCompiler.compile(targets),
                 `install([${targets.map(target => target.expression).join(",")}]);`,
                 "",

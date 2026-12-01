@@ -7,7 +7,8 @@
  * it runs unless `skipped` names it. An exclusion or a skip names either the CS-0002 section that
  * defers the module family it exercises or the deviation ledger entry that omits its API; a test
  * is never excluded or skipped for failing. A file excluded only because it imports a deferred
- * family has its other cases adapted in `adapted/`, which runs too.
+ * family has its other cases adapted in `adapted/`, which runs too. A file in `replaced` asserts
+ * something a ledger entry changes, so the projection runs its copy in `adapted/` instead.
  */
 
 /** The CS-0002 reasons a test is not run. */
@@ -32,6 +33,8 @@ const trie = `${deferred.unlisted} (uses Trie)`;
 
 const dev001 =
     "DEV-001: SchemaJITCompiler (new Function) is omitted on every target; SchemaAOTCompiler replaces it.";
+const dev003 =
+    "DEV-003: generated modules import @corescript/std/schema/SchemaCompiler/runtime and @corescript/std/SchemaAST instead of effect/…;";
 
 export const runtime = {
     included: [
@@ -86,6 +89,18 @@ export const runtime = {
         "packages/effect/test/schema/SchemaJITCompilerCheckedSources.test.ts": dev001,
         "packages/effect/test/schema/SchemaJITCompilerExcessProperties.test.ts": dev001,
         "packages/effect/test/schema/SchemaJITCompilerFallback.test.ts": dev001,
+    } satisfies Record<string, string>,
+
+    /**
+     * Files whose assertions on generated text a ledger entry changes. With the projection, the copy
+     * of the same name in `adapted/` runs in place of each, isolated like the original and changed
+     * only where the entry says; `ORACLE_TARGET=effect` runs the originals. Copying the file rather
+     * than skipping its case by name keeps the copy's case from matching the skip, as Vitest matches
+     * names across all files.
+     */
+    replaced: {
+        "packages/effect/test/schema/SchemaAOTCompiler.test.ts": `${dev003} "emits deterministic modules without installing a decoder" checks the specifier.`,
+        "packages/effect/test/schema/SchemaAOTCompilerBuild.test.ts": `${dev003} "writes a deterministic self-installing module" checks the specifier.`,
     } satisfies Record<string, string>,
 
     /**
