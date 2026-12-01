@@ -8,5 +8,7 @@
         "outDir": "dist/esm",
         "rewriteRelativeImportExtensions": true
     },
-    "include": ["src"]
+    "include": ["src"],
+    // Tests live beside the code but are not published.
+    "exclude": ["src/**/*.test.ts"]
 }

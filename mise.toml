@@ -55,6 +55,7 @@ depends = [
     "oracle:test",
     "oracle:typetest",
     "oracle:conformance",
+    "layers:check",
 ]
 run = ["hk check --all", "mise run validate"]
 
@@ -115,6 +116,7 @@ run = [
     "tsrs --project packages/vitest",
     "tsrs --project tooling/oracle",
     "tsrs --project tooling/benchmarks",
+    "tsrs --project tooling/layers",
 ]
 
 # ── @corescript/std (packages/std) ───────────────────────────────────────────
@@ -313,6 +315,16 @@ description = "Run bench:size, then fail listing every projection budget or zero
 depends = ["deps", "std:build"]
 dir = "tooling/benchmarks"
 run = "node size.ts --check"
+
+# ── Layers and hygiene (tooling/layers) ──────────────────────────────────────
+
+[tasks."layers:check"]
+description = "Fail on a value import from a lower CS-0002 layer of @corescript/std to a higher one that tooling/layers/baseline.json does not record, a recorded one that no longer occurs, a module without a layer, or a package without \"sideEffects\": false"
+# tooling/layers/layers.json assigns every module of packages/std/src a layer; check.ts documents
+# the rule. The baseline records the violations of upstream's structure and may only shrink.
+depends = ["deps"]
+dir = "tooling/layers"
+run = "node check.ts"
 
 # ── Releasing ────────────────────────────────────────────────────────────────
 
