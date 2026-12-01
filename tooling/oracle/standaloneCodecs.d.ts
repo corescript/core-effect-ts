@@ -9,6 +9,6 @@ declare module "virtual:standalone-codecs" {
         readonly errors?: "all";
         readonly expected: unknown;
     }>;
-    /** `decode<n>`, `encode<n>` (Result) and `is<n>` for vector `n`. */
+    /** `decode<n>`, `encode<n>` (Result) and `is<n>` for vector `n`, and the `protoAnnotated` regression. */
     export const codecs: Readonly<Record<string, (input: unknown, options?: object) => unknown>>;
 }

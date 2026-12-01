@@ -5,6 +5,7 @@
  * changes control flow, the same value, issue tree, message and `is` as the interpreter.
  */
 import { Result, Schema, SchemaIssue } from "effect";
+import * as SchemaAOTCompiler from "effect/schema/SchemaAOTCompiler";
 import { codecs, vectors } from "virtual:standalone-codecs";
 import { describe, expect, it } from "vitest";
 
@@ -127,5 +128,34 @@ describe.skipIf(vectors.length === 0)("standalone codecs", () => {
             }
             expect(is(vector.input)).toBe(Schema.is(schema)(vector.input));
         });
+    });
+});
+
+describe.skipIf(vectors.length === 0)("compileModule", () => {
+    it("keeps an annotation's __proto__ key as data", () => {
+        const schema = Schema.String.annotate(JSON.parse('{"__proto__":{"message":"forged"}}'));
+        expect(outcome(codecs.protoAnnotated!(42))).toEqual(
+            outcome(Schema.decodeUnknownResult(schema)(42)),
+        );
+    });
+
+    it("rejects an export name a module cannot declare", () => {
+        expect(() =>
+            SchemaAOTCompiler.compileModule({
+                default: { ast: Schema.String.ast, operation: "is" },
+            }),
+        ).toThrow(/reserved words/);
+    });
+
+    it("rejects a source export that is not an identifier", () => {
+        expect(() =>
+            SchemaAOTCompiler.compileModule({
+                isText: {
+                    ast: Schema.String.ast,
+                    operation: "is",
+                    source: { module: "./schemas.js", export: "x}from'./evil.js';//" },
+                },
+            }),
+        ).toThrow(/source export/);
     });
 });

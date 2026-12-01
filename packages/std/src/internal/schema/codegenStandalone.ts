@@ -123,6 +123,11 @@ const isPlainObject = (value: object): boolean => {
     return prototype === Object.prototype || prototype === null;
 };
 
+// `__proto__:` in an object literal sets the prototype; a computed key defines the own property
+// the schema's data has.
+const objectKey = (key: string): string =>
+    key === "__proto__" ? `[${JSON.stringify(key)}]` : JSON.stringify(key);
+
 /** JavaScript for a data value: primitives, registered symbols, arrays and plain objects. */
 const dataLiteral = (value: unknown): string | undefined => {
     switch (typeof value) {
@@ -149,7 +154,7 @@ const dataLiteral = (value: unknown): string | undefined => {
             for (const key of Object.keys(value)) {
                 const field = dataLiteral((value as Record<string, unknown>)[key]);
                 if (field === undefined) return undefined;
-                fields.push(`${JSON.stringify(key)}:${field}`);
+                fields.push(`${objectKey(key)}:${field}`);
             }
             return `{${fields.join(",")}}`;
         }
@@ -168,7 +173,7 @@ const annotationsLiteral = (annotations: object | undefined): string => {
     for (const key of Object.keys(annotations)) {
         if (key.startsWith("~") || InternalAnnotations.annotationExcludedKeys.has(key)) continue;
         const field = dataLiteral((annotations as Record<string, unknown>)[key]);
-        if (field !== undefined) fields.push(`${JSON.stringify(key)}:${field}`);
+        if (field !== undefined) fields.push(`${objectKey(key)}:${field}`);
     }
     return fields.length === 0 ? "undefined" : `{${fields.join(",")}}`;
 };
@@ -943,6 +948,21 @@ const guardOwnFunction = (state: ModuleState, ast: SchemaAST.AST): string =>
 
 const identifier = /^[A-Za-z_][A-Za-z0-9_]*$/;
 
+// Module code is strict, so these cannot name the `const` an export is declared with.
+const reservedWords = new Set(
+    (
+        "arguments await break case catch class const continue debugger default delete do else enum " +
+        "eval export extends false finally for function if implements import in instanceof interface " +
+        "let new null package private protected public return static super switch this throw true try " +
+        "typeof var void while with yield"
+    ).split(" "),
+);
+
+const sourceExport = /^[A-Za-z_$][A-Za-z0-9_$]*$/;
+
+const isSourceExport = (name: string): boolean =>
+    sourceExport.test(name) && (name === "default" || !reservedWords.has(name));
+
 const operand = (state: ModuleState, entry: Entry, direction: Direction, wrapper: Wrapper) => {
     const ast =
         direction === "decode"
@@ -966,9 +986,14 @@ export const generateModule = (entries: Readonly<Record<string, Entry>>): Genera
     const fallbacks: Array<Fallback> = [];
     const failures: Array<string> = [];
     for (const [name, entry] of Object.entries(entries)) {
-        if (!identifier.test(name)) {
+        if (!identifier.test(name) || reservedWords.has(name)) {
             throw new Error(
-                `SchemaAOTCompiler.compileModule: export names are identifiers without "$"; got ${JSON.stringify(name)}`,
+                `SchemaAOTCompiler.compileModule: export names are identifiers without "$" that are not reserved words; got ${JSON.stringify(name)}`,
+            );
+        }
+        if (entry.source !== undefined && !isSourceExport(entry.source.export)) {
+            throw new Error(
+                `SchemaAOTCompiler.compileModule: a source export is an identifier or "default"; got ${JSON.stringify(entry.source.export)}`,
             );
         }
         const { direction, wrapper, type } = plans[entry.operation];

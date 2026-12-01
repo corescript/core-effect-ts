@@ -46,7 +46,10 @@ const effectAliases = (root: string): Array<Alias> => {
 
 const standaloneCodecs = "virtual:standalone-codecs";
 
-/** For schema-json vector `n`: `decode<n>` and `encode<n>` (Result) and `is<n>`. */
+/**
+ * For schema-json vector `n`: `decode<n>` and `encode<n>` (Result) and `is<n>`; and
+ * `protoAnnotated`, a string schema whose annotations hold a `"__proto__"` key as data.
+ */
 const standaloneCodecsPlugin = (): Plugin => ({
     name: "standalone-codecs",
     resolveId: id => (id === standaloneCodecs ? `\0${standaloneCodecs}` : undefined),
@@ -65,6 +68,10 @@ const standaloneCodecsPlugin = (): Plugin => ({
             entries[`encode${n}`] = { ast, operation: "encodeUnknownResult" };
             entries[`is${n}`] = { ast, operation: "is" };
         });
+        const protoAnnotated = Schema.String.annotate(
+            JSON.parse('{"__proto__":{"message":"forged"}}'),
+        );
+        entries.protoAnnotated = { ast: protoAnnotated.ast, operation: "decodeUnknownResult" };
         return [
             compileModule(entries).source.replace(/^export const /gm, "const "),
             `export const vectors = ${JSON.stringify(vectors.cases)};`,
