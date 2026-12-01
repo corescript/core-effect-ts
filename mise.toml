@@ -57,6 +57,7 @@ depends = [
     "oracle:conformance",
     "layers:check",
     "api:diff",
+    "intrinsics:check",
     "docs:test",
     "docs:check",
 ]
@@ -121,6 +122,7 @@ run = [
     "tsrs --project tooling/benchmarks",
     "tsrs --project tooling/api-diff",
     "tsrs --project tooling/layers",
+    "tsrs --project tooling/intrinsics",
     "tsrs --project tooling/docgen",
     "tsrs --project packages/std/ai-docs",
 ]
@@ -407,6 +409,22 @@ description = "Fail on a value import from a lower CS-0002 layer of @corescript/
 depends = ["deps"]
 dir = "tooling/layers"
 run = "node check.ts"
+
+# ── Compiler contract (tooling/intrinsics) ───────────────────────────────────
+
+[tasks."intrinsics:generate"]
+description = "Write packages/std/corescript-intrinsics.json, CS-0002's cross-host compiler contract, from std's sources and built declarations"
+# Exports, `dual` implementations and JSDoc come from src/; kinds and overloads from dist/esm/, the
+# declarations a native backend binds to. See tooling/intrinsics/README.md.
+depends = ["deps", "std:build"]
+dir = "tooling/intrinsics"
+run = "node intrinsics.ts"
+
+[tasks."intrinsics:check"]
+description = "Fail when packages/std/corescript-intrinsics.json is stale, a dual export lacks a data-first or data-last overload and tooling/intrinsics/baseline.json does not record it, a runtime module is not public, an allowlisted factory does not exist, or a PORT export lacks its @corescript-js-only tag"
+depends = ["deps", "std:build"]
+dir = "tooling/intrinsics"
+run = "node intrinsics.ts --check"
 
 # ── Docs (tooling/docgen) ────────────────────────────────────────────────────
 

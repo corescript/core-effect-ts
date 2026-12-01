@@ -1,0 +1,17 @@
+[
+    "Channel.ignore",
+    "Channel.ignoreCause",
+    "Effect.forever",
+    "Effect.forkChild",
+    "Effect.forkDetach",
+    "Effect.forkScoped",
+    "Effect.fromOption",
+    "Effect.ignore",
+    "Effect.ignoreCause",
+    "Effect.withErrorReporting",
+    "Stream.decodeText",
+    "Stream.flatten",
+    "Stream.flattenEffect",
+    "Stream.ignore",
+    "Stream.ignoreCause"
+]

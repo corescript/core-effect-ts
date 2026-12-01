@@ -1,0 +1,70 @@
+/**
+ * CS-0002 Part A item 3: a `dual` export declares data-first and data-last overloads, and the
+ * manifest records which is which.
+ *
+ * `dual(arity, body)` calls `body` when it receives `arity` arguments or more and otherwise
+ * returns a function of the data, so an overload is data-first when it takes `arity` arguments and
+ * data-last when it takes one fewer and returns a function. One that could be either (through an
+ * optional parameter) is data-first when its first parameter is `self`, as upstream names the data.
+ *
+ * `dual(isDataFirst, body)` decides with a predicate on the arguments. A data-last call returns a
+ * function there too, so an overload returning anything else is data-first, and one returning a
+ * function is data-last unless its first parameter is `self`.
+ */
+import type { DualImplementation } from "./implementation.ts";
+import type { Signature } from "./shape.ts";
+
+export interface Dual {
+    /** Null when a predicate on the arguments picks the form. */
+    readonly arity: number | null;
+    /** Indexes into the export's declared call signatures, in declaration order. */
+    readonly dataFirst: ReadonlyArray<number>;
+    readonly dataLast: ReadonlyArray<number>;
+}
+
+export interface ClassifiedDual {
+    readonly dual: Dual;
+    /** How the declared overloads fall short of a data-first and a data-last one. */
+    readonly shortfalls: ReadonlyArray<string>;
+}
+
+const takes = ({ parameters }: Signature, count: number): boolean => {
+    const required = parameters.filter(parameter => !parameter.optional).length;
+    const rest = parameters.some(parameter => parameter.rest);
+    return required <= count && (rest || count <= parameters.length);
+};
+
+/** Whether an overload is data-first; undefined when it is neither form. */
+const isDataFirst = (signature: Signature, arity: number | null): boolean | undefined => {
+    const takesSelf = signature.parameters[0]?.name === "self";
+    if (arity === null) return takesSelf || !signature.returnsFunction;
+    const first = takes(signature, arity);
+    const last = signature.returnsFunction && takes(signature, arity - 1);
+    if (first && last) return takesSelf;
+    return first ? true : last ? false : undefined;
+};
+
+export const classifyDual = (
+    { arity }: DualImplementation,
+    signatures: ReadonlyArray<Signature> | undefined,
+): ClassifiedDual => {
+    const dataFirst: Array<number> = [];
+    const dataLast: Array<number> = [];
+    const shortfalls: Array<string> = [];
+    if (signatures === undefined) {
+        return { dual: { arity, dataFirst, dataLast }, shortfalls: ["declares no overloads"] };
+    }
+    signatures.forEach((signature, index) => {
+        const first = isDataFirst(signature, arity);
+        if (first === undefined) {
+            shortfalls.push(
+                `overload ${index} neither takes ${arity} arguments nor takes ${Number(arity) - 1} and returns a function`,
+            );
+        } else {
+            (first ? dataFirst : dataLast).push(index);
+        }
+    });
+    if (dataFirst.length === 0) shortfalls.push("declares no data-first overload");
+    if (dataLast.length === 0) shortfalls.push("declares no data-last overload");
+    return { dual: { arity, dataFirst, dataLast }, shortfalls };
+};

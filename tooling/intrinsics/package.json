@@ -1,0 +1,12 @@
+{
+    "name": "@corescript/intrinsics",
+    "version": "0.0.0",
+    "private": true,
+    "description": "Generates and checks @corescript/std's corescript-intrinsics.json, CS-0002's cross-host compiler contract.",
+    "license": "MIT",
+    "type": "module",
+    "devDependencies": {
+        "@types/node": "^26.6.11",
+        "oxc-parser": "^0.160.0"
+    }
+}

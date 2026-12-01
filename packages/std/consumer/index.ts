@@ -12,6 +12,7 @@ import {
     Schema,
     Stream,
 } from "@corescript/std";
+import intrinsics from "@corescript/std/corescript-intrinsics.json" with { type: "json" };
 import { dual } from "@corescript/std/Function";
 import { SchemaAOTCompiler } from "@corescript/std/schema";
 import { TestClock } from "@corescript/std/testing";
@@ -39,6 +40,10 @@ expectEqual(pipe(1, add(2)), 3, "dual, data-last");
 const Person = Schema.Struct({ name: Schema.String, age: Schema.Number });
 expectEqual(Schema.decodeUnknownSync(Person)({ name: "Ada", age: 36 }).name, "Ada", "Schema");
 expectEqual(typeof SchemaAOTCompiler.compile, "function", "the schema subpath");
+
+const effectMap = intrinsics.intrinsics.find(intrinsic => intrinsic.id === "Effect.map");
+expectEqual(intrinsics.package.name, "@corescript/std", "corescript-intrinsics.json");
+expectEqual(effectMap?.dual?.arity, 2, "corescript-intrinsics.json maps Effect.map as a dual");
 
 const Greeter = Context.Service<{ readonly greet: (name: string) => string }>("consumer/Greeter");
 const runtime = ManagedRuntime.make(Layer.succeed(Greeter, { greet: name => `Hello, ${name}` }));

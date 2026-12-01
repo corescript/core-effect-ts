@@ -23,6 +23,7 @@
     "type": "module",
     "exports": {
         "./package.json": "./package.json",
+        "./corescript-intrinsics.json": "./corescript-intrinsics.json",
         ".": {
             "types": "./dist/esm/index.d.ts",
             "default": "./dist/esm/index.js"
@@ -57,6 +58,7 @@
         "src",
         "!src/**/*.test.ts",
         "THIRD_PARTY_NOTICES.md",
+        "corescript-intrinsics.json",
         "LLMS.md",
         "ai-docs/src"
     ],

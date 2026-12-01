@@ -9,3 +9,5 @@ A drop-in for `effect@4.1.7` on browsers, Node and Cloudflare Workers: the same 
 Option, Result, Exit, Cause, Context and Duration compare and hash their contents through `Equal` and `Hash`, which install that logic when they load, so a bundle that never compares or hashes leaves both out. Calling such a method by its key (`value["~effect/Equal"](other)`) in a program that never loads `Equal` throws an error that names it.
 
 The package ships `LLMS.md`, a guide for coding agents pinned to its version, with its examples in `ai-docs/`. It teaches CoreScript's portable spellings first (`Context.Service<Shape>("id")`, `Schema.Struct(...)`, `Effect.fn(...)`) and the portable rewrite of each JavaScript-only API. Every example in it and in the JSDoc imports `@corescript/std` and is type-checked and run.
+
+It also ships `corescript-intrinsics.json`, the compiler contract native CoreScript back ends bind to: a stable ID for every public export, the overloads of every `dual` function, the class factories a compiler recognizes, and the JavaScript-only APIs (`Data.taggedEnum`, `Equal.byReference`, `Layer.mock`) with their portable rewrites.

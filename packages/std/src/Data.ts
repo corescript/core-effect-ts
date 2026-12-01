@@ -633,7 +633,8 @@ export declare namespace TaggedEnum {
  * @see {@link TaggedEnum.WithGenerics} — generic enum support
  *
  * @corescript-js-only PORT-001 Synthesizes constructors through a `Proxy`. Portable code uses
- *   `Schema.TaggedStruct` / `Schema.TaggedUnion` or an explicit constructor map.
+ *   `Schema.TaggedStruct` / `Schema.TaggedUnion`, a `Data.TaggedClass("Tag")` per variant, or an
+ *   explicit constructor map.
  * @stability stable
  * @category constructors
  * @since 2.0.0
