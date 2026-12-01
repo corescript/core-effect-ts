@@ -5975,8 +5975,14 @@ export const runForkWith =
         options?: Effect.RunOptions | undefined,
     ): Fiber.Fiber<A, E> =>
         runFiber(
+            // A flat copy rather than `Context.add`: the scheduler key starts a new
+            // fiber cache root either way, and runSync then does not pin the overlay
+            // machinery. A context carries its own `maxDepth`, so it serves as the options.
             options?.scheduler
-                ? Context.addUnsafe(context, SchedulerKey, options.scheduler)
+                ? Context.makeUnsafe<R>(
+                      new Map(context.mapUnsafe).set(SchedulerKey, options.scheduler),
+                      context as Context.Context<R> & { readonly maxDepth?: number },
+                  )
                 : context,
             effect,
             options,
