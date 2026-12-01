@@ -7,6 +7,7 @@ import * as SchemaAST from "../../SchemaAST.ts";
 import * as SchemaGetter from "../../SchemaGetter.ts";
 import * as SchemaParser from "../../SchemaParser.ts";
 import * as InternalTransformation from "../../SchemaTransformation.ts";
+import * as InternalCodecs from "./codecs.ts";
 import * as InternalMake from "./make.ts";
 
 /** @internal */
@@ -109,11 +110,11 @@ function toCodecJsonASTStep(
         case "Void":
         case "Literal":
         case "Number":
-            return ast.toCodecJson();
+            return InternalCodecs.toCodecJson(ast);
         case "UniqueSymbol":
         case "Symbol":
         case "BigInt":
-            return ast.toCodecStringTree();
+            return InternalCodecs.toCodecStringTree(ast);
         case "Objects": {
             validateCanonicalObjectPropertyNames(ast);
             return ast.recur(recur, SchemaAST.parameterFromString);
@@ -245,7 +246,7 @@ function toCodecStringTreeASTStep(
         case "UniqueSymbol":
         case "Symbol":
         case "BigInt":
-            return ast.toCodecStringTree();
+            return InternalCodecs.toCodecStringTree(ast);
         case "Objects": {
             validateCanonicalObjectPropertyNames(ast);
             return ast.recur(recur, SchemaAST.parameterFromString);

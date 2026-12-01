@@ -2,6 +2,7 @@
 // TemplateLiteral AST node and the kernel's template literal parser.
 import * as SchemaAST from "../../SchemaAST.ts";
 import * as SchemaIssue from "../../SchemaIssue.ts";
+import * as InternalCodecs from "./codecs.ts";
 import * as InternalGetter from "./getter.ts";
 import * as InternalParser from "./parser.ts";
 import { Transformation } from "./transformation.ts";
@@ -94,7 +95,7 @@ export function partFromString(ast: SchemaAST.AST): SchemaAST.AST {
             case "Literal":
             case "Enum":
             case "BigInt":
-                return ast.toCodecStringTree();
+                return InternalCodecs.toCodecStringTree(ast);
             case "Union":
                 return ast.recur(partFromString);
         }

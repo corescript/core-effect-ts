@@ -22,7 +22,7 @@ import { format, formatPropertyKey } from "./Formatter.ts";
 import { identity, memoize, memoizeIdempotent } from "./Function.ts";
 import * as InternalRecord from "./internal/record.ts";
 import * as InternalAnnotations from "./internal/schema/annotations.ts";
-import * as InternalGetter from "./internal/schema/getter.ts";
+import * as InternalCodecs from "./internal/schema/codecs.ts";
 import * as InternalParser from "./internal/schema/parser.ts";
 import {
     partFromString,
@@ -928,9 +928,6 @@ export interface Undefined extends ASTNode {
     readonly _tag: "Undefined";
     /** @internal */
 
-    toCodecJson(): AST;
-    /** @internal */
-
     getExpected(): string;
 }
 
@@ -949,22 +946,10 @@ export const Undefined: new (
 ) => Undefined = class extends ASTNodeImpl {
     readonly _tag = "Undefined";
     /** @internal */
-    toCodecJson(): AST {
-        return replaceEncoding(this, [undefinedToNull]);
-    }
-    /** @internal */
     getExpected(): string {
         return "undefined";
     }
 };
-
-const undefinedToNull = new Link(
-    null_,
-    new InternalTransformation.Transformation(
-        InternalGetter.transform(() => undefined),
-        InternalGetter.transform(() => null),
-    ),
-);
 
 const undefined_ = new Undefined();
 export {
@@ -1008,9 +993,6 @@ export interface Void extends ASTNode {
     readonly _tag: "Void";
     /** @internal */
 
-    toCodecJson(): AST;
-    /** @internal */
-
     getExpected(): string;
 }
 
@@ -1028,10 +1010,6 @@ export const Void: new (
     context?: Context | undefined,
 ) => Void = class extends ASTNodeImpl {
     readonly _tag = "Void";
-    /** @internal */
-    toCodecJson(): AST {
-        return replaceEncoding(this, [undefinedToNull]);
-    }
     /** @internal */
     getExpected(): string {
         return "void";
@@ -1308,9 +1286,6 @@ export interface Enum extends ASTNode {
     matchPart(s: string, _options: ParseOptions): string | number | undefined;
     /** @internal */
 
-    toCodecStringTree(): AST;
-    /** @internal */
-
     getExpected(): string;
 }
 
@@ -1349,24 +1324,6 @@ export const Enum: new (
     /** @internal */
     matchPart(s: string, _options: ParseOptions): string | number | undefined {
         return this.enums.find(([_, value]) => globalThis.String(value) === s)?.[1];
-    }
-    /** @internal */
-    toCodecStringTree(): AST {
-        if (this.enums.some(([_, v]) => typeof v === "number")) {
-            const coercions = Object.fromEntries(
-                this.enums.map(([_, v]) => [globalThis.String(v), v]),
-            );
-            return replaceEncoding(this, [
-                new Link(
-                    new Union(Object.keys(coercions).map(k => new Literal(k))),
-                    new InternalTransformation.Transformation(
-                        InternalGetter.transform(s => coercions[s]),
-                        InternalGetter.String(),
-                    ),
-                ),
-            ]);
-        }
-        return this;
     }
     /** @internal */
     getExpected(): string {
@@ -1573,9 +1530,6 @@ export interface UniqueSymbol extends ASTNode {
     readonly symbol: symbol;
     /** @internal */
 
-    toCodecStringTree(): AST;
-    /** @internal */
-
     getExpected(): string;
 }
 
@@ -1605,16 +1559,6 @@ export const UniqueSymbol: new (
     ) {
         super(annotations, checks, encoding, context);
         this.symbol = symbol;
-    }
-    /** @internal */
-    toCodecStringTree(): AST {
-        const key = globalThis.Symbol.keyFor(this.symbol);
-        return replaceEncoding(this, [
-            new Link(
-                key === undefined ? never : new Literal(globalThis.String(this.symbol)),
-                symbolToString.transformation,
-            ),
-        ]);
     }
     /** @internal */
     getExpected(): string {
@@ -1668,12 +1612,6 @@ export interface Literal extends ASTNode {
     matchPart(s: string, _options: ParseOptions): LiteralValue | undefined;
     /** @internal */
 
-    toCodecJson(): AST;
-    /** @internal */
-
-    toCodecStringTree(): AST;
-    /** @internal */
-
     getExpected(): string;
 }
 
@@ -1712,33 +1650,12 @@ export const Literal: new (
         return s === globalThis.String(this.literal) ? this.literal : undefined;
     }
     /** @internal */
-    toCodecJson(): AST {
-        return typeof this.literal === "bigint" ? literalToString(this) : this;
-    }
-    /** @internal */
-    toCodecStringTree(): AST {
-        return typeof this.literal === "string" ? this : literalToString(this);
-    }
-    /** @internal */
     getExpected(): string {
         return typeof this.literal === "string"
             ? JSON.stringify(this.literal)
             : globalThis.String(this.literal);
     }
 };
-
-function literalToString(ast: Literal): Literal {
-    const literalAsString = globalThis.String(ast.literal);
-    return replaceEncoding(ast, [
-        new Link(
-            new Literal(literalAsString),
-            new InternalTransformation.Transformation(
-                InternalGetter.transform(() => ast.literal),
-                InternalGetter.transform(() => literalAsString),
-            ),
-        ),
-    ]);
-}
 
 /**
  * AST node matching any `string` value.
@@ -1835,12 +1752,6 @@ export interface Number extends ASTNode {
     matchPart(s: string, options: ParseOptions): number | undefined;
     /** @internal */
 
-    toCodecJson(): AST;
-    /** @internal */
-
-    toCodecStringTree(): AST;
-    /** @internal */
-
     getExpected(): string;
 }
 
@@ -1873,36 +1784,10 @@ export const Number: new (
         return collectIssues(this.checks, value, undefined, this, options) ? undefined : value;
     }
     /** @internal */
-    toCodecJson(): AST {
-        if (
-            this.checks &&
-            (hasCheck(this.checks, "effect/schema/isFinite") ||
-                hasCheck(this.checks, "effect/schema/isInt"))
-        ) {
-            return this;
-        }
-        return replaceEncoding(this, [numberToJson]);
-    }
-    /** @internal */
-    toCodecStringTree(): AST {
-        if (this.toCodecJson() === this) {
-            return replaceEncoding(this, [finiteToString]);
-        }
-        return replaceEncoding(this, [numberToString]);
-    }
-    /** @internal */
     getExpected(): string {
         return "number";
     }
 };
-
-function hasCheck(checks: ReadonlyArray<Check<unknown>>, id: string): boolean {
-    return checks.some(
-        check =>
-            check.annotations?.representation?.id === id ||
-            (check._tag === "FilterGroup" && hasCheck(check.checks, id)),
-    );
-}
 
 /**
  * Provides the singleton {@link Number} AST instance.
@@ -2001,9 +1886,6 @@ export interface Symbol extends ASTNode {
     matchKey(s: symbol, options: ParseOptions): symbol | undefined;
     /** @internal */
 
-    toCodecStringTree(): AST;
-    /** @internal */
-
     getExpected(): string;
 }
 
@@ -2025,10 +1907,6 @@ export const Symbol: new (
     matchKey(s: symbol, options: ParseOptions): symbol | undefined {
         if (options.disableChecks || !this.checks) return s;
         return collectIssues(this.checks, s, undefined, this, options) ? undefined : s;
-    }
-    /** @internal */
-    toCodecStringTree(): AST {
-        return replaceEncoding(this, [symbolToString]);
     }
     /** @internal */
     getExpected(): string {
@@ -2078,9 +1956,6 @@ export interface BigInt extends ASTNode {
     matchPart(s: string, options: ParseOptions): bigint | undefined;
     /** @internal */
 
-    toCodecStringTree(): AST;
-    /** @internal */
-
     getExpected(): string;
 }
 
@@ -2104,10 +1979,6 @@ export const BigInt: new (
         const value = globalThis.BigInt(s);
         if (options.disableChecks || !this.checks) return value;
         return collectIssues(this.checks, value, undefined, this, options) ? undefined : value;
-    }
-    /** @internal */
-    toCodecStringTree(): AST {
-        return replaceEncoding(this, [bigIntToString]);
     }
     /** @internal */
     getExpected(): string {
@@ -3161,12 +3032,6 @@ export const Union: new <A extends AST = AST>(
     }
 };
 
-const nonFiniteLiterals = new Union([
-    new Literal("Infinity"),
-    new Literal("-Infinity"),
-    new Literal("NaN"),
-]);
-
 function formatIsMutable(isMutable: boolean | undefined): string {
     return isMutable ? "" : "readonly ";
 }
@@ -3473,14 +3338,6 @@ export function isFinite(annotations?: Schema.Annotations.Filter) {
 
 /** @internal */
 export const finite = appendChecks(number, [isFinite()]);
-
-const numberToJson = new Link(
-    new Union([finite, nonFiniteLiterals]),
-    new InternalTransformation.Transformation(
-        InternalGetter.Number(),
-        InternalGetter.transform(n => (globalThis.Number.isFinite(n) ? n : globalThis.String(n))),
-    ),
-);
 
 /**
  * Creates a {@link Filter} that validates strings by running `RegExp.test`.
@@ -4160,7 +4017,7 @@ export const parameterFromPropertyKey = applyToSelfOrLastLinkEncodingIdempotent(
         default:
             return ast;
         case "Number":
-            return ast.toCodecStringTree();
+            return InternalCodecs.numberToStringTree(ast);
         case "Union":
             return ast.recur(parameterFromPropertyKey);
     }
@@ -4173,7 +4030,7 @@ export const parameterFromString = applyToSelfOrLastLinkEncodingIdempotent(ast =
             return ast;
         case "Symbol":
         case "UniqueSymbol":
-            return ast.toCodecStringTree();
+            return InternalCodecs.toCodecStringTree(ast);
         case "Union":
             return ast.recur(parameterFromString);
     }
@@ -4204,15 +4061,6 @@ export function isStringFinite(annotations?: Schema.Annotations.Filter) {
     });
 }
 
-const finiteString = appendChecks(string, [isStringFinite()]);
-
-const finiteToString = new Link(finiteString, InternalTransformation.numberFromString);
-
-const numberToString = new Link(
-    new Union([finiteString, nonFiniteLiterals]),
-    InternalTransformation.numberFromString,
-);
-
 /**
  * signed integer only (no leading "+" because TypeScript doesn't support it)
  */
@@ -4240,40 +4088,12 @@ export const bigIntString = appendChecks(string, [
     }),
 ]);
 
-const bigIntToString = new Link(bigIntString, InternalTransformation.bigintFromString);
-
 const REGEXP_PATTERN = "Symbol\\(([\\s\\S]*)\\)";
 
 const isStringSymbolRegExp = new globalThis.RegExp(`^${REGEXP_PATTERN}$`);
 
 /** @internal */
 export const symbolString = appendChecks(string, [isStringSymbol()]);
-
-/**
- * to distinguish between Symbol and String, we need to add a check to the string keyword
- */
-const symbolToString = new Link(
-    symbolString,
-    new InternalTransformation.Transformation(
-        InternalGetter.transform(description =>
-            globalThis.Symbol.for(isStringSymbolRegExp.exec(description)![1]),
-        ),
-        InternalGetter.transformEffect((sym: symbol, options: ParseOptions) => {
-            const key = globalThis.Symbol.keyFor(sym);
-            return InternalParser.effectResult(
-                key !== undefined
-                    ? InternalParser.succeed(globalThis.String(sym))
-                    : InternalParser.fail(
-                          new SchemaIssue.Forbidden(
-                              { message: "cannot serialize to string, Symbol is not registered" },
-                              sym,
-                              options,
-                          ),
-                      ),
-            );
-        }),
-    ),
-);
 
 /** @internal */
 export function isStringSymbol(annotations?: Schema.Annotations.Filter) {
