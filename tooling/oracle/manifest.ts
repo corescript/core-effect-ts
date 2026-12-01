@@ -35,6 +35,8 @@ const dev001 =
     "DEV-001: SchemaJITCompiler (new Function) is omitted on every target; SchemaAOTCompiler replaces it.";
 const dev003 =
     "DEV-003: generated modules import @corescript/std/schema/SchemaCompiler/runtime and @corescript/std/SchemaAST instead of effect/…;";
+const dev008 =
+    "DEV-008: where neither setImmediate nor scheduler.postTask exists, the scheduler yields through a MessageChannel, which Node has, before setTimeout.";
 
 export const runtime = {
     included: [
@@ -109,6 +111,16 @@ export const runtime = {
      * starts with its file's top-level describe.
      */
     skipped: [
+        [
+            "packages/effect/test/Scheduler.test.ts",
+            "Scheduler > without setImmediate (browsers) > falls back to a cancellable setTimeout (scheduler: undefined)",
+            dev008,
+        ],
+        [
+            "packages/effect/test/Scheduler.test.ts",
+            "Scheduler > without setImmediate (browsers) > falls back to a cancellable setTimeout (scheduler: {})",
+            dev008,
+        ],
         [
             "packages/effect/test/Effect.test.ts",
             "Effect > transaction (composable transactions)",

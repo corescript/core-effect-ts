@@ -140,6 +140,29 @@ const postTask = (scheduler: TaskScheduler, f: () => void) => {
     };
 };
 
+// Where neither `setImmediate` nor `scheduler.postTask` exists (Safari, for
+// one), a message is the unclamped task: one MessageChannel, created on first
+// use rather than at import, carries every queued task in FIFO order
+// (CS-0002 DEV-008).
+let channel: MessageChannel | undefined;
+const channelTasks: Array<() => void> = [];
+
+const postMessageTask = (f: () => void) => {
+    let cancelled = false;
+    if (channel === undefined) {
+        channel = new MessageChannel();
+        channel.port1.onmessage = () => channelTasks.shift()!();
+    }
+    // Posted before queueing: a host that refuses the message queues nothing.
+    channel.port2.postMessage(undefined);
+    channelTasks.push(() => {
+        if (!cancelled) f();
+    });
+    return (): void => {
+        cancelled = true;
+    };
+};
+
 const setTimer: (f: () => void) => () => void =
     typeof (globalThis as { setImmediate?: unknown }).setImmediate === "function"
         ? f => {
@@ -152,6 +175,7 @@ const setTimer: (f: () => void) => () => void =
               const scheduler = (globalThis as { scheduler?: Partial<TaskScheduler> }).scheduler;
               if (typeof scheduler?.postTask === "function")
                   return postTask(scheduler as TaskScheduler, f);
+              if (typeof MessageChannel === "function") return postMessageTask(f);
               const timer = setTimeout(f, 0);
               return (): void => clearTimeout(timer);
           };
