@@ -61,7 +61,11 @@ import { effectIsExit } from "./internal/effect.ts";
 import * as InternalGraph from "./internal/graph.ts";
 import * as InternalRecord from "./internal/record.ts";
 import * as InternalAnnotations from "./internal/schema/annotations.ts";
+import * as InternalSchemaCause from "./internal/schema/cause.ts";
+import { loadEffectAdapter } from "./internal/schema/effectAdapter.ts";
 import * as InternalMake from "./internal/schema/make.ts";
+import * as InternalParser from "./internal/schema/parser.ts";
+import * as InternalRun from "./internal/schema/run.ts";
 import * as InternalStandardSchema from "./internal/schema/standardSchema.ts";
 import * as InternalToCodec from "./internal/schema/toCodec.ts";
 import * as InternalToDifferJsonPatch from "./internal/schema/toDifferJsonPatch.ts";
@@ -545,14 +549,33 @@ export function declareConstructor<T, E = T, Iso = T>() {
         ) => Effect.Effect<T, SchemaIssue.Issue>,
         annotations?: Annotations.Declaration<T, TypeParameters>,
     ): declareConstructor<T, E, TypeParameters, Iso> => {
-        return make(
-            new SchemaAST.Declaration(
-                typeParameters.map(SchemaAST.getAST),
-                typeParameters => run(typeParameters.map(ast => make(ast)) as any),
-                annotations,
-            ),
-        );
+        // The run may return any Effect, including one only the Effect adapter can run.
+        loadEffectAdapter();
+        return makeDeclaration(typeParameters, run, annotations);
     };
+}
+
+function makeDeclaration<T, E, Iso, const TypeParameters extends ReadonlyArray<Constraint>>(
+    typeParameters: TypeParameters,
+    run: (typeParameters: {
+        readonly [K in keyof TypeParameters]: Codec<
+            TypeParameters[K]["Type"],
+            TypeParameters[K]["Encoded"]
+        >;
+    }) => (
+        u: unknown,
+        self: SchemaAST.Declaration,
+        options: SchemaAST.ParseOptions,
+    ) => Effect.Effect<T, SchemaIssue.Issue>,
+    annotations?: Annotations.Declaration<T, TypeParameters>,
+): declareConstructor<T, E, TypeParameters, Iso> {
+    return make(
+        new SchemaAST.Declaration(
+            typeParameters.map(SchemaAST.getAST),
+            typeParameters => run(typeParameters.map(ast => make(ast)) as any),
+            annotations,
+        ),
+    );
 }
 /**
  * Type-level representation returned by {@link declare}.
@@ -601,7 +624,8 @@ export function declare<T, Iso = T>(
     is: (u: unknown) => u is T,
     annotations?: Annotations.Declaration<T> | undefined,
 ): declare<T, Iso> {
-    return declareConstructor<T, T, Iso>()(
+    // `is` returns an Exit, which the sync kernel reads without the Effect adapter.
+    return makeDeclaration<T, T, Iso, readonly []>(
         [],
         () => (input, ast, options) =>
             is(input)
@@ -1341,12 +1365,23 @@ function runSchemaErrorPromise<A>(self: Effect.Effect<A, SchemaError>): Promise<
     });
 }
 
-function runSchemaErrorSync<A>(self: Effect.Effect<A, SchemaError>): A {
-    const exit = Effect.runSyncExit(self);
-    if (Exit_.isSuccess(exit)) {
-        return exit.value;
+// Upstream's `runSchemaErrorSync` for a kernel result: the issue of a failure becomes a
+// `SchemaError`, as `Cause.map` would make it.
+function schemaErrorSync<A>(result: InternalParser.Result): A {
+    if (result._tag === "Success") {
+        return result.value as A;
     }
-    throw getSchemaErrorOrThrow(exit.cause, "Sync adapter can only throw schema errors");
+    const error = InternalSchemaCause.mapFirstError(
+        result,
+        issue => new SchemaError(issue as SchemaIssue.Issue),
+    );
+    if (error !== undefined) throw error;
+    throw new globalThis.Error("Sync adapter can only throw schema errors", {
+        cause: InternalSchemaCause.mapCause(
+            InternalSchemaCause.toCause(result),
+            issue => new SchemaError(issue as SchemaIssue.Issue),
+        ),
+    });
 }
 /**
  * Returns a "Standard Schema" object conforming to the [Standard Schema
@@ -1930,9 +1965,12 @@ export function decodeUnknownSync<S extends ConstraintDecoder<unknown>>(
     schema: S,
     options?: SchemaAST.ParseOptions,
 ) {
-    const parser = decodeUnknownEffect(schema, options);
+    const parser = InternalRun.withParseOptions(
+        InternalRun.parseSync(InternalRun.normalCompiler, schema.ast),
+        options,
+    );
     return (input: unknown, options?: SchemaAST.ParseOptions): S["Type"] => {
-        return runSchemaErrorSync(parser(input, options));
+        return schemaErrorSync(parser(input, options));
     };
 }
 /**
@@ -2357,11 +2395,12 @@ export function encodeUnknownSync<S extends ConstraintEncoder<unknown>>(
     schema: S,
     options?: SchemaAST.ParseOptions,
 ) {
-    const parser = encodeUnknownEffect(schema, options);
+    const parser = InternalRun.withParseOptions(
+        InternalRun.parseSync(InternalRun.normalCompiler, SchemaAST.flip(schema.ast)),
+        options,
+    );
     return (input: unknown, options?: SchemaAST.ParseOptions): S["Encoded"] => {
-        return runSchemaErrorSync(
-            parser(input, options) as Effect.Effect<S["Encoded"], SchemaError>,
-        );
+        return schemaErrorSync(parser(input, options));
     };
 }
 /**
@@ -6289,6 +6328,7 @@ export function withConstructorDefault<S extends Constraint & WithoutConstructor
     // it makes easier to define the default value if there are nested defaults
     defaultValue: Effect.Effect<S["~type.make.in"], SchemaIssue.Issue>,
 ) {
+    loadEffectAdapter();
     return (schema: S): withConstructorDefault<S> =>
         make(SchemaAST.withConstructorDefault(schema.ast, defaultValue), { schema });
 }

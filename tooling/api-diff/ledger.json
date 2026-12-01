@@ -47,8 +47,35 @@
         "index#Trie": "Not among the modules CS-0002 covers.",
         "index#Version": "Not among the modules CS-0002 covers.",
         "index#Tx*": "Deferred by CS-0002: software transactional memory (Tx* modules).",
-        "schema/index#SchemaJITCompiler": "DEV-001: SchemaJITCompiler (new Function) is omitted on every target; SchemaAOTCompiler replaces it."
+        "schema/index#SchemaJITCompiler": "DEV-001: SchemaJITCompiler (new Function) is omitted on every target; SchemaAOTCompiler replaces it.",
+        "SchemaAST#parseArray": "DEV-004: an @internal parsing helper that moved with the AST nodes’ parsers to the sync Schema kernel (CS-0002 Layer 4, departure 1).",
+        "SchemaAST#parseProperties": "DEV-004: an @internal parsing helper that moved with the AST nodes’ parsers to the sync Schema kernel (CS-0002 Layer 4, departure 1).",
+        "SchemaAST#stepArray": "DEV-004: an @internal parsing helper that moved with the AST nodes’ parsers to the sync Schema kernel (CS-0002 Layer 4, departure 1).",
+        "SchemaAST#stepProperty": "DEV-004: an @internal parsing helper that moved with the AST nodes’ parsers to the sync Schema kernel (CS-0002 Layer 4, departure 1)."
     },
     "extra-in-projection": {},
-    "signature-changed": {}
+    "signature-changed": {
+        "SchemaAST#Any": "DEV-004: SchemaAST nodes are data; their getParser method moved to the sync Schema kernel (CS-0002 Layer 4, departure 1).",
+        "SchemaAST#Arrays": "DEV-004: SchemaAST nodes are data; their getParser method moved to the sync Schema kernel (CS-0002 Layer 4, departure 1).",
+        "SchemaAST#BigInt": "DEV-004: SchemaAST nodes are data; their getParser method moved to the sync Schema kernel (CS-0002 Layer 4, departure 1).",
+        "SchemaAST#Boolean": "DEV-004: SchemaAST nodes are data; their getParser method moved to the sync Schema kernel (CS-0002 Layer 4, departure 1).",
+        "SchemaAST#Declaration": "DEV-004: SchemaAST nodes are data; their getParser method moved to the sync Schema kernel (CS-0002 Layer 4, departure 1).",
+        "SchemaAST#Enum": "DEV-004: SchemaAST nodes are data; their getParser method moved to the sync Schema kernel (CS-0002 Layer 4, departure 1).",
+        "SchemaAST#Literal": "DEV-004: SchemaAST nodes are data; their getParser method moved to the sync Schema kernel (CS-0002 Layer 4, departure 1).",
+        "SchemaAST#Never": "DEV-004: SchemaAST nodes are data; their getParser method moved to the sync Schema kernel (CS-0002 Layer 4, departure 1).",
+        "SchemaAST#Null": "DEV-004: SchemaAST nodes are data; their getParser method moved to the sync Schema kernel (CS-0002 Layer 4, departure 1).",
+        "SchemaAST#Number": "DEV-004: SchemaAST nodes are data; their getParser method moved to the sync Schema kernel (CS-0002 Layer 4, departure 1).",
+        "SchemaAST#ObjectKeyword": "DEV-004: SchemaAST nodes are data; their getParser method moved to the sync Schema kernel (CS-0002 Layer 4, departure 1).",
+        "SchemaAST#Objects": "DEV-004: SchemaAST nodes are data; their getParser method moved to the sync Schema kernel (CS-0002 Layer 4, departure 1).",
+        "SchemaAST#String": "DEV-004: SchemaAST nodes are data; their getParser method moved to the sync Schema kernel (CS-0002 Layer 4, departure 1).",
+        "SchemaAST#Suspend": "DEV-004: SchemaAST nodes are data; their getParser method moved to the sync Schema kernel (CS-0002 Layer 4, departure 1).",
+        "SchemaAST#Symbol": "DEV-004: SchemaAST nodes are data; their getParser method moved to the sync Schema kernel (CS-0002 Layer 4, departure 1).",
+        "SchemaAST#TemplateLiteral": "DEV-004: SchemaAST nodes are data; their getParser method moved to the sync Schema kernel (CS-0002 Layer 4, departure 1).",
+        "SchemaAST#Undefined": "DEV-004: SchemaAST nodes are data; their getParser method moved to the sync Schema kernel (CS-0002 Layer 4, departure 1).",
+        "SchemaAST#Union": "DEV-004: SchemaAST nodes are data; their getParser method moved to the sync Schema kernel (CS-0002 Layer 4, departure 1).",
+        "SchemaAST#UniqueSymbol": "DEV-004: SchemaAST nodes are data; their getParser method moved to the sync Schema kernel (CS-0002 Layer 4, departure 1).",
+        "SchemaAST#Unknown": "DEV-004: SchemaAST nodes are data; their getParser method moved to the sync Schema kernel (CS-0002 Layer 4, departure 1).",
+        "SchemaAST#Void": "DEV-004: SchemaAST nodes are data; their getParser method moved to the sync Schema kernel (CS-0002 Layer 4, departure 1).",
+        "schema/SchemaCompiler/runtime#runtime": "DEV-004: the @internal runtime of generated codecs speaks the sync Schema kernel’s result protocol instead of Exits (CS-0002 Layer 4, departure 1)."
+    }
 }

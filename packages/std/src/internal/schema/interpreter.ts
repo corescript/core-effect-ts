@@ -1,26 +1,24 @@
-import type * as Exit from "../../Exit.ts";
-import type * as Option from "../../Option.ts";
-import type { Compiler, Parser } from "../../SchemaParser.ts";
-
-import * as Cause from "../../Cause.ts";
-import * as Effect from "../../Effect.ts";
 import * as SchemaAST from "../../SchemaAST.ts";
 import * as SchemaIssue from "../../SchemaIssue.ts";
-import { effectIsExit } from "../effect.ts";
+import { type Compiler, compileNode, flatMap } from "./kernel.ts";
 import * as InternalParser from "./parser.ts";
 
+type Parser = InternalParser.Parser;
+type Step = InternalParser.Step;
+
 type ApplyTransformation = (
-    result: Effect.Effect<unknown, SchemaIssue.Issue, unknown>,
+    result: Step,
     current: unknown,
     options: SchemaAST.ParseOptions,
-) => Effect.Effect<unknown, SchemaIssue.Issue, unknown>;
+) => Step;
 
-const flatMapTransformation = (
-    result: Effect.Effect<unknown, SchemaIssue.Issue, unknown>,
-    current: unknown,
-    f: (value: unknown) => Effect.Effect<unknown, SchemaIssue.Issue, unknown>,
-): Effect.Effect<unknown, SchemaIssue.Issue, unknown> =>
-    InternalParser.isSameExit(result) ? f(current) : Effect.flatMapEager(result, f);
+const flatMapTransformation = (result: Step, current: unknown, f: (value: unknown) => Step): Step =>
+    InternalParser.isSame(result) ? f(current) : flatMap(result, f);
+
+const fromOptionalEffect = (effect: unknown): Step =>
+    flatMap(InternalParser.fromEffect(effect), option =>
+        InternalParser.fromOption(option as Parameters<typeof InternalParser.fromOption>[0]),
+    );
 
 function compileTransformation(
     transformation: SchemaAST.Link["transformation"],
@@ -30,7 +28,7 @@ function compileTransformation(
         try {
             return apply(result, current, options);
         } catch (error) {
-            return Effect.die(error);
+            return InternalParser.die(error);
         }
     };
 }
@@ -39,40 +37,37 @@ function compileTransformationUnsafe(
     transformation: SchemaAST.Link["transformation"],
 ): ApplyTransformation {
     if (transformation._tag === "Middleware") {
-        return (result, current, options) => {
-            const transformed = InternalParser.isSameExit(result)
-                ? transformation.decode(
-                      InternalParser.succeed(InternalParser.toOption(current)),
-                      options,
-                  )
-                : transformation.decode(Effect.mapEager(result, InternalParser.toOption), options);
-            return fromOptionalEffect(transformed);
-        };
+        return (result, current, options) =>
+            InternalParser.withAdapter(adapter =>
+                fromOptionalEffect(
+                    transformation.decode(adapter.toOptionEffect(result, current), options),
+                ),
+            );
     }
 
     const getter = transformation.decode;
     switch (getter._tag) {
         case "Passthrough":
             return (result, current) =>
-                InternalParser.isSameExit(result) ? InternalParser.succeed(current) : result;
+                InternalParser.isSame(result) ? InternalParser.succeed(current) : result;
         case "Transform": {
             const transform = (value: unknown) =>
                 value === InternalParser.missing
-                    ? InternalParser.missingExit
+                    ? InternalParser.missingResult
                     : InternalParser.succeed(getter.transform(value));
             return (result, current) => flatMapTransformation(result, current, transform);
         }
         case "TransformOptional": {
             const transform = (value: unknown) =>
-                InternalParser.fromOptionExit(getter.transform(InternalParser.toOption(value)));
+                InternalParser.fromOption(getter.transform(InternalParser.toOption(value)));
             return (result, current) => flatMapTransformation(result, current, transform);
         }
         case "TransformEffect":
             return (result, current, options) =>
                 flatMapTransformation(result, current, value =>
                     value === InternalParser.missing
-                        ? InternalParser.missingExit
-                        : getter.transform(value, options),
+                        ? InternalParser.missingResult
+                        : InternalParser.fromEffect(getter.transform(value, options)),
                 );
         case "TransformOptionalEffect":
             return (result, current, options) =>
@@ -82,23 +77,27 @@ function compileTransformationUnsafe(
     }
 }
 
-const fromOptionalEffect = (
-    effect: Effect.Effect<Option.Option<unknown>, SchemaIssue.Issue, unknown>,
-): Effect.Effect<unknown, SchemaIssue.Issue, unknown> =>
-    Effect.flatMapEager(effect, InternalParser.fromOptionExit);
-
-/** @internal */
+/**
+ * Wraps the schema failures of `result` in `Encoding` issues. Upstream does it with
+ * `Effect.catchCause`, which defers even a failure; so does the kernel once the Effect adapter is
+ * loaded, which keeps Effect APIs exactly as lazy as upstream. Without the adapter only
+ * synchronous APIs exist, and they cannot tell the eager failure apart.
+ *
+ * @internal
+ */
 export const wrapEncoding = (
     ast: SchemaAST.AST,
     input: unknown,
     options: SchemaAST.ParseOptions,
-    effect: Effect.Effect<unknown, SchemaIssue.Issue, unknown>,
-): Effect.Effect<unknown, SchemaIssue.Issue, unknown> =>
-    Effect.catchCause(effect, cause =>
-        Effect.failCauseSync(() =>
-            Cause.map(cause, issue => new SchemaIssue.Encoding(ast, issue, input, options)),
-        ),
-    );
+    result: InternalParser.Failure | InternalParser.Deferred,
+): Step => {
+    const wrap = (issue: SchemaIssue.Issue) => new SchemaIssue.Encoding(ast, issue, input, options);
+    const adapter = InternalParser.effectAdapter();
+    if (adapter !== undefined) return adapter.mapIssuesLazily(result, wrap);
+    return InternalParser.isResult(result)
+        ? InternalParser.mapIssues(result, wrap)
+        : InternalParser.adapterNotLoaded();
+};
 
 function makeConstructorParser(
     descriptor: SchemaAST.ConstructorDescriptor,
@@ -107,8 +106,8 @@ function makeConstructorParser(
     const transform = compileTransformation(descriptor.link.transformation);
     let sourceParser: Parser;
     return (input, options) => {
-        if (input === InternalParser.missing) return InternalParser.missingExit;
-        if (descriptor.isConstructed(input)) return InternalParser.sameExit;
+        if (input === InternalParser.missing) return InternalParser.missingResult;
+        if (descriptor.isConstructed(input)) return InternalParser.same;
         const result = (sourceParser ??= compile(descriptor.link.to))(input, options);
         return transform(result, input, options);
     };
@@ -118,17 +117,14 @@ function withDefault(ast: SchemaAST.AST, parser: Parser): Parser {
     const defaultValue = ast.context!.constructorDefault!;
     return (input, options) => {
         if (input !== InternalParser.missing && input !== undefined) return parser(input, options);
-        const result = defaultValue;
-        if (effectIsExit(result) && result._tag === "Success") {
-            const local = parser(
-                (result as InternalParser.Success<unknown>)[InternalParser.args],
-                options,
-            );
-            return InternalParser.isSameExit(local) ? result : local;
+        const result = InternalParser.fromEffect(defaultValue);
+        if (InternalParser.isResult(result) && result._tag === "Success") {
+            const local = parser(result.value, options);
+            return InternalParser.isSame(local) ? result : local;
         }
-        return Effect.flatMapEager(wrapEncoding(ast, input, options, result), value => {
+        return flatMap(wrapEncoding(ast, input, options, result), value => {
             const local = parser(value, options);
-            return InternalParser.isSameExit(local) ? InternalParser.succeed(value) : local;
+            return InternalParser.isSame(local) ? InternalParser.succeed(value) : local;
         });
     };
 }
@@ -138,6 +134,18 @@ export function compileField(ast: SchemaAST.AST, compile: Compiler): Parser {
     const parser = compile(ast);
     return ast.context?.constructorDefault === undefined ? parser : withDefault(ast, parser);
 }
+
+const checksResult = (
+    ast: SchemaAST.AST,
+    checks: SchemaAST.Checks,
+    value: unknown,
+    options: SchemaAST.ParseOptions,
+): InternalParser.Result => {
+    const issues = SchemaAST.collectIssues(checks, value, undefined, ast, options);
+    return issues
+        ? InternalParser.fail(new SchemaIssue.Composite(ast, issues, value, options))
+        : InternalParser.succeed(value);
+};
 
 /** @internal */
 export function compile(
@@ -157,11 +165,13 @@ export function compile(
     const descriptor = compileField ? SchemaAST.getConstructorDescriptor(ast) : undefined;
     const parser = descriptor
         ? makeConstructorParser(descriptor, compile)
-        : (base ?? ast.getParser(compile, compileField));
+        : (base ?? compileNode(ast, compile, compileField));
     const checks = ast.checks;
     const links = ast.encoding;
     const transformations = links?.map(link => compileTransformation(link.transformation));
-    const encodingChecks = (ast as any).encodingChecks;
+    const encodingChecks: SchemaAST.Checks | undefined = (
+        ast as { encodingChecks?: SchemaAST.Checks }
+    ).encodingChecks;
     if (!links && !checks && !encodingChecks) {
         return parser;
     }
@@ -171,13 +181,9 @@ export function compile(
         let result = parser(input, options);
         try {
             if (encodingChecks && !options.disableChecks) {
-                if (effectIsExit(result)) {
+                if (InternalParser.isResult(result)) {
                     if (result._tag === "Success") {
-                        const output = InternalParser.isSameExit(result)
-                            ? input
-                            : (result as InternalParser.Success<unknown, SchemaIssue.Issue>)[
-                                  InternalParser.args
-                              ];
+                        const output = InternalParser.isSame(result) ? input : result.value;
                         if (input !== InternalParser.missing && output !== InternalParser.missing) {
                             const issues = SchemaAST.collectIssues(
                                 encodingChecks,
@@ -187,41 +193,43 @@ export function compile(
                                 options,
                             );
                             if (issues) {
-                                result = Effect.fail(
+                                result = InternalParser.fail(
                                     new SchemaIssue.Composite(ast, issues, input, options),
                                 );
                             }
                         }
                     }
                 } else {
-                    result = Effect.flatMap(result, value => {
-                        if (input !== InternalParser.missing && value !== InternalParser.missing) {
-                            const issues = SchemaAST.collectIssues(
-                                encodingChecks,
-                                input,
-                                undefined,
-                                ast,
-                                options,
-                            );
-                            if (issues) {
-                                return Effect.fail(
-                                    new SchemaIssue.Composite(ast, issues, input, options),
+                    const pending = result;
+                    result = InternalParser.withAdapter(adapter =>
+                        adapter.flatMap(pending, value => {
+                            if (
+                                input !== InternalParser.missing &&
+                                value !== InternalParser.missing
+                            ) {
+                                const issues = SchemaAST.collectIssues(
+                                    encodingChecks,
+                                    input,
+                                    undefined,
+                                    ast,
+                                    options,
                                 );
+                                if (issues) {
+                                    return InternalParser.fail(
+                                        new SchemaIssue.Composite(ast, issues, input, options),
+                                    );
+                                }
                             }
-                        }
-                        return Effect.succeed(value);
-                    });
+                            return InternalParser.succeed(value);
+                        }),
+                    );
                 }
             }
 
             if (checks && !options.disableChecks) {
-                if (effectIsExit(result)) {
+                if (InternalParser.isResult(result)) {
                     if (result._tag === "Success") {
-                        const value = InternalParser.isSameExit(result)
-                            ? input
-                            : (result as InternalParser.Success<unknown, SchemaIssue.Issue>)[
-                                  InternalParser.args
-                              ];
+                        const value = InternalParser.isSame(result) ? input : result.value;
                         if (value === InternalParser.missing) return result;
                         const issues = SchemaAST.collectIssues(
                             checks,
@@ -231,35 +239,26 @@ export function compile(
                             options,
                         );
                         if (issues) {
-                            result = Effect.fail(
+                            result = InternalParser.fail(
                                 new SchemaIssue.Composite(ast, issues, value, options),
                             );
                         }
                     }
                 } else {
-                    result = Effect.flatMap(result, value => {
-                        if (value !== InternalParser.missing) {
-                            const issues = SchemaAST.collectIssues(
-                                checks,
-                                value,
-                                undefined,
-                                ast,
-                                options,
-                            );
-                            if (issues) {
-                                return Effect.fail(
-                                    new SchemaIssue.Composite(ast, issues, value, options),
-                                );
-                            }
-                        }
-                        return Effect.succeed(value);
-                    });
+                    const pending = result;
+                    result = InternalParser.withAdapter(adapter =>
+                        adapter.flatMap(pending, value =>
+                            value !== InternalParser.missing
+                                ? checksResult(ast, checks, value, options)
+                                : InternalParser.succeed(value),
+                        ),
+                    );
                 }
             }
 
             return result;
         } catch (error) {
-            return Effect.die(error);
+            return InternalParser.die(error);
         }
     };
     const parseLocal = specialize === undefined ? parseChecks : specialize(parseChecks);
@@ -274,32 +273,26 @@ export function compile(
             result = transformations![i](result, current, options);
             if (i !== 0) {
                 const next = parsers[i - 1];
-                if ((result as Exit.Exit<unknown, unknown>)._tag === "Success") {
-                    current = (result as InternalParser.Success<unknown, SchemaIssue.Issue>)[
-                        InternalParser.args
-                    ];
+                if (InternalParser.isResult(result) && result._tag === "Success") {
+                    current = result.value;
                     result = next(current, options);
                 } else {
-                    result = Effect.flatMapEager(result, value => {
+                    result = flatMap(result, value => {
                         const nextResult = next(value, options);
-                        return InternalParser.isSameExit(nextResult)
+                        return InternalParser.isSame(nextResult)
                             ? InternalParser.succeed(value)
                             : nextResult;
                     });
                 }
             }
         }
-        if ((result as Exit.Exit<unknown, unknown>)._tag === "Success") {
-            const value = (result as InternalParser.Success<unknown, SchemaIssue.Issue>)[
-                InternalParser.args
-            ];
-            const local = parseLocal(value, options);
-            return InternalParser.isSameExit(local) ? result : local;
+        if (InternalParser.isResult(result) && result._tag === "Success") {
+            const local = parseLocal(result.value, options);
+            return InternalParser.isSame(local) ? result : local;
         }
-        result = wrapEncoding(ast, input, options, result);
-        return Effect.flatMapEager(result, value => {
+        return flatMap(wrapEncoding(ast, input, options, result), value => {
             const local = parseLocal(value, options);
-            return InternalParser.isSameExit(local) ? InternalParser.succeed(value) : local;
+            return InternalParser.isSame(local) ? InternalParser.succeed(value) : local;
         });
     };
 }

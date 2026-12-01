@@ -24,6 +24,8 @@ import * as Effect from "./Effect.ts";
 import { format, formatDate, formatJson } from "./Formatter.ts";
 import { dual } from "./Function.ts";
 import * as InternalContent from "./internal/schema/content.ts";
+import { loadEffectAdapter } from "./internal/schema/effectAdapter.ts";
+import * as InternalTransformation from "./internal/schema/transformation.ts";
 import * as Option from "./Option.ts";
 import * as Pipeable from "./Pipeable.ts";
 import * as Predicate from "./Predicate.ts";
@@ -129,6 +131,8 @@ export const Middleware: new <T, E, RDE, RDT, RET, REE>(
         ) => Effect.Effect<Option.Option<E>, SchemaIssue.Issue, REE>,
     ) {
         super();
+        // A middleware receives and returns Effects, which only the Effect adapter can run.
+        loadEffectAdapter();
         this.decode = decode;
         this.encode = encode;
     }
@@ -202,23 +206,7 @@ export interface Transformation<in out T, in out E, RD = never, RE = never>
 export const Transformation: new <T, E, RD = never, RE = never>(
     decode: SchemaGetter.Getter<T, E, RD>,
     encode: SchemaGetter.Getter<E, T, RE>,
-) => Transformation<T, E, RD, RE> = class<in out T, in out E, RD = never, RE = never>
-    extends Pipeable.Class
-{
-    readonly [TypeId] = TypeId;
-    readonly _tag = "Transformation";
-    readonly decode: SchemaGetter.Getter<T, E, RD>;
-    readonly encode: SchemaGetter.Getter<E, T, RE>;
-
-    constructor(decode: SchemaGetter.Getter<T, E, RD>, encode: SchemaGetter.Getter<E, T, RE>) {
-        super();
-        this.decode = decode;
-        this.encode = encode;
-    }
-    flip(): Transformation<E, T, RE, RD> {
-        return new Transformation(this.encode, this.decode);
-    }
-};
+) => Transformation<T, E, RD, RE> = InternalTransformation.Transformation;
 
 /**
  * Composes two schema transformations into a single bidirectional conversion.
@@ -787,10 +775,7 @@ export function splitKeyValue(options?: {
     );
 }
 
-const passthrough_ = new Transformation(
-    SchemaGetter.passthrough<any>(),
-    SchemaGetter.passthrough<any>(),
-);
+const passthrough_: Transformation<any, any> = InternalTransformation.passthrough;
 
 /**
  * Transforms values by returning the input unchanged in both
@@ -937,10 +922,8 @@ export function passthroughSubtype<T>(): Transformation<T, T> {
  * @category converting
  * @since 4.0.0
  */
-export const numberFromString = new Transformation(
-    SchemaGetter.Number(),
-    SchemaGetter.transform((n: number) => (Object.is(n, -0) ? "-0" : globalThis.String(n))),
-);
+export const numberFromString: Transformation<number, string, never, never> =
+    InternalTransformation.numberFromString;
 
 /**
  * Decodes a `string` into a `bigint` and encodes a `bigint` back to a
@@ -975,7 +958,8 @@ export const numberFromString = new Transformation(
  * @category converting
  * @since 4.0.0
  */
-export const bigintFromString = new Transformation(SchemaGetter.BigInt(), SchemaGetter.String());
+export const bigintFromString: Transformation<bigint, string, never, never> =
+    InternalTransformation.bigintFromString;
 
 /**
  * Decodes a `string` into a `Date` and encodes a `Date` back to a `string`.

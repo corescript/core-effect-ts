@@ -13,13 +13,21 @@ import type * as Schema from "./Schema.ts";
  * @stability stable
  * @since 4.0.0
  */
-import * as Cause from "./Cause.ts";
+import type * as Exit from "./Exit.ts";
+
 import * as Effect from "./Effect.ts";
-import * as Exit from "./Exit.ts";
-import { effectIsExit } from "./internal/effect.ts";
 import * as InternalSchemaCause from "./internal/schema/cause.ts";
 import * as CompilerRegistry from "./internal/schema/compilerRegistry.ts";
+import { loadEffectAdapter } from "./internal/schema/effectAdapter.ts";
 import * as InternalParser from "./internal/schema/parser.ts";
+import {
+    normalCompiler,
+    parse,
+    parserStep,
+    parseSync,
+    runStep,
+    withParseOptions,
+} from "./internal/schema/run.ts";
 import * as Option from "./Option.ts";
 import * as Result from "./Result.ts";
 import * as SchemaAST from "./SchemaAST.ts";
@@ -46,15 +54,19 @@ import * as SchemaIssue from "./SchemaIssue.ts";
 export function makeEffect<S extends Schema.Constraint>(schema: S) {
     const ast = schema.ast;
     let entry: CompilerRegistry.Entry | undefined;
+    // Every schema carries `makeEffect`, so it builds its Exit from internal/core.ts and leaves
+    // the Effect adapter to the parts that can defer.
     return (
         input: S["~type.make.in"],
         options?: Schema.MakeOptions,
     ): Effect.Effect<S["Type"], SchemaIssue.Issue> =>
-        constructEffect<S["Type"]>(
-            (entry ??= CompilerRegistry.resolve(SchemaAST.toType(ast))),
-            input,
-            constructorParseOptions(options),
-        );
+        InternalSchemaCause.toEffect(
+            constructStep(
+                (entry ??= CompilerRegistry.resolve(SchemaAST.toType(ast))),
+                input,
+                constructorParseOptions(options),
+            ),
+        ) as Effect.Effect<S["Type"], SchemaIssue.Issue>;
 }
 
 /**
@@ -77,9 +89,18 @@ export function makeEffect<S extends Schema.Constraint>(schema: S) {
  * @since 4.0.0
  */
 export function makeOption<S extends Schema.Constraint>(schema: S) {
-    const parser = makeEffect(schema);
+    const ast = schema.ast;
+    let entry: CompilerRegistry.Entry | undefined;
     return (input: S["~type.make.in"], options?: Schema.MakeOptions): Option.Option<S["Type"]> =>
-        exitToOption(Effect.runSyncExit(parser(input, options)));
+        resultToOption(
+            runStep(
+                constructStep(
+                    (entry ??= CompilerRegistry.resolve(SchemaAST.toType(ast))),
+                    input,
+                    constructorParseOptions(options),
+                ),
+            ),
+        );
 }
 
 /**
@@ -142,18 +163,13 @@ export function is<S extends Schema.Constraint>(
     return _is<S["Type"]>(schema.ast);
 }
 
+const guardMessage = "Type guard adapter can only return false for schema issues";
+
 function makeIs<T>(ast: SchemaAST.AST): <I>(input: I) => input is I & T {
     if (!CompilerRegistry.compilerAdaptersEnabled) {
-        const parser = asExit(run<T, never>(ast));
-        return <I>(input: I): input is I & T => {
-            const exit = parser(input, SchemaAST.defaultParseOptions);
-            if (Exit.isSuccess(exit)) return true;
-            InternalSchemaCause.getSchemaIssueOrThrow(
-                exit.cause,
-                "Type guard adapter can only return false for schema issues",
-            );
-            return false;
-        };
+        const parser = parseSync(normalCompiler, ast);
+        return <I>(input: I): input is I & T =>
+            isSuccess(parser(input, SchemaAST.defaultParseOptions), guardMessage);
     }
     const entry = CompilerRegistry.resolve(ast);
     const guard = entry.is;
@@ -162,26 +178,23 @@ function makeIs<T>(ast: SchemaAST.AST): <I>(input: I) => input is I & T {
             try {
                 return guard(input, SchemaAST.defaultParseOptions);
             } catch (error) {
-                InternalSchemaCause.getSchemaIssueOrThrow(
-                    Cause.die(error),
-                    "Type guard adapter can only return false for schema issues",
-                );
+                InternalSchemaCause.getSchemaIssueOrThrow(InternalParser.die(error), guardMessage);
                 return false;
             }
         };
     }
     const parser = entry.parser;
-    return <I>(input: I): input is I & T => {
-        const exit = Effect.runSyncExit(
-            parserResult<T, never>(parser(input, SchemaAST.defaultParseOptions), input),
+    return <I>(input: I): input is I & T =>
+        isSuccess(
+            runStep(parserStep(parser(input, SchemaAST.defaultParseOptions), input)),
+            guardMessage,
         );
-        if (Exit.isSuccess(exit)) return true;
-        InternalSchemaCause.getSchemaIssueOrThrow(
-            exit.cause,
-            "Type guard adapter can only return false for schema issues",
-        );
-        return false;
-    };
+}
+
+function isSuccess(result: InternalParser.Result, message: string): boolean {
+    if (result._tag === "Success") return true;
+    InternalSchemaCause.getSchemaIssueOrThrow(result, message);
+    return false;
 }
 
 /** @internal */
@@ -198,14 +211,14 @@ export function _is<T>(ast: SchemaAST.AST) {
 
 /** @internal */
 export function _issue<T>(ast: SchemaAST.AST) {
-    const parser = run<T, never>(ast);
+    const parser = parseSync<T>(normalCompiler, ast);
     return (input: unknown, options: SchemaAST.ParseOptions): SchemaIssue.Issue | undefined => {
-        const exit = Effect.runSyncExit(parser(input, options));
-        if (Exit.isSuccess(exit)) {
+        const result = parser(input, options);
+        if (result._tag === "Success") {
             return undefined;
         }
         return InternalSchemaCause.getSchemaIssueOrThrow(
-            exit.cause,
+            result,
             "Issue adapter can only return schema issues",
         );
     };
@@ -243,11 +256,11 @@ export function asserts<S extends Schema.Constraint, I>(
     input: I,
 ): asserts input is I & S["Type"] {
     const ast = SchemaAST.toType(schema.ast);
-    const result = CompilerRegistry.resolve(ast).parser(input, SchemaAST.defaultParseOptions);
-    const exit = Effect.runSyncExit(parserResult<S["Type"], never>(result, input));
-    if (Exit.isFailure(exit)) {
+    const step = CompilerRegistry.resolve(ast).parser(input, SchemaAST.defaultParseOptions);
+    const result = runStep(parserStep(step, input));
+    if (result._tag === "Failure") {
         const issue = InternalSchemaCause.getSchemaIssueOrThrow(
-            exit.cause,
+            result,
             "Assertion adapter can only throw schema issues",
         );
         throw new Error("Schema validation failed", { cause: issue });
@@ -423,7 +436,7 @@ export function decodeUnknownExit<S extends Schema.ConstraintDecoder<unknown>>(
     schema: S,
     options?: SchemaAST.ParseOptions,
 ): (input: unknown, options?: SchemaAST.ParseOptions) => Exit.Exit<S["Type"], SchemaIssue.Issue> {
-    return asExit(decodeUnknownEffect(schema, options));
+    return asExit(parse(normalCompiler, schema.ast), options);
 }
 
 /**
@@ -466,7 +479,10 @@ export function decodeUnknownOption<S extends Schema.ConstraintDecoder<unknown>>
     schema: S,
     options?: SchemaAST.ParseOptions,
 ): (input: unknown, options?: SchemaAST.ParseOptions) => Option.Option<S["Type"]> {
-    return asOption(decodeUnknownEffect(schema, options));
+    return withParseOptions(
+        syncWith(parseSync(normalCompiler, schema.ast), resultToOption<S["Type"]>),
+        options,
+    );
 }
 
 /** @internal */
@@ -510,7 +526,10 @@ export function decodeUnknownResult<S extends Schema.ConstraintDecoder<unknown>>
     input: unknown,
     options?: SchemaAST.ParseOptions,
 ) => Result.Result<S["Type"], SchemaIssue.Issue> {
-    return asResult(decodeUnknownEffect(schema, options));
+    return withParseOptions(
+        syncWith(parseSync(normalCompiler, schema.ast), resultToResult<S["Type"]>),
+        options,
+    );
 }
 
 /**
@@ -584,7 +603,10 @@ export function decodeUnknownSync<S extends Schema.ConstraintDecoder<unknown>>(
 ): (input: unknown, options?: SchemaAST.ParseOptions) => S["Type"] {
     return CompilerRegistry.compilerAdaptersEnabled
         ? makeSync(schema.ast, options)
-        : asSync(decodeUnknownEffect(schema, options));
+        : withParseOptions(
+              syncWith(parseSync(normalCompiler, schema.ast), resultToValue<S["Type"]>),
+              options,
+          );
 }
 
 /**
@@ -789,7 +811,7 @@ export function encodeUnknownExit<S extends Schema.ConstraintEncoder<unknown>>(
     input: unknown,
     options?: SchemaAST.ParseOptions,
 ) => Exit.Exit<S["Encoded"], SchemaIssue.Issue> {
-    return asExit(encodeUnknownEffect(schema, options));
+    return asExit(parse(normalCompiler, SchemaAST.flip(schema.ast)), options);
 }
 
 /**
@@ -832,7 +854,13 @@ export function encodeUnknownOption<S extends Schema.ConstraintEncoder<unknown>>
     schema: S,
     options?: SchemaAST.ParseOptions,
 ): (input: unknown, options?: SchemaAST.ParseOptions) => Option.Option<S["Encoded"]> {
-    return asOption(encodeUnknownEffect(schema, options));
+    return withParseOptions(
+        syncWith(
+            parseSync(normalCompiler, SchemaAST.flip(schema.ast)),
+            resultToOption<S["Encoded"]>,
+        ),
+        options,
+    );
 }
 
 /** @internal */
@@ -878,7 +906,13 @@ export function encodeUnknownResult<S extends Schema.ConstraintEncoder<unknown>>
     input: unknown,
     options?: SchemaAST.ParseOptions,
 ) => Result.Result<S["Encoded"], SchemaIssue.Issue> {
-    return asResult(encodeUnknownEffect(schema, options));
+    return withParseOptions(
+        syncWith(
+            parseSync(normalCompiler, SchemaAST.flip(schema.ast)),
+            resultToResult<S["Encoded"]>,
+        ),
+        options,
+    );
 }
 
 /**
@@ -951,7 +985,13 @@ export function encodeUnknownSync<S extends Schema.ConstraintEncoder<unknown>>(
 ): (input: unknown, options?: SchemaAST.ParseOptions) => S["Encoded"] {
     return CompilerRegistry.compilerAdaptersEnabled
         ? makeSync(SchemaAST.flip(schema.ast), options)
-        : asSync(encodeUnknownEffect(schema, options));
+        : withParseOptions(
+              syncWith(
+                  parseSync(normalCompiler, SchemaAST.flip(schema.ast)),
+                  resultToValue<S["Encoded"]>,
+              ),
+              options,
+          );
 }
 
 /**
@@ -990,55 +1030,22 @@ export const encodeSync: <S extends Schema.ConstraintEncoder<unknown>>(
     options?: SchemaAST.ParseOptions,
 ) => (input: S["Type"], options?: SchemaAST.ParseOptions) => S["Encoded"] = encodeUnknownSync;
 
-function withParseOptions<T>(
-    parse: (input: unknown, options?: SchemaAST.ParseOptions) => T,
-    options?: SchemaAST.ParseOptions,
-) {
-    return options === undefined
-        ? parse
-        : (input: unknown, overrides?: SchemaAST.ParseOptions) =>
-              parse(input, overrides ? { ...options, ...overrides } : options);
-}
-
-const getValue = (value: unknown): Effect.Effect<any, SchemaIssue.Issue> => {
-    if (value === InternalParser.missing) {
-        return Effect.fail(new SchemaIssue.InvalidValue());
-    }
-    return Effect.succeed(value);
-};
-
 /** @internal */
 export function run<T, R>(ast: SchemaAST.AST) {
-    return runWithCompiler<T, R>(normalCompiler, ast);
-}
-
-function parserResult<T, R>(
-    result: Effect.Effect<unknown, SchemaIssue.Issue, any>,
-    input: unknown,
-): Effect.Effect<T, SchemaIssue.Issue, R> {
-    if (InternalParser.isSameExit(result)) {
-        return Effect.succeed(input) as Effect.Effect<T, SchemaIssue.Issue, R>;
-    }
-    if (!effectIsExit(result)) {
-        return Effect.flatMapEager(result, getValue);
-    }
-    return (result as InternalParser.Success<unknown, SchemaIssue.Issue>)[InternalParser.args] ===
-        InternalParser.missing
-        ? getValue(InternalParser.missing)
-        : (result as Effect.Effect<T, SchemaIssue.Issue, R>);
-}
-
-function runWithCompiler<T, R>(compiler: Compiler, ast: SchemaAST.AST) {
-    let parser: Parser;
+    const adapter = loadEffectAdapter();
+    const parser = parse(normalCompiler, ast);
     return (
         input: unknown,
         options?: SchemaAST.ParseOptions,
-    ): Effect.Effect<T, SchemaIssue.Issue, R> => {
-        return parserResult<T, R>(
-            (parser ??= compiler(ast))(input, options ?? SchemaAST.defaultParseOptions),
-            input,
-        );
-    };
+    ): Effect.Effect<T, SchemaIssue.Issue, R> =>
+        adapter.toEffect(parser(input, options)) as Effect.Effect<T, SchemaIssue.Issue, R>;
+}
+
+function syncWith<A>(
+    parser: (input: unknown, options?: SchemaAST.ParseOptions) => InternalParser.Result,
+    f: (result: InternalParser.Result) => A,
+): (input: unknown, options?: SchemaAST.ParseOptions) => A {
+    return (input, options) => f(parser(input, options));
 }
 
 function asPromise<T, E>(
@@ -1046,67 +1053,71 @@ function asPromise<T, E>(
 ): (input: E, options?: SchemaAST.ParseOptions) => Promise<T> {
     return (input: E, options?: SchemaAST.ParseOptions) =>
         Effect.runPromiseExit(parser(input, options)).then(exit => {
-            if (Exit.isSuccess(exit)) {
+            if (exit._tag === "Success") {
                 return exit.value;
             }
             const issue = InternalSchemaCause.getSchemaIssueOrThrow(
-                exit.cause,
+                InternalParser.failCause(exit.cause),
                 "Promise adapter can only reject schema issues",
             );
             throw new Error("Schema validation failed", { cause: issue });
         });
 }
 
-function asExit<T, E, R>(
-    parser: (input: E, options?: SchemaAST.ParseOptions) => Effect.Effect<T, SchemaIssue.Issue, R>,
-): (input: E, options?: SchemaAST.ParseOptions) => Exit.Exit<T, SchemaIssue.Issue> {
-    return (input: E, options?: SchemaAST.ParseOptions) =>
-        Effect.runSyncExit(parser(input, options) as any);
+function asExit<T>(
+    parser: (input: unknown, options?: SchemaAST.ParseOptions) => InternalParser.Step,
+    options: SchemaAST.ParseOptions | undefined,
+): (input: unknown, options?: SchemaAST.ParseOptions) => Exit.Exit<T, SchemaIssue.Issue> {
+    const adapter = loadEffectAdapter();
+    return withParseOptions(
+        (input, options) =>
+            adapter.toEffect(
+                adapter.runSync(adapter.toEffect(parser(input, options))),
+            ) as Exit.Exit<T, SchemaIssue.Issue>,
+        options,
+    );
 }
 
 /** @internal */
 export function asOption<T, E, R>(
     parser: (input: E, options?: SchemaAST.ParseOptions) => Effect.Effect<T, SchemaIssue.Issue, R>,
 ): (input: E, options?: SchemaAST.ParseOptions) => Option.Option<T> {
-    const parserExit = asExit(parser);
-    return (input: E, options?: SchemaAST.ParseOptions) => {
-        const exit = parserExit(input, options);
-        if (Exit.isSuccess(exit)) {
-            return Option.some(exit.value);
-        }
-        InternalSchemaCause.getSchemaIssueOrThrow(
-            exit.cause,
-            "Option adapter can only return none for schema issues",
-        );
-        return Option.none();
-    };
+    const adapter = loadEffectAdapter();
+    return (input: E, options?: SchemaAST.ParseOptions) =>
+        resultToOption<T>(adapter.runSync(parser(input, options)));
 }
 
-function exitToOption<T>(exit: Exit.Exit<T, SchemaIssue.Issue>): Option.Option<T> {
-    if (Exit.isSuccess(exit)) return Option.some(exit.value);
+function resultToOption<A>(result: InternalParser.Result): Option.Option<A> {
+    if (result._tag === "Success") return Option.some(result.value as A);
     InternalSchemaCause.getSchemaIssueOrThrow(
-        exit.cause,
+        result,
         "Option adapter can only return none for schema issues",
     );
     return Option.none();
 }
 
-function asResult<T, E, R>(
-    parser: (input: E, options?: SchemaAST.ParseOptions) => Effect.Effect<T, SchemaIssue.Issue, R>,
-): (input: E, options?: SchemaAST.ParseOptions) => Result.Result<T, SchemaIssue.Issue> {
-    const parserExit = asExit(parser);
-    return (input: E, options?: SchemaAST.ParseOptions) => {
-        const exit = parserExit(input, options);
-        if (Exit.isSuccess(exit)) {
-            return Result.succeed(exit.value);
-        }
-        return Result.fail(
-            InternalSchemaCause.getSchemaIssueOrThrow(
-                exit.cause,
-                "Result adapter can only return schema issues",
-            ),
-        );
-    };
+function resultToResult<A>(result: InternalParser.Result): Result.Result<A, SchemaIssue.Issue> {
+    if (result._tag === "Success") {
+        return Result.succeed(result.value as A);
+    }
+    return Result.fail(
+        InternalSchemaCause.getSchemaIssueOrThrow(
+            result,
+            "Result adapter can only return schema issues",
+        ),
+    );
+}
+
+function resultToValue<A>(result: InternalParser.Result): A {
+    return valueOrThrow(result, "Sync adapter can only throw schema issues");
+}
+
+function valueOrThrow<A>(result: InternalParser.Result, message: string): A {
+    if (result._tag === "Success") {
+        return result.value as A;
+    }
+    const issue = InternalSchemaCause.getSchemaIssueOrThrow(result, message);
+    throw new Error("Schema validation failed", { cause: issue });
 }
 
 function makeSync<T>(
@@ -1137,7 +1148,7 @@ function makeSyncEntry<T>(
                       output = decode(input, parseOptions);
                   } catch (error) {
                       InternalSchemaCause.getSchemaIssueOrThrow(
-                          Cause.die(error),
+                          InternalParser.die(error),
                           "Sync adapter can only throw schema issues",
                       );
                       throw error;
@@ -1151,29 +1162,18 @@ function makeSyncEntry<T>(
 function makeDetailedSync<T>(
     entry: CompilerRegistry.Entry,
 ): (input: unknown, options?: SchemaAST.ParseOptions) => T {
-    return asSync(runWithCompiler<T, never>(() => entry.decodeEffect, entry.ast));
-}
-
-function asSync<T, E>(
-    parser: (input: E, options?: SchemaAST.ParseOptions) => Effect.Effect<T, SchemaIssue.Issue>,
-): (input: E, options?: SchemaAST.ParseOptions) => T {
-    return (input, options) =>
-        runSync(parser(input, options), "Sync adapter can only throw schema issues");
-}
-
-function runSync<T>(effect: Effect.Effect<T, SchemaIssue.Issue>, message: string): T {
-    const exit = Effect.runSyncExit(effect);
-    if (Exit.isSuccess(exit)) {
-        return exit.value;
-    }
-    const issue = InternalSchemaCause.getSchemaIssueOrThrow(exit.cause, message);
-    throw new Error("Schema validation failed", { cause: issue });
+    return syncWith(
+        parseSync(() => entry.decodeEffect, entry.ast),
+        resultToValue<T>,
+    );
 }
 
 const constructorDefectMessage = "Constructor adapter can only throw schema issues";
 
 function throwConstructorDefect(error: unknown): never {
-    throw new Error(constructorDefectMessage, { cause: Cause.die(error) });
+    throw new Error(constructorDefectMessage, {
+        cause: InternalSchemaCause.toCause(InternalParser.die(error)),
+    });
 }
 
 function makeConstructorSync<T, E>(
@@ -1190,12 +1190,12 @@ function constructorParseOptions(options: Schema.MakeOptions | undefined): Schem
         : (options?.parseOptions ?? SchemaAST.defaultParseOptions);
 }
 
-function constructEffect<T>(
+function constructStep(
     entry: CompilerRegistry.Entry,
     input: unknown,
     options: SchemaAST.ParseOptions,
-) {
-    return parserResult<T, never>(entry.makeEffect(input, options), input);
+): InternalParser.Step {
+    return parserStep(entry.makeEffect(input, options), input);
 }
 
 function constructSync<T>(
@@ -1215,7 +1215,10 @@ function constructSync<T>(
         if (output !== CompilerRegistry.invalid && output !== InternalParser.missing)
             return output as T;
     }
-    return runSync(constructEffect<T>(entry, input, parseOptions), constructorDefectMessage);
+    return valueOrThrow(
+        runStep(constructStep(entry, input, parseOptions)),
+        constructorDefectMessage,
+    );
 }
 
 /**
@@ -1267,5 +1270,3 @@ export interface Parser {
 export interface Compiler {
     (ast: SchemaAST.AST): Parser;
 }
-
-const normalCompiler: Compiler = ast => CompilerRegistry.resolve(ast).parser;

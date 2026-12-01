@@ -1,10 +1,16 @@
-import type { CompiledDecoder, Decode, Is, Make } from "../../schema/SchemaCompiler.ts";
+import type {
+    CompiledDecoder,
+    Decode,
+    DecodeEffect,
+    Is,
+    Make,
+} from "../../schema/SchemaCompiler.ts";
 import type * as SchemaAST from "../../SchemaAST.ts";
-import type { Parser } from "../../SchemaParser.ts";
 
-import * as Effect from "../../Effect.ts";
 import * as Interpreter from "./interpreter.ts";
 import * as InternalParser from "./parser.ts";
+
+type Parser = InternalParser.Parser;
 
 /** @internal */
 export const invalid = Symbol();
@@ -83,6 +89,13 @@ class InterpretedEntry implements Entry {
     }
 }
 
+// A compiled `decodeEffect` or `makeEffect` returns an `Effect`; generated code returns kernel
+// steps, which `fromEffect` keeps.
+const fromCompiledParser = (parser: DecodeEffect | undefined): Parser | undefined =>
+    parser === undefined
+        ? undefined
+        : (input, options) => InternalParser.fromEffect(parser(input, options));
+
 class CompilerEntry extends InterpretedEntry {
     readonly compiled: Compiled | undefined;
     readonly resolve: Resolve;
@@ -118,13 +131,13 @@ class CompilerEntry extends InterpretedEntry {
     }
 
     get compiledMakeEffect(): Parser | undefined {
-        return this.save("compiledMakeEffect", this.operation("makeEffect"));
+        return this.save("compiledMakeEffect", fromCompiledParser(this.operation("makeEffect")));
     }
 
     override get decodeEffect(): Parser {
         return this.save(
             "decodeEffect",
-            this.operation("decodeEffect") ??
+            fromCompiledParser(this.operation("decodeEffect")) ??
                 Interpreter.compile(this.ast, ast => lazyParser(this.resolve, ast, "parser")),
         );
     }
@@ -158,11 +171,9 @@ export function withDecode(fastDecode: Decode, decodeEffect: () => Parser): Pars
             try {
                 const value = fastDecode(input, options);
                 if (value !== invalid)
-                    return value === input
-                        ? InternalParser.sameExit
-                        : InternalParser.succeed(value);
+                    return value === input ? InternalParser.same : InternalParser.succeed(value);
             } catch (error) {
-                return Effect.die(error);
+                return InternalParser.die(error);
             }
         }
         return (detailed ??= decodeEffect())(input, options);

@@ -26,13 +26,6 @@
     "Redacted.ts -> internal/core.ts",
     "RequestResolver.ts -> persistence/Persistence.ts",
     "Schedule.ts -> Pull.ts",
-    "SchemaAST.ts -> Cause.ts",
-    "SchemaAST.ts -> Effect.ts",
-    "SchemaAST.ts -> Exit.ts",
-    "SchemaAST.ts -> internal/effect.ts",
-    "SchemaAST.ts -> internal/schema/cause.ts",
-    "SchemaGetter.ts -> Effect.ts",
-    "SchemaTransformation.ts -> Effect.ts",
     "SubscriptionRef.ts -> Stream.ts",
     "http/Headers.ts -> Context.ts",
     "http/UrlParams.ts -> Context.ts",
@@ -45,13 +38,5 @@
     "internal/glob.ts -> Fiber.ts",
     "internal/option.ts -> internal/core.ts",
     "internal/result.ts -> internal/core.ts",
-    "internal/schedule.ts -> Pull.ts",
-    "internal/schema/compilerRegistry.ts -> Effect.ts",
-    "internal/schema/interpreter.ts -> Cause.ts",
-    "internal/schema/interpreter.ts -> Effect.ts",
-    "internal/schema/interpreter.ts -> internal/effect.ts",
-    "internal/schema/parser.ts -> Exit.ts",
-    "internal/schema/parser.ts -> internal/core.ts",
-    "schema/SchemaCompiler/runtime.ts -> Effect.ts",
-    "schema/SchemaCompiler/runtime.ts -> internal/effect.ts"
+    "internal/schedule.ts -> Pull.ts"
 ]

@@ -12,32 +12,28 @@
  * @since 4.0.0
  */
 
+import type * as Effect from "./Effect.ts";
 import type * as Schema from "./Schema.ts";
-import type * as SchemaParser from "./SchemaParser.ts";
+import type * as SchemaTransformation from "./SchemaTransformation.ts";
 import type * as Types from "./Types.ts";
 
 import * as Arr from "./Array.ts";
-import * as Cause from "./Cause.ts";
-import * as Effect from "./Effect.ts";
-import * as Exit from "./Exit.ts";
 import { format, formatPropertyKey } from "./Formatter.ts";
 import { identity, memoize, memoizeIdempotent } from "./Function.ts";
-import {
-    effectIsExit,
-    iterateConcurrent,
-    iterateEager,
-    resolveConcurrency,
-} from "./internal/effect.ts";
 import * as InternalRecord from "./internal/record.ts";
 import * as InternalAnnotations from "./internal/schema/annotations.ts";
-import * as InternalSchemaCause from "./internal/schema/cause.ts";
+import * as InternalGetter from "./internal/schema/getter.ts";
 import * as InternalParser from "./internal/schema/parser.ts";
+import {
+    partFromString,
+    segmentTemplateLiteralParts,
+    templateLiteralTransformation,
+} from "./internal/schema/templateLiteral.ts";
+import * as InternalTransformation from "./internal/schema/transformation.ts";
 import * as Pipeable from "./Pipeable.ts";
 import * as Predicate from "./Predicate.ts";
 import * as Result from "./Result.ts";
-import * as SchemaGetter from "./SchemaGetter.ts";
 import * as SchemaIssue from "./SchemaIssue.ts";
-import * as SchemaTransformation from "./SchemaTransformation.ts";
 
 /**
  * Discriminated union of all AST node types.
@@ -780,9 +776,6 @@ export interface Declaration extends ASTNode {
     readonly encodingRun: DeclarationRun | undefined;
     /** @internal */
 
-    getParser(): SchemaParser.Parser;
-    /** @internal */
-
     recur(recur: (ast: AST) => AST): Declaration;
     /** @internal */
 
@@ -836,20 +829,6 @@ export const Declaration: new (
         this.encodingRun = encodingRun;
     }
     /** @internal */
-    getParser(): SchemaParser.Parser {
-        let run: ReturnType<typeof this.run>;
-        return (input, options) => {
-            if (input === InternalParser.missing) return InternalParser.missingExit;
-            // Keep this declaration's initialization errors outside its callback catch.
-            run ??= this.run(this.typeParameters);
-            try {
-                return run(input, this, options);
-            } catch (error) {
-                return Effect.die(error);
-            }
-        };
-    }
-    /** @internal */
     recur(recur: (ast: AST) => AST): Declaration {
         const typeParameters = mapOrSame(this.typeParameters, recur);
         return typeParameters === this.typeParameters
@@ -892,9 +871,6 @@ export interface Null extends ASTNode {
     readonly _tag: "Null";
     /** @internal */
 
-    getParser(): SchemaParser.Parser;
-    /** @internal */
-
     getExpected(): string;
 }
 
@@ -912,10 +888,6 @@ export const Null: new (
     context?: Context | undefined,
 ) => Null = class extends ASTNodeImpl {
     readonly _tag = "Null";
-    /** @internal */
-    getParser() {
-        return fromConst(this, null);
-    }
     /** @internal */
     getExpected(): string {
         return "null";
@@ -956,9 +928,6 @@ export interface Undefined extends ASTNode {
     readonly _tag: "Undefined";
     /** @internal */
 
-    getParser(): SchemaParser.Parser;
-    /** @internal */
-
     toCodecJson(): AST;
     /** @internal */
 
@@ -980,10 +949,6 @@ export const Undefined: new (
 ) => Undefined = class extends ASTNodeImpl {
     readonly _tag = "Undefined";
     /** @internal */
-    getParser() {
-        return fromConst(this, undefined);
-    }
-    /** @internal */
     toCodecJson(): AST {
         return replaceEncoding(this, [undefinedToNull]);
     }
@@ -995,9 +960,9 @@ export const Undefined: new (
 
 const undefinedToNull = new Link(
     null_,
-    new SchemaTransformation.Transformation(
-        SchemaGetter.transform(() => undefined),
-        SchemaGetter.transform(() => null),
+    new InternalTransformation.Transformation(
+        InternalGetter.transform(() => undefined),
+        InternalGetter.transform(() => null),
     ),
 );
 
@@ -1043,13 +1008,6 @@ export interface Void extends ASTNode {
     readonly _tag: "Void";
     /** @internal */
 
-    getParser(): (
-        input: unknown,
-    ) =>
-        | InternalParser.Success<undefined, never>
-        | InternalParser.Success<typeof InternalParser.missing, never>;
-    /** @internal */
-
     toCodecJson(): AST;
     /** @internal */
 
@@ -1070,12 +1028,6 @@ export const Void: new (
     context?: Context | undefined,
 ) => Void = class extends ASTNodeImpl {
     readonly _tag = "Void";
-    /** @internal */
-    getParser() {
-        const succeed = InternalParser.succeed(undefined);
-        return (input: unknown) =>
-            input === InternalParser.missing ? InternalParser.missingExit : succeed;
-    }
     /** @internal */
     toCodecJson(): AST {
         return replaceEncoding(this, [undefinedToNull]);
@@ -1130,9 +1082,6 @@ export interface Never extends ASTNode {
     readonly _tag: "Never";
     /** @internal */
 
-    getParser(): SchemaParser.Parser;
-    /** @internal */
-
     getExpected(): string;
 }
 
@@ -1150,10 +1099,6 @@ export const Never: new (
     context?: Context | undefined,
 ) => Never = class extends ASTNodeImpl {
     readonly _tag = "Never";
-    /** @internal */
-    getParser() {
-        return fromRefinement(this, Predicate.isNever);
-    }
     /** @internal */
     getExpected(): string {
         return "never";
@@ -1191,9 +1136,6 @@ export interface Any extends ASTNode {
     readonly _tag: "Any";
     /** @internal */
 
-    getParser(): SchemaParser.Parser;
-    /** @internal */
-
     getExpected(): string;
 }
 
@@ -1211,10 +1153,6 @@ export const Any: new (
     context?: Context | undefined,
 ) => Any = class extends ASTNodeImpl {
     readonly _tag = "Any";
-    /** @internal */
-    getParser() {
-        return fromRefinement(this, Predicate.isUnknown);
-    }
     /** @internal */
     getExpected(): string {
         return "any";
@@ -1255,9 +1193,6 @@ export interface Unknown extends ASTNode {
     readonly _tag: "Unknown";
     /** @internal */
 
-    getParser(): SchemaParser.Parser;
-    /** @internal */
-
     getExpected(): string;
 }
 
@@ -1275,10 +1210,6 @@ export const Unknown: new (
     context?: Context | undefined,
 ) => Unknown = class extends ASTNodeImpl {
     readonly _tag = "Unknown";
-    /** @internal */
-    getParser() {
-        return fromRefinement(this, Predicate.isUnknown);
-    }
     /** @internal */
     getExpected(): string {
         return "unknown";
@@ -1316,9 +1247,6 @@ export interface ObjectKeyword extends ASTNode {
     readonly _tag: "ObjectKeyword";
     /** @internal */
 
-    getParser(): SchemaParser.Parser;
-    /** @internal */
-
     getExpected(): string;
 }
 
@@ -1336,10 +1264,6 @@ export const ObjectKeyword: new (
     context?: Context | undefined,
 ) => ObjectKeyword = class extends ASTNodeImpl {
     readonly _tag = "ObjectKeyword";
-    /** @internal */
-    getParser() {
-        return fromRefinement(this, Predicate.isObjectKeyword);
-    }
     /** @internal */
     getExpected(): string {
         return "object | array | function";
@@ -1379,9 +1303,6 @@ export const objectKeyword = new ObjectKeyword();
 export interface Enum extends ASTNode {
     readonly _tag: "Enum";
     readonly enums: ReadonlyArray<readonly [string, string | number]>;
-    /** @internal */
-
-    getParser(): SchemaParser.Parser;
     /** @internal */
 
     matchPart(s: string, _options: ParseOptions): string | number | undefined;
@@ -1426,13 +1347,6 @@ export const Enum: new (
         this.enums = enums;
     }
     /** @internal */
-    getParser() {
-        const values = new Set<unknown>(this.enums.map(([, v]) => v));
-        return fromRefinement(this, (input): input is (typeof this.enums)[number][1] =>
-            values.has(input),
-        );
-    }
-    /** @internal */
     matchPart(s: string, _options: ParseOptions): string | number | undefined {
         return this.enums.find(([_, value]) => globalThis.String(value) === s)?.[1];
     }
@@ -1445,9 +1359,9 @@ export const Enum: new (
             return replaceEncoding(this, [
                 new Link(
                     new Union(Object.keys(coercions).map(k => new Literal(k))),
-                    new SchemaTransformation.Transformation(
-                        SchemaGetter.transform(s => coercions[s]),
-                        SchemaGetter.String(),
+                    new InternalTransformation.Transformation(
+                        InternalGetter.transform(s => coercions[s]),
+                        InternalGetter.String(),
                     ),
                 ),
             ]);
@@ -1545,9 +1459,6 @@ export interface TemplateLiteral extends ASTNode {
     readonly suffixLengths: ReadonlyArray<number>;
     /** @internal */
 
-    getParser(compile: SchemaParser.Compiler): SchemaParser.Parser;
-    /** @internal */
-
     getExpected(): string;
     /** @internal */
 
@@ -1612,22 +1523,6 @@ export const TemplateLiteral: new (
         this.suffixLengths = suffixLengths;
     }
     /** @internal */
-    getParser(compile: SchemaParser.Compiler): SchemaParser.Parser {
-        const tuple = new Arrays(false, this.parts.map(partFromString), []);
-        const parser = compile(decodeTo(string, tuple, templateLiteralTransformation(this)));
-        return (input, options) => {
-            if (input === InternalParser.missing) return InternalParser.missingExit;
-            const result = parser(input, options);
-            if ((result as Exit.Exit<unknown, unknown>)._tag === "Success") {
-                return InternalParser.sameExit;
-            }
-            return Effect.mapBothEager(result, {
-                onSuccess: () => input,
-                onFailure: issue => new SchemaIssue.Composite(this, [issue], input, options),
-            });
-        };
-    }
-    /** @internal */
     getExpected(): string {
         return "string";
     }
@@ -1660,23 +1555,6 @@ export function templateLiteralParser(parts: ReadonlyArray<AST>): Arrays {
     return decodeTo(template, tuple, templateLiteralTransformation(template));
 }
 
-function templateLiteralTransformation(template: TemplateLiteral) {
-    return new SchemaTransformation.Transformation(
-        SchemaGetter.transformEffect((s: string, options) => {
-            const segments = segmentTemplateLiteralParts(template, s, options);
-            if (segments) return Effect.succeed(segments);
-            return Effect.fail(
-                new SchemaIssue.InvalidValue(
-                    { expected: "a string matching template literal parts" },
-                    s,
-                    options,
-                ),
-            );
-        }),
-        SchemaGetter.transform((parts: ReadonlyArray<string>) => parts.join("")),
-    );
-}
-
 /**
  * AST node matching a specific `unique symbol` value.
  *
@@ -1693,9 +1571,6 @@ function templateLiteralTransformation(template: TemplateLiteral) {
 export interface UniqueSymbol extends ASTNode {
     readonly _tag: "UniqueSymbol";
     readonly symbol: symbol;
-    /** @internal */
-
-    getParser(): SchemaParser.Parser;
     /** @internal */
 
     toCodecStringTree(): AST;
@@ -1730,10 +1605,6 @@ export const UniqueSymbol: new (
     ) {
         super(annotations, checks, encoding, context);
         this.symbol = symbol;
-    }
-    /** @internal */
-    getParser() {
-        return fromConst(this, this.symbol);
     }
     /** @internal */
     toCodecStringTree(): AST {
@@ -1794,9 +1665,6 @@ export interface Literal extends ASTNode {
     readonly literal: LiteralValue;
     /** @internal */
 
-    getParser(): SchemaParser.Parser;
-    /** @internal */
-
     matchPart(s: string, _options: ParseOptions): LiteralValue | undefined;
     /** @internal */
 
@@ -1840,10 +1708,6 @@ export const Literal: new (
         this.literal = literal;
     }
     /** @internal */
-    getParser() {
-        return fromConst(this, this.literal);
-    }
-    /** @internal */
     matchPart(s: string, _options: ParseOptions): LiteralValue | undefined {
         return s === globalThis.String(this.literal) ? this.literal : undefined;
     }
@@ -1868,9 +1732,9 @@ function literalToString(ast: Literal): Literal {
     return replaceEncoding(ast, [
         new Link(
             new Literal(literalAsString),
-            new SchemaTransformation.Transformation(
-                SchemaGetter.transform(() => ast.literal),
-                SchemaGetter.transform(() => literalAsString),
+            new InternalTransformation.Transformation(
+                InternalGetter.transform(() => ast.literal),
+                InternalGetter.transform(() => literalAsString),
             ),
         ),
     ]);
@@ -1888,9 +1752,6 @@ function literalToString(ast: Literal): Literal {
  */
 export interface String extends ASTNode {
     readonly _tag: "String";
-    /** @internal */
-
-    getParser(): SchemaParser.Parser;
     /** @internal */
 
     matchPart(s: string, options: ParseOptions): string | undefined;
@@ -1913,10 +1774,6 @@ export const String: new (
     context?: Context | undefined,
 ) => String = class extends ASTNodeImpl {
     readonly _tag = "String";
-    /** @internal */
-    getParser() {
-        return fromRefinement(this, Predicate.isString);
-    }
     /** @internal */
     matchPart(s: string, options: ParseOptions): string | undefined {
         const checks = this.checks;
@@ -1972,9 +1829,6 @@ export interface Number extends ASTNode {
     readonly _tag: "Number";
     /** @internal */
 
-    getParser(): SchemaParser.Parser;
-    /** @internal */
-
     matchKey(s: string, options: ParseOptions): number | undefined;
     /** @internal */
 
@@ -2004,10 +1858,6 @@ export const Number: new (
     context?: Context | undefined,
 ) => Number = class extends ASTNodeImpl {
     readonly _tag = "Number";
-    /** @internal */
-    getParser() {
-        return fromRefinement(this, Predicate.isNumber);
-    }
     /** @internal */
     matchKey(s: string, options: ParseOptions): number | undefined {
         return this._match(isStringNumberRegExp, s, options);
@@ -2085,9 +1935,6 @@ export interface Boolean extends ASTNode {
     readonly _tag: "Boolean";
     /** @internal */
 
-    getParser(): SchemaParser.Parser;
-    /** @internal */
-
     getExpected(): string;
 }
 
@@ -2105,10 +1952,6 @@ export const Boolean: new (
     context?: Context | undefined,
 ) => Boolean = class extends ASTNodeImpl {
     readonly _tag = "Boolean";
-    /** @internal */
-    getParser() {
-        return fromRefinement(this, Predicate.isBoolean);
-    }
     /** @internal */
     getExpected(): string {
         return "boolean";
@@ -2155,9 +1998,6 @@ export interface Symbol extends ASTNode {
     readonly _tag: "Symbol";
     /** @internal */
 
-    getParser(): SchemaParser.Parser;
-    /** @internal */
-
     matchKey(s: symbol, options: ParseOptions): symbol | undefined;
     /** @internal */
 
@@ -2181,10 +2021,6 @@ export const Symbol: new (
     context?: Context | undefined,
 ) => Symbol = class extends ASTNodeImpl {
     readonly _tag = "Symbol";
-    /** @internal */
-    getParser() {
-        return fromRefinement(this, Predicate.isSymbol);
-    }
     /** @internal */
     matchKey(s: symbol, options: ParseOptions): symbol | undefined {
         if (options.disableChecks || !this.checks) return s;
@@ -2239,9 +2075,6 @@ export interface BigInt extends ASTNode {
     readonly _tag: "BigInt";
     /** @internal */
 
-    getParser(): SchemaParser.Parser;
-    /** @internal */
-
     matchPart(s: string, options: ParseOptions): bigint | undefined;
     /** @internal */
 
@@ -2265,10 +2098,6 @@ export const BigInt: new (
     context?: Context | undefined,
 ) => BigInt = class extends ASTNodeImpl {
     readonly _tag = "BigInt";
-    /** @internal */
-    getParser() {
-        return fromRefinement(this, Predicate.isBigInt);
-    }
     /** @internal */
     matchPart(s: string, options: ParseOptions): bigint | undefined {
         if (!isStringBigIntRegExp.test(s)) return undefined;
@@ -2354,12 +2183,6 @@ export interface Arrays extends ASTNode {
     readonly encodingChecks: Checks | undefined;
     /** @internal */
 
-    getParser(
-        compile: SchemaParser.Compiler,
-        compileField?: SchemaParser.Compiler,
-    ): SchemaParser.Parser;
-    /** @internal */
-
     recur(recur: (ast: AST) => AST): Arrays;
     /** @internal */
 
@@ -2428,119 +2251,6 @@ export const Arrays: new (
         }
     }
     /** @internal */
-    getParser(
-        compile: SchemaParser.Compiler,
-        compileField: SchemaParser.Compiler = compile,
-    ): SchemaParser.Parser {
-        // oxlint-disable-next-line @typescript-eslint/no-this-alias
-        const ast = this;
-        type ElementParser = { readonly ast: AST; readonly parser: SchemaParser.Parser };
-        let elements: Array<ElementParser> | undefined;
-        let rest: Array<ElementParser> | undefined;
-        // Set when every item is checked by one refinement, as in `Array(String)`
-        let itemRefinement: ((input: unknown) => boolean) | undefined;
-        const elementLen = ast.elements.length;
-        const tailLen = Math.max(0, ast.rest.length - 1);
-
-        function getParser(
-            tailThreshold: number,
-            index: number,
-        ): { readonly ast: AST; readonly parser: SchemaParser.Parser } {
-            if (index < elementLen) {
-                return elements![index];
-            } else if (index >= tailThreshold) {
-                return rest![index - tailThreshold + 1];
-            }
-            return rest![0];
-        }
-
-        const finish = (
-            state: ArrayParserState,
-        ): Effect.Effect<unknown, SchemaIssue.Issue, any> => {
-            const { input, len, options } = state;
-            if (ast.rest.length === 0 && len > elementLen) {
-                for (let i = elementLen; i < len; i++) {
-                    const unexpected = new SchemaIssue.UnexpectedKey(ast, input[i], options);
-                    const failure = addIssue(state, ast, new SchemaIssue.Pointer([i], unexpected));
-                    if (failure) return failure;
-                }
-            }
-            if (state.issues) {
-                return Effect.fail(new SchemaIssue.Composite(ast, state.issues, input, options));
-            }
-            return InternalParser.succeed(state.output);
-        };
-
-        const parse = (
-            input: ReadonlyArray<unknown>,
-            options: ParseOptions,
-        ): Effect.Effect<unknown, SchemaIssue.Issue, any> => {
-            const len = input.length;
-            const concurrency =
-                options.concurrency === undefined ? 1 : resolveConcurrency(options.concurrency);
-            const output: Array<unknown> = [];
-            const refinement = concurrency === 1 ? itemRefinement : undefined;
-            let start = 0;
-            let item: unknown;
-            if (refinement !== undefined) {
-                // Leading items the refinement accepts are copied without a parser call
-                while (start < len && refinement((item = input[start]))) output[start++] = item;
-                if (start === len) return InternalParser.succeed(output);
-            }
-            const state: ArrayParserState = {
-                ast,
-                getParser,
-                input,
-                len,
-                tailThreshold: Math.max(elementLen, len - tailLen),
-                output,
-                issues: undefined,
-                options,
-            };
-            if (refinement !== undefined) {
-                // The rejected item goes to its parser here, so that it is read once
-                const exit = rest![0].parser(item, options) as Exit.Exit<
-                    unknown,
-                    SchemaIssue.Issue
-                >;
-                const terminal = stepArray(state, item, exit, start++);
-                if (terminal) return terminal;
-            }
-            const end = ast.rest.length === 0 ? elementLen : Math.max(len, elementLen + tailLen);
-            const eff =
-                concurrency === 1
-                    ? parseArray(state, input, start, end)
-                    : parseArrayConcurrent(state, input, { concurrency, end });
-            if (!eff) return finish(state);
-            if (effectIsExit(eff)) return Effect.flatMapEager(eff, () => finish(state));
-            // Reparse on later runs to avoid reusing mutable traversal state.
-            let first = true;
-            return Effect.suspend(() => {
-                if (!first) return parse(input, options);
-                first = false;
-                return Effect.flatMap(eff, () => finish(state));
-            });
-        };
-
-        return (input, options) => {
-            if (input === InternalParser.missing) return InternalParser.missingExit;
-            try {
-                if (!Array.isArray(input)) {
-                    return Effect.fail(new SchemaIssue.InvalidType(ast, input, options));
-                }
-                if (!elements) {
-                    elements = ast.elements.map(ast => ({ ast, parser: compileField(ast) }));
-                    rest = ast.rest.map(ast => ({ ast, parser: compileField(ast) }));
-                    if (elementLen === 0 && rest.length === 1)
-                        itemRefinement = refinements.get(rest[0].parser);
-                }
-                return parse(input, options);
-            } catch (error) {
-                return Effect.die(error);
-            }
-        };
-    }
-    /** @internal */
     recur(recur: (ast: AST) => AST): Arrays {
         const elements = mapOrSame(this.elements, recur);
         const rest = mapOrSame(this.rest, recur);
@@ -2565,107 +2275,6 @@ export const Arrays: new (
     getExpected(): string {
         return "array";
     }
-};
-
-type ArrayParserState = {
-    readonly ast: AST;
-    readonly input: ReadonlyArray<unknown>;
-    readonly len: number;
-    readonly getParser: (
-        tailThreshold: number,
-        index: number,
-    ) => { readonly ast: AST; readonly parser: SchemaParser.Parser };
-    readonly tailThreshold: number;
-    readonly options: ParseOptions;
-    readonly output: Array<unknown>;
-    issues: Arr.NonEmptyArray<SchemaIssue.Issue> | undefined;
-};
-
-/** @internal */
-export function stepArray(
-    s: ArrayParserState,
-    item: unknown,
-    exit: Exit.Exit<unknown, SchemaIssue.Issue>,
-    i: number,
-) {
-    if (exit._tag === "Failure") {
-        return wrapPropertyKeyIssue(s, s.ast, i, exit);
-    }
-    const value = InternalParser.isSameExit(exit)
-        ? item
-        : (exit as InternalParser.Success<unknown, SchemaIssue.Issue>)[InternalParser.args];
-    if (value !== InternalParser.missing) {
-        s.output[i] = value;
-    } else {
-        const p = s.getParser(s.tailThreshold, i);
-        if (isOptional(p.ast)) return;
-        return addIssue(
-            s,
-            s.ast,
-            new SchemaIssue.Pointer([i], new SchemaIssue.MissingKey(p.ast.context?.annotations)),
-        );
-    }
-}
-
-const parseArrayOptions = {
-    onItem(s: ArrayParserState, item: unknown, i: number) {
-        const value = i < s.len ? item : InternalParser.missing;
-        return s.getParser(s.tailThreshold, i).parser(value, s.options);
-    },
-    step: stepArray,
-};
-
-/** @internal */
-export const parseArray = iterateEager<ArrayParserState, unknown>()(parseArrayOptions);
-const parseArrayConcurrent = iterateConcurrent<ArrayParserState, unknown>()(parseArrayOptions);
-
-const wrapPropertyKeyIssue = (
-    s: {
-        readonly input: unknown;
-        readonly options: ParseOptions;
-        issues: Array<SchemaIssue.Issue> | undefined;
-    },
-    ast: AST,
-    key: PropertyKey,
-    exit: Exit.Failure<any, SchemaIssue.Issue>,
-) => {
-    if (exit.cause.reasons.length === 0) {
-        return exit;
-    }
-    const issue = InternalSchemaCause.getSchemaIssue(exit.cause);
-    if (issue === undefined) {
-        return Exit.failCause(
-            Cause.map(
-                exit.cause,
-                issue =>
-                    new SchemaIssue.Composite(
-                        ast,
-                        [new SchemaIssue.Pointer([key], issue)],
-                        s.input,
-                        s.options,
-                    ),
-            ),
-        );
-    }
-    return addIssue(s, ast, new SchemaIssue.Pointer([key], issue));
-};
-
-// Keeps `issue` when the parse collects every error. Otherwise returns the
-// failure that ends the parse.
-const addIssue = (
-    s: {
-        readonly input: unknown;
-        readonly options: ParseOptions;
-        issues: Array<SchemaIssue.Issue> | undefined;
-    },
-    ast: AST,
-    issue: SchemaIssue.Issue,
-): Exit.Exit<never, SchemaIssue.Issue> | undefined => {
-    if (s.options.errors !== "all") {
-        return Exit.fail(new SchemaIssue.Composite(ast, [issue], s.input, s.options));
-    }
-    if (s.issues) s.issues.push(issue);
-    else s.issues = [issue];
 };
 
 /**
@@ -2898,12 +2507,6 @@ export interface Objects extends ASTNode {
     readonly encodingChecks: Checks | undefined;
     /** @internal */
 
-    getParser(
-        compile: SchemaParser.Compiler,
-        compileField?: SchemaParser.Compiler,
-    ): SchemaParser.Parser;
-    /** @internal */
-
     flip(recur: (ast: AST) => AST): AST;
     /** @internal */
 
@@ -2949,328 +2552,6 @@ export const Objects: new (
         this.encodingChecks = encodingChecks;
     }
     /** @internal */
-    getParser(
-        compile: SchemaParser.Compiler,
-        compileField: SchemaParser.Compiler = compile,
-    ): SchemaParser.Parser {
-        // oxlint-disable-next-line @typescript-eslint/no-this-alias
-        const ast = this;
-        const hasProperties = ast.propertySignatures.length;
-        const indexCount = ast.indexSignatures.length;
-        // ---------------------------------------------
-        // handle empty struct
-        // ---------------------------------------------
-        if (!hasProperties && !indexCount) {
-            return fromRefinement(ast, Predicate.isNotNullish);
-        }
-
-        let properties: Array<ParsedProperty> | undefined;
-        let indexes:
-            | Array<{
-                  readonly is: IndexSignature;
-                  readonly parserKey: SchemaParser.Parser;
-                  readonly parserValue: SchemaParser.Parser;
-              }>
-            | undefined;
-        type Index = NonNullable<typeof indexes>[number];
-        const compileMembers = (): Array<ParsedProperty> => {
-            if (!properties) {
-                properties = ast.propertySignatures.map(ps => ({
-                    parser: compileField(ps.type),
-                    name: ps.name,
-                    type: ps.type,
-                    ownOnly: requiresOwnProperty(ps.name),
-                }));
-                indexes = indexCount
-                    ? ast.indexSignatures.map(is => ({
-                          is,
-                          parserKey: compile(parameterFromPropertyKey(is.parameter)),
-                          parserValue: compileField(is.type),
-                      }))
-                    : undefined;
-            }
-            return properties;
-        };
-
-        const makeFallback = (): SchemaParser.Parser => {
-            const expectedKeys = new Set<PropertyKey>(
-                ast.propertySignatures.map(ps =>
-                    typeof ps.name === "number" ? globalThis.String(ps.name) : ps.name,
-                ),
-            );
-            const finishIndex = (
-                s: ObjectParserState,
-                key: PropertyKey,
-                k2: PropertyKey | typeof InternalParser.missing,
-                inputValue: unknown,
-                exitValue: Exit.Exit<unknown, SchemaIssue.Issue>,
-            ): Effect.Effect<void, SchemaIssue.Issue, any> => {
-                if (exitValue._tag === "Failure") {
-                    return wrapPropertyKeyIssue(s, ast, key, exitValue) ?? Exit.void;
-                }
-                const value = InternalParser.isSameExit(exitValue)
-                    ? inputValue
-                    : (exitValue as InternalParser.Success<unknown, SchemaIssue.Issue>)[
-                          InternalParser.args
-                      ];
-                if (k2 !== InternalParser.missing && value !== InternalParser.missing) {
-                    if (
-                        hasProperties &&
-                        (expectedKeys.has(key) ||
-                            expectedKeys.has(typeof k2 === "number" ? globalThis.String(k2) : k2))
-                    )
-                        return Exit.void;
-                    InternalRecord.assignProperty(s.out, k2, value);
-                }
-                return Exit.void;
-            };
-            const parseIndex = (
-                s: ObjectParserState,
-                key: PropertyKey,
-                index: Index,
-                exitKey?: Exit.Exit<unknown, SchemaIssue.Issue>,
-            ): Effect.Effect<void, SchemaIssue.Issue, any> => {
-                if (!exitKey) {
-                    const eff = index.parserKey(key, s.options);
-                    if (!effectIsExit(eff)) {
-                        return Effect.flatMap(Effect.exit(eff), exit =>
-                            parseIndex(s, key, index, exit),
-                        );
-                    }
-                    exitKey = eff;
-                }
-                if (exitKey._tag === "Failure") {
-                    return wrapPropertyKeyIssue(s, ast, key, exitKey) ?? Exit.void;
-                }
-                const k2 = InternalParser.isSameExit(exitKey)
-                    ? key
-                    : (exitKey as InternalParser.Success<PropertyKey, SchemaIssue.Issue>)[
-                          InternalParser.args
-                      ];
-                const inputValue = s.input[key];
-                const result = index.parserValue(inputValue, s.options);
-                return effectIsExit(result)
-                    ? finishIndex(s, key, k2, inputValue, result)
-                    : Effect.flatMap(Effect.exit(result), exit =>
-                          finishIndex(s, key, k2, inputValue, exit),
-                      );
-            };
-            const parseStringIndex = (
-                s: ObjectParserState,
-                key: PropertyKey,
-                index: Index,
-            ): Effect.Effect<void, SchemaIssue.Issue, any> => {
-                const inputValue = s.input[key];
-                const result = index.parserValue(inputValue, s.options);
-                return effectIsExit(result)
-                    ? finishIndex(s, key, key, inputValue, result)
-                    : Effect.flatMap(Effect.exit(result), exit =>
-                          finishIndex(s, key, key, inputValue, exit),
-                      );
-            };
-            const parseIndexes = indexCount
-                ? iterateConcurrent<ObjectParserState, readonly [key: PropertyKey, index: Index]>()(
-                      {
-                          onItem: (s, [key, index]) =>
-                              index.is.parameter === string
-                                  ? parseStringIndex(s, key, index)
-                                  : parseIndex(s, key, index),
-                          step: (_s, _item, exit) => (exit._tag === "Failure" ? exit : undefined),
-                      },
-                  )
-                : undefined;
-            return Effect.fnUntracedEager(function* (input, options) {
-                if (input === InternalParser.missing) {
-                    return InternalParser.missing;
-                }
-
-                // If the input is not a record, return early with an error
-                if (!(typeof input === "object" && input !== null && !Array.isArray(input))) {
-                    return yield* Effect.fail(new SchemaIssue.InvalidType(ast, input, options));
-                }
-                compileMembers();
-
-                const record = input as Record<PropertyKey, unknown>;
-                const out: Record<PropertyKey, unknown> = {};
-                const state = {
-                    ast,
-                    input: record,
-                    out,
-                    issues: undefined as Arr.NonEmptyArray<SchemaIssue.Issue> | undefined,
-                    options,
-                };
-                const onExcessPropertyError = options.onExcessProperty === "error";
-                const concurrency =
-                    options.concurrency === undefined ? 1 : resolveConcurrency(options.concurrency);
-
-                // ---------------------------------------------
-                // handle excess properties
-                // ---------------------------------------------
-                const indexKeys =
-                    indexCount && onExcessPropertyError
-                        ? ast.indexSignatures.map(index =>
-                              getIndexSignatureKeys(record, index.parameter, options),
-                          )
-                        : undefined;
-                if (onExcessPropertyError) {
-                    const coveredKeys = indexKeys ? new Set(expectedKeys) : expectedKeys;
-                    if (indexKeys) {
-                        for (const keys of indexKeys) {
-                            for (const key of keys) coveredKeys.add(key);
-                        }
-                    }
-                    // Only enumerable own properties can be excess. Declared fields are
-                    // parsed separately, regardless of their enumerability.
-                    const inputKeys = InternalRecord.ownEnumerableKeys(record);
-                    for (let i = 0; i < inputKeys.length; i++) {
-                        const key = inputKeys[i];
-                        if (!coveredKeys.has(key)) {
-                            // key is unexpected
-                            const unexpected = new SchemaIssue.UnexpectedKey(
-                                ast,
-                                record[key],
-                                options,
-                            );
-                            const failure = addIssue(
-                                state,
-                                ast,
-                                new SchemaIssue.Pointer([key], unexpected),
-                            );
-                            if (failure) return yield* failure;
-                        }
-                    }
-                }
-
-                // ---------------------------------------------
-                // handle property signatures
-                // ---------------------------------------------
-                if (hasProperties) {
-                    const eff =
-                        concurrency === 1
-                            ? parseProperties(state, properties!)
-                            : parsePropertiesConcurrent(state, properties!, { concurrency });
-                    if (eff) yield* eff;
-                }
-
-                // ---------------------------------------------
-                // handle index signatures
-                // ---------------------------------------------
-                if (indexCount && concurrency === 1) {
-                    for (let i = 0; i < indexCount; i++) {
-                        const index = indexes![i];
-                        const parse = index.is.parameter === string ? parseStringIndex : parseIndex;
-                        const keys =
-                            indexKeys?.[i] ??
-                            (index.is.parameter === string
-                                ? Object.keys(record)
-                                : getIndexSignatureKeys(record, index.is.parameter, options));
-                        for (let j = 0; j < keys.length; j++) {
-                            const eff = parse(state, keys[j], index);
-                            if (!effectIsExit(eff)) yield* eff;
-                            else if (eff._tag === "Failure")
-                                return yield* eff as Exit.Exit<never, SchemaIssue.Issue>;
-                        }
-                    }
-                } else if (parseIndexes) {
-                    const keyPairs = Arr.empty<readonly [PropertyKey, Index]>();
-                    for (let i = 0; i < indexCount; i++) {
-                        const index = indexes![i];
-                        const keys =
-                            indexKeys?.[i] ??
-                            (index.is.parameter === string
-                                ? Object.keys(record)
-                                : getIndexSignatureKeys(record, index.is.parameter, options));
-                        for (let j = 0; j < keys.length; j++) {
-                            keyPairs.push([keys[j], index]);
-                        }
-                    }
-                    const eff = parseIndexes(state, keyPairs, { concurrency });
-                    if (eff) yield* eff;
-                }
-
-                if (state.issues) {
-                    return yield* Effect.fail(
-                        new SchemaIssue.Composite(ast, state.issues, input, options),
-                    );
-                }
-                return out;
-            });
-        };
-
-        if (indexCount) return makeFallback();
-
-        let fallback: SchemaParser.Parser | undefined;
-
-        // Resumes at the property whose parser suspended, without replaying the
-        // properties already parsed.
-        const resume = (
-            snapshot: ObjectParserState,
-            index: number,
-            pending: Effect.Effect<unknown, SchemaIssue.Issue, any>,
-        ): Effect.Effect<unknown, SchemaIssue.Issue, any> => {
-            const property = properties![index];
-            return Effect.flatMap(
-                Effect.exit(pending),
-                (exit): Effect.Effect<unknown, SchemaIssue.Issue, any> => {
-                    // Copy the parsed prefix per execution so reruns cannot overwrite earlier results.
-                    const state: ObjectParserState = { ...snapshot, out: { ...snapshot.out } };
-                    const terminal = stepProperty(state, property, exit);
-                    if (terminal) return terminal;
-                    const done = () => InternalParser.succeed(state.out);
-                    const eff = parseProperties(state, properties!.slice(index + 1));
-                    return eff ? Effect.flatMapEager(eff, done) : done();
-                },
-            );
-        };
-
-        // Fast path: a struct without index signatures, under the default parse
-        // options, needs none of the generator the fallback runs per value.
-        return (input, options) => {
-            if (input === InternalParser.missing) return InternalParser.missingExit;
-            if (
-                options.errors === "all" ||
-                options.onExcessProperty !== undefined ||
-                (options.concurrency !== undefined && resolveConcurrency(options.concurrency) !== 1)
-            ) {
-                return (fallback ??= makeFallback())(input, options);
-            }
-            if (!(typeof input === "object" && input !== null && !Array.isArray(input))) {
-                return Effect.fail(new SchemaIssue.InvalidType(ast, input, options));
-            }
-            const props = compileMembers();
-            const record = input as Record<PropertyKey, unknown>;
-            const out: Record<PropertyKey, unknown> = {};
-            const state: ObjectParserState = {
-                ast,
-                input: record,
-                out,
-                issues: undefined,
-                options,
-            };
-            try {
-                for (let index = 0; index < props.length; index++) {
-                    const property = props[index];
-                    const name = property.name;
-                    const hasKey = property.ownOnly ? Object.hasOwn(record, name) : name in record;
-                    const value = hasKey ? record[name] : InternalParser.missing;
-                    const exit = property.parser(value, options);
-                    if (!effectIsExit(exit)) {
-                        return resume(state, index, exit);
-                    }
-                    if (InternalParser.isSameExit(exit)) {
-                        if (hasKey) InternalRecord.assignProperty(out, name, value);
-                        continue;
-                    }
-                    const terminal = stepProperty(state, property, exit);
-                    if (terminal) return terminal;
-                }
-            } catch (error) {
-                return Effect.die(error);
-            }
-            return InternalParser.succeed(out);
-        };
-    }
-    /** @internal */
     recur(recur: (ast: AST) => AST, recurParameter: (ast: AST) => AST = recur): Objects {
         const props = mapOrSame(this.propertySignatures, ps => {
             const t = recur(ps.type);
@@ -3302,69 +2583,6 @@ export const Objects: new (
         return "object";
     }
 };
-
-type ObjectParserState = {
-    readonly ast: Objects;
-    readonly input: Record<PropertyKey, unknown>;
-    readonly options: ParseOptions;
-    readonly out: Record<PropertyKey, unknown>;
-    issues: Arr.NonEmptyArray<SchemaIssue.Issue> | undefined;
-};
-
-type ParsedProperty = {
-    readonly parser: SchemaParser.Parser;
-    readonly name: PropertyKey;
-    readonly type: AST;
-    readonly ownOnly: boolean;
-};
-
-/** @internal */
-export function stepProperty(
-    s: ObjectParserState,
-    p: ParsedProperty,
-    exit: Exit.Exit<unknown, SchemaIssue.Issue>,
-): Exit.Exit<void, SchemaIssue.Issue> | void {
-    if (exit._tag === "Failure") {
-        return wrapPropertyKeyIssue(s, s.ast, p.name, exit);
-    }
-    if (InternalParser.isSameExit(exit)) return;
-    const value = (exit as InternalParser.Success<unknown, SchemaIssue.Issue>)[InternalParser.args];
-    if (value !== InternalParser.missing) {
-        InternalRecord.assignProperty(s.out, p.name, value);
-        return;
-    }
-    delete s.out[p.name];
-    if (!isOptional(p.type)) {
-        return addIssue(
-            s,
-            s.ast,
-            new SchemaIssue.Pointer(
-                [p.name],
-                new SchemaIssue.MissingKey(p.type.context?.annotations),
-            ),
-        );
-    }
-}
-
-const parsePropertiesOptions = {
-    onItem(s: ObjectParserState, p: ParsedProperty) {
-        if (!(p.ownOnly ? Object.hasOwn(s.input, p.name) : p.name in s.input)) {
-            return p.parser(InternalParser.missing, s.options);
-        }
-        const value = s.input[p.name];
-        InternalRecord.assignProperty(s.out, p.name, value);
-        return p.parser(value, s.options);
-    },
-    step: stepProperty,
-};
-
-/** @internal */
-export const parseProperties = iterateEager<ObjectParserState, ParsedProperty>()(
-    parsePropertiesOptions,
-);
-const parsePropertiesConcurrent = iterateConcurrent<ObjectParserState, ParsedProperty>()(
-    parsePropertiesOptions,
-);
 
 function combineChecks(a: Checks | undefined, b: Checks | undefined): Checks | undefined {
     if (!a) return b;
@@ -3827,12 +3045,6 @@ export interface Union<A extends AST = AST> extends ASTNode {
     readonly encodingChecks: Checks | undefined;
     /** @internal */
 
-    getParser(
-        compile: SchemaParser.Compiler,
-        compileField?: SchemaParser.Compiler,
-    ): SchemaParser.Parser;
-    /** @internal */
-
     recur(recur: (ast: AST) => AST): Union<AST>;
     /** @internal */
 
@@ -3893,43 +3105,6 @@ export const Union: new <A extends AST = AST>(
         this.encodingChecks = encodingChecks;
     }
     /** @internal */
-    getParser(
-        compile: SchemaParser.Compiler,
-        compileField?: SchemaParser.Compiler,
-    ): SchemaParser.Parser {
-        // oxlint-disable-next-line @typescript-eslint/no-this-alias
-        const ast = this;
-        const isConstructor = compileField !== undefined;
-        const parsers: Array<SchemaParser.Parser> = [];
-        const parser = (i: number): SchemaParser.Parser => (parsers[i] ??= compile(ast.types[i]));
-        let index: CandidateIndex | undefined;
-
-        return (input, options) => {
-            if (input === InternalParser.missing) {
-                return InternalParser.missingExit;
-            }
-            const candidates = (index ??= getCandidateIndex(ast.types))(input, isConstructor);
-
-            if (candidates.length === 0) {
-                return Effect.fail(new SchemaIssue.AnyOf(ast, [], input, options));
-            }
-            if (candidates.length === 1) {
-                const result = parser(candidates[0])(input, options);
-                if ((result as Exit.Exit<unknown, SchemaIssue.Issue>)._tag === "Success")
-                    return result;
-                return effectIsExit(result)
-                    ? failSingleUnionCandidate(
-                          ast,
-                          (result as Exit.Failure<unknown, SchemaIssue.Issue>).cause,
-                          input,
-                          options,
-                      )
-                    : catchSingleUnionCandidate(ast, result, input, options);
-            }
-            return parseUnionCandidates(ast, parser, candidates, input, options);
-        };
-    }
-    /** @internal */
     recur(recur: (ast: AST) => AST): Union<AST> {
         const types = mapOrSame(this.types, recur);
         return types === this.types ? this : copy<Union<AST>>(this, { types, encoding: undefined });
@@ -3986,107 +3161,6 @@ export const Union: new <A extends AST = AST>(
     }
 };
 
-function failSingleUnionCandidate(
-    ast: Union,
-    cause: Cause.Cause<SchemaIssue.Issue>,
-    input: unknown,
-    options: ParseOptions,
-) {
-    const issue = InternalSchemaCause.getSchemaIssue(cause);
-    if (!issue) return Exit.failCause(cause);
-    return Exit.fail(new SchemaIssue.AnyOf(ast, [issue], input, options));
-}
-
-function catchSingleUnionCandidate(
-    ast: Union,
-    result: Effect.Effect<unknown, SchemaIssue.Issue, unknown>,
-    input: unknown,
-    options: ParseOptions,
-) {
-    return Effect.catchCause(result, cause => failSingleUnionCandidate(ast, cause, input, options));
-}
-
-type UnionParserState = {
-    readonly parser: (i: number) => SchemaParser.Parser;
-    readonly ast: Union;
-    readonly input: unknown;
-    readonly options: ParseOptions;
-    out: Exit.Success<unknown, SchemaIssue.Issue> | undefined;
-    readonly successes: Array<AST> | undefined;
-    issues: Array<SchemaIssue.Issue> | undefined;
-};
-
-function parseUnionCandidates(
-    ast: Union,
-    parser: (i: number) => SchemaParser.Parser,
-    candidates: ReadonlyArray<number>,
-    input: unknown,
-    options: ParseOptions,
-): Effect.Effect<unknown, SchemaIssue.Issue, any> {
-    const state: UnionParserState = {
-        ast,
-        parser,
-        input,
-        out: undefined,
-        successes: ast.options?.mode === "oneOf" ? [] : undefined,
-        issues: undefined,
-        options,
-    };
-    const eff = parseUnion(state, candidates);
-    if (!eff) {
-        if (state.out) return state.out;
-        return Effect.fail(new SchemaIssue.AnyOf(ast, state.issues ?? [], input, options));
-    }
-    if (effectIsExit(eff)) return resumeUnion(eff, state);
-    // Reparse on later runs to avoid reusing mutable traversal state.
-    let first = true;
-    return Effect.suspend(() => {
-        if (!first) return parseUnionCandidates(ast, parser, candidates, input, options);
-        first = false;
-        return resumeUnion(eff, state);
-    });
-}
-
-function resumeUnion(
-    eff: Effect.Effect<void, SchemaIssue.Issue, any>,
-    state: UnionParserState,
-): Effect.Effect<unknown, SchemaIssue.Issue, any> {
-    return Effect.flatMapEager(eff, _ => {
-        if (state.out)
-            return InternalParser.isSameExit(state.out) ? Effect.succeed(state.input) : state.out;
-        return Effect.fail(
-            new SchemaIssue.AnyOf(state.ast, state.issues ?? [], state.input, state.options),
-        );
-    });
-}
-
-const parseUnion = iterateEager<UnionParserState, number>()({
-    onItem(s, i) {
-        return s.parser(i)(s.input, s.options);
-    },
-    step(s, i, exit) {
-        if (exit._tag === "Failure") {
-            const issue = InternalSchemaCause.getSchemaIssue(exit.cause);
-            if (issue === undefined) {
-                return exit;
-            }
-            if (s.issues) s.issues.push(issue);
-            else s.issues = [issue];
-        } else {
-            if (s.out && s.successes) {
-                s.successes.push(s.ast.types[i]);
-                return Exit.fail(new SchemaIssue.OneOf(s.ast, s.successes, s.input, s.options));
-            }
-            s.out = exit;
-            if (s.successes) {
-                s.successes.push(s.ast.types[i]);
-            } else {
-                return Exit.void;
-            }
-        }
-    },
-});
-
 const nonFiniteLiterals = new Union([
     new Literal("Infinity"),
     new Literal("-Infinity"),
@@ -4138,9 +3212,6 @@ export interface Suspend extends ASTNode {
     readonly thunk: () => AST;
     /** @internal */
 
-    getParser(compile: SchemaParser.Compiler): SchemaParser.Parser;
-    /** @internal */
-
     recur(recur: (ast: AST) => AST): Suspend;
     /** @internal */
 
@@ -4176,11 +3247,6 @@ export const Suspend: new (
         }
         super(annotations, undefined, encoding, context);
         this.thunk = memoizeThunk(thunk);
-    }
-    /** @internal */
-    getParser(compile: SchemaParser.Compiler): SchemaParser.Parser {
-        let parser: SchemaParser.Parser;
-        return (input, options) => (parser ??= compile(this.thunk()))(input, options);
     }
     /** @internal */
     recur(recur: (ast: AST) => AST) {
@@ -4410,9 +3476,9 @@ export const finite = appendChecks(number, [isFinite()]);
 
 const numberToJson = new Link(
     new Union([finite, nonFiniteLiterals]),
-    new SchemaTransformation.Transformation(
-        SchemaGetter.Number(),
-        SchemaGetter.transform(n => (globalThis.Number.isFinite(n) ? n : globalThis.String(n))),
+    new InternalTransformation.Transformation(
+        InternalGetter.Number(),
+        InternalGetter.transform(n => (globalThis.Number.isFinite(n) ? n : globalThis.String(n))),
     ),
 );
 
@@ -5088,86 +4154,6 @@ function reverseBody(body: AST, edge: Suspend["thunk"]): AST {
     return out;
 }
 
-function fromConst<const T>(ast: AST, value: T): SchemaParser.Parser {
-    const succeed = value === 0 ? InternalParser.sameExit : InternalParser.succeed(value);
-    return (input, options) => {
-        if (input === InternalParser.missing) return InternalParser.missingExit;
-        if (input === value) return succeed;
-        return Effect.fail(new SchemaIssue.InvalidType(ast, input, options));
-    };
-}
-
-// The refinement of each parser built by `fromRefinement`. Such a parser
-// returns a present input unchanged exactly when its refinement accepts it.
-const refinements = new WeakMap<SchemaParser.Parser, (input: unknown) => boolean>();
-
-function fromRefinement<T>(
-    ast: AST,
-    refinement: (input: unknown) => input is T,
-): SchemaParser.Parser {
-    const parser: SchemaParser.Parser = (input, options) => {
-        if (input === InternalParser.missing) return InternalParser.missingExit;
-        if (refinement(input)) return InternalParser.sameExit;
-        return Effect.fail(new SchemaIssue.InvalidType(ast, input, options));
-    };
-    refinements.set(parser, refinement);
-    return parser;
-}
-
-function segmentTemplateLiteralParts(
-    ast: TemplateLiteral,
-    input: string,
-    options: ParseOptions,
-): Array<string> | undefined {
-    const parts = ast.encodedParts;
-    const literals = ast.literals;
-    const inputLength = input.length;
-    for (let i = 0; i < literals.length; i++) {
-        const literal = literals[i];
-        if (literal && !input.includes(literal)) return undefined;
-    }
-    if (ast.suffixLengths[0] > inputLength) return undefined;
-
-    const out = new Array<string>(parts.length);
-    let failures: Set<number> | undefined;
-    function go(i: number, pos: number): boolean {
-        if (i === parts.length) return pos === inputLength;
-        if (failures?.has(i * (inputLength + 1) + pos)) return false;
-        const part = parts[i];
-        if (i === parts.length - 1) {
-            const s = input.slice(pos);
-            if (part.matchPart(s, options) !== undefined) {
-                out[i] = s;
-                return true;
-            }
-        } else if (part._tag === "Literal") {
-            const s = literals[i]!;
-            if (input.startsWith(s, pos) && go(i + 1, pos + s.length)) {
-                out[i] = s;
-                return true;
-            }
-        } else {
-            const maximumEnd = inputLength - ast.suffixLengths[i + 1];
-            // Splits preceding a literal only need to consider occurrences of that literal.
-            const anchor = literals[i + 1];
-            let end = anchor === undefined ? maximumEnd : input.lastIndexOf(anchor, maximumEnd);
-            while (end >= pos) {
-                const s = input.slice(pos, end);
-                if (part.matchPart(s, options) !== undefined && go(i + 1, end)) {
-                    out[i] = s;
-                    return true;
-                }
-                if (end === 0) break;
-                end = anchor === undefined ? end - 1 : input.lastIndexOf(anchor, end - 1);
-            }
-        }
-        failures ??= new Set();
-        failures.add(i * (inputLength + 1) + pos);
-        return false;
-    }
-    return go(0, 0) ? out : undefined;
-}
-
 /** @internal */
 export const parameterFromPropertyKey = applyToSelfOrLastLinkEncodingIdempotent(ast => {
     switch (ast._tag) {
@@ -5190,20 +4176,6 @@ export const parameterFromString = applyToSelfOrLastLinkEncodingIdempotent(ast =
             return ast.toCodecStringTree();
         case "Union":
             return ast.recur(parameterFromString);
-    }
-});
-
-const partFromString = applyToSelfOrLastLinkEncodingIdempotent(ast => {
-    switch (ast._tag) {
-        default:
-            return ast;
-        case "Number":
-        case "Literal":
-        case "Enum":
-        case "BigInt":
-            return ast.toCodecStringTree();
-        case "Union":
-            return ast.recur(partFromString);
     }
 });
 
@@ -5234,11 +4206,11 @@ export function isStringFinite(annotations?: Schema.Annotations.Filter) {
 
 const finiteString = appendChecks(string, [isStringFinite()]);
 
-const finiteToString = new Link(finiteString, SchemaTransformation.numberFromString);
+const finiteToString = new Link(finiteString, InternalTransformation.numberFromString);
 
 const numberToString = new Link(
     new Union([finiteString, nonFiniteLiterals]),
-    SchemaTransformation.numberFromString,
+    InternalTransformation.numberFromString,
 );
 
 /**
@@ -5268,7 +4240,7 @@ export const bigIntString = appendChecks(string, [
     }),
 ]);
 
-const bigIntToString = new Link(bigIntString, SchemaTransformation.bigintFromString);
+const bigIntToString = new Link(bigIntString, InternalTransformation.bigintFromString);
 
 const REGEXP_PATTERN = "Symbol\\(([\\s\\S]*)\\)";
 
@@ -5282,21 +4254,22 @@ export const symbolString = appendChecks(string, [isStringSymbol()]);
  */
 const symbolToString = new Link(
     symbolString,
-    new SchemaTransformation.Transformation(
-        SchemaGetter.transform(description =>
+    new InternalTransformation.Transformation(
+        InternalGetter.transform(description =>
             globalThis.Symbol.for(isStringSymbolRegExp.exec(description)![1]),
         ),
-        SchemaGetter.transformEffect((sym: symbol, options) => {
+        InternalGetter.transformEffect((sym: symbol, options: ParseOptions) => {
             const key = globalThis.Symbol.keyFor(sym);
-            if (key !== undefined) {
-                return Effect.succeed(globalThis.String(sym));
-            }
-            return Effect.fail(
-                new SchemaIssue.Forbidden(
-                    { message: "cannot serialize to string, Symbol is not registered" },
-                    sym,
-                    options,
-                ),
+            return InternalParser.effectResult(
+                key !== undefined
+                    ? InternalParser.succeed(globalThis.String(sym))
+                    : InternalParser.fail(
+                          new SchemaIssue.Forbidden(
+                              { message: "cannot serialize to string, Symbol is not registered" },
+                              sym,
+                              options,
+                          ),
+                      ),
             );
         }),
     ),
@@ -5560,9 +4533,11 @@ export function isJson(u: unknown): u is Schema.Json {
 export const Json = new Declaration(
     [],
     () => (input, ast, options) =>
-        isJson(input)
-            ? InternalParser.sameExit
-            : Effect.fail(new SchemaIssue.InvalidType(ast, input, options)),
+        InternalParser.effectResult(
+            isJson(input)
+                ? InternalParser.same
+                : InternalParser.fail(new SchemaIssue.InvalidType(ast, input, options)),
+        ),
     {
         representation: {
             id: "effect/schema/Json",
@@ -5583,12 +4558,12 @@ export const MutableJson = annotate(Json, {
 });
 
 /** @internal */
-export const unknownToJson = new Link(Json, SchemaTransformation.passthrough());
+export const unknownToJson = new Link(Json, InternalTransformation.passthrough);
 
 /** @internal */
 export const objectKeywordToJson = new Link(
     new Union([new Arrays(false, [], [Json]), new Objects([], [new IndexSignature(string, Json)])]),
-    SchemaTransformation.passthrough(),
+    InternalTransformation.passthrough,
 );
 
 /**
@@ -5605,11 +4580,13 @@ export function isStringTree(u: unknown): u is Schema.StringTree {
 const StringTree = new Declaration(
     [],
     () => (input, ast, options) =>
-        isStringTree(input)
-            ? InternalParser.sameExit
-            : Effect.fail(new SchemaIssue.InvalidType(ast, input, options)),
+        InternalParser.effectResult(
+            isStringTree(input)
+                ? InternalParser.same
+                : InternalParser.fail(new SchemaIssue.InvalidType(ast, input, options)),
+        ),
     { expected: "StringTree", toCodecStringTree: () => undefined },
 );
 
 /** @internal */
-export const unknownToStringTree = new Link(StringTree, SchemaTransformation.passthrough());
+export const unknownToStringTree = new Link(StringTree, InternalTransformation.passthrough);

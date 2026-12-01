@@ -859,9 +859,9 @@ const emitArray = (): string =>
     const parser=getElement();let r,t,value;
     for(;index<end;index++){
       const item=input[index];r=parser(item,s.options);
-      if(R.isSameExit(r)&&item!==R.missing){s.output[index]=item;continue}
-      if(!R.effectIsExit(r))return resume(s,item,index,r,end);
-      if(r._tag==="Success"&&(value=R.isSameExit(r)?item:r[R.args])!==R.missing){s.output[index]=value}
+      if(r===R.same&&item!==R.missing){s.output[index]=item;continue}
+      if(!R.isResult(r))return resume(s,item,index,r,end);
+      if(r._tag==="Success"&&(value=r===R.same?item:r.value)!==R.missing){s.output[index]=value}
       else{t=step(s,item,r,index);if(t)return t}
     }
   }}`;
@@ -928,10 +928,10 @@ const emitEncoding = (ast: SchemaAST.AST): string | undefined => {
             : "const issues=R.getCheckIssues(from,i,false,o);" +
               "if(issues!==void 0)return R.invalidEncodingChecks(ast,i,issues,o);";
     return `const transform=ast.encoding[0].transformation.decode.transform,from=ast.encoding[0].to;return function(i,o){try{
-    if(i===R.missing)return R.missingExit;
+    if(i===R.missing)return R.missingResult;
     if(!(${source}))return R.invalidEncoding(ast,1,i,i,o);
     ${sourceChecks}const value=transform(i);
-    if(value===R.missing)return R.missingExit;
+    if(value===R.missing)return R.missingResult;
     if(!(${target}))return R.invalidEncoding(ast,0,i,value,o);
     return ${success}
   }catch(e){return R.die(e)}}`;
@@ -956,7 +956,7 @@ const canInlineEncoding = (
                 link.transformation.decode._tag === "Transform"),
     );
 
-const inlinePropertyHandler = `const handle=(state,index,property,present,input,result)=>{let value;if(R.isSameExit(result)){if(!present)return;value=input}else{if(!R.effectIsExit(result))return resume(state,index,result);if(result._tag!=="Success"||(value=result[R.args])===R.missing)return step(state,property,result)}const name=property.name;if(name==="__proto__")Object.defineProperty(state.out,name,{value,writable:true,enumerable:true,configurable:true});else state.out[name]=value}`;
+const inlinePropertyHandler = `const handle=(state,index,property,present,input,result)=>{let value;if(result===R.same){if(!present)return;value=input}else{if(!R.isResult(result))return resume(state,index,result);if(result._tag!=="Success"||(value=result.value)===R.missing)return step(state,property,result)}const name=property.name;if(name==="__proto__")Object.defineProperty(state.out,name,{value,writable:true,enumerable:true,configurable:true});else state.out[name]=value}`;
 
 const emitObject = (ast: SchemaAST.Objects): string => {
     const initializers: Array<string> = [];
@@ -978,7 +978,7 @@ const emitObject = (ast: SchemaAST.Objects): string => {
     );
     if (lazyProperties) initializers.push("const p=i=>getProperties()[i]");
     const statements = [
-        "if(i===R.missing)return R.missingExit",
+        "if(i===R.missing)return R.missingResult",
         'if(o.errors==="all"||o.onExcessProperty!==void 0||(o.concurrency!==void 0&&o.concurrency!==1))return fallback(i,o)',
         'if(typeof i!=="object"||i===null||Array.isArray(i))return R.invalidType(ast,i,o)',
         lazyProperties ? "const out={}" : "const properties=getProperties(),out={}",
@@ -992,9 +992,9 @@ const emitObject = (ast: SchemaAST.Objects): string => {
                 : JSON.stringify(String(property.name));
         const present = propertyPresence("i", key, property.name);
         const handle =
-            `if(R.isSameExit(r)){if(h${index}){${assignProperty("out", key, `v${index}`, property.name)}}}else{` +
-            `if(!R.effectIsExit(r))return resume(state,${index},r);` +
-            `if(r._tag==="Success"&&(value=r[R.args])!==R.missing){${assignProperty("out", key, "value", property.name)}}` +
+            `if(r===R.same){if(h${index}){${assignProperty("out", key, `v${index}`, property.name)}}}else{` +
+            `if(!R.isResult(r))return resume(state,${index},r);` +
+            `if(r._tag==="Success"&&(value=r.value)!==R.missing){${assignProperty("out", key, "value", property.name)}}` +
             `else{t=step(state,p${index},r);if(t)return t}}`;
         const propertyPath = `ast.propertySignatures[${index}].type`;
         if (canInlineEncoding(property.type)) {
@@ -1068,7 +1068,7 @@ const emitObject = (ast: SchemaAST.Objects): string => {
                 const target = linkIndex === 0 ? property.type : links[linkIndex - 1].to;
                 const predicate = inlineTypePredicate(target, `x${index}`, targetPath)!;
                 fast.push(
-                    `if(x${index}===R.missing){r=R.missingExit;break l${index}}else if(!(${predicate})){r=R.invalidEncoding(${descriptor}.type,${linkIndex},v${index},x${index},o);break l${index}}`,
+                    `if(x${index}===R.missing){r=R.missingResult;break l${index}}else if(!(${predicate})){r=R.invalidEncoding(${descriptor}.type,${linkIndex},v${index},x${index},o);break l${index}}`,
                 );
             }
             fast.push(
@@ -1097,7 +1097,7 @@ const emitObject = (ast: SchemaAST.Objects): string => {
     }
     if (usesInlinePropertyFailure) {
         initializers.push(
-            "const invalid=(state,index,present,input,output,o)=>{const property=p(index);return handle(state,index,property,present,input,output===R.missing?R.missingExit:R.invalidEncoding(property.type,0,input,output,o))}",
+            "const invalid=(state,index,present,input,output,o)=>{const property=p(index);return handle(state,index,property,present,input,output===R.missing?R.missingResult:R.invalidEncoding(property.type,0,input,output,o))}",
             "const fallbackProperty=(state,index,present,input,o)=>{const property=p(index);return handle(state,index,property,present,input,property.parser(input,o))}",
         );
     }

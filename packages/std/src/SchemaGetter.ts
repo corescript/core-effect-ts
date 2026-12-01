@@ -23,6 +23,8 @@ import * as Base64Url from "./encoding/Base64Url.ts";
 import * as Hex from "./encoding/Hex.ts";
 import { dual } from "./Function.ts";
 import * as InternalRecord from "./internal/record.ts";
+import { loadEffectAdapter } from "./internal/schema/effectAdapter.ts";
+import * as InternalGetter from "./internal/schema/getter.ts";
 import * as Option from "./Option.ts";
 import * as Pipeable from "./Pipeable.ts";
 import * as Predicate from "./Predicate.ts";
@@ -145,6 +147,8 @@ const runGetter = <T, E, R>(
     input: Option.Option<E>,
     options: SchemaAST.ParseOptions,
 ): Effect.Effect<Option.Option<T>, SchemaIssue.Issue, R> => {
+    // Built-in getters return Exits once the adapter is loaded.
+    loadEffectAdapter();
     switch (self._tag) {
         case "Passthrough":
             return Effect.succeed(input as unknown as Option.Option<T>);
@@ -199,8 +203,7 @@ export const run: {
     ): Effect.Effect<Option.Option<T>, SchemaIssue.Issue, R>;
 } = dual(3, runGetter);
 
-const makeGetter = <const A extends object>(fields: A): A & Pipeable.Pipeable =>
-    Object.assign(Object.create(Pipeable.Prototype), fields);
+const makeGetter = InternalGetter.makeGetter;
 
 const composeOptionalEffect = <T, E, R, T2, R2>(
     first: Getter<T, E, R>,
@@ -489,7 +492,7 @@ export const forbiddenEncoding: Getter<never, unknown> = forbidden(
     () => "Encoding is not supported",
 );
 
-const passthrough_: Passthrough = makeGetter({ _tag: "Passthrough" });
+const passthrough_: Passthrough = InternalGetter.passthrough;
 
 /**
  * Returns the identity getter — passes the value through unchanged.
@@ -781,6 +784,7 @@ export function transform<T, E>(f: (e: E) => T): Getter<T, E> {
 export function transformEffect<T, E, R = never>(
     f: (e: E, options: SchemaAST.ParseOptions) => Effect.Effect<T, SchemaIssue.Issue, R>,
 ): Getter<T, E, R> {
+    loadEffectAdapter();
     return makeGetter({ _tag: "TransformEffect", transform: f });
 }
 
@@ -834,6 +838,7 @@ export function transformOptionalEffect<T, E, R = never>(
         options: SchemaAST.ParseOptions,
     ) => Effect.Effect<Option.Option<T>, SchemaIssue.Issue, R>,
 ): Getter<T, E, R> {
+    loadEffectAdapter();
     return makeGetter({ _tag: "TransformOptionalEffect", transform: f });
 }
 
@@ -1031,19 +1036,9 @@ export function Boolean<E>(): Getter<boolean, E> {
  * @since 4.0.0
  */
 export function BigInt<E extends string | number | bigint | boolean>(): Getter<bigint, E> {
-    return transformEffect((input, options) => {
-        try {
-            return Effect.succeed(globalThis.BigInt(input));
-        } catch {
-            return Effect.fail(
-                new SchemaIssue.InvalidValue(
-                    { expected: "a value that can be converted to a bigint" },
-                    input,
-                    options,
-                ),
-            );
-        }
-    });
+    // Its transform returns an Exit once the adapter is loaded.
+    loadEffectAdapter();
+    return InternalGetter.BigInt();
 }
 
 /**
