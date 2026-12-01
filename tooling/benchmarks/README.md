@@ -33,7 +33,7 @@ Rollup only chains the source maps that plugins return, so the tool loads each p
 
 ## Budgets
 
-`budgets.json` holds the projection's budgets, CS-0002's table: a gzip budget per fixture, and `zeroBytes` entries naming a whole original file (`SchemaAST.ts`) or a declaration (`internal/effect.ts#FiberImpl`) that must contribute no byte. Each fixture's projection Brotli size must also not exceed `effect`'s. `bench:size:check` also fails on a fixture without a budget and on a budget without a fixture. It is not part of `mise run check` while the projection is still upstream's code.
+`budgets.json` holds the projection's budgets, CS-0002's table: a gzip budget per fixture, and `zeroBytes` entries naming a whole original file (`SchemaAST.ts`) or a declaration (`internal/effect.ts#FiberImpl`) that must contribute no byte. Each fixture's projection Brotli size must also not exceed `effect`'s. `bench:size:check` also fails on a fixture without a budget and on a budget without a fixture. `mise run check` runs it, so a change that breaks a budget fails the gate; three budgets are the measured sizes the owner set when CS-0002's targets proved unreachable without behavior changes.
 
 ## Fixtures
 

@@ -51,6 +51,7 @@ description = "The blocking gate: tests, the packed-tarball consumers, every hk 
 # `intrinsics:check` holds packages/std/corescript-intrinsics.json to the source. The examples'
 # Node tests run here; their Chromium and workerd tests run in CI beside the gate. `docs:test` runs
 # every documented example and `docs:check` holds the committed LLMS.md to its topics.
+# `bench:size:check` holds CS-0002's bundle budgets.
 depends = [
     "test",
     "std:consumer",
@@ -65,6 +66,7 @@ depends = [
     "examples:server-node:test",
     "docs:test",
     "docs:check",
+    "bench:size:check",
 ]
 run = ["hk check --all", "mise run validate"]
 
