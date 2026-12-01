@@ -19,13 +19,7 @@ import type * as Equal from "./Equal.ts";
 import * as Combiner from "./Combiner.ts";
 import { dual, identity } from "./Function.ts";
 import { NodeInspectSymbol } from "./Inspectable.ts";
-import {
-    equalSymbol,
-    getAllObjectKeys,
-    hash,
-    hashStructureKeys,
-    hashSymbol,
-} from "./internal/equal.ts";
+import { equalSymbol, hash, hashStructureKeys, hashSymbol } from "./internal/equal.ts";
 import * as Option from "./Option.ts";
 import * as order from "./Order.ts";
 import { pipeArguments } from "./Pipeable.ts";
@@ -255,8 +249,28 @@ export interface DurationObject {
     readonly nanoseconds?: number | undefined;
 }
 
-const DURATION_REGEXP =
-    /^(-?\d+(?:\.\d+)?)\s+(nanos?|micros?|millis?|seconds?|minutes?|hours?|days?|weeks?)$/;
+const DURATION_REGEXP = /^(-?\d+(?:\.\d+)?)\s+(nano|micro|milli|second|minute|hour|day|week)s?$/;
+
+const millisPerUnit: Record<string, number> = {
+    milli: 1,
+    second: 1_000,
+    minute: 60_000,
+    hour: 3_600_000,
+    day: 86_400_000,
+    week: 604_800_000,
+};
+
+// Each field of a `DurationObject`, largest first, with its length in nanoseconds.
+const objectUnits = [
+    ["weeks", 604_800_000_000_000],
+    ["days", 86_400_000_000_000],
+    ["hours", 3_600_000_000_000],
+    ["minutes", 60_000_000_000],
+    ["seconds", 1_000_000_000],
+    ["milliseconds", 1_000_000],
+    ["microseconds", 1_000],
+    ["nanoseconds", 1],
+] as const;
 
 /**
  * Decodes a `Duration.Input` into a `Duration`.
@@ -301,33 +315,9 @@ export const fromInputUnsafe = (input: Input): Duration => {
             const match = DURATION_REGEXP.exec(input);
             if (!match) break;
             const [_, valueStr, unit] = match;
-            if (unit === "nano" || unit === "nanos") {
-                return nanos(parseNanos(valueStr, bigint1));
-            }
-            if (unit === "micro" || unit === "micros") {
-                return nanos(parseNanos(valueStr, bigint1e3));
-            }
-            switch (unit) {
-                case "milli":
-                case "millis":
-                    return fromMillisString(valueStr, 1);
-                case "second":
-                case "seconds":
-                    return fromMillisString(valueStr, 1_000);
-                case "minute":
-                case "minutes":
-                    return fromMillisString(valueStr, 60_000);
-                case "hour":
-                case "hours":
-                    return fromMillisString(valueStr, 3_600_000);
-                case "day":
-                case "days":
-                    return fromMillisString(valueStr, 86_400_000);
-                case "week":
-                case "weeks":
-                    return fromMillisString(valueStr, 604_800_000);
-            }
-            break;
+            return unit === "nano" || unit === "micro"
+                ? nanos(parseNanos(valueStr, unit === "nano" ? bigint1 : bigint1e3))
+                : fromMillisString(valueStr, millisPerUnit[unit]);
         }
         case "object": {
             if (input === null) break;
@@ -355,11 +345,10 @@ export const fromInputUnsafe = (input: Input): Duration => {
             const obj = input as DurationObject;
             let millis = 0;
             // we can use truthy checks here, because 0 can be ignored
-            if (obj.weeks) millis += obj.weeks * 604_800_000;
-            if (obj.days) millis += obj.days * 86_400_000;
-            if (obj.hours) millis += obj.hours * 3_600_000;
-            if (obj.minutes) millis += obj.minutes * 60_000;
-            if (obj.seconds) millis += obj.seconds * 1_000;
+            for (let i = 0; i < 5; i++) {
+                const [key, nanosPerUnit] = objectUnits[i];
+                if (obj[key]) millis += obj[key] * (nanosPerUnit / 1_000_000);
+            }
             if (obj.milliseconds) millis += obj.milliseconds;
             if (!obj.microseconds && !obj.nanoseconds) {
                 if (!Number.isFinite(millis)) return make(millis);
@@ -382,26 +371,11 @@ const isIntegerOrUnset = (n: number | undefined): boolean => !n || Number.isInte
 
 // sums the fields exactly, or returns undefined if any field is fractional
 const sumObjectNanos = (obj: DurationObject): bigint | undefined => {
-    if (
-        !isIntegerOrUnset(obj.weeks) ||
-        !isIntegerOrUnset(obj.days) ||
-        !isIntegerOrUnset(obj.hours) ||
-        !isIntegerOrUnset(obj.minutes) ||
-        !isIntegerOrUnset(obj.seconds) ||
-        !isIntegerOrUnset(obj.milliseconds) ||
-        !isIntegerOrUnset(obj.microseconds) ||
-        !isIntegerOrUnset(obj.nanoseconds)
-    )
-        return undefined;
+    if (!objectUnits.every(([key]) => isIntegerOrUnset(obj[key]))) return undefined;
     let nanos = bigint0;
-    if (obj.weeks) nanos += BigInt(obj.weeks) * bigintNanosPerWeek;
-    if (obj.days) nanos += BigInt(obj.days) * bigintNanosPerDay;
-    if (obj.hours) nanos += BigInt(obj.hours) * bigintNanosPerHour;
-    if (obj.minutes) nanos += BigInt(obj.minutes) * bigintNanosPerMinute;
-    if (obj.seconds) nanos += BigInt(obj.seconds) * bigint1e9;
-    if (obj.milliseconds) nanos += BigInt(obj.milliseconds) * bigint1e6;
-    if (obj.microseconds) nanos += BigInt(obj.microseconds) * bigint1e3;
-    if (obj.nanoseconds) nanos += BigInt(obj.nanoseconds);
+    for (const [key, nanosPerUnit] of objectUnits) {
+        if (obj[key]) nanos += BigInt(obj[key]) * BigInt(nanosPerUnit);
+    }
     return nanos;
 };
 
@@ -439,41 +413,34 @@ const DurationProto: Omit<Duration, "value"> = {
     [hashSymbol](this: Duration) {
         // Hash equal finite durations using the same canonical nanoseconds
         // representation used by `equals`.
-        switch (this.value._tag) {
+        const value = this.value;
+        switch (value._tag) {
             case "Millis":
-                return hash(roundMillisToNanos(this.value.millis));
+                return hash(roundMillisToNanos(value.millis));
             case "Nanos":
-                return hash(this.value.nanos);
+                return hash(value.nanos);
             default:
-                return hashStructureKeys(this.value, getAllObjectKeys(this.value));
+                return hashStructureKeys(value, Object.keys(value));
         }
     },
     [equalSymbol](this: Duration, that: unknown): boolean {
-        return isDuration(that) && equals(this, that);
+        return isDuration(that) && Equivalence(this, that);
     },
     toString(this: Duration) {
-        switch (this.value._tag) {
-            case "Infinity":
-                return "Infinity";
-            case "NegativeInfinity":
-                return "-Infinity";
-            case "Nanos":
-                return `${this.value.nanos} nanos`;
-            case "Millis":
-                return `${this.value.millis} millis`;
-        }
+        const value = this.value;
+        return value._tag === "Millis"
+            ? `${value.millis} millis`
+            : value._tag === "Nanos"
+              ? `${value.nanos} nanos`
+              : value._tag === "Infinity"
+                ? "Infinity"
+                : "-Infinity";
     },
     toJSON(this: Duration) {
-        switch (this.value._tag) {
-            case "Millis":
-                return { _id: "Duration", _tag: "Millis", millis: this.value.millis };
-            case "Nanos":
-                return { _id: "Duration", _tag: "Nanos", nanos: String(this.value.nanos) };
-            case "Infinity":
-                return { _id: "Duration", _tag: "Infinity" };
-            case "NegativeInfinity":
-                return { _id: "Duration", _tag: "NegativeInfinity" };
-        }
+        const value = this.value;
+        return value._tag === "Nanos"
+            ? { _id: "Duration", _tag: "Nanos", nanos: String(value.nanos) }
+            : { _id: "Duration", ...value };
     },
     [NodeInspectSymbol]() {
         return this.toJSON();
