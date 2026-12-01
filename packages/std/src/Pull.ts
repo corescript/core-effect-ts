@@ -187,7 +187,10 @@ export const catchDone: {
         effect: Effect<A, E, R>,
         f: (leftover: Cause.Done.Extract<E>) => Effect<A2, E2, R2>,
     ): Effect<A | A2, ExcludeDone<E> | E2, R | R2> =>
-        internalEffect.catchCauseFilter(effect, filterDoneLeftover as any, (l: any) => f(l)) as any,
+        internalEffect.catchCauseUnary(effect, cause => {
+            const done = splitDone(cause);
+            return Cause.isDone(done) ? f(done.value) : internalEffect.failCause(done);
+        }) as any,
 );
 
 /**
@@ -255,6 +258,13 @@ export const filterDone: <E>(
 ) => Result.Result<Cause.Done.Only<E>, Cause.Cause<ExcludeDone<E>>> = <E>(
     cause: Cause.Cause<E>,
 ): Result.Result<any, any> => {
+    const done = splitDone(cause);
+    return Cause.isDone(done) ? Result.succeed(done) : Result.fail(done);
+};
+
+// `filterDone` without the Result, which the internal uses skip: the first done failure's
+// `Cause.Done` when every other reason is an interrupt, otherwise the cause to fail with.
+const splitDone = <E>(cause: Cause.Cause<E>): Cause.Done<any> | Cause.Cause<any> => {
     let done: Cause.Done<any> | undefined;
     let hasFailure = false;
     for (const reason of cause.reasons) {
@@ -264,10 +274,10 @@ export const filterDone: <E>(
             hasFailure = true;
         }
     }
-    if (done === undefined) return Result.fail(cause);
+    if (done === undefined) return cause;
     return hasFailure
-        ? Result.fail(Cause.fromReasons(cause.reasons.filter(reason => !isDoneFailure(reason))))
-        : Result.succeed(done);
+        ? Cause.fromReasons(cause.reasons.filter(reason => !isDoneFailure(reason)))
+        : done;
 };
 
 /**
@@ -338,8 +348,8 @@ export const filterDoneLeftover: <E>(
 ) => Result.Result<Cause.Done.Extract<E>, Cause.Cause<ExcludeDone<E>>> = ((
     cause: Cause.Cause<any>,
 ) => {
-    const done = filterDone(cause);
-    return Result.isFailure(done) ? done : Result.succeed(done.success.value);
+    const done = splitDone(cause);
+    return Cause.isDone(done) ? Result.succeed(done.value) : Result.fail(done);
 }) as any;
 
 /**
@@ -368,10 +378,8 @@ export const filterDoneLeftover: <E>(
 export const doneExitFromCause = <E>(
     cause: Cause.Cause<E>,
 ): Exit.Exit<Cause.Done.Extract<E>, ExcludeDone<E>> => {
-    const halt = filterDone(cause);
-    return !Result.isFailure(halt)
-        ? Exit.succeed(halt.success.value as any)
-        : Exit.failCause(halt.failure);
+    const halt = splitDone(cause);
+    return Cause.isDone(halt) ? Exit.succeed(halt.value) : Exit.failCause(halt);
 };
 
 /**
@@ -428,10 +436,10 @@ export const matchEffect: {
         internalEffect.matchCauseEffect(self, {
             onSuccess: options.onSuccess,
             onFailure: (cause): Effect<AS | AF | AH, ES | EF | EH, RS | RF | RH> => {
-                const halt = filterDone(cause);
-                return !Result.isFailure(halt)
-                    ? options.onDone(halt.success.value as L)
-                    : options.onFailure(halt.failure);
+                const halt = splitDone(cause);
+                return Cause.isDone(halt)
+                    ? options.onDone(halt.value as L)
+                    : options.onFailure(halt);
             },
         }),
 );

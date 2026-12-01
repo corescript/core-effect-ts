@@ -2766,7 +2766,8 @@ export const catchCause: {
 // so `catchCause` wraps handlers that do not declare exactly one parameter.
 // Internal handlers take only the cause and skip that `length` read, which is
 // slow in JavaScriptCore.
-const catchCauseUnary = <A, E, R, B, E2, R2>(
+/** @internal */
+export const catchCauseUnary = <A, E, R, B, E2, R2>(
     self: Effect.Effect<A, E, R>,
     f: (cause: Cause.Cause<E>) => Effect.Effect<B, E2, R2>,
 ): Effect.Effect<A | B, E2, R | R2> => new OnFailureImpl(self, f);
