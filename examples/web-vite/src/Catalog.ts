@@ -1,12 +1,12 @@
-import { Context, Effect, Layer, Schema } from "@corescript/std";
+import { Context, Data, Effect, Layer } from "@corescript/std";
 
 import type { Book } from "./domain.ts";
 
-import { SearchResults } from "./domain.ts";
+import { decodeSearchResults } from "./domain.codecs.js";
 
-export class CatalogError extends Schema.TaggedError<CatalogError>()("CatalogError", {
-    message: Schema.String,
-}) {}
+export class CatalogError extends Data.TaggedError("CatalogError")<{
+    readonly message: string;
+}> {}
 
 /** Finds books by title or author. */
 export interface Catalog {
@@ -14,8 +14,6 @@ export interface Catalog {
 }
 
 export const Catalog = Context.Service<Catalog>("web-vite/Catalog");
-
-const decodeResults = Schema.decodeUnknownEffect(SearchResults);
 
 /** The catalog behind the app's HTTP API. Interrupting a search aborts its request. */
 export const layer: Layer.Layer<Catalog> = Layer.succeed(Catalog, {
@@ -31,7 +29,7 @@ export const layer: Layer.Layer<Catalog> = Layer.succeed(Catalog, {
             try: () => response.json(),
             catch: () => new CatalogError({ message: "The catalog answered with no JSON." }),
         });
-        const results = yield* decodeResults(body).pipe(
+        const results = yield* Effect.fromResult(decodeSearchResults(body)).pipe(
             Effect.mapError(
                 () => new CatalogError({ message: "The catalog's answer is malformed." }),
             ),

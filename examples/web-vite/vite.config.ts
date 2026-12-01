@@ -4,7 +4,7 @@ import { catalogApi } from "./plugins/catalogApi.ts";
 import { schemaCodecs } from "./plugins/schemaCodecs.ts";
 
 export default defineConfig({
-    plugins: [schemaCodecs("src/domain.ts"), catalogApi()],
+    plugins: [schemaCodecs(), catalogApi()],
     test: {
         projects: [
             // The app's logic, under Node with virtual time.

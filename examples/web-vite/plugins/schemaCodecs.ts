@@ -2,49 +2,46 @@ import type { Plugin } from "vite";
 
 import { Schema } from "@corescript/std";
 import { SchemaAOTCompiler } from "@corescript/std/schema";
-import { resolve } from "node:path";
+import { dirname, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
-const id = "virtual:schema-codecs";
+const suffix = ".codecs.js";
+const prefix = "\0schema-codecs:";
 
 /**
- * Compiles the decoder of every Schema that `schemaModule` exports ahead of time.
- * `import "virtual:schema-codecs"` loads a generated module that installs those decoders, so the
- * app's `Schema.decode*` calls run generated code instead of interpreting each schema's AST.
+ * Generates `<module>.codecs.js` for a `<module>.ts` that exports schemas: for each Schema `X`, it
+ * exports `decodeX`, which behaves as `Schema.decodeUnknownResult(X)`. The functions are written by
+ * `SchemaAOTCompiler.compileModule` and import neither the schemas nor the interpreter, except for
+ * a schema the compiler cannot generate, which the build output reports.
  */
-export const schemaCodecs = (schemaModule: string): Plugin => {
-    let file = schemaModule;
-    return {
-        name: "schema-codecs",
-        configResolved(config) {
-            file = resolve(config.root, schemaModule);
-        },
-        resolveId: source => (source === id ? `\0${id}` : undefined),
-        async load(resolvedId) {
-            if (resolvedId !== `\0${id}`) return undefined;
-            // Node evaluates the schemas to read their ASTs; a fresh URL picks up edits in dev.
-            const namespace: Record<string, unknown> = await import(
-                `${pathToFileURL(file).href}?${Date.now()}`
-            );
-            const schemas = Object.entries(namespace).filter(
-                (entry): entry is [string, Schema.Top] => Schema.isSchema(entry[1]),
-            );
-            const source = SchemaAOTCompiler.compile(
-                schemas.map(([, schema]) => ({ ast: schema.ast, operations: ["decode"] })),
-            );
-            // Installation takes the app's own ASTs, in the order they were compiled.
-            const asts = schemas.map(([name]) => `schemas.${name}.ast`).join(", ");
-            return [
-                `import * as schemas from ${JSON.stringify(file)};`,
-                source,
-                `install([${asts}]);`,
-            ].join("\n");
-        },
-        hotUpdate({ file: changed }) {
-            if (changed !== file) return;
-            // Vite would keep serving the generated module after an edit to the schemas it imports.
-            const codecs = this.environment.moduleGraph.getModuleById(`\0${id}`);
-            if (codecs !== undefined) this.environment.moduleGraph.invalidateModule(codecs);
-        },
-    };
-};
+export const schemaCodecs = (): Plugin => ({
+    name: "schema-codecs",
+    resolveId(source, importer) {
+        if (!source.endsWith(suffix) || importer === undefined) return undefined;
+        return `${prefix}${resolve(dirname(importer), source.slice(0, -suffix.length))}.ts`;
+    },
+    async load(id) {
+        if (!id.startsWith(prefix)) return undefined;
+        const schemaModule = id.slice(prefix.length);
+        // Node evaluates the schemas to read their ASTs; a fresh URL picks up edits in dev.
+        const namespace: Record<string, unknown> = await import(
+            `${pathToFileURL(schemaModule).href}?${Date.now()}`
+        );
+        this.addWatchFile(schemaModule);
+
+        const entries: Record<string, SchemaAOTCompiler.ModuleEntry> = {};
+        for (const [name, value] of Object.entries(namespace)) {
+            if (!Schema.isSchema(value)) continue;
+            entries[`decode${name}`] = {
+                ast: value.ast,
+                operation: "decodeUnknownResult",
+                source: { module: schemaModule, export: name },
+            };
+        }
+        const { source, fallbacks } = SchemaAOTCompiler.compileModule(entries);
+        for (const { name, reason } of fallbacks) {
+            this.warn(`${name} calls the interpreter: it uses ${reason}.`);
+        }
+        return source;
+    },
+});

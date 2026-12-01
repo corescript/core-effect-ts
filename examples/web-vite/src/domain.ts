@@ -14,8 +14,8 @@ export const SearchResults = Schema.Struct({
     books: Schema.Array(Book),
 });
 
-/** What the user typed, once it is worth a request. */
-export const Query = Schema.Trim.check(
+/** What the user typed, trimmed, once it is worth a request. */
+export const Query = Schema.String.check(
     Schema.isMinLength(2, { message: "Type at least two characters." }),
     Schema.isMaxLength(60, { message: "Keep it under 60 characters." }),
 );

@@ -1,9 +1,9 @@
-import { Effect, Result, Schema, Stream } from "@corescript/std";
+import { Effect, Result, Stream } from "@corescript/std";
 
 import type { Book } from "./domain.ts";
 
 import * as Catalog from "./Catalog.ts";
-import { Query } from "./domain.ts";
+import { decodeQuery } from "./domain.codecs.js";
 import * as LastSearch from "./LastSearch.ts";
 
 /** What the page shows. */
@@ -15,8 +15,6 @@ export type SearchState =
     | { readonly _tag: "Failed"; readonly query: string; readonly message: string };
 
 type Services = Catalog.Catalog | LastSearch.LastSearch;
-
-const decodeQuery = Schema.decodeUnknownResult(Query);
 
 const find = Effect.fn("find")(
     function* (query: string): Effect.fn.Return<SearchState, Catalog.CatalogError, Services> {
@@ -34,8 +32,9 @@ const find = Effect.fn("find")(
 
 /** The states that one settled input goes through. */
 const statesFor = (text: string): Stream.Stream<SearchState, never, Services> => {
-    if (text.trim() === "") return Stream.succeed({ _tag: "Idle" });
-    const query = decodeQuery(text);
+    const trimmed = text.trim();
+    if (trimmed === "") return Stream.succeed({ _tag: "Idle" });
+    const query = decodeQuery(trimmed);
     if (Result.isFailure(query)) {
         return Stream.succeed({ _tag: "Invalid", message: query.failure.message });
     }

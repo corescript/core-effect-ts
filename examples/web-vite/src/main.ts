@@ -1,5 +1,3 @@
-// Installs the decoders that plugins/schemaCodecs.ts compiles ahead of time from src/domain.ts.
-import "virtual:schema-codecs";
 import { Effect, Layer, ManagedRuntime, Option, Stream } from "@corescript/std";
 
 import * as Catalog from "./Catalog.ts";
