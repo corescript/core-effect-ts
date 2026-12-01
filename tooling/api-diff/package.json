@@ -1,0 +1,12 @@
+{
+    "name": "@corescript/api-diff",
+    "version": "0.0.0",
+    "private": true,
+    "description": "Export and signature comparison of @corescript/std's public declarations against effect@4.1.7's.",
+    "license": "MIT",
+    "type": "module",
+    "devDependencies": {
+        "@types/node": "^26.6.11",
+        "oxc-parser": "^0.160.0"
+    }
+}

@@ -116,6 +116,7 @@ run = [
     "tsrs --project packages/vitest",
     "tsrs --project tooling/oracle",
     "tsrs --project tooling/benchmarks",
+    "tsrs --project tooling/api-diff",
     "tsrs --project tooling/layers",
 ]
 
@@ -315,6 +316,16 @@ description = "Run bench:size, then fail listing every projection budget or zero
 depends = ["deps", "std:build"]
 dir = "tooling/benchmarks"
 run = "node size.ts --check"
+
+# ── API surface (tooling/api-diff) ───────────────────────────────────────────
+
+[tasks."api:diff"]
+description = "Compare @corescript/std's public exports and declarations with effect@4.1.7's; fail on any difference tooling/api-diff/ledger.json does not name, or a ledger entry that matches nothing"
+# Both sides' declarations are emitted by tsrs with the same options, from upstream's sources in the
+# oracle's checkout. See tooling/api-diff/README.md.
+depends = ["deps", "oracle:fetch"]
+dir = "tooling/api-diff"
+run = "node diff.ts"
 
 # ── Layers and hygiene (tooling/layers) ──────────────────────────────────────
 

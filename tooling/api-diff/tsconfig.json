@@ -1,0 +1,8 @@
+{
+    "extends": "../../tsconfig.base.json",
+    "compilerOptions": {
+        // The tool runs under Node.
+        "types": ["node"]
+    },
+    "include": ["*.ts", "src/**/*.ts"]
+}
