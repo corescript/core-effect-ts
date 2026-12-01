@@ -17,7 +17,7 @@ import type { Pipeable } from "./Pipeable.ts";
 import type * as Equal from "./Equal.ts";
 
 import * as Combiner from "./Combiner.ts";
-import { dual, identity } from "./Function.ts";
+import { dual } from "./Function.ts";
 import { NodeInspectSymbol } from "./Inspectable.ts";
 import { equalSymbol, hash, hashStructureKeys, hashSymbol } from "./internal/equal.ts";
 import * as Option from "./Option.ts";
@@ -408,23 +408,24 @@ const zeroDurationValue: DurationValue = { _tag: "Millis", millis: 0 };
 const infinityDurationValue: DurationValue = { _tag: "Infinity" };
 const negativeInfinityDurationValue: DurationValue = { _tag: "NegativeInfinity" };
 
+// A finite duration's exact length in nanoseconds, or an infinite one's tag: durations are equal
+// exactly when these are, as `Equivalence` decides.
+const canonical = (value: DurationValue): bigint | string =>
+    value._tag === "Millis"
+        ? roundMillisToNanos(value.millis)
+        : value._tag === "Nanos"
+          ? value.nanos
+          : value._tag;
+
 const DurationProto: Omit<Duration, "value"> = {
     [TypeId]: TypeId,
     [hashSymbol](this: Duration) {
-        // Hash equal finite durations using the same canonical nanoseconds
-        // representation used by `equals`.
         const value = this.value;
-        switch (value._tag) {
-            case "Millis":
-                return hash(roundMillisToNanos(value.millis));
-            case "Nanos":
-                return hash(value.nanos);
-            default:
-                return hashStructureKeys(value, Object.keys(value));
-        }
+        const key = canonical(value);
+        return typeof key === "bigint" ? hash(key) : hashStructureKeys(value, Object.keys(value));
     },
     [equalSymbol](this: Duration, that: unknown): boolean {
-        return isDuration(that) && Equivalence(this, that);
+        return isDuration(that) && canonical(this.value) === canonical(that.value);
     },
     toString(this: Duration) {
         const value = this.value;
@@ -879,13 +880,16 @@ export const toMicros = (self: Input): number =>
  * @category getters
  * @since 2.0.0
  */
-export const toMillis = (self: Input): number =>
-    match(fromInputUnsafe(self), {
-        onMillis: identity,
-        onNanos: nanos => nanosToUnit(nanos, 1_000_000),
-        onInfinity: () => Infinity,
-        onNegativeInfinity: () => -Infinity,
-    });
+export const toMillis = (self: Input): number => {
+    const value = fromInputUnsafe(self).value;
+    return value._tag === "Millis"
+        ? value.millis
+        : value._tag === "Nanos"
+          ? nanosToUnit(value.nanos, 1_000_000)
+          : value._tag === "Infinity"
+            ? Infinity
+            : -Infinity;
+};
 
 /**
  * Converts a Duration to seconds.
