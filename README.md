@@ -36,6 +36,7 @@ mise run check               # the blocking gate CI runs
 | `mise run bench:perf`         | time core operations and Schema decoding against effect@4.1.7 in fresh Node processes            |
 | `mise run docs:test`          | type-check and run every JSDoc example and every LLMS.md example                                 |
 | `mise run docs:llms`          | regenerate `packages/std/LLMS.md`, the agent guide, from `packages/std/ai-docs/src`              |
+| `mise run examples:test`      | test the three example apps under Node, in headless Chromium and in workerd                      |
 | `mise run check`              | the gate: tests, the consumers, the Node oracle, formatting, lint, types, records                |
 | `mise run fmt`                | format and apply safe lint fixes                                                                 |
 | `mise run status`             | where the work stands: phase, next action, who acts                                              |
@@ -43,21 +44,22 @@ mise run check               # the blocking gate CI runs
 
 ## Layout
 
-| Path                         | Holds                                                                         |
-| ---------------------------- | ----------------------------------------------------------------------------- |
-| `packages/std/`              | `@corescript/std`: source in `src/`, its outside consumer in `consumer/`      |
-| `packages/vitest/`           | `@corescript/vitest`, laid out the same way                                   |
-| `tooling/oracle/`            | upstream's tests and the conformance suite, run on Node, Chromium and workerd |
-| `tooling/api-diff/`          | the API comparison with effect@4.1.7 and its ledger                           |
-| `tooling/layers/`            | each module's CS-0002 layer and the recorded violations                       |
-| `tooling/benchmarks/`        | bundle-size fixtures, budgets and attribution                                 |
-| `tooling/docgen/`            | the runner of the documented examples and the LLMS.md generator               |
-| `tsconfig.base.json`         | the strict compiler settings every package extends                            |
-| `pnpm-workspace.yaml`        | the workspace members and the shared tool versions                            |
-| `knope.toml`                 | versioning, changelogs and release steps, one Knope package per npm package   |
-| `.github/workflows/`         | CI, release preparation, release and npm publishing                           |
-| `.env.schema`                | every environment variable the project reads (Varlock)                        |
-| `proposals/`, `VISION.md`, … | the Workbench process record                                                  |
+| Path                         | Holds                                                                                   |
+| ---------------------------- | --------------------------------------------------------------------------------------- |
+| `packages/std/`              | `@corescript/std`: source in `src/`, its outside consumer in `consumer/`                |
+| `packages/vitest/`           | `@corescript/vitest`, laid out the same way                                             |
+| `tooling/oracle/`            | upstream's tests and the conformance suite, run on Node, Chromium and workerd           |
+| `tooling/api-diff/`          | the API comparison with effect@4.1.7 and its ledger                                     |
+| `tooling/layers/`            | each module's CS-0002 layer and the recorded violations                                 |
+| `tooling/benchmarks/`        | bundle-size fixtures, budgets and attribution                                           |
+| `tooling/docgen/`            | the runner of the documented examples and the LLMS.md generator                         |
+| `examples/`                  | the preview: a Vite SPA, a Node HTTP server and a Cloudflare Worker using both packages |
+| `tsconfig.base.json`         | the strict compiler settings every package extends                                      |
+| `pnpm-workspace.yaml`        | the workspace members and the shared tool versions                                      |
+| `knope.toml`                 | versioning, changelogs and release steps, one Knope package per npm package             |
+| `.github/workflows/`         | CI, release preparation, release and npm publishing                                     |
+| `.env.schema`                | every environment variable the project reads (Varlock)                                  |
+| `proposals/`, `VISION.md`, … | the Workbench process record                                                            |
 
 ## Releasing
 

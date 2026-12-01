@@ -1,0 +1,19 @@
+{
+    "name": "@corescript/example-server-node",
+    "version": "0.0.0",
+    "private": true,
+    "description": "A Node HTTP server on @corescript/std: a todo API with live updates over server-sent events.",
+    "license": "MIT",
+    "type": "module",
+    "dependencies": {
+        "@corescript/std": "workspace:*"
+    },
+    "devDependencies": {
+        "@corescript/vitest": "workspace:*",
+        "@types/node": "^26.6.11",
+        "vitest": "catalog:"
+    },
+    "engines": {
+        "node": ">=26"
+    }
+}

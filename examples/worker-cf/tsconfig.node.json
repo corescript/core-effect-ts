@@ -1,0 +1,8 @@
+{
+    "extends": "../../tsconfig.base.json",
+    "compilerOptions": {
+        // The test configuration and the local server run under Node.
+        "types": ["node"]
+    },
+    "include": ["*.ts"]
+}

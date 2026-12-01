@@ -1,0 +1,20 @@
+{
+    "name": "@corescript/example-worker-cf",
+    "version": "0.0.0",
+    "private": true,
+    "description": "A Cloudflare Worker on @corescript/std: a guestbook in Workers KV, streamed back as NDJSON.",
+    "license": "MIT",
+    "type": "module",
+    "dependencies": {
+        "@corescript/std": "workspace:*"
+    },
+    "devDependencies": {
+        "@cloudflare/vitest-plugin": "^1.10.1",
+        "@cloudflare/workers-types": "^5.20261127.1",
+        "@corescript/vitest": "workspace:*",
+        "@types/node": "^26.6.11",
+        "esbuild": "0.28.2",
+        "miniflare": "5.20261127.1-beta",
+        "vitest": "catalog:"
+    }
+}

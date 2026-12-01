@@ -1,0 +1,18 @@
+{
+    "name": "@corescript/example-web-vite",
+    "version": "0.0.0",
+    "private": true,
+    "description": "A Vite browser app on @corescript/std: a book search that validates, debounces and cancels as you type.",
+    "license": "MIT",
+    "type": "module",
+    "dependencies": {
+        "@corescript/std": "workspace:*"
+    },
+    "devDependencies": {
+        "@corescript/vitest": "workspace:*",
+        "@types/node": "^26.6.11",
+        "playwright": "^1.65.1",
+        "vite": "^8.3.8",
+        "vitest": "catalog:"
+    }
+}

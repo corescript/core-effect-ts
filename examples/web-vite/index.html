@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <!-- No 'unsafe-eval': nothing in the app or @corescript/std builds code at run time. -->
+        <meta http-equiv="Content-Security-Policy" content="script-src 'self'" />
+        <title>Book search</title>
+        <link rel="stylesheet" href="/src/style.css" />
+    </head>
+    <body>
+        <main>
+            <h1>Book search</h1>
+            <input id="query" type="search" placeholder="Title or author" aria-label="Search" />
+            <p id="status" role="status"></p>
+            <ol id="results"></ol>
+        </main>
+        <script type="module" src="/src/main.ts"></script>
+    </body>
+</html>

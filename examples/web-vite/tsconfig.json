@@ -1,0 +1,8 @@
+{
+    "extends": "../../tsconfig.base.json",
+    "compilerOptions": {
+        // The app runs in browsers; its Vite plugins and tests run under Node.
+        "types": ["node"]
+    },
+    "include": ["*.ts", "plugins", "src", "test"]
+}

@@ -47,7 +47,10 @@ description = "The blocking gate: tests, the packed-tarball consumers, every hk 
 # `hk check --all` runs Oxfmt, Oxlint, tsrs (through `mise run typecheck`), dprint, actionlint and
 # the whitespace checks. Each `<package>:consumer` builds and packs its tarball, so the builds are
 # covered too. The oracle runs upstream Effect's own runtime and type-level tests against the
-# projection, and `api:diff` compares its public declarations with effect@4.1.7's.
+# projection, `api:diff` compares its public declarations with effect@4.1.7's, and
+# `intrinsics:check` holds packages/std/corescript-intrinsics.json to the source. The examples'
+# Node tests run here; their Chromium and workerd tests run in CI beside the gate. `docs:test` runs
+# every documented example and `docs:check` holds the committed LLMS.md to its topics.
 depends = [
     "test",
     "std:consumer",
@@ -58,6 +61,8 @@ depends = [
     "layers:check",
     "api:diff",
     "intrinsics:check",
+    "examples:web-vite:test",
+    "examples:server-node:test",
     "docs:test",
     "docs:check",
 ]
@@ -113,8 +118,9 @@ run = "oxlint --deny-warnings"
 
 [tasks.typecheck]
 description = "Type-check every package's source with tsrs"
-# Packages that import @corescript/std by name check against its built declarations.
-depends = ["deps", "std:build"]
+# Packages that import @corescript/std or @corescript/vitest by name check against their built
+# declarations.
+depends = ["deps", "std:build", "vitest:build"]
 run = [
     "tsrs --project packages/std",
     "tsrs --project packages/vitest",
@@ -123,6 +129,10 @@ run = [
     "tsrs --project tooling/api-diff",
     "tsrs --project tooling/layers",
     "tsrs --project tooling/intrinsics",
+    "tsrs --project examples/web-vite",
+    "tsrs --project examples/server-node",
+    "tsrs --project examples/worker-cf",
+    "tsrs --project examples/worker-cf/tsconfig.node.json",
     "tsrs --project tooling/docgen",
     "tsrs --project packages/std/ai-docs",
 ]
@@ -425,6 +435,66 @@ description = "Fail when packages/std/corescript-intrinsics.json is stale, a dua
 depends = ["deps", "std:build"]
 dir = "tooling/intrinsics"
 run = "node intrinsics.ts --check"
+
+# ── Examples (examples/) ─────────────────────────────────────────────────────
+# The preview of the packages: one app per host, written as a user of the packages would. Each
+# imports @corescript/std and @corescript/vitest by name, which resolve to their builds.
+
+[tasks."examples:web-vite"]
+description = "Serve the Vite browser example (examples/web-vite) with Vite's dev server; open the URL it prints"
+depends = ["std:build"]
+dir = "examples/web-vite"
+run = "pnpm exec vite"
+
+[tasks."examples:web-vite:test"]
+description = "Run the Vite browser example's search logic tests under Node"
+depends = ["vitest:build"]
+dir = "examples/web-vite"
+run = "vitest run --project unit"
+
+[tasks."examples:web-vite:browser"]
+description = "Build the Vite browser example and test the built app in headless Chromium"
+# CI installs Chromium's system libraries first, as it does for `oracle:browser`.
+depends = ["vitest:build"]
+dir = "examples/web-vite"
+run = [
+    "pnpm exec playwright install chromium",
+    "pnpm exec vite build",
+    "vitest run --project browser",
+]
+
+[tasks."examples:server-node"]
+description = "Run the Node HTTP server example (examples/server-node) on port 3000, or $PORT"
+depends = ["std:build"]
+dir = "examples/server-node"
+run = "node src/main.ts"
+
+[tasks."examples:server-node:test"]
+description = "Start the Node HTTP server example on a free port and test every route"
+depends = ["vitest:build"]
+dir = "examples/server-node"
+run = "vitest run"
+
+[tasks."examples:worker-cf"]
+description = "Serve the Cloudflare Worker example (examples/worker-cf) in workerd through Miniflare on port 8787, or $PORT"
+depends = ["std:build"]
+dir = "examples/worker-cf"
+run = "node dev.ts"
+
+[tasks."examples:worker-cf:test"]
+description = "Run the Cloudflare Worker example's tests inside workerd"
+depends = ["vitest:build"]
+dir = "examples/worker-cf"
+run = "vitest run"
+
+[tasks."examples:test"]
+description = "Run every example's tests: under Node, in headless Chromium and in workerd"
+depends = [
+    "examples:web-vite:test",
+    "examples:web-vite:browser",
+    "examples:server-node:test",
+    "examples:worker-cf:test",
+]
 
 # ── Docs (tooling/docgen) ────────────────────────────────────────────────────
 

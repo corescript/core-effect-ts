@@ -233,6 +233,72 @@ importers:
         specifier: 'catalog:'
         version: 5.1.0(@opentelemetry/api@1.9.1)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.0)(@vitest/ui@5.1.0)(vite@8.3.8(@types/node@26.6.11)(esbuild@0.28.2)(terser@5.51.4))
 
+  examples/server-node:
+    dependencies:
+      '@corescript/std':
+        specifier: workspace:*
+        version: link:../../packages/std
+    devDependencies:
+      '@corescript/vitest':
+        specifier: workspace:*
+        version: link:../../packages/vitest
+      '@types/node':
+        specifier: ^26.6.11
+        version: 26.6.11
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.0(@opentelemetry/api@1.9.1)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.0)(@vitest/ui@5.1.0)(vite@8.3.8(@types/node@26.6.11)(esbuild@0.28.2)(terser@5.51.4))
+
+  examples/web-vite:
+    dependencies:
+      '@corescript/std':
+        specifier: workspace:*
+        version: link:../../packages/std
+    devDependencies:
+      '@corescript/vitest':
+        specifier: workspace:*
+        version: link:../../packages/vitest
+      '@types/node':
+        specifier: ^26.6.11
+        version: 26.6.11
+      playwright:
+        specifier: ^1.65.1
+        version: 1.65.1
+      vite:
+        specifier: ^8.3.8
+        version: 8.3.8(@types/node@26.6.11)(esbuild@0.28.2)(terser@5.51.4)
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.0(@opentelemetry/api@1.9.1)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.0)(@vitest/ui@5.1.0)(vite@8.3.8(@types/node@26.6.11)(esbuild@0.28.2)(terser@5.51.4))
+
+  examples/worker-cf:
+    dependencies:
+      '@corescript/std':
+        specifier: workspace:*
+        version: link:../../packages/std
+    devDependencies:
+      '@cloudflare/vitest-plugin':
+        specifier: ^1.10.1
+        version: 1.10.1(@types/node@26.6.11)(vitest@5.1.0)
+      '@cloudflare/workers-types':
+        specifier: ^5.20261127.1
+        version: 5.20261129.1
+      '@corescript/vitest':
+        specifier: workspace:*
+        version: link:../../packages/vitest
+      '@types/node':
+        specifier: ^26.6.11
+        version: 26.6.11
+      esbuild:
+        specifier: 0.28.2
+        version: 0.28.2
+      miniflare:
+        specifier: 5.20261127.1-beta
+        version: 5.20261127.1-beta(@types/node@26.6.11)
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.0(@opentelemetry/api@1.9.1)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.0)(@vitest/ui@5.1.0)(vite@8.3.8(@types/node@26.6.11)(esbuild@0.28.2)(terser@5.51.4))
+
   packages/std: {}
 
   packages/vitest:
@@ -476,6 +542,9 @@ packages:
     engines: {node: '>=16'}
     cpu: [x64]
     os: [win32]
+
+  '@cloudflare/workers-types@5.20261129.1':
+    resolution: {integrity: sha512-jBsVCaw85CI+Unqy3XTwWu/jdKeZaHX92plaSJ8Gh5qvNguOwyNqWYlwiJDDYjNEMv5hU2BCW0HuMKB6yisPgg==}
 
   '@cspotcode/source-map-support@0.8.1':
     resolution: {integrity: sha512-IchNf6dN4tHoMFIn/7OE8LWZ19Y6q/67Bmf6vnGREv8RSbBVb9LPJxEcnwrcwX6ixSvaiGoomAUvu4YSxXrVgw==}
@@ -2603,6 +2672,8 @@ snapshots:
 
   '@cloudflare/workerd-windows-64@1.20261127.1':
     optional: true
+
+  '@cloudflare/workers-types@5.20261129.1': {}
 
   '@cspotcode/source-map-support@0.8.1':
     dependencies:
