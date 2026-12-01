@@ -111,8 +111,16 @@ const touchesWhileImporting = async (module: string): Promise<ReadonlyArray<Touc
     return touches;
 };
 
+// Each test re-imports its module's whole graph after `vi.resetModules()`, and the first one also
+// pays for transforming most of the package, which takes longer than Vitest's default 5 s on CI.
+const importTimeout = 60_000;
+
 for (const module of publicModules) {
-    it(`${module} touches no timer, clock, random source or MessageChannel at import`, async () => {
-        expect(await touchesWhileImporting(module)).toEqual([]);
-    });
+    it(
+        `${module} touches no timer, clock, random source or MessageChannel at import`,
+        async () => {
+            expect(await touchesWhileImporting(module)).toEqual([]);
+        },
+        importTimeout,
+    );
 }
