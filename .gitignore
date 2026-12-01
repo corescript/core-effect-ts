@@ -16,6 +16,8 @@ node_modules
 /tooling/oracle/upstream/
 # The staged copy of that checkout which runs against the projection (`mise run oracle:stage`).
 /tooling/oracle/projection/
+# The shared conformance suite, checked out at the pinned commit by `mise run oracle:conformance:fetch`.
+/tooling/oracle/conformance/
 
 # The root LICENSE, copied into each package for `pnpm pack`.
 /packages/*/LICENSE

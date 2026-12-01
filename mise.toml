@@ -48,7 +48,14 @@ description = "The blocking gate: tests, the packed-tarball consumers, every hk 
 # the whitespace checks. Each `<package>:consumer` builds and packs its tarball, so the builds are
 # covered too. The oracle runs upstream Effect's own runtime and type-level tests against the
 # projection.
-depends = ["test", "std:consumer", "vitest:consumer", "oracle:test", "oracle:typetest"]
+depends = [
+    "test",
+    "std:consumer",
+    "vitest:consumer",
+    "oracle:test",
+    "oracle:typetest",
+    "oracle:conformance",
+]
 run = ["hk check --all", "mise run validate"]
 
 [tasks.fmt]
@@ -267,6 +274,29 @@ description = "Run upstream's covered type-level tests (tstyche) against @coresc
 depends = ["deps", "oracle:stage"]
 dir = "tooling/oracle"
 run = "node typetest.ts"
+
+[tasks."oracle:conformance:fetch"]
+description = "Check out the shared conformance suite at the commit tooling/oracle/conformance.json pins into tooling/oracle/conformance/"
+dir = "tooling/oracle"
+run = '''
+commit="$(node -p "require('./conformance.json').commit")"
+if [ "$(git -C conformance rev-parse HEAD 2>/dev/null)" = "$commit" ] &&
+    [ -z "$(git -C conformance status --porcelain --untracked-files=no)" ]; then
+    exit 0
+fi
+rm -rf conformance
+git init --quiet conformance
+git -C conformance remote add origin "$(node -p "require('./conformance.json').repository")"
+git -C conformance fetch --quiet --depth 1 origin "$commit"
+git -C conformance checkout --quiet FETCH_HEAD
+echo "Conformance suite checked out at $commit."
+'''
+
+[tasks."oracle:conformance"]
+description = "Run the shared conformance suite's scenarios and vectors against @corescript/std (ORACLE_TARGET=effect runs them against upstream's own sources)"
+depends = ["deps", "oracle:conformance:fetch", "oracle:fetch"]
+dir = "tooling/oracle"
+run = "vitest run --config vitest.conformance.config.ts"
 
 # ── Benchmarks (tooling/benchmarks) ──────────────────────────────────────────
 
