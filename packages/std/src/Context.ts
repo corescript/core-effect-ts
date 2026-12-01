@@ -20,7 +20,7 @@ import type * as Types from "./Types.ts";
 import * as Effectable from "./Effectable.ts";
 import { dual, identity, type LazyArg } from "./Function.ts";
 import { contextMaker, exitSucceed, PipeInspectableProto, withFiber } from "./internal/core.ts";
-import { equals, equalSymbol, hashNumber, hashSymbol } from "./internal/equal.ts";
+import { equals, equalSymbol, hashSymbol, optimize } from "./internal/equal.ts";
 import { fiberCachedKeys } from "./internal/fiberCachedKeys.ts";
 import { hasProperty } from "./internal/predicate.ts";
 import * as Option from "./Option.ts";
@@ -696,7 +696,8 @@ const Proto: Omit<
         return true;
     },
     [hashSymbol]<A>(this: Context<A>): number {
-        return hashNumber(this.mapUnsafe.size);
+        // Hash.number of a size, an int32, is `optimize` of it.
+        return optimize(this.mapUnsafe.size);
     },
 };
 

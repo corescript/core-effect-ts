@@ -173,9 +173,7 @@ export const installHash = (hash: (self: unknown) => number): void => {
 };
 
 const notLoaded = (module: "Equal" | "Hash"): never => {
-    throw new Error(
-        `A protocol method needs ${module}, which this program never loaded. Call it through ${module}.${module === "Equal" ? "equals" : "hash"} from "@corescript/std/${module}" instead of by its key.`,
-    );
+    throw new Error(`Import "@corescript/std/${module}" to call this protocol method`);
 };
 
 /** Structural equality, as `Equal.equals`. @internal */
