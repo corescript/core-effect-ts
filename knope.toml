@@ -13,6 +13,12 @@ versioned_files = [
 ]
 changelog = "packages/std/CHANGELOG.md"
 
+[packages.vitest]
+versioned_files = [
+    { path = "packages/vitest/package.json", regex = '"version": "(?<version>[^"]+)"' },
+]
+changelog = "packages/vitest/CHANGELOG.md"
+
 [changes]
 ignore_conventional_commits = true
 

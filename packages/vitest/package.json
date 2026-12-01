@@ -1,0 +1,53 @@
+{
+    "name": "@corescript/vitest",
+    "version": "0.0.0",
+    "description": "Vitest integration for @corescript/std: it.effect, it.live, it.scoped, it.layer and it.prop, as in @effect/vitest@4.1.7.",
+    "keywords": [
+        "corescript",
+        "effect",
+        "testing",
+        "vitest"
+    ],
+    "homepage": "https://github.com/corescript/core-effect-ts/tree/main/packages/vitest#readme",
+    "bugs": {
+        "url": "https://github.com/corescript/core-effect-ts/issues"
+    },
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/corescript/core-effect-ts.git",
+        "directory": "packages/vitest"
+    },
+    "license": "MIT",
+    "sideEffects": false,
+    "type": "module",
+    "exports": {
+        "./package.json": "./package.json",
+        ".": {
+            "types": "./dist/esm/index.d.ts",
+            "default": "./dist/esm/index.js"
+        },
+        "./*": {
+            "types": "./dist/esm/*.d.ts",
+            "default": "./dist/esm/*.js"
+        },
+        "./internal/*": null,
+        "./index": null
+    },
+    "types": "./dist/esm/index.d.ts",
+    "files": [
+        "dist",
+        "src",
+        "THIRD_PARTY_NOTICES.md"
+    ],
+    "devDependencies": {
+        "@corescript/std": "workspace:*",
+        "vitest": "catalog:"
+    },
+    "peerDependencies": {
+        "@corescript/std": "workspace:^",
+        "vitest": ">=5.0.0 <6.0.0"
+    },
+    "engines": {
+        "node": ">=22.12"
+    }
+}
