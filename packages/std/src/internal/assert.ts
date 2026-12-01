@@ -132,19 +132,25 @@ const hasEqualContents = (
     }
     if (actual instanceof Map) {
         const other = expected as Map<unknown, unknown>;
-        if (actual.size !== other.size) {
-            return false;
-        }
-        for (const [key, value] of actual) {
-            if (!other.has(key) || !isDeepStrictEqual(value, other.get(key), visited)) {
-                return false;
-            }
-        }
-        return true;
+        return (
+            actual.size === other.size &&
+            matchEach([...actual], [...other], ([key, value], [otherKey, otherValue]) => {
+                const attempt = new Map(visited);
+                return (
+                    isDeepStrictEqual(key, otherKey, attempt) &&
+                    isDeepStrictEqual(value, otherValue, attempt)
+                );
+            })
+        );
     }
     if (actual instanceof Set) {
         const other = expected as Set<unknown>;
-        return actual.size === other.size && [...actual].every(value => other.has(value));
+        return (
+            actual.size === other.size &&
+            matchEach([...actual], [...other], (value, otherValue) =>
+                isDeepStrictEqual(value, otherValue, new Map(visited)),
+            )
+        );
     }
     if (actual instanceof Error) {
         const other = expected as Error;
@@ -170,6 +176,25 @@ const hasEqualOwnKeys = (
             Object.prototype.propertyIsEnumerable.call(expected, key) &&
             isDeepStrictEqual(left[key], right[key], visited),
     );
+};
+
+// As Node's deepStrictEqual, Map keys and Set members match one to one by deep equality, so
+// `new Set([{ a: 1 }])` equals another `new Set([{ a: 1 }])`. A failed attempt may have recorded
+// pairs as visited, so each attempt starts from a copy.
+const matchEach = <A>(
+    actual: ReadonlyArray<A>,
+    expected: ReadonlyArray<A>,
+    isMatch: (actual: A, expected: A) => boolean,
+): boolean => {
+    const unmatched = [...expected];
+    return actual.every(item => {
+        const index = unmatched.findIndex(candidate => isMatch(item, candidate));
+        if (index === -1) {
+            return false;
+        }
+        unmatched.splice(index, 1);
+        return true;
+    });
 };
 
 const ownEnumerableKeys = (value: object): Array<PropertyKey> => [
