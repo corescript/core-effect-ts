@@ -55,7 +55,6 @@ import * as Cookies_ from "./http/Cookies.ts";
 import * as Headers_ from "./http/Headers.ts";
 import * as UrlParams_internal from "./http/internal/urlParams.ts";
 import * as UrlParams_ from "./http/UrlParams.ts";
-import { NodeInspectSymbol } from "./Inspectable.ts";
 import * as core from "./internal/core.ts";
 import { effectIsExit } from "./internal/effect.ts";
 import * as InternalGraph from "./internal/graph.ts";
@@ -75,11 +74,7 @@ import * as InternalToFormatter from "./internal/schema/toFormatter.ts";
 import * as InternalToIso from "./internal/schema/toIso.ts";
 import * as InternalToJsonSchemaDocument from "./internal/schema/toJsonSchemaDocument.ts";
 import * as InternalToRepresentation from "./internal/schema/toRepresentation.ts";
-import {
-    isSchemaError as isSchemaErrorInternal,
-    SchemaErrorTypeId,
-} from "./internal/schemaError.ts";
-import { getStackTraceLimit, setStackTraceLimit } from "./internal/stackTraceLimit.ts";
+import { isSchemaError as isSchemaErrorInternal, SchemaError } from "./internal/schemaError.ts";
 import * as Dns_ from "./net/Dns.ts";
 import * as Host_ from "./net/Host.ts";
 import * as IpInterface_ from "./net/IpInterface.ts";
@@ -1271,35 +1266,7 @@ export interface Optic<out T, out Iso> extends Schema<T> {
  * @category errors
  * @since 4.0.0
  */
-export class SchemaError extends Data.TaggedError("SchemaError")<{
-    readonly issue: SchemaIssue.Issue;
-}> {
-    readonly [SchemaErrorTypeId]: typeof SchemaErrorTypeId = SchemaErrorTypeId;
-    constructor(issue: SchemaIssue.Issue) {
-        const stackTraceLimit = getStackTraceLimit();
-        setStackTraceLimit(0);
-        try {
-            super({ issue });
-        } finally {
-            setStackTraceLimit(stackTraceLimit);
-        }
-    }
-    override get message() {
-        return SchemaIssue.defaultFormatter(this.issue);
-    }
-    override toJSON() {
-        return {
-            _tag: this._tag,
-            message: this.message,
-        };
-    }
-    override [NodeInspectSymbol]() {
-        return this.toJSON();
-    }
-    override toString() {
-        return `SchemaError(${this.message})`;
-    }
-}
+export { SchemaError };
 /**
  * Returns `true` if `u` is a {@link SchemaError}.
  *

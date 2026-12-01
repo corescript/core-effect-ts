@@ -56,6 +56,7 @@
     "extra-in-projection": {},
     "signature-changed": {
         "Schema#makeClassTrusted": "DEV-007: the class constructor parameter is typed unknown instead of any.",
+        "Schema#SchemaError": "CS-0002 standalone AOT codecs: the class is declared in internal/schemaError.ts, so generated standalone codecs throw it without loading Schema; the declaration is the same, and only the import paths the emitter writes into its synthesized base type differ.",
         "SchemaAST#Any": "DEV-004: SchemaAST nodes are data; their getParser method moved to the sync Schema kernel and their toCodecJson/toCodecStringTree methods to internal/schema/codecs.ts (CS-0002 Layer 4, departure 1).",
         "SchemaAST#Arrays": "DEV-004: SchemaAST nodes are data; their getParser method moved to the sync Schema kernel and their toCodecJson/toCodecStringTree methods to internal/schema/codecs.ts (CS-0002 Layer 4, departure 1).",
         "SchemaAST#BigInt": "DEV-004: SchemaAST nodes are data; their getParser method moved to the sync Schema kernel and their toCodecJson/toCodecStringTree methods to internal/schema/codecs.ts (CS-0002 Layer 4, departure 1).",
