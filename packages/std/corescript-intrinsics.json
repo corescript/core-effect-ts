@@ -24322,20 +24322,6 @@
             "overloads": 1
         },
         {
-            "id": "SchemaAST.parseArray",
-            "module": "SchemaAST",
-            "export": "parseArray",
-            "kind": "function",
-            "overloads": 1
-        },
-        {
-            "id": "SchemaAST.parseProperties",
-            "module": "SchemaAST",
-            "export": "parseProperties",
-            "kind": "function",
-            "overloads": 1
-        },
-        {
             "id": "SchemaAST.record",
             "module": "SchemaAST",
             "export": "record",
@@ -24416,20 +24402,6 @@
             "id": "SchemaAST.runChecks",
             "module": "SchemaAST",
             "export": "runChecks",
-            "kind": "function",
-            "overloads": 1
-        },
-        {
-            "id": "SchemaAST.stepArray",
-            "module": "SchemaAST",
-            "export": "stepArray",
-            "kind": "function",
-            "overloads": 1
-        },
-        {
-            "id": "SchemaAST.stepProperty",
-            "module": "SchemaAST",
-            "export": "stepProperty",
             "kind": "function",
             "overloads": 1
         },
