@@ -12,6 +12,11 @@ node_modules
 # tsdown's build output, and the tarball each `mise run <package>:pack` writes.
 /packages/*/dist/
 /packages/*/artifacts/
+# Upstream Effect's tests, checked out at the pinned commit by `mise run oracle:fetch`.
+/tooling/oracle/upstream/
+# The staged copy of that checkout which runs against the projection (`mise run oracle:stage`).
+/tooling/oracle/projection/
+
 # The root LICENSE, copied into each package for `pnpm pack`.
 /packages/*/LICENSE
 
