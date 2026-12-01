@@ -6,7 +6,9 @@ std: minor
 
 A drop-in for `effect@4.1.7` on browsers, Node and Cloudflare Workers: the same modules at the same subpaths (`@corescript/std/Effect`, `@corescript/std/Schema`, …), checked against upstream's own runtime and type-level tests. `SchemaJITCompiler` is omitted, because it generates code with `new Function`; use `SchemaAOTCompiler` from `@corescript/std/schema` instead. The modules it generates import `@corescript/std/…` rather than `effect/…`, so they resolve without a bundler alias.
 
-Option, Result, Exit, Cause, Context and Duration compare and hash their contents through `Equal` and `Hash`, which install that logic when they load, so a bundle that never compares or hashes leaves both out. Calling such a method by its key (`value["~effect/Equal"](other)`) in a program that never loads `Equal` throws an error that names it.
+Option, Result, Exit, Cause, Context and Duration compare and hash their contents through `Equal` and `Hash`, which install that logic when they load, so a bundle that never compares or hashes leaves both out. Calling such a method by its key (`value["~effect/Equal"](other)`) in a program that never loads `Equal` throws an error that names it. The runtime also dedupes the reasons it combines (an effect and its failed finalizer, or several failed fibers) structurally only where `Equal` is loaded, and by identity elsewhere.
+
+Schema's synchronous APIs (`decodeUnknownSync`, `decodeUnknownResult`, `is`, `asserts` and the rest) run on a synchronous kernel that does not load the fiber runtime, so a bundle that only validates data stays small. Effectful getters and checks still work everywhere, through an adapter that loads with them. `SchemaAST` nodes are plain data and have no `getParser` method; decode through `SchemaParser` instead.
 
 The package ships `LLMS.md`, a guide for coding agents pinned to its version, with its examples in `ai-docs/`. It teaches CoreScript's portable spellings first (`Context.Service<Shape>("id")`, `Schema.Struct(...)`, `Effect.fn(...)`) and the portable rewrite of each JavaScript-only API. Every example in it and in the JSDoc imports `@corescript/std` and is type-checked and run.
 
