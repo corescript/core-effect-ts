@@ -7,6 +7,7 @@ import * as Predicate from "../../Predicate.ts";
 import * as SchemaAST from "../../SchemaAST.ts";
 import * as SchemaIssue from "../../SchemaIssue.ts";
 import * as InternalRecord from "../record.ts";
+import { indexSignatureSupport, type NodeParser, nodeSlots } from "./nodeSlots.ts";
 import * as InternalParser from "./parser.ts";
 import { partFromString, templateLiteralTransformation } from "./templateLiteral.ts";
 
@@ -21,7 +22,8 @@ const { missing } = InternalParser;
 
 /**
  * The parser of `ast`'s own node, without its checks and encoding. `compileField` is set when
- * constructing, and compiles the fields of products.
+ * constructing, and compiles the fields of products. The rarely used node kinds are parsed by the
+ * parser their constructor installed in `nodeSlots`.
  *
  * @internal
  */
@@ -31,8 +33,6 @@ export function compileNode(
     compileField?: Compiler,
 ): Parser {
     switch (ast._tag) {
-        case "Declaration":
-            return declaration(ast);
         case "Null":
             return fromConst(ast, null);
         case "Undefined":
@@ -46,12 +46,6 @@ export function compileNode(
             return fromRefinement(ast, Predicate.isUnknown);
         case "ObjectKeyword":
             return fromRefinement(ast, Predicate.isObjectKeyword);
-        case "Enum": {
-            const values = new Set<unknown>(ast.enums.map(([, v]) => v));
-            return fromRefinement(ast, (input): input is string | number => values.has(input));
-        }
-        case "TemplateLiteral":
-            return templateLiteral(ast, compile);
         case "UniqueSymbol":
             return fromConst(ast, ast.symbol);
         case "Literal":
@@ -70,10 +64,8 @@ export function compileNode(
             return arrays(ast, compile, compileField);
         case "Objects":
             return objects(ast, compile, compileField);
-        case "Union":
-            return union(ast, compile, compileField);
-        case "Suspend":
-            return suspend(ast, compile);
+        default:
+            return (nodeSlots[ast._tag] as NodeParser<typeof ast>)(ast, compile, compileField);
     }
 }
 
@@ -246,7 +238,8 @@ function fromRefinement<T>(ast: SchemaAST.AST, refinement: (input: unknown) => i
 const voidParser: Parser = input =>
     input === missing ? InternalParser.missingResult : InternalParser.voidResult;
 
-function declaration(ast: SchemaAST.Declaration): Parser {
+/** @internal */
+export function declaration(ast: SchemaAST.Declaration): Parser {
     let run: ReturnType<SchemaAST.Declaration["run"]>;
     return (input, options) => {
         if (input === missing) return InternalParser.missingResult;
@@ -260,12 +253,20 @@ function declaration(ast: SchemaAST.Declaration): Parser {
     };
 }
 
-function suspend(ast: SchemaAST.Suspend, compile: Compiler): Parser {
+/** @internal */
+export function enums(ast: SchemaAST.Enum): Parser {
+    const values = new Set<unknown>(ast.enums.map(([, v]) => v));
+    return fromRefinement(ast, (input): input is string | number => values.has(input));
+}
+
+/** @internal */
+export function suspend(ast: SchemaAST.Suspend, compile: Compiler): Parser {
     let parser: Parser;
     return (input, options) => (parser ??= compile(ast.thunk()))(input, options);
 }
 
-function templateLiteral(ast: SchemaAST.TemplateLiteral, compile: Compiler): Parser {
+/** @internal */
+export function templateLiteral(ast: SchemaAST.TemplateLiteral, compile: Compiler): Parser {
     const tuple = new SchemaAST.Arrays(false, ast.parts.map(partFromString), []);
     const parser = compile(
         SchemaAST.decodeTo(SchemaAST.string, tuple, templateLiteralTransformation(ast)),
@@ -530,24 +531,44 @@ export function resumeProperties(
     );
 }
 
+/**
+ * The index signature part of an `Objects` parser, which only `IndexSignature`'s constructor
+ * makes reachable.
+ *
+ * @internal
+ */
+export interface IndexSignaturesParser {
+    /** Compiles the key and value parsers; the objects parser calls it after its properties. */
+    readonly compile: () => void;
+    /** The keys of `record` each index signature matches, for `onExcessProperty: "error"`. */
+    readonly keys: (
+        record: Record<PropertyKey, unknown>,
+        options: SchemaAST.ParseOptions,
+    ) => Array<ReadonlyArray<PropertyKey>>;
+    /** Parses the entries the index signatures match into `state.out`. */
+    readonly parse: (
+        state: ObjectParserState,
+        indexKeys: Array<ReadonlyArray<PropertyKey>> | undefined,
+        concurrency: number,
+    ) => Generator<Step, unknown, unknown>;
+}
+
 type IndexParser = {
     readonly is: SchemaAST.IndexSignature;
     readonly parserKey: Parser;
     readonly parserValue: Parser;
 };
 
-const objectsFallback = (
+/** @internal */
+export function indexSignatures(
     ast: SchemaAST.Objects,
-    compileMembers: () => Array<ParsedProperty>,
-    getIndexes: () => Array<IndexParser> | undefined,
-): Parser => {
+    compile: Compiler,
+    compileField: Compiler,
+    expectedKeys: ReadonlySet<PropertyKey>,
+): IndexSignaturesParser {
     const hasProperties = ast.propertySignatures.length;
     const indexCount = ast.indexSignatures.length;
-    const expectedKeys = new Set<PropertyKey>(
-        ast.propertySignatures.map(ps =>
-            typeof ps.name === "number" ? globalThis.String(ps.name) : ps.name,
-        ),
-    );
+    let indexes: Array<IndexParser>;
     const finishIndex = (
         s: ObjectParserState,
         key: PropertyKey,
@@ -611,6 +632,63 @@ const objectsFallback = (
                 : parseIndex(s, key, index),
         step: (_s, _item, result) => (result._tag === "Failure" ? result : undefined),
     };
+    const keysOf = (
+        record: Record<PropertyKey, unknown>,
+        index: IndexParser,
+        options: SchemaAST.ParseOptions,
+    ): ReadonlyArray<PropertyKey> =>
+        index.is.parameter === SchemaAST.string
+            ? Object.keys(record)
+            : SchemaAST.getIndexSignatureKeys(record, index.is.parameter, options);
+    return {
+        compile() {
+            indexes = ast.indexSignatures.map(is => ({
+                is,
+                parserKey: compile(SchemaAST.parameterFromPropertyKey(is.parameter)),
+                parserValue: compileField(is.type),
+            }));
+        },
+        keys: (record, options) =>
+            ast.indexSignatures.map(index =>
+                SchemaAST.getIndexSignatureKeys(record, index.parameter, options),
+            ),
+        *parse(state, indexKeys, concurrency) {
+            const record = state.input;
+            if (concurrency === 1) {
+                for (let i = 0; i < indexCount; i++) {
+                    const index = indexes[i];
+                    const parse =
+                        index.is.parameter === SchemaAST.string ? parseStringIndex : parseIndex;
+                    const keys = indexKeys?.[i] ?? keysOf(record, index, state.options);
+                    for (let j = 0; j < keys.length; j++) {
+                        const step = parse(state, keys[j], index);
+                        if (!InternalParser.isResult(step)) yield step;
+                        else if (step._tag === "Failure") return yield step;
+                    }
+                }
+                return;
+            }
+            const keyPairs: Array<readonly [PropertyKey, IndexParser]> = [];
+            for (let i = 0; i < indexCount; i++) {
+                const index = indexes[i];
+                const keys = indexKeys?.[i] ?? keysOf(record, index, state.options);
+                for (let j = 0; j < keys.length; j++) {
+                    keyPairs.push([keys[j], index]);
+                }
+            }
+            const step = iterate(parseIndexes, state, keyPairs, 0, keyPairs.length, concurrency);
+            if (step) yield step;
+        },
+    };
+}
+
+const objectsFallback = (
+    ast: SchemaAST.Objects,
+    expectedKeys: Set<PropertyKey>,
+    compileMembers: () => Array<ParsedProperty>,
+    indexes: IndexSignaturesParser | undefined,
+): Parser => {
+    const hasProperties = ast.propertySignatures.length;
     return (input, options) =>
         runIterator(function* () {
             if (input === missing) {
@@ -622,7 +700,6 @@ const objectsFallback = (
                 return yield InternalParser.fail(new SchemaIssue.InvalidType(ast, input, options));
             }
             const properties = compileMembers();
-            const indexes = getIndexes();
 
             const record = input as Record<PropertyKey, unknown>;
             const out: Record<PropertyKey, unknown> = {};
@@ -640,11 +717,7 @@ const objectsFallback = (
             // handle excess properties
             // ---------------------------------------------
             const indexKeys =
-                indexCount && onExcessPropertyError
-                    ? ast.indexSignatures.map(index =>
-                          SchemaAST.getIndexSignatureKeys(record, index.parameter, options),
-                      )
-                    : undefined;
+                indexes && onExcessPropertyError ? indexes.keys(record, options) : undefined;
             if (onExcessPropertyError) {
                 const coveredKeys = indexKeys ? new Set(expectedKeys) : expectedKeys;
                 if (indexKeys) {
@@ -688,45 +761,7 @@ const objectsFallback = (
             // ---------------------------------------------
             // handle index signatures
             // ---------------------------------------------
-            if (indexCount && concurrency === 1) {
-                for (let i = 0; i < indexCount; i++) {
-                    const index = indexes![i];
-                    const parse =
-                        index.is.parameter === SchemaAST.string ? parseStringIndex : parseIndex;
-                    const keys =
-                        indexKeys?.[i] ??
-                        (index.is.parameter === SchemaAST.string
-                            ? Object.keys(record)
-                            : SchemaAST.getIndexSignatureKeys(record, index.is.parameter, options));
-                    for (let j = 0; j < keys.length; j++) {
-                        const step = parse(state, keys[j], index);
-                        if (!InternalParser.isResult(step)) yield step;
-                        else if (step._tag === "Failure") return yield step;
-                    }
-                }
-            } else if (indexCount) {
-                const keyPairs: Array<readonly [PropertyKey, IndexParser]> = [];
-                for (let i = 0; i < indexCount; i++) {
-                    const index = indexes![i];
-                    const keys =
-                        indexKeys?.[i] ??
-                        (index.is.parameter === SchemaAST.string
-                            ? Object.keys(record)
-                            : SchemaAST.getIndexSignatureKeys(record, index.is.parameter, options));
-                    for (let j = 0; j < keys.length; j++) {
-                        keyPairs.push([keys[j], index]);
-                    }
-                }
-                const step = iterate(
-                    parseIndexes,
-                    state,
-                    keyPairs,
-                    0,
-                    keyPairs.length,
-                    concurrency,
-                );
-                if (step) yield step;
-            }
+            if (indexes) yield* indexes.parse(state, indexKeys, concurrency);
 
             if (state.issues) {
                 return yield InternalParser.fail(
@@ -751,8 +786,15 @@ function objects(
         return fromRefinement(ast, Predicate.isNotNullish);
     }
 
+    const expectedKeys = new Set<PropertyKey>(
+        ast.propertySignatures.map(ps =>
+            typeof ps.name === "number" ? globalThis.String(ps.name) : ps.name,
+        ),
+    );
+    const indexes = indexCount
+        ? indexSignatureSupport("indexSignatures")(ast, compile, compileField, expectedKeys)
+        : undefined;
     let properties: Array<ParsedProperty> | undefined;
-    let indexes: Array<IndexParser> | undefined;
     const compileMembers = (): Array<ParsedProperty> => {
         if (!properties) {
             properties = ast.propertySignatures.map(ps => ({
@@ -761,18 +803,12 @@ function objects(
                 type: ps.type,
                 ownOnly: SchemaAST.requiresOwnProperty(ps.name),
             }));
-            indexes = indexCount
-                ? ast.indexSignatures.map(is => ({
-                      is,
-                      parserKey: compile(SchemaAST.parameterFromPropertyKey(is.parameter)),
-                      parserValue: compileField(is.type),
-                  }))
-                : undefined;
+            indexes?.compile();
         }
         return properties;
     };
-    const fallback = objectsFallback(ast, compileMembers, () => indexes);
-    if (indexCount) return fallback;
+    const fallback = objectsFallback(ast, expectedKeys, compileMembers, indexes);
+    if (indexes) return fallback;
 
     // Fast path: a struct without index signatures, under the default parse
     // options, needs none of the generator the fallback runs per value.
@@ -920,7 +956,8 @@ function parseUnionCandidates(
     );
 }
 
-function union(ast: SchemaAST.Union, compile: Compiler, compileField?: Compiler): Parser {
+/** @internal */
+export function union(ast: SchemaAST.Union, compile: Compiler, compileField?: Compiler): Parser {
     const isConstructor = compileField !== undefined;
     const parsers: Array<Parser> = [];
     const parser = (i: number): Parser => (parsers[i] ??= compile(ast.types[i]));

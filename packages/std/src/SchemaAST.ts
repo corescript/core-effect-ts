@@ -23,6 +23,8 @@ import { identity, memoize, memoizeIdempotent } from "./Function.ts";
 import * as InternalRecord from "./internal/record.ts";
 import * as InternalAnnotations from "./internal/schema/annotations.ts";
 import * as InternalCodecs from "./internal/schema/codecs.ts";
+import * as InternalKernel from "./internal/schema/kernel.ts";
+import { indexSignatureSupport, nodeSlots } from "./internal/schema/nodeSlots.ts";
 import * as InternalParser from "./internal/schema/parser.ts";
 import {
     partFromString,
@@ -827,6 +829,7 @@ export const Declaration: new (
         this.run = run;
         this.encodingChecks = encodingChecks;
         this.encodingRun = encodingRun;
+        nodeSlots.Declaration = InternalKernel.declaration;
     }
     /** @internal */
     recur(recur: (ast: AST) => AST): Declaration {
@@ -1320,6 +1323,7 @@ export const Enum: new (
             }
         }
         this.enums = enums;
+        nodeSlots.Enum = InternalKernel.enums;
     }
     /** @internal */
     matchPart(s: string, _options: ParseOptions): string | number | undefined {
@@ -1478,6 +1482,7 @@ export const TemplateLiteral: new (
         this.encodedParts = encodedParts;
         this.literals = literals;
         this.suffixLengths = suffixLengths;
+        nodeSlots.TemplateLiteral = InternalKernel.templateLiteral;
     }
     /** @internal */
     getExpected(): string {
@@ -2325,8 +2330,22 @@ export const IndexSignature: new (parameter: AST, type: AST) => IndexSignature =
                 "Cannot use `Schema.optionalKey` or `Schema.optional` with index signatures. Index signatures already allow keys to be absent; use `Schema.UndefinedOr` to allow `undefined` values.",
             );
         }
+        nodeSlots.recurIndexSignatures = recurIndexSignatures;
+        nodeSlots.indexSignatures = InternalKernel.indexSignatures;
     }
 };
+
+function recurIndexSignatures(
+    indexSignatures: ReadonlyArray<IndexSignature>,
+    recur: (ast: AST) => AST,
+    recurParameter: (ast: AST) => AST,
+): ReadonlyArray<IndexSignature> {
+    return mapOrSame(indexSignatures, is => {
+        const p = recurParameter(is.parameter);
+        const t = recur(is.type);
+        return p === is.parameter && t === is.type ? is : new IndexSignature(p, t);
+    });
+}
 
 /**
  * AST node for object-like schemas, including structs and records.
@@ -2429,11 +2448,14 @@ export const Objects: new (
             return t === ps.type ? ps : new PropertySignature(ps.name, t);
         });
 
-        const indexes = mapOrSame(this.indexSignatures, is => {
-            const p = recurParameter(is.parameter);
-            const t = recur(is.type);
-            return p === is.parameter && t === is.type ? is : new IndexSignature(p, t);
-        });
+        const indexes =
+            this.indexSignatures.length === 0
+                ? this.indexSignatures
+                : indexSignatureSupport("recurIndexSignatures")(
+                      this.indexSignatures,
+                      recur,
+                      recurParameter,
+                  );
 
         return props === this.propertySignatures && indexes === this.indexSignatures
             ? this
@@ -2974,6 +2996,7 @@ export const Union: new <A extends AST = AST>(
         this.types = types;
         this.options = options;
         this.encodingChecks = encodingChecks;
+        nodeSlots.Union = InternalKernel.union;
     }
     /** @internal */
     recur(recur: (ast: AST) => AST): Union<AST> {
@@ -3112,6 +3135,7 @@ export const Suspend: new (
         }
         super(annotations, undefined, encoding, context);
         this.thunk = memoizeThunk(thunk);
+        nodeSlots.Suspend = InternalKernel.suspend;
     }
     /** @internal */
     recur(recur: (ast: AST) => AST) {
