@@ -39,7 +39,7 @@ import * as References from "./References.ts";
  * **Example** (Using log levels)
  *
  * ```ts import.meta.vitest
- * import { Effect, References } from "effect"
+ * import { Effect, References } from "@corescript/std"
  *
  * // Using log levels with Effect logging
  * const program = Effect.gen(function*() {
@@ -142,7 +142,7 @@ export const values: ReadonlyArray<LogLevel> = [
  * **Example** (Ordering log levels)
  *
  * ```ts import.meta.vitest
- * import { LogLevel } from "effect"
+ * import { LogLevel } from "@corescript/std"
  *
  * LogLevel.Order("Error", "Info") // => 1
  * LogLevel.Order("Debug", "Error") // => -1
@@ -170,7 +170,7 @@ export const Order: Ord.Order<LogLevel> = effect.LogLevelOrder;
  * **Example** (Comparing log levels)
  *
  * ```ts import.meta.vitest
- * import { LogLevel } from "effect"
+ * import { LogLevel } from "@corescript/std"
  *
  * LogLevel.Equivalence("Error", "Error") // => true
  * LogLevel.Equivalence("Error", "Info") // => false
@@ -228,7 +228,7 @@ export const getOrdinal = (self: LogLevel): number => effect.logLevelToOrder(sel
  * **Example** (Checking higher severity)
  *
  * ```ts import.meta.vitest
- * import { LogLevel } from "effect"
+ * import { LogLevel } from "@corescript/std"
  *
  * LogLevel.isGreaterThan("Error", "Info") // => true
  * LogLevel.isGreaterThan("Debug", "Error") // => false
@@ -271,7 +271,7 @@ export const isGreaterThan: {
  * **Example** (Filtering by minimum log level)
  *
  * ```ts import.meta.vitest
- * import { LogLevel } from "effect"
+ * import { LogLevel } from "@corescript/std"
  *
  * LogLevel.isGreaterThanOrEqualTo("Error", "Error") // => true
  * LogLevel.isGreaterThanOrEqualTo("Error", "Info") // => true
@@ -304,7 +304,7 @@ export const isGreaterThanOrEqualTo: {
  * **Example** (Checking lower severity)
  *
  * ```ts import.meta.vitest
- * import { LogLevel } from "effect"
+ * import { LogLevel } from "@corescript/std"
  *
  * LogLevel.isLessThan("Debug", "Info") // => true
  * LogLevel.isLessThan("Error", "Info") // => false
@@ -347,7 +347,7 @@ export const isLessThan: {
  * **Example** (Filtering by maximum log level)
  *
  * ```ts import.meta.vitest
- * import { LogLevel } from "effect"
+ * import { LogLevel } from "@corescript/std"
  *
  * LogLevel.isLessThanOrEqualTo("Info", "Info") // => true
  * LogLevel.isLessThanOrEqualTo("Debug", "Info") // => true
@@ -382,7 +382,7 @@ export const isLessThanOrEqualTo: {
  * **Example** (Checking current fiber log level)
  *
  * ```ts import.meta.vitest
- * import { Effect, LogLevel, References } from "effect"
+ * import { Effect, LogLevel, References } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const debugEnabled = yield* LogLevel.isEnabled("Debug")

@@ -52,8 +52,8 @@ export const WebCrypto: Context.Reference<Crypto> = Context.Reference<Crypto>(
  * **Example** (Using a `Crypto` polyfill)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
- * import { Digest, WebCrypto } from "effect/crypto"
+ * import { Effect } from "@corescript/std"
+ * import { Digest, WebCrypto } from "@corescript/std/crypto"
  *
  * const program = Effect.gen(function*() {
  *   const digest = yield* Digest.Digest

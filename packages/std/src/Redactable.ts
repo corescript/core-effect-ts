@@ -32,7 +32,7 @@ import { hasProperty } from "./Predicate.ts";
  * **Example** (Masking an API key)
  *
  * ```ts import.meta.vitest
- * import { Context, Redactable } from "effect"
+ * import { Context, Redactable } from "@corescript/std"
  *
  * class ApiKey {
  *   constructor(readonly raw: string) {}
@@ -69,7 +69,7 @@ export const symbolRedactable: unique symbol = Symbol.for("~effect/Redactable");
  * **Example** (Masking an API key)
  *
  * ```ts import.meta.vitest
- * import { Context, Redactable } from "effect"
+ * import { Context, Redactable } from "@corescript/std"
  *
  * class ApiKey {
  *   constructor(readonly raw: string) {}

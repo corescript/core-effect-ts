@@ -30,7 +30,7 @@ const TypeId = internal.HashMapTypeId;
  * **Example** (Using basic HashMap operations)
  *
  * ```ts import.meta.vitest
- * import { HashMap, Option } from "effect"
+ * import { HashMap, Option } from "@corescript/std"
  *
  * // Create a HashMap
  * const map = HashMap.make(["a", 1], ["b", 2], ["c", 3])
@@ -62,7 +62,7 @@ export interface HashMap<out Key, out Value>
  * **Example** (Extracting HashMap types)
  *
  * ```ts import.meta.vitest
- * import { HashMap } from "effect"
+ * import { HashMap } from "@corescript/std"
  *
  * // Create a concrete HashMap for type extraction
  * const inventory = HashMap.make(
@@ -101,7 +101,7 @@ export declare namespace HashMap {
      * **Example** (Updating values from Options)
      *
      * ```ts import.meta.vitest
-     * import { HashMap, Option } from "effect"
+     * import { HashMap, Option } from "@corescript/std"
      *
      * const map = HashMap.make(["a", 1], ["b", 2])
      *
@@ -124,7 +124,7 @@ export declare namespace HashMap {
      * **Example** (Extracting key types)
      *
      * ```ts import.meta.vitest
-     * import { HashMap, Option } from "effect"
+     * import { HashMap, Option } from "@corescript/std"
      *
      * // Create a HashMap to extract key type from
      * const userMap = HashMap.make(
@@ -153,7 +153,7 @@ export declare namespace HashMap {
      * **Example** (Extracting value types)
      *
      * ```ts import.meta.vitest
-     * import { HashMap, Option } from "effect"
+     * import { HashMap, Option } from "@corescript/std"
      *
      * // Create a HashMap with user data
      * const userMap = HashMap.make(
@@ -187,7 +187,7 @@ export declare namespace HashMap {
      * **Example** (Extracting entry types)
      *
      * ```ts import.meta.vitest
-     * import { HashMap } from "effect"
+     * import { HashMap } from "@corescript/std"
      *
      * // Create a product catalog HashMap
      * const catalog = HashMap.make(
@@ -220,7 +220,7 @@ export declare namespace HashMap {
  * **Example** (Checking HashMap values)
  *
  * ```ts import.meta.vitest
- * import { HashMap } from "effect"
+ * import { HashMap } from "@corescript/std"
  *
  * const map = HashMap.make(["a", 1], ["b", 2])
  * const notMap = { a: 1 }
@@ -245,7 +245,7 @@ export const isHashMap: {
  * **Example** (Creating an empty HashMap)
  *
  * ```ts import.meta.vitest
- * import { HashMap } from "effect"
+ * import { HashMap } from "@corescript/std"
  *
  * HashMap.empty<string, number>() // => HashMap.empty()
  * ```
@@ -262,7 +262,7 @@ export const empty: <K = never, V = never>() => HashMap<K, V> = internal.empty;
  * **Example** (Creating a HashMap from entries)
  *
  * ```ts import.meta.vitest
- * import { HashMap } from "effect"
+ * import { HashMap } from "@corescript/std"
  *
  * HashMap.make(["a", 1], ["b", 2], ["c", 3]) // => HashMap.make(["a", 1], ["b", 2], ["c", 3])
  * ```
@@ -284,7 +284,7 @@ export const make: <Entries extends ReadonlyArray<readonly [any, any]>>(
  * **Example** (Creating a HashMap from an iterable)
  *
  * ```ts import.meta.vitest
- * import { HashMap } from "effect"
+ * import { HashMap } from "@corescript/std"
  *
  * const entries = [["a", 1], ["b", 2], ["c", 3]] as const
  * HashMap.fromIterable(entries) // => HashMap.make(["a", 1], ["b", 2], ["c", 3])
@@ -303,7 +303,7 @@ export const fromIterable: <K, V>(entries: Iterable<readonly [K, V]>) => HashMap
  * **Example** (Checking for empty HashMaps)
  *
  * ```ts import.meta.vitest
- * import { HashMap } from "effect"
+ * import { HashMap } from "@corescript/std"
  *
  * const emptyMap = HashMap.empty<string, number>()
  * const nonEmptyMap = HashMap.make(["a", 1])
@@ -325,7 +325,7 @@ export const isEmpty: <K, V>(self: HashMap<K, V>) => boolean = internal.isEmpty;
  * **Example** (Looking up values)
  *
  * ```ts import.meta.vitest
- * import { HashMap, Option } from "effect"
+ * import { HashMap, Option } from "@corescript/std"
  *
  * const map = HashMap.make(["a", 1], ["b", 2])
  *
@@ -351,7 +351,7 @@ export const get: {
  * **Example** (Looking up values with a hash)
  *
  * ```ts import.meta.vitest
- * import { Hash, HashMap, Option } from "effect"
+ * import { Hash, HashMap, Option } from "@corescript/std"
  *
  * // Useful when implementing custom equality for complex keys
  * const userMap = HashMap.make(
@@ -396,7 +396,7 @@ export const getHash: {
  * **Example** (Unsafely looking up values)
  *
  * ```ts import.meta.vitest
- * import { HashMap, Option } from "effect"
+ * import { HashMap, Option } from "@corescript/std"
  *
  * const config = HashMap.make(
  *   ["api_url", "https://api.example.com"],
@@ -429,7 +429,7 @@ export const getUnsafe: {
  * **Example** (Checking for keys)
  *
  * ```ts import.meta.vitest
- * import { HashMap } from "effect"
+ * import { HashMap } from "@corescript/std"
  *
  * const map = HashMap.make(["a", 1], ["b", 2])
  *
@@ -456,7 +456,7 @@ export const has: {
  * **Example** (Checking keys with a hash)
  *
  * ```ts import.meta.vitest
- * import { Hash, HashMap } from "effect"
+ * import { Hash, HashMap } from "@corescript/std"
  *
  * // Create a map with case-sensitive keys
  * const userMap = HashMap.make(
@@ -491,7 +491,7 @@ export const hasHash: {
  * **Example** (Checking entries by predicate)
  *
  * ```ts import.meta.vitest
- * import { HashMap } from "effect"
+ * import { HashMap } from "@corescript/std"
  *
  * const hm = HashMap.make([1, "a"])
  * HashMap.hasBy(hm, (value, key) => value === "a" && key === 1) // => true
@@ -519,7 +519,7 @@ export const hasBy: {
  * **Example** (Setting a value)
  *
  * ```ts import.meta.vitest
- * import { HashMap } from "effect"
+ * import { HashMap } from "@corescript/std"
  *
  * const map1 = HashMap.make(["a", 1])
  * HashMap.set(map1, "b", 2) // => HashMap.make(["a", 1], ["b", 2])
@@ -543,7 +543,7 @@ export const set: {
  * **Example** (Iterating keys)
  *
  * ```ts import.meta.vitest
- * import { HashMap } from "effect"
+ * import { HashMap } from "@corescript/std"
  *
  * const map = HashMap.make(["a", 1], ["b", 2], ["c", 3])
  * Array.from(HashMap.keys(map)).sort() // => ["a", "b", "c"]
@@ -561,7 +561,7 @@ export const keys: <K, V>(self: HashMap<K, V>) => IterableIterator<K> = internal
  * **Example** (Iterating values)
  *
  * ```ts import.meta.vitest
- * import { HashMap } from "effect"
+ * import { HashMap } from "@corescript/std"
  *
  * const map = HashMap.make(["a", 1], ["b", 2], ["c", 3])
  * Array.from(HashMap.values(map)).sort() // => [1, 2, 3]
@@ -579,7 +579,7 @@ export const values: <K, V>(self: HashMap<K, V>) => IterableIterator<V> = intern
  * **Example** (Converting values to an array)
  *
  * ```ts import.meta.vitest
- * import { HashMap } from "effect"
+ * import { HashMap } from "@corescript/std"
  *
  * const employees = HashMap.make(
  *   ["alice", { department: "engineering", salary: 90000 }],
@@ -610,7 +610,7 @@ export const toValues = <K, V>(self: HashMap<K, V>): Array<V> => Array.from(valu
  * **Example** (Iterating entries)
  *
  * ```ts import.meta.vitest
- * import { HashMap } from "effect"
+ * import { HashMap } from "@corescript/std"
  *
  * // Create a configuration map
  * const config = HashMap.make(
@@ -642,7 +642,7 @@ export const entries: <K, V>(self: HashMap<K, V>) => IterableIterator<[K, V]> = 
  * **Example** (Converting entries to an array)
  *
  * ```ts import.meta.vitest
- * import { HashMap } from "effect"
+ * import { HashMap } from "@corescript/std"
  *
  * const gameScores = HashMap.make(
  *   ["alice", 1250],
@@ -676,7 +676,7 @@ export const toEntries = <K, V>(self: HashMap<K, V>): Array<[K, V]> => Array.fro
  * **Example** (Getting the size)
  *
  * ```ts import.meta.vitest
- * import { HashMap } from "effect"
+ * import { HashMap } from "@corescript/std"
  *
  * const emptyMap = HashMap.empty<string, number>()
  * const map = HashMap.make(["a", 1], ["b", 2], ["c", 3])
@@ -702,7 +702,7 @@ export const size: <K, V>(self: HashMap<K, V>) => number = internal.size;
  * **Example** (Beginning batch mutation)
  *
  * ```ts import.meta.vitest
- * import { HashMap } from "effect"
+ * import { HashMap } from "@corescript/std"
  *
  * const map = HashMap.make(["a", 1])
  *
@@ -730,7 +730,7 @@ export const beginMutation: <K, V>(self: HashMap<K, V>) => HashMap<K, V> = inter
  * **Example** (Ending batch mutation)
  *
  * ```ts import.meta.vitest
- * import { HashMap } from "effect"
+ * import { HashMap } from "@corescript/std"
  *
  * // Start with an existing map
  * const original = HashMap.make(["x", 10], ["y", 20])
@@ -765,7 +765,7 @@ export const endMutation: <K, V>(self: HashMap<K, V>) => HashMap<K, V> = interna
  * **Example** (Applying batched mutations)
  *
  * ```ts import.meta.vitest
- * import { HashMap } from "effect"
+ * import { HashMap } from "@corescript/std"
  *
  * const map1 = HashMap.make(["a", 1])
  * const map2 = HashMap.mutate(map1, (mutable) => {
@@ -796,7 +796,7 @@ export const mutate: {
  * **Example** (Updating values with Options)
  *
  * ```ts import.meta.vitest
- * import { HashMap, Option } from "effect"
+ * import { HashMap, Option } from "@corescript/std"
  *
  * const map = HashMap.make(["a", 1], ["b", 2])
  *
@@ -830,7 +830,7 @@ export const modifyAt: {
  * **Example** (Updating values with a hash)
  *
  * ```ts import.meta.vitest
- * import { Hash, HashMap, Option } from "effect"
+ * import { Hash, HashMap, Option } from "@corescript/std"
  *
  * // Useful when working with precomputed hashes for performance
  * const counters = HashMap.make(["downloads", 100], ["views", 250])
@@ -879,7 +879,7 @@ export const modifyHash: {
  * **Example** (Modifying existing values)
  *
  * ```ts import.meta.vitest
- * import { HashMap, Option } from "effect"
+ * import { HashMap, Option } from "@corescript/std"
  *
  * const map1 = HashMap.make(["a", 1], ["b", 2])
  * const map2 = HashMap.modify(map1, "a", (value) => value * 3)
@@ -908,7 +908,7 @@ export const modify: {
  * **Example** (Combining HashMaps)
  *
  * ```ts import.meta.vitest
- * import { HashMap, Option } from "effect"
+ * import { HashMap, Option } from "@corescript/std"
  *
  * const map1 = HashMap.make(["a", 1], ["b", 2])
  * const map2 = HashMap.make(["b", 20], ["c", 3])
@@ -934,7 +934,7 @@ export const union: {
  * **Example** (Removing a key)
  *
  * ```ts import.meta.vitest
- * import { HashMap } from "effect"
+ * import { HashMap } from "@corescript/std"
  *
  * const map1 = HashMap.make(["a", 1], ["b", 2], ["c", 3])
  * const map2 = HashMap.remove(map1, "b")
@@ -957,7 +957,7 @@ export const remove: {
  * **Example** (Removing multiple keys)
  *
  * ```ts import.meta.vitest
- * import { HashMap } from "effect"
+ * import { HashMap } from "@corescript/std"
  *
  * const map1 = HashMap.make(["a", 1], ["b", 2], ["c", 3], ["d", 4])
  * const map2 = HashMap.removeMany(map1, ["b", "d"])
@@ -980,7 +980,7 @@ export const removeMany: {
  * **Example** (Setting multiple entries)
  *
  * ```ts import.meta.vitest
- * import { HashMap, Option } from "effect"
+ * import { HashMap, Option } from "@corescript/std"
  *
  * const map1 = HashMap.make(["a", 1], ["b", 2])
  * const newEntries = [["c", 3], ["d", 4], ["a", 10]] as const // "a" will be overwritten
@@ -1005,7 +1005,7 @@ export const setMany: {
  * **Example** (Mapping values)
  *
  * ```ts import.meta.vitest
- * import { HashMap, Option } from "effect"
+ * import { HashMap, Option } from "@corescript/std"
  *
  * const map1 = HashMap.make(["a", 1], ["b", 2], ["c", 3])
  * const map2 = HashMap.map(map1, (value, key) => `${key}:${value * 2}`)
@@ -1033,7 +1033,7 @@ export const map: {
  * **Example** (Flat mapping values)
  *
  * ```ts import.meta.vitest
- * import { HashMap, Option } from "effect"
+ * import { HashMap, Option } from "@corescript/std"
  *
  * const map1 = HashMap.make(["a", 1], ["b", 2])
  * const map2 = HashMap.flatMap(
@@ -1060,7 +1060,7 @@ export const flatMap: {
  * **Example** (Iterating with side effects)
  *
  * ```ts import.meta.vitest
- * import { HashMap } from "effect"
+ * import { HashMap } from "@corescript/std"
  *
  * const map = HashMap.make(["a", 1], ["b", 2])
  * const collected: Array<[string, number]> = []
@@ -1087,7 +1087,7 @@ export const forEach: {
  * **Example** (Reducing values)
  *
  * ```ts import.meta.vitest
- * import { HashMap } from "effect"
+ * import { HashMap } from "@corescript/std"
  *
  * const map = HashMap.make(["a", 1], ["b", 2], ["c", 3])
  * HashMap.reduce(map, 0, (acc, value) => acc + value) // => 6
@@ -1108,7 +1108,7 @@ export const reduce: {
  * **Example** (Filtering entries)
  *
  * ```ts import.meta.vitest
- * import { HashMap } from "effect"
+ * import { HashMap } from "@corescript/std"
  *
  * const map1 = HashMap.make(["a", 1], ["b", 2], ["c", 3], ["d", 4])
  * const map2 = HashMap.filter(map1, (value) => value % 2 === 0)
@@ -1131,7 +1131,7 @@ export const filter: {
  * **Example** (Compacting Option values)
  *
  * ```ts import.meta.vitest
- * import { HashMap, Option } from "effect"
+ * import { HashMap, Option } from "@corescript/std"
  *
  * const map1 = HashMap.make(
  *   ["a", Option.some(1)],
@@ -1157,7 +1157,7 @@ export const compact: <K, A>(self: HashMap<K, Option<A>>) => HashMap<K, A> = int
  * **Example** (Filtering and mapping Results)
  *
  * ```ts import.meta.vitest
- * import { HashMap, Option, Result } from "effect"
+ * import { HashMap, Option, Result } from "@corescript/std"
  *
  * const map1 = HashMap.make(["a", 1], ["b", 2], ["c", 3], ["d", 4])
  * const map2 = HashMap.filterMap(
@@ -1185,7 +1185,7 @@ export const filterMap: {
  * **Example** (Finding the first matching entry)
  *
  * ```ts import.meta.vitest
- * import { HashMap, Option } from "effect"
+ * import { HashMap, Option } from "@corescript/std"
  *
  * const map = HashMap.make(["a", 1], ["b", 2], ["c", 3])
  * HashMap.findFirst(map, (value, key) => key === "b" && value > 1) // => Option.some(["b", 2])
@@ -1206,7 +1206,7 @@ export const findFirst: {
  * **Example** (Checking for any matching entry)
  *
  * ```ts import.meta.vitest
- * import { HashMap } from "effect"
+ * import { HashMap } from "@corescript/std"
  *
  * const map = HashMap.make(["a", 1], ["b", 2], ["c", 3])
  *
@@ -1229,7 +1229,7 @@ export const some: {
  * **Example** (Checking all entries)
  *
  * ```ts import.meta.vitest
- * import { HashMap } from "effect"
+ * import { HashMap } from "@corescript/std"
  *
  * const map = HashMap.make(["a", 1], ["b", 2], ["c", 3])
  *

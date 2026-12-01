@@ -34,7 +34,7 @@ import * as Predicate from "./Predicate.ts";
  * **Example** (Defining a value class)
  *
  * ```ts import.meta.vitest
- * import { Data, Equal } from "effect"
+ * import { Data, Equal } from "@corescript/std"
  *
  * class Person extends Data.Class<{ readonly name: string }> {}
  *
@@ -75,7 +75,7 @@ export const Class: new <A extends Record<string, any> = {}>(
  * **Example** (Defining a tagged class)
  *
  * ```ts import.meta.vitest
- * import { Data } from "effect"
+ * import { Data } from "@corescript/std"
  *
  * class Person extends Data.TaggedClass("Person")<{
  *   readonly name: string
@@ -120,7 +120,7 @@ export const TaggedClass = <Tag extends string>(
  * **Example** (Defining a tagged enum)
  *
  * ```ts import.meta.vitest
- * import { Data } from "effect"
+ * import { Data } from "@corescript/std"
  *
  * type HttpError = Data.TaggedEnum<{
  *   BadRequest: { readonly status: 400; readonly message: string }
@@ -200,7 +200,7 @@ export declare namespace TaggedEnum {
      * **Example** (Defining a generic tagged enum)
      *
      * ```ts import.meta.vitest
-     * import { Data } from "effect"
+     * import { Data } from "@corescript/std"
      *
      * type MyResult<E, A> = Data.TaggedEnum<{
      *   Failure: { readonly error: E }
@@ -245,7 +245,7 @@ export declare namespace TaggedEnum {
      * **Example** (Applying generics)
      *
      * ```ts import.meta.vitest
-     * import type { Data } from "effect"
+     * import type { Data } from "@corescript/std"
      *
      * type Option<A> = Data.TaggedEnum<{
      *   None: {}
@@ -294,7 +294,7 @@ export declare namespace TaggedEnum {
      * **Example** (Extracting variant args)
      *
      * ```ts import.meta.vitest
-     * import type { Data } from "effect"
+     * import type { Data } from "@corescript/std"
      *
      * type Result =
      *   | { readonly _tag: "Ok"; readonly value: number }
@@ -332,7 +332,7 @@ export declare namespace TaggedEnum {
      * **Example** (Extracting a variant type)
      *
      * ```ts import.meta.vitest
-     * import type { Data } from "effect"
+     * import type { Data } from "@corescript/std"
      *
      * type Result =
      *   | { readonly _tag: "Ok"; readonly value: number }
@@ -372,7 +372,7 @@ export declare namespace TaggedEnum {
      * **Example** (Using the constructor object)
      *
      * ```ts import.meta.vitest
-     * import { Data } from "effect"
+     * import { Data } from "@corescript/std"
      *
      * type Shape =
      *   | { readonly _tag: "Circle"; readonly radius: number }
@@ -590,7 +590,7 @@ export declare namespace TaggedEnum {
  * **Example** (Creating and matching tagged enum values)
  *
  * ```ts import.meta.vitest
- * import { Data } from "effect"
+ * import { Data } from "@corescript/std"
  *
  * type HttpError = Data.TaggedEnum<{
  *   BadRequest: { readonly message: string }
@@ -612,7 +612,7 @@ export declare namespace TaggedEnum {
  * **Example** (Defining a generic tagged enum)
  *
  * ```ts import.meta.vitest
- * import { Data } from "effect"
+ * import { Data } from "@corescript/std"
  *
  * type MyResult<E, A> = Data.TaggedEnum<{
  *   Failure: { readonly error: E }
@@ -632,6 +632,8 @@ export declare namespace TaggedEnum {
  * @see {@link TaggedEnum.Constructor} — the returned object type
  * @see {@link TaggedEnum.WithGenerics} — generic enum support
  *
+ * @corescript-js-only PORT-001 Synthesizes constructors through a `Proxy`. Portable code uses
+ *   `Schema.TaggedStruct` / `Schema.TaggedUnion` or an explicit constructor map.
  * @stability stable
  * @category constructors
  * @since 2.0.0
@@ -701,7 +703,7 @@ function taggedMatch<
  * **Example** (Defining a yieldable error)
  *
  * ```ts import.meta.vitest
- * import { Data, Effect, Exit } from "effect"
+ * import { Data, Effect, Exit } from "@corescript/std"
  *
  * class NetworkError extends Data.Error<{
  *   readonly code: number
@@ -743,7 +745,7 @@ export const Error: new <A extends Record<string, any> = {}>(
  * **Example** (Recovering by tag)
  *
  * ```ts import.meta.vitest
- * import { Data, Effect } from "effect"
+ * import { Data, Effect } from "@corescript/std"
  *
  * class NotFound extends Data.TaggedError("NotFound")<{
  *   readonly resource: string

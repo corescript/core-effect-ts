@@ -41,7 +41,7 @@ const TypeId = "~effect/TxRef";
  * **Example** (Using a transactional reference)
  *
  * ```ts import.meta.vitest
- * import { Effect, TxRef } from "effect"
+ * import { Effect, TxRef } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   // Create a transactional reference
@@ -95,7 +95,7 @@ export const isTxRef = <A = unknown>(u: unknown): u is TxRef<A> => hasProperty(u
  * **Example** (Creating transactional references)
  *
  * ```ts import.meta.vitest
- * import { Effect, TxRef } from "effect"
+ * import { Effect, TxRef } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   // Create a transactional reference with initial value
@@ -131,7 +131,7 @@ export const make = <A>(initial: A) => Effect.sync(() => makeUnsafe(initial));
  * **Example** (Creating transactional references unsafely)
  *
  * ```ts import.meta.vitest
- * import { TxRef } from "effect"
+ * import { TxRef } from "@corescript/std"
  *
  * // Create a TxRef synchronously (unsafe - use make instead in Effect contexts)
  * const counter = TxRef.makeUnsafe(0)
@@ -177,7 +177,7 @@ const journalEntry = <A>(state: Effect.Transaction["Service"], self: TxRef<A>) =
  * **Example** (Modifying transactional references)
  *
  * ```ts import.meta.vitest
- * import { Effect, TxRef } from "effect"
+ * import { Effect, TxRef } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const counter = yield* TxRef.make(0)
@@ -227,7 +227,7 @@ export const modify: {
  * **Example** (Updating transactional references)
  *
  * ```ts import.meta.vitest
- * import { Effect, TxRef } from "effect"
+ * import { Effect, TxRef } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const counter = yield* TxRef.make(10)
@@ -264,7 +264,7 @@ export const update: {
  * **Example** (Reading transactional references)
  *
  * ```ts import.meta.vitest
- * import { Effect, TxRef } from "effect"
+ * import { Effect, TxRef } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const counter = yield* TxRef.make(42)
@@ -300,7 +300,7 @@ export const get = <A>(self: TxRef<A>): Effect.Effect<A> =>
  * **Example** (Setting transactional references)
  *
  * ```ts import.meta.vitest
- * import { Effect, TxRef } from "effect"
+ * import { Effect, TxRef } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const counter = yield* TxRef.make(0)

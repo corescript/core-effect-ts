@@ -33,7 +33,7 @@ import { escapeToken, unescapeToken } from "./JsonPointer.ts";
  * **Example** (Defining all operation types)
  *
  * ```ts import.meta.vitest
- * import { JsonPatch } from "effect"
+ * import { JsonPatch } from "@corescript/std"
  *
  * const addOp: JsonPatch.JsonPatchOperation = {
  *   op: "add",
@@ -120,7 +120,7 @@ export type JsonPatchOperation =
  * **Example** (Defining a multi-operation patch)
  *
  * ```ts import.meta.vitest
- * import { JsonPatch } from "effect"
+ * import { JsonPatch } from "@corescript/std"
  *
  * const patch: JsonPatch.JsonPatch = [
  *   { op: "add", path: "/items/-", value: "apple" },
@@ -165,7 +165,7 @@ export type JsonPatch = ReadonlyArray<JsonPatchOperation>;
  * **Example** (Computing object diff)
  *
  * ```ts import.meta.vitest
- * import { JsonPatch } from "effect"
+ * import { JsonPatch } from "@corescript/std"
  *
  * const oldValue = { users: [{ id: 1, name: "Alice" }], count: 1 }
  * const newValue = { users: [{ id: 1, name: "Bob" }, { id: 2, name: "Charlie" }], count: 2 }
@@ -268,7 +268,7 @@ function getLoop(
  * **Example** (Applying a patch)
  *
  * ```ts import.meta.vitest
- * import { JsonPatch } from "effect"
+ * import { JsonPatch } from "@corescript/std"
  *
  * const document = { items: [1, 2, 3], total: 6 }
  * const patch: JsonPatch.JsonPatch = [

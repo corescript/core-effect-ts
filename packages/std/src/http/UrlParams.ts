@@ -481,7 +481,7 @@ export const toString = (input: Input): string =>
  * **Example** (Converting parameters to a record)
  *
  * ```ts import.meta.vitest
- * import { UrlParams } from "effect/http"
+ * import { UrlParams } from "@corescript/std/http"
  *
  * const urlParams = UrlParams.fromInput({
  *   a: 1,
@@ -595,7 +595,7 @@ export const isRedactedName: (name: string, patterns: ReadonlyArray<string | Reg
  * **Example** (Redacting a signed URL)
  *
  * ```ts import.meta.vitest
- * import { UrlParams } from "effect/http"
+ * import { UrlParams } from "@corescript/std/http"
  *
  * const url = UrlParams.redactUrl("https://bucket.test/file?Signature=abc&size=1")
  * url // => "https://bucket.test/file?Signature=REDACTED&size=1"

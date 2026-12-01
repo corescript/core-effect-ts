@@ -38,7 +38,7 @@ const SemVerErrorTypeId = "~effect/SemVer/SemVerError";
  * **Example** (Reading version components)
  *
  * ```ts import.meta.vitest
- * import { SemVer } from "effect"
+ * import { SemVer } from "@corescript/std"
  *
  * const version = SemVer.parseUnsafe("1.2.3-rc.1+build.5")
  *
@@ -313,7 +313,7 @@ export type Input = SemVer | VersionString | Components;
  * **Example** (Creating a pre-release version)
  *
  * ```ts import.meta.vitest
- * import { SemVer } from "effect"
+ * import { SemVer } from "@corescript/std"
  *
  * SemVer.format(SemVer.make({ major: 1, minor: 0, patch: 0, prerelease: ["beta", "2"] })) // => "1.0.0-beta.2"
  * ```
@@ -380,7 +380,7 @@ const parseOrThrow = (input: string): SemVer => {
  * **Example** (Parsing version strings)
  *
  * ```ts import.meta.vitest
- * import { Result, SemVer } from "effect"
+ * import { Result, SemVer } from "@corescript/std"
  *
  * Result.isSuccess(SemVer.parse("1.2.3-alpha.1+001")) // => true
  * Result.isFailure(SemVer.parse("v1.2.3")) // => true
@@ -418,7 +418,7 @@ export const parseUnsafe = (input: string): SemVer => Result.getOrThrow(parse(in
  * **Example** (Accepting flexible version input)
  *
  * ```ts import.meta.vitest
- * import { Result, SemVer } from "effect"
+ * import { Result, SemVer } from "@corescript/std"
  *
  * Result.map(SemVer.fromInput("1.2.3-rc.1"), SemVer.format) // => Result.succeed("1.2.3-rc.1")
  * Result.map(SemVer.fromInput({ major: 1, minor: 2, patch: 3 }), SemVer.format) // => Result.succeed("1.2.3")
@@ -520,7 +520,7 @@ export const isInitialDevelopment = (self: SemVer): boolean => self.major === 0;
  * **Example** (Sorting by precedence)
  *
  * ```ts import.meta.vitest
- * import { Array, SemVer } from "effect"
+ * import { Array, SemVer } from "@corescript/std"
  *
  * const versions = ["1.0.0", "1.0.0-rc.1", "1.0.0-beta.11", "1.0.0-beta.2", "1.0.0-alpha"].map(SemVer.parseUnsafe)
  *
@@ -710,7 +710,7 @@ export const withBuild: {
  * **Example** (Finalizing a release candidate)
  *
  * ```ts import.meta.vitest
- * import { SemVer } from "effect"
+ * import { SemVer } from "@corescript/std"
  *
  * SemVer.format(SemVer.release(SemVer.parseUnsafe("2.0.0-rc.3+sha.5114f85"))) // => "2.0.0"
  * ```
@@ -736,7 +736,7 @@ export const release = (self: SemVer): SemVer =>
  * **Example** (Bumping major versions)
  *
  * ```ts import.meta.vitest
- * import { SemVer } from "effect"
+ * import { SemVer } from "@corescript/std"
  *
  * SemVer.format(SemVer.bumpMajor(SemVer.parseUnsafe("1.2.3"))) // => "2.0.0"
  * SemVer.format(SemVer.bumpMajor(SemVer.parseUnsafe("2.0.0-rc.1"))) // => "2.0.0"
@@ -908,7 +908,7 @@ const nextPrerelease = (
  * **Example** (Advancing pre-releases)
  *
  * ```ts import.meta.vitest
- * import { SemVer } from "effect"
+ * import { SemVer } from "@corescript/std"
  *
  * SemVer.format(SemVer.bumpPrerelease(SemVer.parseUnsafe("1.2.3"), "alpha")) // => "1.2.4-alpha.0"
  * SemVer.format(SemVer.bumpPrerelease(SemVer.parseUnsafe("1.2.4-alpha.0"))) // => "1.2.4-alpha.1"
@@ -980,7 +980,7 @@ export type ReleaseType =
  * **Example** (Bumping by a release type from input)
  *
  * ```ts import.meta.vitest
- * import { SemVer } from "effect"
+ * import { SemVer } from "@corescript/std"
  *
  * const version = SemVer.parseUnsafe("1.2.3")
  *
@@ -991,7 +991,7 @@ export type ReleaseType =
  * **Example** (Defining custom bump rules)
  *
  * ```ts import.meta.vitest
- * import { SemVer } from "effect"
+ * import { SemVer } from "@corescript/std"
  *
  * // Always increment patch, even for pre-releases, and keep build metadata
  * const customBump = (version: SemVer.SemVer, releaseType: SemVer.ReleaseType): SemVer.SemVer =>
@@ -1049,7 +1049,7 @@ export const bump: {
  * **Example** (Classifying upgrades)
  *
  * ```ts import.meta.vitest
- * import { Option, SemVer } from "effect"
+ * import { Option, SemVer } from "@corescript/std"
  *
  * SemVer.difference(SemVer.parseUnsafe("1.2.3"), SemVer.parseUnsafe("1.3.0")) // => Option.some("minor")
  * SemVer.difference(SemVer.parseUnsafe("1.2.3"), SemVer.parseUnsafe("2.0.0-rc.1")) // => Option.some("premajor")

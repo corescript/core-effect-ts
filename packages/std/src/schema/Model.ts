@@ -77,8 +77,8 @@ export {
      * **Example** (Defining a variant model class)
      *
      * ```ts import.meta.vitest
-     * import { Schema } from "effect"
-     * import { Model } from "effect/schema"
+     * import { Schema } from "@corescript/std"
+     * import { Model } from "@corescript/std/schema"
      *
      * export const GroupId = Schema.Number.pipe(Schema.brand("GroupId"))
      *

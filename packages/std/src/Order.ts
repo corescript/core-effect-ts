@@ -35,7 +35,7 @@ import * as Reducer from "./Reducer.ts";
  * **Example** (Defining a custom Order)
  *
  * ```ts import.meta.vitest
- * import { Order } from "effect"
+ * import { Order } from "@corescript/std"
  *
  * const byAge: Order.Order<{ name: string; age: number }> = (self, that) => {
  *   if (self.age < that.age) return -1
@@ -96,7 +96,7 @@ export interface OrderTypeLambda extends TypeLambda {
  * **Example** (Creating an Order)
  *
  * ```ts import.meta.vitest
- * import { Order } from "effect"
+ * import { Order } from "@corescript/std"
  *
  * const byAge = Order.make<{ name: string; age: number }>((self, that) => {
  *   if (self.age < that.age) return -1
@@ -133,7 +133,7 @@ export function make<A>(compare: (self: A, that: A) => -1 | 0 | 1): Order<A> {
  * **Example** (Ordering strings)
  *
  * ```ts import.meta.vitest
- * import { Order } from "effect"
+ * import { Order } from "@corescript/std"
  *
  * Order.String("apple", "banana") // => -1
  * Order.String("banana", "apple") // => 1
@@ -164,7 +164,7 @@ export const String: Order<string> = make((self, that) => (self < that ? -1 : 1)
  * **Example** (Ordering numbers)
  *
  * ```ts import.meta.vitest
- * import { Order } from "effect"
+ * import { Order } from "@corescript/std"
  *
  * Order.Number(1, 1) // => 0
  * Order.Number(1, 2) // => -1
@@ -201,7 +201,7 @@ export const Number: Order<number> = make((self, that) => {
  * **Example** (Ordering booleans)
  *
  * ```ts import.meta.vitest
- * import { Order } from "effect"
+ * import { Order } from "@corescript/std"
  *
  * Order.Boolean(false, true) // => -1
  * Order.Boolean(true, false) // => 1
@@ -230,7 +230,7 @@ export const Boolean: Order<boolean> = make((self, that) => (self < that ? -1 : 
  * **Example** (Ordering BigInts)
  *
  * ```ts import.meta.vitest
- * import { Order } from "effect"
+ * import { Order } from "@corescript/std"
  *
  * Order.BigInt(1n, 2n) // => -1
  * Order.BigInt(2n, 1n) // => 1
@@ -261,7 +261,7 @@ export const BigInt: Order<bigint> = make((self, that) => (self < that ? -1 : 1)
  * **Example** (Reversing an Order)
  *
  * ```ts import.meta.vitest
- * import { Order } from "effect"
+ * import { Order } from "@corescript/std"
  *
  * const flip = Order.flip(Order.Number)
  *
@@ -296,7 +296,7 @@ export function flip<A>(O: Order<A>): Order<A> {
  * **Example** (Combining two Orders)
  *
  * ```ts import.meta.vitest
- * import { Order } from "effect"
+ * import { Order } from "@corescript/std"
  *
  * const byAge = Order.mapInput(
  *   Order.Number,
@@ -350,7 +350,7 @@ export const combine: {
  * **Example** (Ordering with an always-equal Order)
  *
  * ```ts import.meta.vitest
- * import { Order } from "effect"
+ * import { Order } from "@corescript/std"
  *
  * const alwaysEqualOrder = Order.alwaysEqual<number>()
  *
@@ -385,7 +385,7 @@ export function alwaysEqual<A>(): Order<A> {
  * **Example** (Combining multiple Orders)
  *
  * ```ts import.meta.vitest
- * import { Order } from "effect"
+ * import { Order } from "@corescript/std"
  *
  * const byAge = Order.mapInput(
  *   Order.Number,
@@ -442,7 +442,7 @@ export function combineAll<A>(collection: Iterable<Order<A>>): Order<A> {
  * **Example** (Mapping Input)
  *
  * ```ts import.meta.vitest
- * import { Order } from "effect"
+ * import { Order } from "@corescript/std"
  *
  * const byLength = Order.mapInput(Order.Number, (s: string) => s.length)
  *
@@ -480,7 +480,7 @@ export const mapInput: {
  * **Example** (Ordering Dates)
  *
  * ```ts import.meta.vitest
- * import { Order } from "effect"
+ * import { Order } from "@corescript/std"
  *
  * const date1 = new Date("2023-01-01")
  * const date2 = new Date("2023-01-02")
@@ -513,7 +513,7 @@ export const Date: Order<Date> = mapInput(Number, date => date.getTime());
  * **Example** (Ordering tuples)
  *
  * ```ts import.meta.vitest
- * import { Order } from "effect"
+ * import { Order } from "@corescript/std"
  *
  * const tupleOrder = Order.Tuple([Order.Number, Order.String])
  *
@@ -578,7 +578,7 @@ export {
      * **Example** (Ordering array elements)
      *
      * ```ts import.meta.vitest
-     * import { Order } from "effect"
+     * import { Order } from "@corescript/std"
      *
      * const arrayOrder = Order.Array(Order.Number)
      *
@@ -616,7 +616,7 @@ export {
  * **Example** (Ordering structs)
  *
  * ```ts import.meta.vitest
- * import { Order } from "effect"
+ * import { Order } from "@corescript/std"
  *
  * const personOrder = Order.Struct({
  *   name: Order.String,
@@ -668,7 +668,7 @@ export function Struct<R extends Record<PropertyKey, Order<any>>>(
  * **Example** (Checking less-than comparisons)
  *
  * ```ts import.meta.vitest
- * import { Order } from "effect"
+ * import { Order } from "@corescript/std"
  *
  * const isLessThanNumber = Order.isLessThan(Order.Number)
  *
@@ -705,7 +705,7 @@ export const isLessThan = <A>(
  * **Example** (Checking greater-than comparisons)
  *
  * ```ts import.meta.vitest
- * import { Order } from "effect"
+ * import { Order } from "@corescript/std"
  *
  * const isGreaterThanNumber = Order.isGreaterThan(Order.Number)
  *
@@ -742,7 +742,7 @@ export const isGreaterThan = <A>(
  * **Example** (Checking less-than-or-equal comparisons)
  *
  * ```ts import.meta.vitest
- * import { Order } from "effect"
+ * import { Order } from "@corescript/std"
  *
  * const isLessThanOrEqualToNumber = Order.isLessThanOrEqualTo(Order.Number)
  *
@@ -780,7 +780,7 @@ export const isLessThanOrEqualTo = <A>(
  * **Example** (Checking greater-than-or-equal comparisons)
  *
  * ```ts import.meta.vitest
- * import { Order } from "effect"
+ * import { Order } from "@corescript/std"
  *
  * const isGreaterThanOrEqualToNumber = Order.isGreaterThanOrEqualTo(Order.Number)
  *
@@ -818,7 +818,7 @@ export const isGreaterThanOrEqualTo = <A>(
  * **Example** (Selecting the minimum value)
  *
  * ```ts import.meta.vitest
- * import { Order } from "effect"
+ * import { Order } from "@corescript/std"
  *
  * const minNumber = Order.min(Order.Number)
  *
@@ -856,7 +856,7 @@ export const min = <A>(
  * **Example** (Selecting the maximum value)
  *
  * ```ts import.meta.vitest
- * import { Order } from "effect"
+ * import { Order } from "@corescript/std"
  *
  * const maxNumber = Order.max(Order.Number)
  *
@@ -896,7 +896,7 @@ export const max = <A>(
  * **Example** (Clamping values)
  *
  * ```ts import.meta.vitest
- * import { Order } from "effect"
+ * import { Order } from "@corescript/std"
  *
  * const clamp = Order.clamp(Order.Number)({ minimum: 1, maximum: 5 })
  *
@@ -953,7 +953,7 @@ export const clamp = <A>(
  * **Example** (Checking ranges)
  *
  * ```ts import.meta.vitest
- * import { Order } from "effect"
+ * import { Order } from "@corescript/std"
  *
  * const betweenNumber = Order.isBetween(Order.Number)
  *
@@ -1012,7 +1012,7 @@ export const isBetween = <A>(
  * **Example** (Creating a Reducer)
  *
  * ```ts import.meta.vitest
- * import { Order } from "effect"
+ * import { Order } from "@corescript/std"
  *
  * const reducer = Order.makeReducer<number>()
  * const orders = [Order.Number, Order.flip(Order.Number)]

@@ -42,7 +42,7 @@ import * as Tuple from "./Tuple.ts";
  * **Example** (Accessing the Array constructor)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.Array === globalThis.Array // => true
  * ```
@@ -75,7 +75,7 @@ export interface ReadonlyArrayTypeLambda extends TypeLambda {
  * **Example** (Typing a non-empty array)
  *
  * ```ts import.meta.vitest
- * import type { Array } from "effect"
+ * import type { Array } from "@corescript/std"
  *
  * const nonEmpty: Array.NonEmptyReadonlyArray<number> = [1, 2, 3]
  * const head: number = nonEmpty[0] // guaranteed to exist
@@ -109,7 +109,7 @@ export type NonEmptyReadonlyArray<A> = readonly [A, ...Array<A>];
  * **Example** (Typing a mutable non-empty array)
  *
  * ```ts import.meta.vitest
- * import type { Array } from "effect"
+ * import type { Array } from "@corescript/std"
  *
  * const nonEmpty: Array.NonEmptyArray<number> = [1, 2, 3]
  * nonEmpty.push(4)
@@ -141,7 +141,7 @@ export type NonEmptyArray<A> = [A, ...Array<A>];
  * **Example** (Creating an array from values)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.make(1, 2, 3) // => [1, 2, 3]
  * ```
@@ -172,7 +172,7 @@ export const make = <Elements extends NonEmptyArray<unknown>>(
  * **Example** (Allocating a fixed-size array)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.allocate<number>(3).length // => 3
  * ```
@@ -202,7 +202,7 @@ export const allocate = <A = never>(n: number): Array<A | undefined> =>
  * **Example** (Generating values from indices)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.makeBy(5, (n) => n * 2) // => [0, 2, 4, 6, 8]
  * ```
@@ -241,7 +241,7 @@ export const makeBy: {
  * **Example** (Creating a range)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.range(1, 3) // => [1, 2, 3]
  * ```
@@ -271,7 +271,7 @@ export const range = (start: number, end: number): NonEmptyArray<number> =>
  * **Example** (Repeating a value)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.replicate("a", 3) // => ["a", "a", "a"]
  * ```
@@ -303,7 +303,7 @@ export const replicate: {
  * **Example** (Converting a Set to an array)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.fromIterable(new Set([1, 2, 3])) // => [1, 2, 3]
  * ```
@@ -335,7 +335,7 @@ export const fromIterable = <A>(collection: Iterable<A>): Array<A> =>
  * **Example** (Normalizing input)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.ensure("a") // => ["a"]
  * Array.ensure(["a", "b", "c"]) // => ["a", "b", "c"]
@@ -367,7 +367,7 @@ export const ensure = <A>(self: ReadonlyArray<A> | A): Array<A> =>
  * **Example** (Converting a record to entries)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.fromRecord({ a: 1, b: 2, c: 3 }) // => [["a", 1], ["b", 2], ["c", 3]]
  * ```
@@ -392,7 +392,7 @@ export const fromRecord: <K extends string, A>(self: Readonly<Record<K, A>>) => 
  * **Example** (Converting an Option to an array)
  *
  * ```ts import.meta.vitest
- * import { Array, Option } from "effect"
+ * import { Array, Option } from "@corescript/std"
  *
  * Array.fromOption(Option.some(1)) // => [1]
  * Array.fromOption(Option.none()) // => []
@@ -423,7 +423,7 @@ export const fromOption: <A>(self: Option.Option<A>) => Array<A> = Option.toArra
  * **Example** (Branching on emptiness)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * const describe = Array.match({
  *   onEmpty: () => "empty",
@@ -494,7 +494,7 @@ export const match: {
  * **Example** (Destructuring head and tail)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * const matchLeft = Array.matchLeft({
  *   onEmpty: () => "empty",
@@ -557,7 +557,7 @@ export const matchLeft: {
  * **Example** (Destructuring init and last)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * const matchRight = Array.matchRight({
  *   onEmpty: () => "empty",
@@ -615,7 +615,7 @@ export const matchRight: {
  * **Example** (Prepending an element)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.prepend([2, 3, 4], 1) // => [1, 2, 3, 4]
  * ```
@@ -646,7 +646,7 @@ export const prepend: {
  * **Example** (Prepending multiple elements)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.prependAll([2, 3], [0, 1]) // => [0, 1, 2, 3]
  * ```
@@ -680,7 +680,7 @@ export const prependAll: {
  * **Example** (Appending an element)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.append([1, 2, 3], 4) // => [1, 2, 3, 4]
  * ```
@@ -712,7 +712,7 @@ export const append: {
  * **Example** (Concatenating arrays)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.appendAll([1, 2], [3, 4]) // => [1, 2, 3, 4]
  * ```
@@ -751,7 +751,7 @@ export const appendAll: {
  * **Example** (Running totals)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.scan([1, 2, 3, 4], 0, (acc, value) => acc + value) // => [0, 1, 3, 6, 10]
  * ```
@@ -792,7 +792,7 @@ export const scan: {
  * **Example** (Scanning running totals in reverse)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.scanRight([1, 2, 3, 4], 0, (acc, value) => acc + value) // => [10, 9, 7, 4, 0]
  * ```
@@ -832,7 +832,7 @@ export const scanRight: {
  * **Example** (Type-guarding an unknown value)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.isArray(null) // => false
  * Array.isArray([1, 2, 3]) // => true
@@ -856,7 +856,7 @@ export const isArray: {
  * **Example** (Checking for an empty array)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.isArrayEmpty([]) // => true
  * Array.isArrayEmpty([1, 2, 3]) // => false
@@ -877,7 +877,7 @@ export const isArrayEmpty = <A>(self: Array<A>): self is [] => self.length === 0
  * **Example** (Checking for an empty readonly array)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.isReadonlyArrayEmpty([]) // => true
  * Array.isReadonlyArrayEmpty([1, 2, 3]) // => false
@@ -905,7 +905,7 @@ export const isReadonlyArrayEmpty: <A>(self: ReadonlyArray<A>) => self is readon
  * **Example** (Checking for a non-empty array)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.isArrayNonEmpty([]) // => false
  * Array.isArrayNonEmpty([1, 2, 3]) // => true
@@ -933,7 +933,7 @@ export const isArrayNonEmpty: <A>(self: Array<A>) => self is NonEmptyArray<A> =
  * **Example** (Checking for a non-empty readonly array)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.isReadonlyArrayNonEmpty([]) // => false
  * Array.isReadonlyArrayNonEmpty([1, 2, 3]) // => true
@@ -960,7 +960,7 @@ export const isReadonlyArrayNonEmpty: <A>(
  * **Example** (Getting the length)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.length([1, 2, 3]) // => 3
  * ```
@@ -1004,7 +1004,7 @@ export function isOutOfBounds<A>(i: number, as: ReadonlyArray<A>): boolean {
  * **Example** (Accessing indexes safely)
  *
  * ```ts import.meta.vitest
- * import { Array, Option } from "effect"
+ * import { Array, Option } from "@corescript/std"
  *
  * Array.get([1, 2, 3], 1) // => Option.some(2)
  * Array.get([1, 2, 3], 10) // => Option.none()
@@ -1042,7 +1042,7 @@ export const get: {
  * **Example** (Accessing indexes unsafely)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.getUnsafe([1, 2, 3], 1) // => 2
  * // Array.getUnsafe([1, 2, 3], 10) // throws Error
@@ -1080,7 +1080,7 @@ export const getUnsafe: {
  * **Example** (Destructuring head and tail)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.unprepend([1, 2, 3, 4]) // => [1, [2, 3, 4]]
  * ```
@@ -1113,7 +1113,7 @@ export const unprepend = <A>(
  * **Example** (Destructuring init and last)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.unappend([1, 2, 3, 4]) // => [[1, 2, 3], 4]
  * ```
@@ -1141,7 +1141,7 @@ export const unappend = <A>(
  * **Example** (Getting the first element)
  *
  * ```ts import.meta.vitest
- * import { Array, Option } from "effect"
+ * import { Array, Option } from "@corescript/std"
  *
  * Array.head([1, 2, 3]) // => Option.some(1)
  * Array.head([]) // => Option.none()
@@ -1168,7 +1168,7 @@ export const head: <A>(self: ReadonlyArray<A>) => Option.Option<A> = get(0);
  * **Example** (Getting the head of a non-empty array)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.headNonEmpty([1, 2, 3, 4]) // => 1
  * ```
@@ -1192,7 +1192,7 @@ export const headNonEmpty: <A>(self: NonEmptyReadonlyArray<A>) => A = getUnsafe(
  * **Example** (Getting the last element)
  *
  * ```ts import.meta.vitest
- * import { Array, Option } from "effect"
+ * import { Array, Option } from "@corescript/std"
  *
  * Array.last([1, 2, 3]) // => Option.some(3)
  * Array.last([]) // => Option.none()
@@ -1220,7 +1220,7 @@ export const last = <A>(self: ReadonlyArray<A>): Option.Option<A> =>
  * **Example** (Getting the last of a non-empty array)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.lastNonEmpty([1, 2, 3, 4]) // => 4
  * ```
@@ -1247,7 +1247,7 @@ export const lastNonEmpty = <A>(self: NonEmptyReadonlyArray<A>): A => self[self.
  * **Example** (Getting the tail)
  *
  * ```ts import.meta.vitest
- * import { Array, Option } from "effect"
+ * import { Array, Option } from "@corescript/std"
  *
  * Array.tail([1, 2, 3, 4]) // => Option.some([2, 3, 4])
  * Array.tail([]) // => Option.none()
@@ -1275,7 +1275,7 @@ export function tail<A>(self: Iterable<A>): Option.Option<Array<A>> {
  * **Example** (Getting the tail of a non-empty array)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.tailNonEmpty([1, 2, 3, 4]) // => [2, 3, 4]
  * ```
@@ -1304,7 +1304,7 @@ export const tailNonEmpty = <A>(self: NonEmptyReadonlyArray<A>): Array<A> => sel
  * **Example** (Getting init)
  *
  * ```ts import.meta.vitest
- * import { Array, Option } from "effect"
+ * import { Array, Option } from "@corescript/std"
  *
  * Array.init([1, 2, 3, 4]) // => Option.some([1, 2, 3])
  * Array.init([]) // => Option.none()
@@ -1332,7 +1332,7 @@ export function init<A>(self: Iterable<A>): Option.Option<Array<A>> {
  * **Example** (Getting init of a non-empty array)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.initNonEmpty([1, 2, 3, 4]) // => [1, 2, 3]
  * ```
@@ -1363,7 +1363,7 @@ const clampCount = (n: number, length: number): number => Math.min(Count.normali
  * **Example** (Taking from the start)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.take([1, 2, 3, 4, 5], 3) // => [1, 2, 3]
  * ```
@@ -1399,7 +1399,7 @@ export const take: {
  * **Example** (Taking from the end)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.takeRight([1, 2, 3, 4, 5], 3) // => [3, 4, 5]
  * ```
@@ -1437,7 +1437,7 @@ export const takeRight: {
  * **Example** (Taking while condition holds)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.takeWhile([1, 3, 2, 4, 1, 2], (x) => x < 4) // => [1, 3, 2]
  * ```
@@ -1547,7 +1547,7 @@ const spanIndex = <A>(self: Iterable<A>, predicate: (a: A, i: number) => boolean
  * **Example** (Splitting at predicate boundary)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.span([1, 3, 2, 4, 5], (x) => x % 2 === 1) // => [[1, 3], [2, 4, 5]]
  * ```
@@ -1602,7 +1602,7 @@ export const span: {
  * **Example** (Dropping from the start)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.drop([1, 2, 3, 4, 5], 2) // => [3, 4, 5]
  * ```
@@ -1637,7 +1637,7 @@ export const drop: {
  * **Example** (Dropping from the end)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.dropRight([1, 2, 3, 4, 5], 2) // => [1, 2, 3]
  * ```
@@ -1671,7 +1671,7 @@ export const dropRight: {
  * **Example** (Dropping while condition holds)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.dropWhile([1, 2, 3, 4, 5], (x) => x < 4) // => [4, 5]
  * ```
@@ -1750,7 +1750,7 @@ export const dropWhileFilter: {
  * **Example** (Finding an index)
  *
  * ```ts import.meta.vitest
- * import { Array, Option } from "effect"
+ * import { Array, Option } from "@corescript/std"
  *
  * Array.findFirstIndex([5, 3, 8, 9], (x) => x > 5) // => Option.some(2)
  * ```
@@ -1792,7 +1792,7 @@ export const findFirstIndex: {
  * **Example** (Finding the last matching index)
  *
  * ```ts import.meta.vitest
- * import { Array, Option } from "effect"
+ * import { Array, Option } from "@corescript/std"
  *
  * Array.findLastIndex([1, 3, 8, 9], (x) => x < 5) // => Option.some(1)
  * ```
@@ -1840,7 +1840,7 @@ export const findLastIndex: {
  * **Example** (Finding the first match)
  *
  * ```ts import.meta.vitest
- * import { Array, Option } from "effect"
+ * import { Array, Option } from "@corescript/std"
  *
  * Array.findFirst([1, 2, 3, 4, 5], (x) => x > 3) // => Option.some(4)
  * ```
@@ -1883,7 +1883,7 @@ export const findFirst: {
  * **Example** (Finding element with its index)
  *
  * ```ts import.meta.vitest
- * import { Array, Option } from "effect"
+ * import { Array, Option } from "@corescript/std"
  *
  * Array.findFirstWithIndex([1, 2, 3, 4, 5], (x) => x > 3) // => Option.some([4, 3])
  * ```
@@ -1951,7 +1951,7 @@ export const findFirstWithIndex: {
  * **Example** (Finding the last match)
  *
  * ```ts import.meta.vitest
- * import { Array, Option } from "effect"
+ * import { Array, Option } from "@corescript/std"
  *
  * Array.findLast([1, 2, 3, 4, 5], (n) => n % 2 === 0) // => Option.some(4)
  * ```
@@ -2013,7 +2013,7 @@ export const findLast: {
  * **Example** (Inserting at an index)
  *
  * ```ts import.meta.vitest
- * import { Array, Option } from "effect"
+ * import { Array, Option } from "@corescript/std"
  *
  * Array.insertAt(["a", "b", "c", "e"], 3, "d") // => Option.some(["a", "b", "c", "d", "e"])
  * ```
@@ -2053,7 +2053,7 @@ export const insertAt: {
  * **Example** (Replacing an element)
  *
  * ```ts import.meta.vitest
- * import { Array, Option } from "effect"
+ * import { Array, Option } from "@corescript/std"
  *
  * Array.replace([1, 2, 3], 1, 4) // => Option.some([1, 4, 3])
  * ```
@@ -2097,7 +2097,7 @@ export const replace: {
  * **Example** (Modifying an element)
  *
  * ```ts import.meta.vitest
- * import { Array, Option } from "effect"
+ * import { Array, Option } from "@corescript/std"
  *
  * const values = [1, 2, 3, 4]
  * const double = (n: number) => n * 2
@@ -2148,7 +2148,7 @@ export const modify: {
  * **Example** (Removing an element)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.remove([1, 2, 3, 4], 2) // => [1, 2, 4]
  * Array.remove([1, 2, 3, 4], 5) // => [1, 2, 3, 4]
@@ -2189,7 +2189,7 @@ export const remove: {
  * **Example** (Reversing an array)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.reverse([1, 2, 3, 4]) // => [4, 3, 2, 1]
  * ```
@@ -2221,7 +2221,7 @@ export const reverse = <S extends Iterable<any>>(
  * **Example** (Sorting numbers)
  *
  * ```ts import.meta.vitest
- * import { Array, Order } from "effect"
+ * import { Array, Order } from "@corescript/std"
  *
  * Array.sort([3, 1, 4, 1, 5], Order.Number) // => [1, 1, 3, 4, 5]
  * ```
@@ -2263,7 +2263,7 @@ export const sort: {
  * **Example** (Sorting strings by length)
  *
  * ```ts import.meta.vitest
- * import { Array, Order } from "effect"
+ * import { Array, Order } from "@corescript/std"
  *
  * Array.sortWith(["aaa", "b", "cc"], (s) => s.length, Order.Number) // => ["b", "cc", "aaa"]
  * ```
@@ -2306,7 +2306,7 @@ export const sortWith: {
  * **Example** (Sorting by multiple keys)
  *
  * ```ts import.meta.vitest
- * import { Array, Order, pipe } from "effect"
+ * import { Array, Order, pipe } from "@corescript/std"
  *
  * const users = [
  *   { name: "Alice", age: 30 },
@@ -2366,7 +2366,7 @@ export const sortBy = <S extends Iterable<any>>(
  * **Example** (Zipping two arrays)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.zip([1, 2, 3], ["a", "b"]) // => [[1, "a"], [2, "b"]]
  * ```
@@ -2401,7 +2401,7 @@ export const zip: {
  * **Example** (Zipping with addition)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.zipWith([1, 2, 3], [4, 5, 6], (a, b) => a + b) // => [5, 7, 9]
  * ```
@@ -2444,7 +2444,7 @@ export const zipWith: {
  * **Example** (Unzipping pairs)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.unzip([[1, "a"], [2, "b"], [3, "c"]]) // => [[1, 2, 3], ["a", "b", "c"]]
  * ```
@@ -2490,7 +2490,7 @@ export const unzip: <S extends Iterable<readonly [any, any]>>(
  * **Example** (Interspersing a separator)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.intersperse([1, 2, 3], 0) // => [1, 0, 2, 0, 3]
  * ```
@@ -2534,7 +2534,7 @@ export const intersperse: {
  * **Example** (Modifying the head)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.modifyHeadNonEmpty([1, 2, 3], (n) => n * 10) // => [10, 2, 3]
  * ```
@@ -2565,7 +2565,7 @@ export const modifyHeadNonEmpty: {
  * **Example** (Setting the head)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.setHeadNonEmpty([1, 2, 3], 10) // => [10, 2, 3]
  * ```
@@ -2596,7 +2596,7 @@ export const setHeadNonEmpty: {
  * **Example** (Modifying the last element)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.modifyLastNonEmpty([1, 2, 3], (n) => n * 2) // => [1, 2, 6]
  * ```
@@ -2626,7 +2626,7 @@ export const modifyLastNonEmpty: {
  * **Example** (Setting the last element)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.setLastNonEmpty([1, 2, 3], 4) // => [1, 2, 4]
  * ```
@@ -2663,7 +2663,7 @@ export const setLastNonEmpty: {
  * **Example** (Rotating elements)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.rotate(["a", "b", "c", "d"], 2) // => ["c", "d", "a", "b"]
  * ```
@@ -2710,7 +2710,7 @@ export const rotate: {
  * **Example** (Checking with custom equality)
  *
  * ```ts import.meta.vitest
- * import { Array, pipe } from "effect"
+ * import { Array, pipe } from "@corescript/std"
  *
  * const containsNumber = Array.containsWith((a: number, b: number) => a === b)
  *
@@ -2750,7 +2750,7 @@ export const containsWith = <A>(
  * **Example** (Checking membership)
  *
  * ```ts import.meta.vitest
- * import { Array, pipe } from "effect"
+ * import { Array, pipe } from "@corescript/std"
  *
  * pipe(["a", "b", "c", "d"], Array.contains("c")) // => true
  * ```
@@ -2783,7 +2783,7 @@ export const contains: {
  * **Example** (Chopping an array)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.chop([1, 2, 3, 4, 5], (as): [number, Array<number>] => [as[0] * 2, as.slice(1)]) // => [2, 4, 6, 8, 10]
  * ```
@@ -2846,7 +2846,7 @@ export const chop: {
  * **Example** (Splitting at an index)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.splitAt([1, 2, 3, 4, 5], 3) // => [[1, 2, 3], [4, 5]]
  * ```
@@ -2889,7 +2889,7 @@ export const splitAt: {
  * **Example** (Splitting a non-empty array)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.splitAtNonEmpty(["a", "b", "c", "d", "e"], 3) // => [["a", "b", "c"], ["d", "e"]]
  * ```
@@ -2930,7 +2930,7 @@ export const splitAtNonEmpty: {
  * **Example** (Splitting into groups)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.split([1, 2, 3, 4, 5, 6, 7, 8], 3) // => [[1, 2, 3], [4, 5, 6], [7, 8]]
  * ```
@@ -2961,7 +2961,7 @@ export const split: {
  * **Example** (Splitting at a condition)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.splitWhere([1, 2, 3, 4, 5], (n) => n > 3) // => [[1, 2, 3], [4, 5]]
  * ```
@@ -3006,7 +3006,7 @@ export const splitWhere: {
  * **Example** (Copying an array)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * const original = [1, 2, 3]
  * const copied = Array.copy(original)
@@ -3042,7 +3042,7 @@ export const copy: {
  * **Example** (Padding an array)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.pad([1, 2, 3], 6, 0) // => [1, 2, 3, 0, 0, 0]
  * ```
@@ -3087,7 +3087,7 @@ export const pad: {
  * **Example** (Chunking an array)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.chunksOf([1, 2, 3, 4, 5], 2) // => [[1, 2], [3, 4], [5]]
  * ```
@@ -3131,7 +3131,7 @@ export const chunksOf: {
  * **Example** (Creating sliding windows)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * const values = [1, 2, 3, 4, 5]
  *
@@ -3175,7 +3175,7 @@ export const window: {
  * **Example** (Grouping consecutive equal elements)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.groupWith(
  *   ["a", "a", "b", "b", "b", "c", "a"],
@@ -3235,7 +3235,7 @@ export const groupWith: {
  * **Example** (Grouping adjacent equal elements)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.group([1, 1, 2, 2, 2, 3, 1]) // => [[1, 1], [2, 2, 2], [3], [1]]
  * ```
@@ -3273,7 +3273,7 @@ export const group: <A>(self: NonEmptyReadonlyArray<A>) => NonEmptyArray<NonEmpt
  * **Example** (Grouping by a property)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * const people = [
  *   { name: "Alice", group: "A" },
@@ -3379,7 +3379,7 @@ const hashBucketsHas = (buckets: HashBuckets, value: unknown): boolean => {
  * **Example** (Computing unions with custom equality)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.unionWith([1, 2], [2, 3], (a, b) => a === b) // => [1, 2, 3]
  * ```
@@ -3451,7 +3451,7 @@ export const unionWith: {
  * **Example** (Computing array unions)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.union([1, 2], [2, 3]) // => [1, 2, 3]
  * ```
@@ -3494,7 +3494,7 @@ export const union: {
  * **Example** (Computing intersections with custom equality)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * const array1 = [{ id: 1 }, { id: 2 }, { id: 3 }]
  * const array2 = [{ id: 3 }, { id: 4 }, { id: 1 }]
@@ -3536,7 +3536,7 @@ export const intersectionWith = <A>(
  * **Example** (Computing array intersections)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.intersection([1, 2, 3], [3, 4, 1]) // => [1, 3]
  * ```
@@ -3574,7 +3574,7 @@ export const intersection: {
  * **Example** (Computing differences with custom equality)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.differenceWith<number>((a, b) => a === b)([1, 2, 3], [2, 3, 4]) // => [1]
  * ```
@@ -3612,7 +3612,7 @@ export const differenceWith = <A>(
  * **Example** (Computing array differences)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.difference([1, 2, 3], [2, 3, 4]) // => [1]
  * ```
@@ -3651,7 +3651,7 @@ export const difference: {
  * **Example** (Creating an empty array)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.empty<number>() // => []
  * ```
@@ -3671,7 +3671,7 @@ export const empty: <A = never>() => Array<A> = () => [];
  * **Example** (Creating a single-element array)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.of(1) // => [1]
  * ```
@@ -3699,7 +3699,7 @@ export declare namespace ReadonlyArray {
      * **Example** (Inferring an element type)
      *
      * ```ts import.meta.vitest
-     * import type { Array } from "effect"
+     * import type { Array } from "@corescript/std"
      *
      * type StringArrayType = Array.ReadonlyArray.Infer<ReadonlyArray<string>>
      * // StringArrayType is string
@@ -3717,7 +3717,7 @@ export declare namespace ReadonlyArray {
      * **Example** (Preserving non-emptiness)
      *
      * ```ts import.meta.vitest
-     * import type { Array } from "effect"
+     * import type { Array } from "@corescript/std"
      *
      * type Result = Array.ReadonlyArray.With<readonly [number], string>
      * // Result is NonEmptyArray<string>
@@ -3735,7 +3735,7 @@ export declare namespace ReadonlyArray {
      * **Example** (Preserving non-emptiness from either input)
      *
      * ```ts import.meta.vitest
-     * import type { Array } from "effect"
+     * import type { Array } from "@corescript/std"
      *
      * type Result = Array.ReadonlyArray.OrNonEmpty<
      *   readonly [number],
@@ -3761,7 +3761,7 @@ export declare namespace ReadonlyArray {
      * **Example** (Preserving non-emptiness from both inputs)
      *
      * ```ts import.meta.vitest
-     * import type { Array } from "effect"
+     * import type { Array } from "@corescript/std"
      *
      * type Result = Array.ReadonlyArray.AndNonEmpty<
      *   readonly [number],
@@ -3787,7 +3787,7 @@ export declare namespace ReadonlyArray {
      * **Example** (Flattening nested array types)
      *
      * ```ts import.meta.vitest
-     * import type { Array } from "effect"
+     * import type { Array } from "@corescript/std"
      *
      * type Nested = ReadonlyArray<ReadonlyArray<number>>
      * type Flattened = Array.ReadonlyArray.Flatten<Nested>
@@ -3818,7 +3818,7 @@ export declare namespace ReadonlyArray {
  * **Example** (Doubling values)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.map([1, 2, 3], (x) => x * 2) // => [2, 4, 6]
  * ```
@@ -3855,7 +3855,7 @@ export const map: {
  * **Example** (Flat mapping an array)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.flatMap([1, 2, 3], (x) => [x, x * 2]) // => [1, 2, 2, 4, 3, 6]
  * ```
@@ -3901,7 +3901,7 @@ export const flatMap: {
  * **Example** (Flattening nested arrays)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.flatten([[1, 2], [], [3, 4], [], [5, 6]]) // => [1, 2, 3, 4, 5, 6]
  * ```
@@ -3927,7 +3927,7 @@ export const flatten: <const S extends ReadonlyArray<ReadonlyArray<any>>>(
  * **Example** (Extracting Some values)
  *
  * ```ts import.meta.vitest
- * import { Array, Option } from "effect"
+ * import { Array, Option } from "@corescript/std"
  *
  * Array.getSomes([Option.some(1), Option.none(), Option.some(2)]) // => [1, 2]
  * ```
@@ -3964,7 +3964,7 @@ export const getSomes: <T extends Iterable<Option.Option<X>>, X = any>(
  * **Example** (Extracting failures)
  *
  * ```ts import.meta.vitest
- * import { Array, Result } from "effect"
+ * import { Array, Result } from "@corescript/std"
  *
  * Array.getFailures([Result.succeed(1), Result.fail("err"), Result.succeed(2)]) // => ["err"]
  * ```
@@ -4001,7 +4001,7 @@ export const getFailures = <T extends Iterable<Result.Result<any, any>>>(
  * **Example** (Extracting successes)
  *
  * ```ts import.meta.vitest
- * import { Array, Result } from "effect"
+ * import { Array, Result } from "@corescript/std"
  *
  * Array.getSuccesses([Result.succeed(1), Result.fail("err"), Result.succeed(2)]) // => [1, 2]
  * ```
@@ -4041,7 +4041,7 @@ export const getSuccesses = <T extends Iterable<Result.Result<any, any>>>(
  * **Example** (Filtering and transforming)
  *
  * ```ts import.meta.vitest
- * import { Array, Result } from "effect"
+ * import { Array, Result } from "@corescript/std"
  *
  * Array.filterMap([1, 2, 3, 4], (n) => n % 2 === 0 ? Result.succeed(n * 10) : Result.failVoid) // => [20, 40]
  * ```
@@ -4089,7 +4089,7 @@ export const filterMap: {
  * **Example** (Filtering even numbers)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.filter([1, 2, 3, 4], (x) => x % 2 === 0) // => [2, 4]
  * ```
@@ -4134,7 +4134,7 @@ export const filter: {
  * **Example** (Partitioning with a filter)
  *
  * ```ts import.meta.vitest
- * import { Array, Result } from "effect"
+ * import { Array, Result } from "@corescript/std"
  *
  * Array.partition([1, -2, 3], (n, i) =>
  *   n > 0 ? Result.succeed(n + i) : Result.fail(`negative:${n}`)
@@ -4193,7 +4193,7 @@ export const partition: {
  * **Example** (Separating Results)
  *
  * ```ts import.meta.vitest
- * import { Array, Result } from "effect"
+ * import { Array, Result } from "@corescript/std"
  *
  * Array.separate([Result.succeed(1), Result.fail("error"), Result.succeed(2)]) // => [[1, 2], ["error"]]
  * ```
@@ -4227,7 +4227,7 @@ export const separate: <T extends Iterable<Result.Result<any, any>>>(
  * **Example** (Summing an array)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.reduce([1, 2, 3], 0, (acc, n) => acc + n) // => 6
  * ```
@@ -4260,7 +4260,7 @@ export const reduce: {
  * **Example** (Folding from right to left)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.reduceRight([1, 2, 3], 0, (acc, n) => acc + n) // => 6
  * ```
@@ -4286,7 +4286,7 @@ export const reduceRight: {
  * **Example** (Wrapping values conditionally)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * const fromEven = Array.liftPredicate((n: number) => n % 2 === 0)
  *
@@ -4321,7 +4321,7 @@ export const liftPredicate: {
  * **Example** (Lifting an Option function)
  *
  * ```ts import.meta.vitest
- * import { Array, Option } from "effect"
+ * import { Array, Option } from "@corescript/std"
  *
  * const parseNumber = Array.liftOption((s: string) => {
  *   const n = Number(s)
@@ -4355,7 +4355,7 @@ export const liftOption =
  * **Example** (Converting nullable values to an array)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.fromNullishOr(1) // => [1]
  * Array.fromNullishOr(null) // => []
@@ -4379,7 +4379,7 @@ export const fromNullishOr = <A>(a: A): Array<NonNullable<A>> =>
  * **Example** (Lifting a nullable function)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * const parseNumber = Array.liftNullishOr((s: string) => {
  *   const n = Number(s)
@@ -4414,7 +4414,7 @@ export const liftNullishOr =
  * **Example** (Flat mapping with nullable values)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.flatMapNullishOr([1, 2, 3], (n) => (n % 2 === 0 ? null : n)) // => [1, 3]
  * ```
@@ -4445,7 +4445,7 @@ export const flatMapNullishOr: {
  * **Example** (Lifting a Result function)
  *
  * ```ts import.meta.vitest
- * import { Array, Result } from "effect"
+ * import { Array, Result } from "@corescript/std"
  *
  * const parseNumber = (s: string): Result.Result<number, Error> =>
  *   isNaN(Number(s))
@@ -4484,7 +4484,7 @@ export const liftResult =
  * **Example** (Testing all elements)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.every([2, 4, 6], (x) => x % 2 === 0) // => true
  * Array.every([2, 3, 6], (x) => x % 2 === 0) // => false
@@ -4521,7 +4521,7 @@ export const every: {
  * **Example** (Testing for any match)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.some([1, 3, 4], (x) => x % 2 === 0) // => true
  * Array.some([1, 3, 5], (x) => x % 2 === 0) // => false
@@ -4566,7 +4566,7 @@ export const some: {
  * **Example** (Computing suffix lengths)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.extend([1, 2, 3], (as) => as.length) // => [3, 2, 1]
  * ```
@@ -4591,7 +4591,7 @@ export const extend: {
  * **Example** (Finding the minimum)
  *
  * ```ts import.meta.vitest
- * import { Array, Order } from "effect"
+ * import { Array, Order } from "@corescript/std"
  *
  * Array.min([3, 1, 2], Order.Number) // => 1
  * ```
@@ -4615,7 +4615,7 @@ export const min: {
  * **Example** (Finding the maximum)
  *
  * ```ts import.meta.vitest
- * import { Array, Order } from "effect"
+ * import { Array, Order } from "@corescript/std"
  *
  * Array.max([3, 1, 2], Order.Number) // => 3
  * ```
@@ -4640,7 +4640,7 @@ export const max: {
  * **Example** (Generating a sequence)
  *
  * ```ts import.meta.vitest
- * import { Array, Option } from "effect"
+ * import { Array, Option } from "@corescript/std"
  *
  * Array.unfold(1, (n) => n <= 5 ? Option.some([n, n + 1]) : Option.none()) // => [1, 2, 3, 4, 5]
  * ```
@@ -4675,7 +4675,7 @@ export const unfold = <B, A>(b: B, f: (b: B) => Option.Option<readonly [A, B]>):
  * **Example** (Comparing arrays)
  *
  * ```ts import.meta.vitest
- * import { Array, Order } from "effect"
+ * import { Array, Order } from "@corescript/std"
  *
  * const arrayOrder = Array.makeOrder(Order.Number)
  *
@@ -4698,7 +4698,7 @@ export const makeOrder: <A>(O: Order.Order<A>) => Order.Order<ReadonlyArray<A>> 
  * **Example** (Comparing arrays for equality)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * const eq = Array.makeEquivalence<number>((a, b) => a === b)
  *
@@ -4726,7 +4726,7 @@ export const makeEquivalence: <A>(
  * **Example** (Iterating with side-effects)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * const visited: Array<number> = []
  * Array.forEach([1, 2, 3], (n) => visited.push(n))
@@ -4759,7 +4759,7 @@ export const forEach: {
  * **Example** (Deduplicating with custom equality)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.dedupeWith([1, 2, 2, 3, 3, 3], (a, b) => a === b) // => [1, 2, 3]
  * ```
@@ -4803,7 +4803,7 @@ export const dedupeWith: {
  * **Example** (Removing duplicates)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.dedupe([1, 2, 1, 3, 2, 4]) // => [1, 2, 3, 4]
  * ```
@@ -4852,7 +4852,7 @@ export const dedupe = <S extends Iterable<any>>(
  * **Example** (Deduplicating adjacent elements)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.dedupeAdjacentWith([1, 1, 2, 2, 3, 3], (a, b) => a === b) // => [1, 2, 3]
  * ```
@@ -4890,7 +4890,7 @@ export const dedupeAdjacentWith: {
  * **Example** (Removing adjacent duplicates)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.dedupeAdjacent([1, 1, 2, 2, 3, 3]) // => [1, 2, 3]
  * ```
@@ -4912,7 +4912,7 @@ export const dedupeAdjacent: <A>(self: Iterable<A>) => Array<A> = dedupeAdjacent
  * **Example** (Joining strings)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.join(["a", "b", "c"], "-") // => "a-b-c"
  * ```
@@ -4946,7 +4946,7 @@ export const join: {
  * **Example** (Running sum alongside mapped values)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.mapAccum([1, 2, 3], 0, (acc, n) => [acc + n, acc + n]) // => [6, [1, 3, 6]]
  * ```
@@ -5005,7 +5005,7 @@ export const mapAccum: {
  * **Example** (Combining numbers and letters)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.cartesianWith([1, 2], ["a", "b"], (a, b) => `${a}-${b}`) // => ["1-a", "1-b", "2-a", "2-b"]
  * ```
@@ -5040,7 +5040,7 @@ export const cartesianWith: {
  * **Example** (Generating all pairs from two arrays)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.cartesian([1, 2], ["a", "b"]) // => [[1, "a"], [1, "b"], [2, "a"], [2, "b"]]
  * ```
@@ -5079,7 +5079,7 @@ export const cartesian: {
  * **Example** (Building array comprehensions with do notation)
  *
  * ```ts import.meta.vitest
- * import { Array, pipe } from "effect"
+ * import { Array, pipe } from "@corescript/std"
  *
  * pipe(
  *   Array.Do,
@@ -5117,7 +5117,7 @@ export const Do: ReadonlyArray<{}> = of({});
  * **Example** (Binding two arrays)
  *
  * ```ts import.meta.vitest
- * import { Array, pipe } from "effect"
+ * import { Array, pipe } from "@corescript/std"
  *
  * pipe(
  *   Array.Do,
@@ -5162,7 +5162,7 @@ export const bind: {
  * **Example** (Naming an existing array)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.bindTo([1, 2, 3], "x") // => [{ x: 1 }, { x: 2 }, { x: 3 }]
  * ```
@@ -5209,7 +5209,7 @@ export {
      * **Example** (Adding a computed value)
      *
      * ```ts import.meta.vitest
-     * import { Array, pipe } from "effect"
+     * import { Array, pipe } from "@corescript/std"
      *
      * pipe(
      *   Array.Do,
@@ -5280,7 +5280,7 @@ export function makeReducerConcat<A>(): Reducer.Reducer<Array<A>> {
  * **Example** (Counting even numbers)
  *
  * ```ts import.meta.vitest
- * import { Array } from "effect"
+ * import { Array } from "@corescript/std"
  *
  * Array.countBy([1, 2, 3, 4, 5], (n) => n % 2 === 0) // => 2
  * ```

@@ -180,8 +180,8 @@ export type CryptoErrorReason =
  * **Example** (Recovering from failed decryption)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
- * import { CryptoError } from "effect/crypto"
+ * import { Effect } from "@corescript/std"
+ * import { CryptoError } from "@corescript/std/crypto"
  *
  * const decrypt = Effect.fail(
  *   new CryptoError.CryptoError({

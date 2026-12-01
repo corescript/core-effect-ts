@@ -28,7 +28,7 @@
  * **Example** (Chaining operations with pipe)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  *
  * // The Pipeable interface allows Effect values to be chained using the pipe method
  * const program = Effect.succeed(1).pipe(
@@ -571,7 +571,7 @@ export interface Pipeable {
  * **Example** (Implementing a pipe method)
  *
  * ```ts import.meta.vitest
- * import { Pipeable } from "effect"
+ * import { Pipeable } from "@corescript/std"
  *
  * class NumberBox {
  *   constructor(readonly value: number) {}

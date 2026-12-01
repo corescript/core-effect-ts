@@ -54,7 +54,7 @@ export interface JsonSchema {
  * **Example** (Collecting referenced OpenAPI components)
  *
  * ```ts import.meta.vitest
- * import { JsonSchema } from "effect"
+ * import { JsonSchema } from "@corescript/std"
  *
  * const references = new Set<string>()
  * JsonSchema.fromSchemaOpenApi3_1({
@@ -157,7 +157,7 @@ export interface Definitions extends Record<string, JsonSchema> {}
  * **Example** (Inspecting a parsed document)
  *
  * ```ts import.meta.vitest
- * import { JsonSchema } from "effect"
+ * import { JsonSchema } from "@corescript/std"
  *
  * const raw: JsonSchema.JsonSchema = {
  *   type: "string",
@@ -311,7 +311,7 @@ const OPEN_API_31_TARGET_COLLISIONS = ["example", "discriminator", "xml", "exter
  * **Example** (Parsing a Draft-07 schema)
  *
  * ```ts import.meta.vitest
- * import { JsonSchema } from "effect"
+ * import { JsonSchema } from "@corescript/std"
  *
  * const raw: JsonSchema.JsonSchema = {
  *   type: "object",
@@ -354,7 +354,7 @@ export function fromSchemaDraft07(js: JsonSchema): Document<"draft-2020-12"> {
  * **Example** (Parsing a Draft-2020-12 schema)
  *
  * ```ts import.meta.vitest
- * import { JsonSchema } from "effect"
+ * import { JsonSchema } from "@corescript/std"
  *
  * const raw: JsonSchema.JsonSchema = {
  *   type: "number",
@@ -411,7 +411,7 @@ export function fromSchemaDraft2020_12(js: JsonSchema): Document<"draft-2020-12"
  * **Example** (Parsing an OpenAPI 3.1 schema)
  *
  * ```ts import.meta.vitest
- * import { JsonSchema } from "effect"
+ * import { JsonSchema } from "@corescript/std"
  *
  * const raw: JsonSchema.JsonSchema = {
  *   type: "object",
@@ -510,7 +510,7 @@ export function fromSchemaOpenApi3_1(
  * **Example** (Parsing an OpenAPI 3.0 nullable schema)
  *
  * ```ts import.meta.vitest
- * import { JsonSchema } from "effect"
+ * import { JsonSchema } from "@corescript/std"
  *
  * const raw: JsonSchema.JsonSchema = {
  *   type: "string",
@@ -576,7 +576,7 @@ export function fromSchemaOpenApi3_0(
  * **Example** (Converting to Draft-07)
  *
  * ```ts import.meta.vitest
- * import { JsonSchema } from "effect"
+ * import { JsonSchema } from "@corescript/std"
  *
  * const doc = JsonSchema.fromSchemaDraft2020_12({
  *   type: "array",
@@ -649,7 +649,7 @@ export function toDocumentDraft07WithDefinitionsPath(
  * **Example** (Converting exclusive bounds)
  *
  * ```ts import.meta.vitest
- * import { JsonSchema } from "effect"
+ * import { JsonSchema } from "@corescript/std"
  *
  * const doc = JsonSchema.fromSchemaDraft2020_12({
  *   type: "number",
@@ -704,7 +704,7 @@ export function toDocumentDraft04(document: Document<"draft-2020-12">): Document
  * **Example** (Converting to OpenAPI 3.1)
  *
  * ```ts import.meta.vitest
- * import { JsonSchema } from "effect"
+ * import { JsonSchema } from "@corescript/std"
  *
  * const multi: JsonSchema.MultiDocument<"draft-2020-12"> = {
  *   dialect: "draft-2020-12",

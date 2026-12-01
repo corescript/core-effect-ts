@@ -30,7 +30,7 @@ import { redact } from "./Redactable.ts";
  * **Example** (Defining custom Node inspection)
  *
  * ```ts import.meta.vitest
- * import { Inspectable } from "effect"
+ * import { Inspectable } from "@corescript/std"
  *
  * class CustomObject {
  *   constructor(private value: string) {}
@@ -62,7 +62,7 @@ export const NodeInspectSymbol = Symbol.for("nodejs.util.inspect.custom");
  * **Example** (Typing custom Node inspection)
  *
  * ```ts import.meta.vitest
- * import { Inspectable } from "effect"
+ * import { Inspectable } from "@corescript/std"
  *
  * class CustomObject {
  *   constructor(private value: string) {}
@@ -98,7 +98,7 @@ export type NodeInspectSymbol = typeof NodeInspectSymbol;
  * **Example** (Implementing inspectable objects)
  *
  * ```ts import.meta.vitest
- * import { Formatter, Inspectable } from "effect"
+ * import { Formatter, Inspectable } from "@corescript/std"
  *
  * class Result implements Inspectable.Inspectable {
  *   constructor(
@@ -222,7 +222,7 @@ export const toStringUnknown = (
  * **Example** (Using the base inspectable prototype)
  *
  * ```ts import.meta.vitest
- * import { Inspectable } from "effect"
+ * import { Inspectable } from "@corescript/std"
  *
  * // Use as prototype
  * const myObject = Object.create(Inspectable.BaseProto)
@@ -271,7 +271,7 @@ export const BaseProto: Inspectable = {
  * **Example** (Extending the inspectable base class)
  *
  * ```ts import.meta.vitest
- * import { Inspectable } from "effect"
+ * import { Inspectable } from "@corescript/std"
  *
  * class User extends Inspectable.Class {
  *   constructor(

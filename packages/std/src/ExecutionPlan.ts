@@ -75,7 +75,7 @@ export const isExecutionPlan = (u: unknown): u is ExecutionPlan<any> =>
  * **Example** (Defining fallback execution steps)
  *
  * ```ts import.meta.vitest
- * import { Context, ExecutionPlan } from "effect"
+ * import { Context, ExecutionPlan } from "@corescript/std"
  *
  * const ThePlan = ExecutionPlan.make(
  *   {
@@ -160,7 +160,7 @@ export type ConfigBase = {
  * **Example** (Creating an execution plan)
  *
  * ```ts import.meta.vitest
- * import { Context, ExecutionPlan } from "effect"
+ * import { Context, ExecutionPlan } from "@corescript/std"
  *
  * const ThePlan = ExecutionPlan.make(
  *   {

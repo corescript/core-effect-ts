@@ -229,7 +229,7 @@ const parseOrThrow = (input: string): SemVerRange => {
  * **Example** (Parsing and matching a caret range)
  *
  * ```ts import.meta.vitest
- * import { Result, SemVerRange } from "effect"
+ * import { Result, SemVerRange } from "@corescript/std"
  *
  * const range = SemVerRange.parseUnsafe("^1.2.0 || >=3.0.0-rc.1")
  *
@@ -336,7 +336,7 @@ export const any: SemVerRange = makeRange([
  * **Example** (Building ranges from versions)
  *
  * ```ts import.meta.vitest
- * import { SemVer, SemVerRange } from "effect"
+ * import { SemVer, SemVerRange } from "@corescript/std"
  *
  * const version = SemVer.parseUnsafe("1.2.3+build.5")
  *
@@ -633,7 +633,7 @@ const matcher = (
  * **Example** (Matching pre-releases)
  *
  * ```ts import.meta.vitest
- * import { SemVerRange } from "effect"
+ * import { SemVerRange } from "@corescript/std"
  *
  * const range = SemVerRange.parseUnsafe("^1.2.3-beta.1")
  *
@@ -645,7 +645,7 @@ const matcher = (
  * **Example** (Filtering versions)
  *
  * ```ts import.meta.vitest
- * import { SemVer, SemVerRange } from "effect"
+ * import { SemVer, SemVerRange } from "@corescript/std"
  *
  * const range = SemVerRange.parseUnsafe("~1.2")
  * const versions = ["1.1.0", "1.2.0", "1.2.7", "1.3.0"].map(SemVer.parseUnsafe)
@@ -697,7 +697,7 @@ const select = (
  * **Example** (Selecting the newest compatible version)
  *
  * ```ts import.meta.vitest
- * import { Option, SemVer, SemVerRange } from "effect"
+ * import { Option, SemVer, SemVerRange } from "@corescript/std"
  *
  * const range = SemVerRange.parseUnsafe("^1.2.0")
  *

@@ -133,7 +133,7 @@ export const TypeId: TypeId = "~effect/Stream";
  * **Example** (Creating and consuming streams)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const values = await Effect.runPromise(
  *   Stream.make(1, 2, 3).pipe(
@@ -193,7 +193,7 @@ export interface StreamUnifyIgnore {
  * **Example** (Using the stream type lambda)
  *
  * ```ts import.meta.vitest
- * import { Effect, HKT, Stream } from "effect"
+ * import { Effect, HKT, Stream } from "@corescript/std"
  *
  * // Create a Stream type using the type lambda
  * type NumberStream = HKT.Kind<Stream.StreamTypeLambda, never, never, string, number>
@@ -250,7 +250,7 @@ export interface VarianceStruct<out A, out E, out R> {
  * **Example** (Extracting the success type from a Stream type)
  *
  * ```ts import.meta.vitest
- * import { Stream } from "effect"
+ * import { Stream } from "@corescript/std"
  *
  * type NumberStream = Stream.Stream<number, string, never>
  * type SuccessType = Stream.Success<NumberStream>
@@ -269,7 +269,7 @@ export type Success<T> = T extends Stream<infer _A, infer _E, infer _R> ? _A : n
  * **Example** (Extracting the error type from a Stream type)
  *
  * ```ts import.meta.vitest
- * import { Stream } from "effect"
+ * import { Stream } from "@corescript/std"
  *
  * type NumberStream = Stream.Stream<number, string, never>
  * type ErrorType = Stream.Error<NumberStream>
@@ -288,7 +288,7 @@ export type Error<T> = T extends Stream<infer _A, infer _E, infer _R> ? _E : nev
  * **Example** (Extracting the services type from a Stream type)
  *
  * ```ts import.meta.vitest
- * import { Stream } from "effect"
+ * import { Stream } from "@corescript/std"
  *
  * interface Database {
  *   query: (sql: string) => unknown
@@ -311,7 +311,7 @@ export type Services<T> = T extends Stream<infer _A, infer _E, infer _R> ? _R : 
  * **Example** (Checking whether a value is a Stream)
  *
  * ```ts import.meta.vitest
- * import { Stream } from "effect"
+ * import { Stream } from "@corescript/std"
  *
  * Stream.isStream(Stream.make(1, 2, 3)) // => true
  * Stream.isStream({ data: [1, 2, 3] }) // => false
@@ -330,7 +330,7 @@ export const isStream = (u: unknown): u is Stream<unknown, unknown, unknown> =>
  * **Example** (Reading the default chunk size)
  *
  * ```ts import.meta.vitest
- * import { Stream } from "effect"
+ * import { Stream } from "@corescript/std"
  *
  * Stream.DefaultChunkSize // => 4096
  * ```
@@ -356,7 +356,7 @@ export type HaltStrategy = Channel.HaltStrategy;
  * **Example** (Creating a stream from an array-emitting channel)
  *
  * ```ts import.meta.vitest
- * import { Channel, Effect, Stream } from "effect"
+ * import { Channel, Effect, Stream } from "@corescript/std"
  *
  * const channel = Channel.succeed([1, 2, 3] as const)
  * const stream = Stream.fromChannel(channel)
@@ -378,7 +378,7 @@ export const fromChannel: <Arr extends Arr.NonEmptyReadonlyArray<any>, E, R>(
  * **Example** (Creating a stream from an effect)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const stream = Stream.fromEffect(Effect.succeed(42))
  * await Effect.runPromise(Stream.runCollect(stream)) // => [42]
@@ -397,7 +397,7 @@ export const fromEffect = <A, E, R>(effect: Effect.Effect<A, E, R>): Stream<A, E
  * **Example** (Accessing a service as a stream)
  *
  * ```ts import.meta.vitest
- * import { Context, Effect, Stream } from "effect"
+ * import { Context, Effect, Stream } from "@corescript/std"
  *
  * class Greeter extends Context.Service<Greeter, {
  *   readonly greet: (name: string) => string
@@ -436,7 +436,7 @@ export const service = <I, S>(service: Context.Key<I, S>): Stream<S, never, I> =
  * **Example** (Accessing an optional service as a stream)
  *
  * ```ts import.meta.vitest
- * import { Context, Effect, Option, Stream } from "effect"
+ * import { Context, Effect, Option, Stream } from "@corescript/std"
  *
  * class Greeter extends Context.Service<Greeter, {
  *   readonly greet: (name: string) => string
@@ -474,7 +474,7 @@ export const serviceOption = <I, S>(service: Context.Key<I, S>): Stream<Option.O
  * **Example** (Draining an effect into a stream)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * let drained = false
  * await Effect.runPromise(
@@ -498,7 +498,7 @@ export const fromEffectDrain = <A, E, R>(effect: Effect.Effect<A, E, R>): Stream
  * **Example** (Repeating an effect forever)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * let n = 0
  * const stream = Stream.fromEffectRepeat(Effect.sync(() => ++n)).pipe(Stream.take(5))
@@ -520,7 +520,7 @@ export const fromEffectRepeat = <A, E, R>(
  * **Example** (Repeating an effect with a schedule)
  *
  * ```ts import.meta.vitest
- * import { Effect, Schedule, Stream } from "effect"
+ * import { Effect, Schedule, Stream } from "@corescript/std"
  *
  * const stream = Stream.fromEffectSchedule(Effect.succeed("ping"), Schedule.recurs(2))
  * await Effect.runPromise(Stream.runCollect(stream)) // => ["ping", "ping", "ping"]
@@ -569,7 +569,7 @@ export const fromEffectSchedule = <A, E, R, X, AS extends A, ES, RS>(
  * **Example** (Emitting ticks on an interval)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * await Effect.runPromise(Stream.tick(0).pipe(Stream.take(3), Stream.runCollect)) // => [undefined, undefined, undefined]
  * ```
@@ -605,7 +605,7 @@ export const tick = (interval: Duration.Input): Stream<void> =>
  * **Example** (Creating a stream from a pull effect)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const program = Effect.scoped(
  *   Effect.gen(function*() {
@@ -633,7 +633,7 @@ export const fromPull = <A, E, R, EX, RX>(
  * **Example** (Transforming a pull effect)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const stream = Stream.make(1, 2, 3)
  *
@@ -672,7 +672,7 @@ export const transformPull = <A, E, R, B, E2, R2, EX, RX>(
  * **Example** (Transforming a stream by effectfully transforming its pull effect)
  *
  * ```ts import.meta.vitest
- * import { Effect, Scope, Stream } from "effect"
+ * import { Effect, Scope, Stream } from "@corescript/std"
  *
  * const finalized: Array<boolean> = []
  * const stream = Stream.make(1, 2, 3)
@@ -716,7 +716,7 @@ export const transformPullBracket = <A, E, R, B, E2, R2, EX, RX>(
  * **Example** (Converting a stream to a channel)
  *
  * ```ts import.meta.vitest
- * import { Channel, Effect, Stream } from "effect"
+ * import { Channel, Effect, Stream } from "@corescript/std"
  *
  * const channel = Stream.toChannel(Stream.make(1, 2, 3))
  * const values = await Effect.runPromise(Channel.runCollect(channel))
@@ -753,7 +753,7 @@ export const toChannel = <A, E, R>(
  * **Example** (Creating a stream from a callback that can emit values into a queue)
  *
  * ```ts import.meta.vitest
- * import { Effect, Queue, Stream } from "effect"
+ * import { Effect, Queue, Stream } from "@corescript/std"
  *
  * const stream = Stream.callback<number>((queue) =>
  *   Effect.sync(() => {
@@ -772,7 +772,7 @@ export const toChannel = <A, E, R>(
  * **Example** (Unregistering a listener when the stream scope closes)
  *
  * ```ts import.meta.vitest
- * import { Effect, Queue, Stream } from "effect"
+ * import { Effect, Queue, Stream } from "@corescript/std"
  *
  * const listeners = new Set<(value: number) => void>()
  *
@@ -810,7 +810,7 @@ export const callback = <A, E = never, R = never>(
  * **Example** (Creating an empty stream)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * await Effect.runPromise(Stream.runCollect(Stream.empty)) // => []
  * ```
@@ -827,7 +827,7 @@ export const empty: Stream<never> = fromChannel(Channel.empty);
  * **Example** (Creating a single-valued pure stream)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * await Effect.runPromise(Stream.runCollect(Stream.succeed(3))) // => [3]
  * ```
@@ -844,7 +844,7 @@ export const succeed = <A>(value: A): Stream<A> => fromChannel(Channel.succeed(A
  * **Example** (Creating a stream from a sequence of values)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const stream = Stream.make(1, 2, 3)
  *
@@ -868,7 +868,7 @@ export const make = <const As extends ReadonlyArray<any>>(...values: As): Stream
  * **Example** (Evaluating a value synchronously)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * await Effect.runPromise(Stream.sync(() => 2 + 1).pipe(Stream.runCollect)) // => [3]
  * ```
@@ -890,7 +890,7 @@ export const sync = <A>(evaluate: LazyArg<A>): Stream<A> =>
  * **Example** (Creating a lazily constructed stream)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * await Effect.runPromise(Stream.suspend(() => Stream.make(1, 2, 3)).pipe(Stream.runCollect)) // => [1, 2, 3]
  * ```
@@ -913,7 +913,7 @@ const suspendedStreams = new WeakMap<Stream<any, any, any>, LazyArg<Stream<any, 
  * **Example** (Failing a stream)
  *
  * ```ts import.meta.vitest
- * import { Effect, Exit, Stream } from "effect"
+ * import { Effect, Exit, Stream } from "@corescript/std"
  *
  * await Effect.runPromise(Effect.exit(Stream.runCollect(Stream.fail("Uh oh!")))) // => Exit.fail("Uh oh!")
  * ```
@@ -930,7 +930,7 @@ export const fail = <E>(error: E): Stream<never, E> => fromChannel(Channel.fail(
  * **Example** (Failing a stream lazily)
  *
  * ```ts import.meta.vitest
- * import { Effect, Exit, Stream } from "effect"
+ * import { Effect, Exit, Stream } from "@corescript/std"
  *
  * const stream = Stream.failSync(() => "Uh oh!")
  *
@@ -950,7 +950,7 @@ export const failSync = <E>(evaluate: LazyArg<E>): Stream<never, E> =>
  * **Example** (Failing with a cause)
  *
  * ```ts import.meta.vitest
- * import { Cause, Effect, Stream } from "effect"
+ * import { Cause, Effect, Stream } from "@corescript/std"
  *
  * const stream = Stream.failCause(Cause.fail("Database connection failed")).pipe(
  *   Stream.catchCause(() => Stream.succeed("recovered"))
@@ -972,7 +972,7 @@ export const failCause = <E>(cause: Cause.Cause<E>): Stream<never, E> =>
  * **Example** (Dying with a defect)
  *
  * ```ts import.meta.vitest
- * import { Cause, Effect, Exit, Stream } from "effect"
+ * import { Cause, Effect, Exit, Stream } from "@corescript/std"
  *
  * const defect = new Error("Boom")
  * const stream = Stream.die(defect)
@@ -992,7 +992,7 @@ export const die = (defect: unknown): Stream<never> => fromChannel(Channel.die(d
  * **Example** (Failing with a lazy cause)
  *
  * ```ts import.meta.vitest
- * import { Cause, Effect, Exit, Stream } from "effect"
+ * import { Cause, Effect, Exit, Stream } from "@corescript/std"
  *
  * const stream = Stream.failCauseSync(() =>
  *   Cause.fail("Connection timeout after retries")
@@ -1020,7 +1020,7 @@ export const failCauseSync = <E>(evaluate: LazyArg<Cause.Cause<E>>): Stream<neve
  * **Example** (Consuming values from an iterator)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * function* numbers() {
  *   yield 1
@@ -1059,7 +1059,7 @@ export const fromIteratorSucceed = <A>(
  * **Example** (Creating a stream from an iterable)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const numbers = [1, 2, 3]
  *
@@ -1097,7 +1097,7 @@ export const fromIterable = <A>(
  * **Example** (Creating a stream from an iterable effect)
  *
  * ```ts import.meta.vitest
- * import { Context, Effect, Stream } from "effect"
+ * import { Context, Effect, Stream } from "@corescript/std"
  *
  * class UserRepo extends Context.Service<UserRepo, {
  *   readonly list: Effect.Effect<ReadonlyArray<string>>
@@ -1136,7 +1136,7 @@ export const fromIterableEffect = <A, E, R>(
  * **Example** (Repeating an iterable effect)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const stream = Stream.fromIterableEffectRepeat(Effect.succeed([1, 2])).pipe(
@@ -1163,7 +1163,7 @@ export const fromIterableEffectRepeat = <A, E, R>(
  * **Example** (Creating a stream from an array of values)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const stream = Stream.fromArray([1, 2, 3])
@@ -1192,7 +1192,7 @@ export const fromArray = <A>(array: ReadonlyArray<A>): Stream<A> =>
  * **Example** (Creating a stream from an effect that produces an array of values)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const stream = Stream.fromArrayEffect(Effect.succeed(["Ada", "Grace"]))
@@ -1217,7 +1217,7 @@ export const fromArrayEffect = <A, E, R>(
  * **Example** (Creating a stream from an arbitrary number of arrays)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const stream = Stream.fromArrays([1, 2], [3, 4])
@@ -1248,7 +1248,7 @@ export const fromArrays = <Arr extends ReadonlyArray<ReadonlyArray<any>>>(
  * **Example** (Creating a stream from a queue of values)
  *
  * ```ts import.meta.vitest
- * import { Cause, Effect, Queue, Stream } from "effect"
+ * import { Cause, Effect, Queue, Stream } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const queue = yield* Queue.unbounded<number, Cause.Done>()
@@ -1278,7 +1278,7 @@ export const fromQueue = <A, E>(queue: Queue.Dequeue<A, E>): Stream<A, Exclude<E
  * **Example** (Creating a stream from a subscription to a PubSub)
  *
  * ```ts import.meta.vitest
- * import { Effect, Fiber, PubSub, Stream } from "effect"
+ * import { Effect, Fiber, PubSub, Stream } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const pubsub = yield* PubSub.unbounded<number>({ replay: 3 })
@@ -1317,7 +1317,7 @@ export const fromPubSub = <A>(pubsub: PubSub.PubSub<A>): Stream<A> =>
  * **Example** (Creating a stream from PubSub takes)
  *
  * ```ts import.meta.vitest
- * import { Effect, Exit, PubSub, Stream, Take } from "effect"
+ * import { Effect, Exit, PubSub, Stream, Take } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const pubsub = yield* PubSub.unbounded<Take.Take<number, string>>({
@@ -1355,7 +1355,7 @@ export const fromPubSubTake = <A, E>(pubsub: PubSub.PubSub<Take.Take<A, E>>): St
  * **Example** (Creating a stream from a ReadableStream)
  *
  * ```ts import.meta.vitest
- * import { Data, Effect, Stream } from "effect"
+ * import { Data, Effect, Stream } from "@corescript/std"
  *
  * class StreamError extends Data.TaggedError("StreamError")<{ readonly cause: unknown }> {}
  *
@@ -1396,7 +1396,7 @@ export const fromReadableStream = <A, E>(options: {
  * **Example** (Creating a stream from an AsyncIterable)
  *
  * ```ts import.meta.vitest
- * import { Data, Effect, Stream } from "effect"
+ * import { Data, Effect, Stream } from "@corescript/std"
  *
  * class StreamError extends Data.TaggedError("StreamError")<{ readonly cause: unknown }> {}
  *
@@ -1430,7 +1430,7 @@ export const fromAsyncIterable = <A, E>(
  * **Example** (Creating a stream from a schedule)
  *
  * ```ts import.meta.vitest
- * import { Effect, Schedule, Stream } from "effect"
+ * import { Effect, Schedule, Stream } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const schedule = Schedule.recurs(3)
@@ -1467,7 +1467,7 @@ export const fromSchedule = <O, E, R>(
  * **Example** (Creating a stream from a PubSub subscription)
  *
  * ```ts import.meta.vitest
- * import { Effect, PubSub, Stream } from "effect"
+ * import { Effect, PubSub, Stream } from "@corescript/std"
  *
  * const program = Effect.scoped(Effect.gen(function*() {
  *   const pubsub = yield* PubSub.unbounded<number>()
@@ -1533,7 +1533,7 @@ export interface EventListener<A = unknown> {
  * **Example** (Creating a stream from an event listener)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * class NumberTarget implements Stream.EventListener<number> {
  *   addEventListener(event: string, f: (event: number) => void) {
@@ -1601,7 +1601,7 @@ export const fromEventListener = <A = unknown>(
  * **Example** (Unfolding stream state)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const stream = Stream.unfold(1, (n) => Effect.succeed([n, n + 1] as const))
@@ -1650,7 +1650,7 @@ export const unfold = <S, A, E, R>(
  * **Example** (Paginating stream state)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option, Stream } from "effect"
+ * import { Effect, Option, Stream } from "@corescript/std"
  *
  * const stream = Stream.paginate(0, (n: number) =>
  *   Effect.succeed(
@@ -1701,7 +1701,7 @@ export const paginate = <S, A, E = never, R = never>(
  * **Example** (Iterating from a seed value)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const stream = Stream.iterate(1, (n) => n + 1).pipe(Stream.take(3))
  *
@@ -1732,7 +1732,7 @@ export const iterate = <A>(value: A, next: (value: A) => A): Stream<A> =>
  * **Example** (Creating a numeric range)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const values = yield* Stream.range(1, 5).pipe(Stream.runCollect)
@@ -1779,7 +1779,7 @@ export const range = (
  * **Example** (Creating a never-ending stream)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const program = Stream.never.pipe(
  *   Stream.take(0),
@@ -1806,7 +1806,7 @@ export const never: Stream<never> = fromChannel(Channel.never);
  * **Example** (Unwrapping a stream effect)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const effect = Effect.succeed(Stream.make(1, 2, 3))
  *
@@ -1843,7 +1843,7 @@ export const unwrap = <A, E2, R2, E, R>(
  * **Example** (Scoping a stream)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const events: Array<string> = []
  * const stream = Stream.scoped(
@@ -1875,7 +1875,7 @@ export const scoped = <A, E, R>(self: Stream<A, E, R>): Stream<A, E, Exclude<R, 
  * **Example** (Mapping stream values)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option, Stream } from "effect"
+ * import { Effect, Option, Stream } from "@corescript/std"
  *
  * const stream = Stream.fromArray([1, 2, 3]).pipe(Stream.map((n, i) => n + i))
  * await Effect.runPromise(Stream.runCollect(stream)) // => [1, 3, 5]
@@ -1906,7 +1906,7 @@ export const map: {
  * **Example** (Replacing stream elements)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const values = yield* Stream.make(1, 2, 3).pipe(
@@ -1943,7 +1943,7 @@ export const as: {
  * **Example** (Mapping both the failure and success channels of a stream)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const mapper = {
  *   onElement: (value: number) => value * 2,
@@ -1995,7 +1995,7 @@ export const mapBoth: {
  * **Example** (Mapping stream chunks)
  *
  * ```ts import.meta.vitest
- * import { Array, Effect, Stream } from "effect"
+ * import { Array, Effect, Stream } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const result = yield* Stream.make(1, 2, 3, 4).pipe(
@@ -2040,7 +2040,7 @@ export const mapArray: {
  * **Example** (Effectfully mapping stream values)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const events: Array<string> = []
  * const stream = Stream.make(1, 2, 3)
@@ -2118,7 +2118,7 @@ export const mapEffect: {
  * **Example** (Flattening a stream of Effect values into a stream of their results)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const stream = Stream.make(Effect.succeed(1), Effect.succeed(2), Effect.succeed(3))
  *
@@ -2180,7 +2180,7 @@ export const flattenEffect: <
  * **Example** (Effectfully mapping stream chunks)
  *
  * ```ts import.meta.vitest
- * import { Array, Effect, Stream } from "effect"
+ * import { Array, Effect, Stream } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const result = yield* Stream.fromArray([1, 2, 3, 4]).pipe(
@@ -2235,7 +2235,7 @@ export const mapArrayEffect: {
  * **Example** (Converting failures to results)
  *
  * ```ts import.meta.vitest
- * import { Effect, Result, Stream } from "effect"
+ * import { Effect, Result, Stream } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const results = yield* Stream.make(1, 2).pipe(
@@ -2269,7 +2269,7 @@ export const result = <A, E, R>(self: Stream<A, E, R>): Stream<Result.Result<A, 
  * **Example** (Tapping stream values)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const events: Array<string> = []
  * const program = Effect.gen(function*() {
@@ -2328,7 +2328,7 @@ export const tap: {
  * **Example** (Tapping values and errors)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const events: Array<string> = []
  * const program = Effect.gen(function*() {
@@ -2388,7 +2388,7 @@ export const tapBoth: {
  * **Example** (Tapping values with a sink)
  *
  * ```ts import.meta.vitest
- * import { Effect, Ref, Sink, Stream } from "effect"
+ * import { Effect, Ref, Sink, Stream } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const seen = yield* Ref.make<Array<number>>([])
@@ -2512,7 +2512,7 @@ export const tapSink: {
  * **Example** (Flat mapping stream values)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const values = yield* Stream.make(1, 2, 3).pipe(
@@ -2575,7 +2575,7 @@ export const flatMap: {
  * **Example** (Switching to the latest stream)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const program = Stream.make(1, 2, 3).pipe(
  *   Stream.switchMap((n) => (n === 3 ? Stream.make(n) : Stream.never)),
@@ -2644,7 +2644,7 @@ export const switchMap: {
  * **Example** (Flattening nested streams)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const streamOfStreams = Stream.make(
  *   Stream.make(1, 2),
@@ -2704,7 +2704,7 @@ export const flatten: <
  * **Example** (Flattening a stream of non-empty arrays into a stream of elements)
  *
  * ```ts import.meta.vitest
- * import { Array, Effect, Stream } from "effect"
+ * import { Array, Effect, Stream } from "@corescript/std"
  *
  * const stream = Stream.make(Array.make(1, 2), Array.make(3))
  *
@@ -2730,7 +2730,7 @@ export const flattenArray = <A, E, R>(
  * **Example** (Draining stream values)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const result = yield* Stream.range(1, 6).pipe(Stream.drain, Stream.runCollect)
@@ -2754,7 +2754,7 @@ export const drain = <A, E, R>(self: Stream<A, E, R>): Stream<never, E, R> =>
  * **Example** (Draining a stream in the background)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const events: Array<string> = []
  * const foreground = Stream.make(1, 2)
@@ -2798,7 +2798,7 @@ export const drainFork: {
  * **Example** (Repeating a stream on a schedule)
  *
  * ```ts import.meta.vitest
- * import { Effect, Schedule, Stream } from "effect"
+ * import { Effect, Schedule, Stream } from "@corescript/std"
  *
  * const program = Effect.gen(function* () {
  *   const result = yield* Stream.make(1).pipe(
@@ -2856,7 +2856,7 @@ export const repeat: {
  * **Example** (Scheduling stream elements)
  *
  * ```ts import.meta.vitest
- * import { Effect, Schedule, Stream } from "effect"
+ * import { Effect, Schedule, Stream } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const result = yield* Stream.make(1, 2, 3).pipe(
@@ -2902,7 +2902,7 @@ export const schedule: {
  * **Example** (Timing out a stream)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const values = yield* Stream.make(1).pipe(
@@ -3036,7 +3036,7 @@ export const timeoutOrElse: {
  * **Example** (Repeating stream elements)
  *
  * ```ts import.meta.vitest
- * import { Effect, Schedule, Stream } from "effect"
+ * import { Effect, Schedule, Stream } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const values = yield* Stream.make("A", "B", "C").pipe(
@@ -3108,7 +3108,7 @@ export const repeatElements: {
  * **Example** (Repeating a stream forever)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const stream = Stream.make("A", "B").pipe(
  *   Stream.forever,
@@ -3136,7 +3136,7 @@ export const forever = <A, E, R>(self: Stream<A, E, R>): Stream<A, E, R> =>
  * **Example** (Flattening iterable values)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const stream = Stream.make([1, 2], [3, 4]).pipe(Stream.flattenIterable)
@@ -3201,7 +3201,7 @@ export const flattenIterable = <A, E, R>(self: Stream<Iterable<A>, E, R>): Strea
  * **Example** (Flattening Take values)
  *
  * ```ts import.meta.vitest
- * import { Array, Effect, Exit, Stream } from "effect"
+ * import { Array, Effect, Exit, Stream } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const takes = Stream.make(
@@ -3233,7 +3233,7 @@ export const flattenTake = <A, E, E2, R>(
  * **Example** (Concatenating streams)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const stream = Stream.concat(Stream.make(1, 2, 3), Stream.make(4, 5, 6))
  *
@@ -3311,7 +3311,7 @@ function* concatChannels<A, E, R>(self: Stream<A, E, R>, that: Stream<A, E, R>) 
  * **Example** (Prepending values)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const values = yield* Stream.make(3, 4).pipe(
@@ -3347,7 +3347,7 @@ export const prepend: {
  * **Example** (Merging stream values)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const fast = Stream.make(1, 2, 3)
  * const slow = Stream.fromEffect(Effect.delay(Effect.succeed(4), "50 millis"))
@@ -3412,7 +3412,7 @@ export const merge: {
  * **Example** (Merging with a background effect)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const events: Array<string> = []
  * const program = Effect.gen(function*() {
@@ -3461,7 +3461,7 @@ export const mergeEffect: {
  * **Example** (Merging streams into results)
  *
  * ```ts import.meta.vitest
- * import { Effect, Result, Stream } from "effect"
+ * import { Effect, Result, Stream } from "@corescript/std"
  *
  * const left = Stream.fromEffect(Effect.succeed("left"))
  * const right = Stream.fromEffect(Effect.delay(Effect.succeed("right"), "10 millis"))
@@ -3522,7 +3522,7 @@ export const mergeResult: {
  * **Example** (Merging streams while keeping left values)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const left = Stream.make(1, 2)
@@ -3571,7 +3571,7 @@ export const mergeLeft: {
  * **Example** (Merging streams while keeping right values)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const left = Stream.make("left-1", "left-2").pipe(
  *   Stream.tap(() => Effect.sync(() => undefined))
@@ -3625,7 +3625,7 @@ export const mergeRight: {
  * **Example** (Merging streams with bounded concurrency)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const streams = [
  *   Stream.fromEffect(Effect.delay(Effect.succeed("A"), "20 millis")),
@@ -3683,7 +3683,7 @@ export const mergeAll: {
  * **Example** (Computing cartesian products)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const left = Stream.make(1, 2)
@@ -3727,7 +3727,7 @@ export const cross: {
  * **Example** (Combining cartesian products)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const left = Stream.make(1, 2)
@@ -3769,7 +3769,7 @@ export const crossWith: {
  * **Example** (Zipping streams with a function)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const stream1 = Stream.make(1, 2, 3, 4, 5, 6)
  * const stream2 = Stream.make("a", "b", "c")
@@ -3835,7 +3835,7 @@ export const zipWith: {
  * **Example** (Zipping stream chunks)
  *
  * ```ts import.meta.vitest
- * import { Array, Effect, Stream } from "effect"
+ * import { Array, Effect, Stream } from "@corescript/std"
  *
  * const left = Stream.fromArrays([1, 2, 3], [4, 5])
  * const right = Stream.fromArrays(["a", "b"], ["c", "d", "e"])
@@ -3947,7 +3947,7 @@ export const zipWithArray: {
  * **Example** (Zipping streams)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const stream1 = Stream.make(1, 2, 3)
  * const stream2 = Stream.make("a", "b", "c")
@@ -3993,7 +3993,7 @@ export const zip: {
  * **Example** (Zipping streams while keeping left values)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const stream1 = Stream.make(1, 2, 3, 4)
  * const stream2 = Stream.make("a", "b")
@@ -4032,7 +4032,7 @@ export const zipLeft: {
  * **Example** (Zipping streams while keeping right values)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const stream1 = Stream.make(1, 2)
  * const stream2 = Stream.make("a", "b", "c", "d")
@@ -4076,7 +4076,7 @@ export const zipRight: {
  * **Example** (Zipping and flattening tuples)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const stream1 = Stream.make(
@@ -4121,7 +4121,7 @@ export const zipFlatten: {
  * **Example** (Zipping elements with indices)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const indexed = yield* Stream.make("a", "b", "c", "d").pipe(
@@ -4148,7 +4148,7 @@ export const zipWithIndex = <A, E, R>(self: Stream<A, E, R>): Stream<[A, number]
  * **Example** (Zipping elements with next values)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option, Stream } from "effect"
+ * import { Effect, Option, Stream } from "@corescript/std"
  *
  * const stream = Stream.zipWithNext(Stream.make(1, 2, 3, 4))
  *
@@ -4193,7 +4193,7 @@ export const zipWithNext = <A, E, R>(self: Stream<A, E, R>): Stream<[A, Option.O
  * **Example** (Zipping elements with previous values)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option, Stream } from "effect"
+ * import { Effect, Option, Stream } from "@corescript/std"
  *
  * const stream = Stream.zipWithPrevious(Stream.make(1, 2, 3, 4))
  *
@@ -4228,7 +4228,7 @@ export const zipWithPrevious = <A, E, R>(
  * **Example** (Zipping elements with neighbors)
  *
  * ```ts import.meta.vitest
- * import { Console, Effect, Option, Stream } from "effect"
+ * import { Console, Effect, Option, Stream } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const values = yield* Stream.make(1, 2, 3).pipe(
@@ -4301,7 +4301,7 @@ export const zipWithPreviousAndNext = <A, E, R>(
  * **Example** (Zipping latest values from many streams)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const stream = Stream.zipLatestAll(
  *   Stream.make(1, 2, 3).pipe(Stream.rechunk(1)),
@@ -4393,7 +4393,7 @@ export const zipLatestAll = <T extends ReadonlyArray<Stream<any, any, any>>>(
  * **Example** (Zipping latest values)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const result = yield* Stream.zipLatest(
@@ -4444,7 +4444,7 @@ export const zipLatest: {
  * **Example** (Zipping latest values with a function)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * await Effect.runPromise(Effect.gen(function*() {
  *   const result = yield* Stream.make(1, 2, 3).pipe(
@@ -4496,7 +4496,7 @@ export const zipLatestWith: {
  * **Example** (Racing multiple streams)
  *
  * ```ts import.meta.vitest
- * import { Effect, Schedule, Stream } from "effect"
+ * import { Effect, Schedule, Stream } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const result = yield* Stream.raceAll(
@@ -4564,7 +4564,7 @@ export const raceAll = <S extends ReadonlyArray<Stream<any, any, any>>>(
  * **Example** (Racing two streams)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const stream = Stream.race(
  *   Stream.empty,
@@ -4605,7 +4605,7 @@ export const race: {
  * **Example** (Filtering stream values)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const stream = Stream.make(1, 2, 3, 4).pipe(
@@ -4670,7 +4670,7 @@ export const filterMap: {
  * **Example** (Effectfully filtering stream values)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const stream = Stream.make(1, 2, 3, 4).pipe(Stream.filterEffect((n) => Effect.succeed(n > 2)))
  *
@@ -4757,7 +4757,7 @@ export const filterMapEffect: {
  * **Example** (Partitioning a stream into queues)
  *
  * ```ts import.meta.vitest
- * import { Effect, Result, Stream } from "effect"
+ * import { Effect, Result, Stream } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const [passes, fails] = yield* Stream.make(1, 2, 3, 4).pipe(
@@ -4964,7 +4964,7 @@ export const partitionEffect: {
  * **Example** (Partitioning a stream)
  *
  * ```ts import.meta.vitest
- * import { Effect, Result, Stream } from "effect"
+ * import { Effect, Result, Stream } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const [passes, fails] = yield* Stream.partition(
@@ -5022,7 +5022,7 @@ export const partition: {
  * **Example** (Conditionally keeping a stream)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const result = yield* Stream.runCollect(
@@ -5069,7 +5069,7 @@ export const when: {
  * **Example** (Peeling a stream with a sink)
  *
  * ```ts import.meta.vitest
- * import { Effect, Sink, Stream } from "effect"
+ * import { Effect, Sink, Stream } from "@corescript/std"
  *
  * const stream = Stream.fromArrays([1, 2, 3], [4, 5, 6])
  * const sink = Sink.take<number>(3)
@@ -5135,7 +5135,7 @@ export const peel: {
  * **Example** (Buffering stream elements)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const values = yield* Stream.make(1, 2, 3).pipe(
@@ -5197,7 +5197,7 @@ export const buffer: {
  * **Example** (Buffering stream chunks)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const result = yield* Stream.fromArrays([1, 2], [3, 4]).pipe(
@@ -5253,7 +5253,7 @@ export const bufferArray: {
  * **Example** (Catching stream causes)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const stream = Stream.make(1, 2).pipe(
  *   Stream.concat(Stream.fail("Oops!")),
@@ -5312,7 +5312,7 @@ export const catchCause: {
  * **Example** (Recovering from a defect)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const stream = Stream.die("boom").pipe(
  *   Stream.catchDefect((defect) => Stream.succeed(`recovered: ${defect}`))
@@ -5353,7 +5353,7 @@ export const catchDefect: {
  * **Example** (Tapping stream causes)
  *
  * ```ts import.meta.vitest
- * import { Cause, Effect, Stream } from "effect"
+ * import { Cause, Effect, Stream } from "@corescript/std"
  *
  * const observations: Array<boolean> = []
  * const stream = Stream.make(1, 2).pipe(
@@ -5422,7 +5422,7 @@ export {
      * **Example** (Catching stream failures)
      *
      * ```ts import.meta.vitest
-     * import { Effect, Stream } from "effect"
+     * import { Effect, Stream } from "@corescript/std"
      *
      * const stream = Stream.make(1, 2).pipe(
      *   Stream.concat(Stream.fail("Oops!")),
@@ -5450,7 +5450,7 @@ export {
  * **Example** (Effectfully peeking at errors)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const errors: Array<string> = []
  * const stream = Stream.make(1, 2).pipe(
@@ -5495,7 +5495,7 @@ export const tapError: {
  * **Example** (Effectfully peeking at a tagged error)
  *
  * ```ts import.meta.vitest
- * import { Data, Effect, Stream } from "effect"
+ * import { Data, Effect, Stream } from "@corescript/std"
  *
  * class NetworkError extends Data.TaggedError("NetworkError")<{
  *   statusCode: number
@@ -5576,7 +5576,7 @@ export const tapErrorTag: {
  * **Example** (Effectfully peeking at defects)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const defects: Array<unknown> = []
  * const stream = Stream.make(1, 2).pipe(
@@ -5639,7 +5639,7 @@ export const tapDefect: {
  * **Example** (Catching matching failures)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const stream = Stream.make(1, 2).pipe(
  *   Stream.concat(Stream.fail(42)),
@@ -5809,7 +5809,7 @@ export const catchFilter: {
  * **Example** (Catching tagged failures)
  *
  * ```ts import.meta.vitest
- * import { Data, Effect, Stream } from "effect"
+ * import { Data, Effect, Stream } from "@corescript/std"
  *
  * class HttpError extends Data.TaggedError("HttpError")<{ message: string }> {}
  *
@@ -5937,7 +5937,7 @@ export const catchTag: {
  * **Example** (Catching tagged failures with handlers)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * class NotFound {
  *   readonly _tag = "NotFound"
@@ -6102,7 +6102,7 @@ export const catchTags: {
  * **Example** (Catching a tagged error reason)
  *
  * ```ts import.meta.vitest
- * import { Data, Effect, Stream } from "effect"
+ * import { Data, Effect, Stream } from "@corescript/std"
  *
  * class RateLimitError extends Data.TaggedError("RateLimitError")<{
  *   retryAfter: number
@@ -6255,7 +6255,7 @@ export const catchReason: {
  * **Example** (Catching tagged error reasons)
  *
  * ```ts import.meta.vitest
- * import { Data, Effect, Stream } from "effect"
+ * import { Data, Effect, Stream } from "@corescript/std"
  *
  * class RateLimitError extends Data.TaggedError("RateLimitError")<{
  *   retryAfter: number
@@ -6438,7 +6438,7 @@ export const catchReasons: {
  * **Example** (Extracting the reason from a tagged error)
  *
  * ```ts import.meta.vitest
- * import { Data, Effect, Stream } from "effect"
+ * import { Data, Effect, Stream } from "@corescript/std"
  *
  * class RateLimitError extends Data.TaggedError("RateLimitError")<{
  *   retryAfter: number
@@ -6512,7 +6512,7 @@ export const unwrapReason: {
  * **Example** (Mapping stream errors)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const result = yield* Stream.fail("bad").pipe(
@@ -6544,7 +6544,7 @@ export const mapError: {
  * **Example** (Catching matching causes)
  *
  * ```ts import.meta.vitest
- * import { Cause, Effect, Stream } from "effect"
+ * import { Cause, Effect, Stream } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const failingStream = Stream.fail("NetworkError")
@@ -6641,7 +6641,7 @@ export const catchCauseFilter: {
  * **Example** (Switching on empty streams)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const values = yield* Stream.empty.pipe(
@@ -6687,7 +6687,7 @@ export const orElseIfEmpty: {
  * **Example** (Recovering with a fallback value)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const stream = Stream.fail("NetworkError").pipe(
@@ -6718,7 +6718,7 @@ export const orElseSucceed: {
  * **Example** (Turning failures into defects)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const values = yield* Stream.make(1, 2, 3).pipe(
@@ -6765,7 +6765,7 @@ export const orDie = <A, E, R>(self: Stream<A, E, R>): Stream<A, never, R> =>
  * **Example** (Ignoring stream failures)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const values = yield* Stream.make(1, 2, 3).pipe(
@@ -6782,7 +6782,7 @@ export const orDie = <A, E, R>(self: Stream<A, E, R>): Stream<A, never, R> =>
  * **Example** (Configuring ignore logging)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * await Effect.runPromise(Effect.gen(function*() {
  *   const values = yield* Stream.fail("boom").pipe(
@@ -6845,7 +6845,7 @@ export const ignore: <
  * **Example** (Ignoring stream failure causes)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * await Effect.runPromise(Effect.gen(function*() {
  *   const values = yield* Stream.make(1, 2).pipe(
@@ -6908,7 +6908,7 @@ export const ignoreCause: <
  * **Example** (Retrying stream failures)
  *
  * ```ts import.meta.vitest
- * import { Effect, Schedule, Stream } from "effect"
+ * import { Effect, Schedule, Stream } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const values = yield* Stream.make(1).pipe(
@@ -7011,7 +7011,7 @@ const retryWithoutReset = <A, E, R, X, E2, R2>(
  * **Example** (Applying an execution plan)
  *
  * ```ts import.meta.vitest
- * import { Context, Effect, ExecutionPlan, Layer, Stream } from "effect"
+ * import { Context, Effect, ExecutionPlan, Layer, Stream } from "@corescript/std"
  *
  * class Service extends Context.Service<Service>()("Service", {
  *   make: Effect.succeed({
@@ -7198,7 +7198,7 @@ export const withExecutionPlan: {
  * **Example** (Taking values from the left)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const values = yield* Stream.make(1, 2, 3, 4, 5).pipe(
@@ -7230,7 +7230,7 @@ export const take: {
  * **Example** (Truncating at a byte limit)
  *
  * ```ts import.meta.vitest
- * import { ByteSize, Effect, Stream } from "effect"
+ * import { ByteSize, Effect, Stream } from "@corescript/std"
  *
  * const program = Stream.make(
  *   new Uint8Array([1, 2]),
@@ -7295,7 +7295,7 @@ export const limitBytes: {
  * **Example** (Taking elements from the right)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const values = yield* Stream.range(1, 6).pipe(
@@ -7346,7 +7346,7 @@ export const takeRight: {
  * **Example** (Taking until a predicate matches)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const stream = Stream.range(1, 5)
  *
@@ -7427,7 +7427,7 @@ export const takeUntil: {
  * **Example** (Taking until an effectful predicate matches)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const result = yield* Stream.range(1, 5).pipe(
@@ -7493,7 +7493,7 @@ export const takeUntilEffect: {
  * **Example** (Taking while a predicate holds)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const stream = Stream.range(1, 5).pipe(
  *   Stream.takeWhile((n) => n % 3 !== 0)
@@ -7624,7 +7624,7 @@ export const takeWhileFilter: {
  * **Example** (Effectfully taking while a predicate holds)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const result = yield* Stream.range(1, 5).pipe(
@@ -7671,7 +7671,7 @@ export const takeWhileEffect: {
  * **Example** (Dropping values from the left)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const stream = Stream.make(1, 2, 3, 4, 5)
  * const result = Stream.drop(stream, 2)
@@ -7717,7 +7717,7 @@ export const drop: {
  * **Example** (Dropping until a predicate matches)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const stream = Stream.make(1, 2, 3, 4, 5)
  * const result = Stream.dropUntil(stream, (n) => n >= 3)
@@ -7764,7 +7764,7 @@ export const dropUntil: {
  * **Example** (Dropping until an effectful predicate matches)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const result = yield* Stream.range(1, 5).pipe(
@@ -7807,7 +7807,7 @@ export const dropUntilEffect: {
  * **Example** (Dropping while a predicate holds)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const values = yield* Stream.make(1, 2, 3, 4, 5).pipe(
@@ -7915,7 +7915,7 @@ export const dropWhileFilter: {
  * **Example** (Effectfully dropping while a predicate holds)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const result = yield* Stream.make(1, 2, 3, 4, 5).pipe(
@@ -7986,7 +7986,7 @@ export const dropWhileEffect: {
  * **Example** (Dropping values from the right)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const result = yield* Stream.make(1, 2, 3, 4, 5).pipe(
@@ -8029,7 +8029,7 @@ export const dropRight: {
  * **Example** (Exposing stream chunks)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const chunks = yield* Stream.make(1, 2, 3, 4).pipe(
@@ -8063,7 +8063,7 @@ export const chunks = <A, E, R>(
  * **Example** (Rechunking stream elements)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const result = yield* Stream.make(1, 2, 3, 4, 5).pipe(
@@ -8149,7 +8149,7 @@ export const rechunk: {
  * **Example** (Emitting sliding windows)
  *
  * ```ts import.meta.vitest
- * import { Effect, pipe, Stream } from "effect"
+ * import { Effect, pipe, Stream } from "@corescript/std"
  *
  * await Effect.runPromise(Effect.gen(function*() {
  *   const result = yield* pipe(
@@ -8189,7 +8189,7 @@ export const sliding: {
  * **Example** (Emitting sliding windows with a step size)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const chunks = yield* Stream.make(1, 2, 3, 4, 5).pipe(
@@ -8282,7 +8282,7 @@ export const slidingSize: {
  * **Example** (Splitting on matching values)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const result = yield* Stream.range(0, 9).pipe(
@@ -8357,7 +8357,7 @@ export const split: {
  * **Example** (Combining streams with state)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const stream = Stream.combine(
  *   Stream.make("A", "B", "C"),
@@ -8438,7 +8438,7 @@ export const combine: {
  * **Example** (Combining stream chunks with state)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const stream = Stream.make(1, 2).pipe(
  *   Stream.combineArray(
@@ -8505,7 +8505,7 @@ export const combineArray: {
  * **Example** (Statefully mapping stream values)
  *
  * ```ts import.meta.vitest
- * import { Console, Effect, Stream } from "effect"
+ * import { Console, Effect, Stream } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const totals = yield* Stream.make(0, 1, 2, 3, 4, 5, 6).pipe(
@@ -8589,7 +8589,7 @@ export const mapAccum: {
  * **Example** (Statefully mapping stream chunks)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const output = yield* Stream.make(1, 2, 3, 4, 5, 6).pipe(
@@ -8677,7 +8677,7 @@ const emptyArr = Arr.empty<never>();
  * **Example** (Effectfully mapping stream values with state)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const result = yield* Stream.make(1, 1, 1).pipe(
@@ -8764,7 +8764,7 @@ export const mapAccumEffect: {
  * **Example** (Effectfully mapping stream chunks with state)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const totals = yield* Stream.make(1, 2, 3, 4).pipe(
@@ -8849,7 +8849,7 @@ export const mapAccumArrayEffect: {
  * **Example** (Scanning stream state)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const values = yield* Stream.make(1, 2, 3).pipe(
@@ -8907,7 +8907,7 @@ export const scan: {
  * **Example** (Effectfully scanning stream state)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const states = yield* Stream.make(1, 2, 3).pipe(
@@ -8956,7 +8956,7 @@ export const scanEffect: {
  * **Example** (Debouncing stream elements)
  *
  * ```ts import.meta.vitest
- * import { Duration, Effect, Stream } from "effect"
+ * import { Duration, Effect, Stream } from "@corescript/std"
  *
  * const stream = Stream.make(1, 2, 3).pipe(Stream.debounce(Duration.zero))
  *
@@ -9071,7 +9071,7 @@ export const debounce: {
  * **Example** (Throttling stream chunks effectfully)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const stream = Stream.range(0, 5).pipe(
  *   Stream.rechunk(1),
@@ -9250,7 +9250,7 @@ const throttleShapeEffect = <A, E, R, E2, R2>(
  * **Example** (Throttling stream chunks)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const stream = Stream.range(0, 5).pipe(
  *   Stream.rechunk(1),
@@ -9321,7 +9321,7 @@ export const throttle: {
  * **Example** (Grouping elements by size)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const grouped = yield* Stream.range(1, 8).pipe(
@@ -9360,7 +9360,7 @@ export const grouped: {
  * **Example** (Grouping elements by size or time)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const values = yield* Stream.make(1, 2, 3).pipe(
@@ -9407,7 +9407,7 @@ export const groupedWithin: {
  * **Example** (Grouping elements into keyed substreams using an effectful classifier)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const grouped = yield* Stream.make(1, 2, 3, 4, 5).pipe(
@@ -9477,7 +9477,7 @@ export const groupBy: {
  * **Example** (Grouping elements by key)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const grouped = yield* Stream.make(1, 2, 3, 4, 5).pipe(
@@ -9715,7 +9715,7 @@ export const groupAdjacentBy: {
  * **Example** (Transducing with a sink)
  *
  * ```ts import.meta.vitest
- * import { Effect, Sink, Stream } from "effect"
+ * import { Effect, Sink, Stream } from "@corescript/std"
  *
  * const program = Effect.gen(function* () {
  *   const result = yield* Stream.make(1, 2, 3, 4).pipe(
@@ -9789,7 +9789,7 @@ export const transduce: {
  * **Example** (Aggregating with a sink)
  *
  * ```ts import.meta.vitest
- * import { Effect, Sink, Stream } from "effect"
+ * import { Effect, Sink, Stream } from "@corescript/std"
  *
  * await Effect.runPromise(Effect.gen(function* () {
  *   const aggregated = yield* Stream.runCollect(
@@ -9845,7 +9845,7 @@ export const aggregate: {
  * **Example** (Aggregating with a sink and schedule)
  *
  * ```ts import.meta.vitest
- * import { Effect, Schedule, Sink, Stream } from "effect"
+ * import { Effect, Schedule, Sink, Stream } from "@corescript/std"
  *
  * await Effect.runPromise(Effect.gen(function* () {
  *   const aggregated = yield* Stream.runCollect(
@@ -9990,7 +9990,7 @@ export const aggregateWithin: {
  * **Example** (Broadcasting to two consumers)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const program = Effect.scoped(
  *   Effect.gen(function*() {
@@ -10118,7 +10118,7 @@ const makePubSub = <A>(
  * **Example** (Broadcasting a stream)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const program = Effect.scoped(
  *   Effect.gen(function* () {
@@ -10199,7 +10199,7 @@ export const broadcast: {
  * **Example** (Sharing a stream)
  *
  * ```ts import.meta.vitest
- * import { Deferred, Effect, Ref, Stream } from "effect"
+ * import { Deferred, Effect, Ref, Stream } from "@corescript/std"
  *
  * const result = await Effect.runPromise(
  *   Effect.scoped(
@@ -10302,7 +10302,7 @@ export const share: {
  * **Example** (Piping through a channel)
  *
  * ```ts import.meta.vitest
- * import { Array, Channel, Effect, Stream } from "effect"
+ * import { Array, Channel, Effect, Stream } from "@corescript/std"
  *
  * type NumberChunk = readonly [number, ...Array<number>]
  *
@@ -10378,7 +10378,7 @@ export const pipeThroughChannel: {
  * **Example** (Piping through a channel with failures)
  *
  * ```ts import.meta.vitest
- * import { Array, Channel, Effect, Stream } from "effect"
+ * import { Array, Channel, Effect, Stream } from "@corescript/std"
  *
  * type NumberChunk = readonly [number, ...Array<number>]
  *
@@ -10451,7 +10451,7 @@ export const pipeThroughChannelOrFail: {
  * **Example** (Piping through a sink)
  *
  * ```ts import.meta.vitest
- * import { Effect, Sink, Stream } from "effect"
+ * import { Effect, Sink, Stream } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const leftovers = yield* Stream.make(1, 2, 3, 4).pipe(
@@ -10498,7 +10498,7 @@ export const pipeThrough: {
  * **Example** (Collecting values into a stream element)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const stream = Stream.make(1, 2, 3)
  *
@@ -10523,7 +10523,7 @@ export const collect = <A, E, R>(self: Stream<A, E, R>): Stream<Array<A>, E, R> 
  * **Example** (Accumulating stream elements)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const accumulated = yield* Stream.runCollect(
@@ -10554,7 +10554,7 @@ export const accumulate = <A, E, R>(self: Stream<A, E, R>): Stream<Arr.NonEmptyA
  * **Example** (Emitting changed values)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const values = yield* Stream.fromIterable([1, 1, 2, 2, 3]).pipe(
@@ -10581,7 +10581,7 @@ export const changes = <A, E, R>(self: Stream<A, E, R>): Stream<A, E, R> =>
  * **Example** (Emitting values that changed by equivalence)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const stream = Stream.make("A", "a", "B", "b", "b").pipe(
  *   Stream.changesWith((left, right) => left.toLowerCase() === right.toLowerCase())
@@ -10641,7 +10641,7 @@ export const changesWith: {
  * **Example** (Effectfully emitting changed values)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const stream = Stream.make(1, 1, 2, 2, 3, 3).pipe(
@@ -10712,7 +10712,7 @@ export const changesWithEffect: {
  * **Example** (Decoding Uint8Array chunks into strings using TextDecoder with an optional encoding)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const encoder = new TextEncoder()
  * const stream = Stream.make(
@@ -10770,7 +10770,7 @@ export const decodeText: <
  * **Example** (Encoding a stream of strings into UTF-8 Uint8Array chunks)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const stream = Stream.make("Hello", " ", "World")
  * const program = Effect.gen(function*() {
@@ -10799,7 +10799,7 @@ export const encodeText = <E, R>(self: Stream<string, E, R>): Stream<Uint8Array,
  * **Example** (Splitting streamed text into lines)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * await Effect.runPromise(Effect.gen(function* () {
  *   const lines = yield* Stream.runCollect(
@@ -10822,7 +10822,7 @@ export const splitLines = <E, R>(self: Stream<string, E, R>): Stream<string, E, 
  * **Example** (Interspersing stream elements)
  *
  * ```ts import.meta.vitest
- * import { Console, Effect, Stream } from "effect"
+ * import { Console, Effect, Stream } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const stream = Stream.make(1, 2, 3, 4).pipe(Stream.intersperse(0))
@@ -10865,7 +10865,7 @@ export const intersperse: {
  * **Example** (Interspersing stream affixes)
  *
  * ```ts import.meta.vitest
- * import { Console, Effect, Stream } from "effect"
+ * import { Console, Effect, Stream } from "@corescript/std"
  *
  * const stream = Stream.make("a", "b", "c").pipe(
  *   Stream.intersperseAffixes({ start: "[", middle: ",", end: "]" })
@@ -10913,7 +10913,7 @@ export const intersperseAffixes: {
  * **Example** (Interleaving streams)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const stream = Stream.interleave(
  *   Stream.make(2, 3),
@@ -10960,7 +10960,7 @@ export const interleave: {
  * **Example** (Interleaving two streams deterministically by following a boolean decider stream)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const left = Stream.make(1, 3, 5)
@@ -11057,7 +11057,7 @@ export const interleaveWith: {
  * **Example** (Interrupting when an effect completes)
  *
  * ```ts import.meta.vitest
- * import { Deferred, Effect, Stream } from "effect"
+ * import { Deferred, Effect, Stream } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const interrupt = yield* Deferred.make<void>()
@@ -11119,7 +11119,7 @@ export const interruptWhen: {
  * **Example** (Halting a stream after an effect completes)
  *
  * ```ts import.meta.vitest
- * import { Deferred, Effect, Stream } from "effect"
+ * import { Deferred, Effect, Stream } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const halt = yield* Deferred.make<void>()
@@ -11166,7 +11166,7 @@ export const haltWhen: {
  * **Example** (Running a finalizer on exit)
  *
  * ```ts import.meta.vitest
- * import { Effect, Exit, Stream } from "effect"
+ * import { Effect, Exit, Stream } from "@corescript/std"
  *
  * const exits: Array<string> = []
  * const stream = Stream.make(1, 2, 3).pipe(
@@ -11214,7 +11214,7 @@ export const onExit: {
  * **Example** (Running an effect on errors)
  *
  * ```ts import.meta.vitest
- * import { Cause, Effect, Stream } from "effect"
+ * import { Cause, Effect, Stream } from "@corescript/std"
  *
  * const errors: Array<string> = []
  * const program = Effect.gen(function*() {
@@ -11256,7 +11256,7 @@ export const onError: {
  * **Example** (Running an effect on start)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const events: Array<string> = []
  * const program = Effect.gen(function*() {
@@ -11298,7 +11298,7 @@ export const onStart: {
  * **Example** (Running an effect on the first value)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const first: Array<number> = []
  * await Effect.runPromise(Effect.gen(function* () {
@@ -11337,7 +11337,7 @@ export const onFirst: {
  * **Example** (Running an effect on end)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const events: Array<string> = []
  * const program = Effect.gen(function*() {
@@ -11384,7 +11384,7 @@ export const onEnd: {
  * **Example** (Ensuring finalization)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const events: Array<string> = []
  * const stream = Stream.fromArray([1, 2]).pipe(
@@ -11429,7 +11429,7 @@ export const ensuring: {
  * **Example** (Providing stream requirements)
  *
  * ```ts import.meta.vitest
- * import { Console, Context, Effect, Layer, Stream } from "effect"
+ * import { Console, Context, Effect, Layer, Stream } from "@corescript/std"
  *
  * class Env extends Context.Service<Env, { readonly name: string }>()("Env") {}
  *
@@ -11489,7 +11489,7 @@ export const provide: {
  * **Example** (Providing multiple services to the stream using a context)
  *
  * ```ts import.meta.vitest
- * import { Context, Effect, Stream } from "effect"
+ * import { Context, Effect, Stream } from "@corescript/std"
  *
  * class Config extends Context.Service<Config, { readonly prefix: string }>()("Config") {}
  * class Greeter extends Context.Service<Greeter, { greet: (name: string) => string }>()("Greeter") {}
@@ -11541,7 +11541,7 @@ export const provideContext: {
  * **Example** (Providing a stream service)
  *
  * ```ts import.meta.vitest
- * import { Context, Effect, Stream } from "effect"
+ * import { Context, Effect, Stream } from "@corescript/std"
  *
  * class Greeter extends Context.Service<Greeter, {
  *   greet: (name: string) => string
@@ -11597,7 +11597,7 @@ export const provideService: {
  * **Example** (Providing a stream service effectfully)
  *
  * ```ts import.meta.vitest
- * import { Context, Effect, Stream } from "effect"
+ * import { Context, Effect, Stream } from "@corescript/std"
  *
  * class ApiConfig extends Context.Service<ApiConfig, { readonly baseUrl: string }>()("ApiConfig") {}
  *
@@ -11653,7 +11653,7 @@ export const provideServiceEffect: {
  * **Example** (Updating the stream context)
  *
  * ```ts import.meta.vitest
- * import { Context, Effect, Stream } from "effect"
+ * import { Context, Effect, Stream } from "@corescript/std"
  *
  * class Logger extends Context.Service<Logger, { prefix: string }>()("Logger") {}
  * class Config extends Context.Service<Config, { name: string }>()("Config") {}
@@ -11708,7 +11708,7 @@ export const updateContext: {
  * **Example** (Updating a stream service)
  *
  * ```ts import.meta.vitest
- * import { Context, Effect, Stream } from "effect"
+ * import { Context, Effect, Stream } from "@corescript/std"
  *
  * class Counter extends Context.Service<Counter, { count: number }>()("Counter") {}
  *
@@ -11756,7 +11756,7 @@ export const updateService: {
  * **Example** (Wrapping a stream in a span)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const stream = Stream.fromArray([1, 2, 3]).pipe(Stream.withSpan("numbers"))
  *
@@ -11800,7 +11800,7 @@ export const withSpan: {
  * **Example** (Starting stream do notation)
  *
  * ```ts import.meta.vitest
- * import { Effect, pipe, Stream } from "effect"
+ * import { Effect, pipe, Stream } from "@corescript/std"
  *
  * const program = pipe(
  *   Stream.Do,
@@ -11848,7 +11848,7 @@ export {
      * **Example** (Adding a computed field)
      *
      * ```ts import.meta.vitest
-     * import { Effect, Stream } from "effect"
+     * import { Effect, Stream } from "@corescript/std"
      *
      * const stream = Stream.Do.pipe(
      *   Stream.let("x", () => 2),
@@ -11876,7 +11876,7 @@ export {
  * **Example** (Binding a stream value)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const program = Stream.Do.pipe(
  *   Stream.bind("a", () => Stream.make(1, 2)),
@@ -11936,7 +11936,7 @@ export const bind: {
  * **Example** (Binding an effect value)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const stream = Stream.Do.pipe(
  *   Stream.bind("value", () => Stream.make(1, 2)),
@@ -12002,7 +12002,7 @@ export const bindEffect: {
  * **Example** (Binding values to a record key)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const stream = Stream.make(1, 2, 3).pipe(Stream.bindTo("value"))
  *
@@ -12028,7 +12028,7 @@ export const bindTo: {
  * **Example** (Running a stream with a sink)
  *
  * ```ts import.meta.vitest
- * import { Effect, Sink, Stream } from "effect"
+ * import { Effect, Sink, Stream } from "@corescript/std"
  *
  * const program = Stream.run(Stream.make(1, 2, 3), Sink.sum)
  *
@@ -12088,7 +12088,7 @@ const runSink = <A, E, R, A2, L, E2, R2>(
  * **Example** (Collecting stream values)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const stream = Stream.make(1, 2, 3, 4, 5)
  *
@@ -12122,7 +12122,7 @@ export const runCollect = <A, E, R>(self: Stream<A, E, R>): Effect.Effect<Array<
  * **Example** (Counting stream values)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const stream = Stream.make(1, 2, 3, 4, 5)
  *
@@ -12151,7 +12151,7 @@ export const runCount = <A, E, R>(self: Stream<A, E, R>): Effect.Effect<number, 
  * **Example** (Summing stream values)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const total = yield* Stream.runSum(Stream.make(1, 2, 3))
@@ -12183,7 +12183,7 @@ export const runSum = <E, R>(self: Stream<number, E, R>): Effect.Effect<number, 
  * **Example** (Folding stream values)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const total = yield* Stream.runFold(
@@ -12237,7 +12237,7 @@ export const runFold: {
  * **Example** (Effectfully folding stream values)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const total = yield* Stream.runFoldEffect(
@@ -12295,7 +12295,7 @@ export const runFoldEffect: {
  * **Example** (Getting the first stream value)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option, Stream } from "effect"
+ * import { Effect, Option, Stream } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const head = yield* Stream.runHead(Stream.make(1, 2, 3))
@@ -12346,7 +12346,7 @@ export const runLast = <A, E, R>(self: Stream<A, E, R>): Effect.Effect<Option.Op
  * **Example** (Running an effect for each value)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const stream = Stream.make(1, 2, 3)
  * const values: Array<string> = []
@@ -12394,7 +12394,7 @@ export const runForEach: {
  * **Example** (Running effects while a predicate holds)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const values: Array<number> = []
  * const program = Effect.gen(function*() {
@@ -12453,7 +12453,7 @@ export const runForEachWhile: {
  * **Example** (Consuming stream chunks)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const stream = Stream.make(1, 2, 3, 4, 5)
  * const chunks: Array<string> = []
@@ -12494,7 +12494,7 @@ export const runForEachArray: {
  * **Example** (Draining a stream run)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const values: Array<number> = []
  * const program = Effect.gen(function*() {
@@ -12528,7 +12528,7 @@ export const runDrain = <A, E, R>(self: Stream<A, E, R>): Effect.Effect<void, E,
  * **Example** (Creating a scoped pull)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const stream = Stream.make(1, 2, 3)
  *
@@ -12558,7 +12558,7 @@ export const toPull = <A, E, R>(
  * **Example** (Joining strings from a stream)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const stream = Stream.make("Hello", " ", "World", "!")
  * const program = Effect.gen(function*() {
@@ -12591,7 +12591,7 @@ export const mkString = <E, R>(self: Stream<string, E, R>): Effect.Effect<string
  * **Example** (Joining byte chunks into an ArrayBuffer)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const program = Stream.make(
  *   new Uint8Array([1, 2]),
@@ -12624,7 +12624,7 @@ export const mkArrayBuffer = <E, R>(
  * **Example** (Joining Uint8Array chunks)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const stream = Stream.make(new Uint8Array([1, 2]), new Uint8Array([3, 4]))
  * const program = Effect.gen(function*() {
@@ -12661,7 +12661,7 @@ export const mkUint8Array = <E, R>(
  * **Example** (Converting to a ReadableStream with services)
  *
  * ```ts import.meta.vitest
- * import { Context, Stream } from "effect"
+ * import { Context, Stream } from "@corescript/std"
  *
  * const stream = Stream.make(1, 2, 3, 4, 5)
  * const readableStream = Stream.toReadableStreamWith(stream, Context.empty())
@@ -12770,7 +12770,7 @@ export const toReadableStreamWith: {
  * **Example** (Converting a stream to a ReadableStream)
  *
  * ```ts import.meta.vitest
- * import { Stream } from "effect"
+ * import { Stream } from "@corescript/std"
  *
  * const readableStream = Stream.toReadableStream(Stream.make(1, 2, 3))
  * const values = await globalThis.Array.fromAsync(readableStream)
@@ -12812,7 +12812,7 @@ export const toReadableStream: {
  * **Example** (Creating a ReadableStream effect)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const stream = Stream.make(1, 2, 3, 4, 5)
  *
@@ -12856,7 +12856,7 @@ export const toReadableStreamEffect: {
  * **Example** (Converting to an AsyncIterable with services)
  *
  * ```ts import.meta.vitest
- * import { Context, Stream } from "effect"
+ * import { Context, Stream } from "@corescript/std"
  *
  * const stream = Stream.make(1, 2, 3)
  * const iterable = Stream.toAsyncIterableWith(stream, Context.empty())
@@ -12983,7 +12983,7 @@ export const toAsyncIterableWith: {
  * **Example** (Creating an AsyncIterable effect)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const stream = Stream.make(1, 2, 3)
  *
@@ -13010,7 +13010,7 @@ export const toAsyncIterableEffect = <A, E, R>(
  * **Example** (Converting to an async iterable)
  *
  * ```ts import.meta.vitest
- * import { Stream } from "effect"
+ * import { Stream } from "@corescript/std"
  *
  * const stream = Stream.make(1, 2, 3)
  *
@@ -13035,7 +13035,7 @@ export const toAsyncIterable = <A, E>(self: Stream<A, E>): AsyncIterable<A> =>
  * **Example** (Running a stream into a PubSub)
  *
  * ```ts import.meta.vitest
- * import { Effect, PubSub, Stream } from "effect"
+ * import { Effect, PubSub, Stream } from "@corescript/std"
  *
  * const program = Effect.scoped(Effect.gen(function* () {
  *   const pubsub = yield* PubSub.unbounded<number>()
@@ -13103,7 +13103,7 @@ export const runIntoPubSub: {
  * **Example** (Converting a stream to a PubSub for concurrent consumption)
  *
  * ```ts import.meta.vitest
- * import { Effect, PubSub, Stream } from "effect"
+ * import { Effect, PubSub, Stream } from "@corescript/std"
  *
  * const program = Effect.scoped(Effect.gen(function* () {
  *   const pubsub = yield* Stream.fromArray([1, 2]).pipe(
@@ -13183,7 +13183,7 @@ export const toPubSub: {
  * **Example** (Converting to a PubSub of takes)
  *
  * ```ts import.meta.vitest
- * import { Effect, PubSub, Stream } from "effect"
+ * import { Effect, PubSub, Stream } from "@corescript/std"
  *
  * const program = Effect.gen(function* () {
  *   const pubsub = yield* Stream.fromArray([1, 2, 3]).pipe(
@@ -13266,7 +13266,7 @@ export const toPubSubTake: {
  * **Example** (Converting a stream to a Queue for concurrent consumption)
  *
  * ```ts import.meta.vitest
- * import { Effect, Queue, Stream } from "effect"
+ * import { Effect, Queue, Stream } from "@corescript/std"
  *
  * const program = Effect.gen(function* () {
  *   const queue = yield* Stream.toQueue(Stream.fromIterable([1, 2, 3]), { capacity: 8 })
@@ -13327,7 +13327,7 @@ export const toQueue: {
  * **Example** (Running a stream into a queue)
  *
  * ```ts import.meta.vitest
- * import { Cause, Effect, Queue, Stream } from "effect"
+ * import { Cause, Effect, Queue, Stream } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const queue = yield* Queue.bounded<number, Cause.Done>(4)

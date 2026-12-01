@@ -37,8 +37,8 @@ const randomNext: Effect<number> = random.Random.useSync(random => random.nextDo
  * **Example** (Defining retry and repeat schedules)
  *
  * ```ts import.meta.vitest
- * import { Effect, Schedule } from "effect"
- * import { TestClock } from "effect/testing"
+ * import { Effect, Schedule } from "@corescript/std"
+ * import { TestClock } from "@corescript/std/testing"
  *
  * const executions: Array<number> = []
  * const program = Effect.sync(() => executions.push(executions.length + 1)).pipe(
@@ -124,7 +124,7 @@ export declare namespace Schedule {
      * **Example** (Understanding schedule variance)
      *
      * ```ts import.meta.vitest
-     * import { Schedule } from "effect"
+     * import { Schedule } from "@corescript/std"
      *
      * const schedule: Schedule.Schedule<number, unknown, never, never> = Schedule.recurs(2)
      * Schedule.isSchedule(schedule) // => true
@@ -210,7 +210,7 @@ const ScheduleProto = {
  * **Example** (Checking for schedules)
  *
  * ```ts import.meta.vitest
- * import { Schedule } from "effect"
+ * import { Schedule } from "@corescript/std"
  *
  * const schedule = Schedule.exponential("100 millis")
  * const notSchedule = { foo: "bar" }
@@ -234,7 +234,7 @@ export const isSchedule = (u: unknown): u is Schedule<unknown, never, unknown, u
  * **Example** (Creating a custom schedule from a step function)
  *
  * ```ts import.meta.vitest
- * import { Cause, Duration, Effect, Schedule } from "effect"
+ * import { Cause, Duration, Effect, Schedule } from "@corescript/std"
  *
  * const schedule = Schedule.fromStep(Effect.sync(() => {
  *   let count = 0
@@ -291,7 +291,7 @@ const metadataFn = () => {
  * **Example** (Creating a metadata-aware schedule)
  *
  * ```ts import.meta.vitest
- * import { Cause, Duration, Effect, Schedule } from "effect"
+ * import { Cause, Duration, Effect, Schedule } from "@corescript/std"
  *
  * const firstThreeInputs = Schedule.fromStepWithMetadata(Effect.succeed((metadata: Schedule.InputMetadata<string>) => {
  *   if (metadata.attempt > 3) {
@@ -339,7 +339,7 @@ export const fromStepWithMetadata = <Input, Output, EnvX, ErrorX, Error, Env>(
  * **Example** (Extracting a schedule step function)
  *
  * ```ts import.meta.vitest
- * import { Duration, Effect, Schedule } from "effect"
+ * import { Duration, Effect, Schedule } from "@corescript/std"
  *
  * // Extract step function from an existing schedule
  * const schedule = Schedule.exponential("100 millis").pipe(Schedule.upTo({ times: 3 }))
@@ -418,8 +418,8 @@ export const toStepWithMetadata = <Output, Input, Error, Env>(
  * **Example** (Extracting a sleeping step function)
  *
  * ```ts import.meta.vitest
- * import { Effect, Schedule } from "effect"
- * import { TestClock } from "effect/testing"
+ * import { Effect, Schedule } from "@corescript/std"
+ * import { TestClock } from "@corescript/std/testing"
  *
  * const schedule = Schedule.recurs(3)
  *
@@ -451,7 +451,7 @@ export const toStepWithSleep = <Output, Input, Error, Env>(
  * **Example** (Adding extra delay to a schedule)
  *
  * ```ts import.meta.vitest
- * import { Duration, Effect, Schedule } from "effect"
+ * import { Duration, Effect, Schedule } from "@corescript/std"
  *
  * const schedule = Schedule.recurs(1).pipe(
  *   Schedule.addDelay(() => Effect.succeed("25 millis"))
@@ -499,7 +499,7 @@ export const addDelay: {
  * **Example** (Sequencing quick and slow retries)
  *
  * ```ts import.meta.vitest
- * import { Schedule } from "effect"
+ * import { Schedule } from "@corescript/std"
  *
  * const schedule = Schedule.concat(Schedule.recurs(1), Schedule.recurs(2))
  * Schedule.isSchedule(schedule) // => true
@@ -541,7 +541,7 @@ export const concat: {
  * **Example** (Tracking sequential schedule phases)
  *
  * ```ts import.meta.vitest
- * import { Schedule } from "effect"
+ * import { Schedule } from "@corescript/std"
  *
  * const schedule = Schedule.concatResult(Schedule.recurs(1), Schedule.recurs(2))
  * Schedule.isSchedule(schedule) // => true
@@ -630,7 +630,7 @@ export const concatResult: {
  * **Example** (Combining retry schedules by their maximum delay)
  *
  * ```ts import.meta.vitest
- * import { Schedule } from "effect"
+ * import { Schedule } from "@corescript/std"
  *
  * const schedule = Schedule.max([Schedule.fixed("5 seconds"), Schedule.spaced("10 seconds")])
  * Schedule.isSchedule(schedule) // => true
@@ -698,7 +698,7 @@ const maxDuration = (
  * **Example** (Scheduling work with cron expressions)
  *
  * ```ts import.meta.vitest
- * import { Schedule } from "effect"
+ * import { Schedule } from "@corescript/std"
  *
  * const everyMinute = Schedule.cron("* * * * *")
  * Schedule.isSchedule(everyMinute) // => true
@@ -758,7 +758,7 @@ export const cron: {
  * **Example** (Recurring once after a duration)
  *
  * ```ts import.meta.vitest
- * import { Schedule } from "effect"
+ * import { Schedule } from "@corescript/std"
  *
  * Schedule.isSchedule(Schedule.duration("1 second")) // => true
  * ```
@@ -789,7 +789,7 @@ export const duration = (durationInput: Duration.Input): Schedule<Duration.Durat
  * **Example** (Repeating work during a duration)
  *
  * ```ts import.meta.vitest
- * import { Schedule } from "effect"
+ * import { Schedule } from "@corescript/std"
  *
  * Schedule.isSchedule(Schedule.during("5 seconds")) // => true
  * ```
@@ -824,7 +824,7 @@ export const during = (duration: Duration.Input): Schedule<Duration.Duration> =>
  * **Example** (Combining retry schedules by their minimum delay)
  *
  * ```ts import.meta.vitest
- * import { Schedule } from "effect"
+ * import { Schedule } from "@corescript/std"
  *
  * const schedule = Schedule.min([Schedule.fixed("5 seconds"), Schedule.spaced("10 seconds")])
  * Schedule.isSchedule(schedule) // => true
@@ -890,7 +890,7 @@ const minDuration = (
  * **Example** (Retrying with exponential backoff)
  *
  * ```ts import.meta.vitest
- * import { Duration, Effect, Schedule } from "effect"
+ * import { Duration, Effect, Schedule } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const step = yield* Schedule.toStep(Schedule.exponential("100 millis"))
@@ -925,7 +925,7 @@ export const exponential = (
  * **Example** (Retrying with Fibonacci backoff)
  *
  * ```ts import.meta.vitest
- * import { Duration, Effect, Schedule } from "effect"
+ * import { Duration, Effect, Schedule } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const step = yield* Schedule.toStep(Schedule.fibonacci("100 millis"))
@@ -979,7 +979,7 @@ export const fibonacci = (one: Duration.Input): Schedule<Duration.Duration> => {
  * **Example** (Repeating on fixed intervals)
  *
  * ```ts import.meta.vitest
- * import { Duration, Effect, Schedule } from "effect"
+ * import { Duration, Effect, Schedule } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const step = yield* Schedule.toStep(Schedule.fixed("1 second"))
@@ -1038,7 +1038,7 @@ export const fixed = (interval: Duration.Input): Schedule<number> => {
  * **Example** (Mapping schedule outputs)
  *
  * ```ts import.meta.vitest
- * import { Effect, Schedule } from "effect"
+ * import { Effect, Schedule } from "@corescript/std"
  *
  * const countSchedule = Schedule.recurs(5).pipe(
  *   Schedule.map(({ output: count }) => Effect.succeed(`Execution #${count + 1}`))
@@ -1111,7 +1111,7 @@ export const map: {
  * **Example** (Modifying delays from schedule metadata)
  *
  * ```ts import.meta.vitest
- * import { Duration, Effect, Schedule } from "effect"
+ * import { Duration, Effect, Schedule } from "@corescript/std"
  *
  * const schedule = Schedule.spaced("10 millis").pipe(
  *   Schedule.modifyDelay(({ duration }) => Effect.succeed(Duration.times(duration, 2)))
@@ -1193,7 +1193,7 @@ export const jittered = <Output, Input, Error, Env>(
  * **Example** (Passing inputs through as outputs)
  *
  * ```ts import.meta.vitest
- * import { Effect, Schedule } from "effect"
+ * import { Effect, Schedule } from "@corescript/std"
  *
  * const inputSchedule = Schedule.passthrough(
  *   Schedule.exponential("100 millis").pipe(Schedule.upTo({ times: 3 }))
@@ -1243,8 +1243,8 @@ export const passthrough = <Output, Input, Error, Env>(
  * **Example** (Limiting recurrences)
  *
  * ```ts import.meta.vitest
- * import { Effect, Schedule } from "effect"
- * import { TestClock } from "effect/testing"
+ * import { Effect, Schedule } from "@corescript/std"
+ * import { TestClock } from "@corescript/std/testing"
  *
  * const executions: Array<number> = []
  * const program = Effect.sync(() => executions.push(executions.length + 1)).pipe(
@@ -1275,7 +1275,7 @@ export const recurs = (times: number): Schedule<number> =>
  * **Example** (Repeating with fixed spacing)
  *
  * ```ts import.meta.vitest
- * import { Duration, Effect, Schedule } from "effect"
+ * import { Duration, Effect, Schedule } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const step = yield* Schedule.toStep(Schedule.spaced("2 seconds"))
@@ -1311,7 +1311,7 @@ export const spaced = (duration: Duration.Input): Schedule<number> => {
  * **Example** (Tapping schedule metadata)
  *
  * ```ts import.meta.vitest
- * import { Effect, Schedule } from "effect"
+ * import { Effect, Schedule } from "@corescript/std"
  *
  * const attempts: Array<number> = []
  * const monitoredSchedule = Schedule.recurs(2).pipe(
@@ -1381,8 +1381,8 @@ export const tap: {
  * **Example** (Limiting by duration and recurrence count)
  *
  * ```ts import.meta.vitest
- * import { Effect, Schedule } from "effect"
- * import { TestClock } from "effect/testing"
+ * import { Effect, Schedule } from "@corescript/std"
+ * import { TestClock } from "@corescript/std/testing"
  *
  * const executions: Array<number> = []
  * const schedule = Schedule.forever.pipe(Schedule.upTo({ times: 2 }))
@@ -1515,7 +1515,7 @@ export {
  * **Example** (Repeating on aligned windows)
  *
  * ```ts import.meta.vitest
- * import { Duration, Effect, Schedule } from "effect"
+ * import { Duration, Effect, Schedule } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const step = yield* Schedule.toStep(Schedule.windowed("5 seconds"))
@@ -1556,8 +1556,8 @@ export const windowed = (interval: Duration.Input): Schedule<number> => {
  * **Example** (Repeating forever)
  *
  * ```ts import.meta.vitest
- * import { Effect, Schedule } from "effect"
- * import { TestClock } from "effect/testing"
+ * import { Effect, Schedule } from "@corescript/std"
+ * import { TestClock } from "@corescript/std/testing"
  *
  * const executions: Array<number> = []
  * const schedule = Schedule.forever.pipe(Schedule.upTo({ times: 2 }))
@@ -1636,7 +1636,7 @@ export {
  * **Example** (Setting a schedule input type)
  *
  * ```ts import.meta.vitest
- * import { Schedule } from "effect"
+ * import { Schedule } from "@corescript/std"
  *
  * const schedule = Schedule.recurs(3).pipe(
  *   Schedule.setInputType<string>()

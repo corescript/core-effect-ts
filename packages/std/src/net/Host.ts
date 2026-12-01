@@ -191,8 +191,8 @@ export const isHostPort = (u: unknown): u is HostPort => hasProperty(u, TypeId);
  * **Example** (Normalizing domain names)
  *
  * ```ts import.meta.vitest
- * import { Result } from "effect"
- * import { Host } from "effect/net"
+ * import { Result } from "@corescript/std"
+ * import { Host } from "@corescript/std/net"
  *
  * Result.getOrThrow(Host.domainNameFromString("Example.COM")) // => "example.com"
  * Result.getOrThrow(Host.domainNameFromString("bücher.example")) // => "xn--bcher-kva.example"
@@ -255,8 +255,8 @@ export const domainNameFromInputUnsafe = (input: DomainNameInput): DomainName =>
  * **Example** (Parsing hosts)
  *
  * ```ts import.meta.vitest
- * import { Result } from "effect"
- * import { Host, NetAddress } from "effect/net"
+ * import { Result } from "@corescript/std"
+ * import { Host, NetAddress } from "@corescript/std/net"
  *
  * NetAddress.isIpAddress(Result.getOrThrow(Host.hostFromString("10.0.0.5"))) // => true
  * Result.getOrThrow(Host.hostFromString("fe80::1%eth0")) // => "fe80::1%eth0"
@@ -416,8 +416,8 @@ export const hostPortUnsafe = (host: Host, port: number): HostPort =>
  * **Example** (Parsing host and port strings)
  *
  * ```ts import.meta.vitest
- * import { Result } from "effect"
- * import { Host } from "effect/net"
+ * import { Result } from "@corescript/std"
+ * import { Host } from "@corescript/std/net"
  *
  * const endpoint = Result.getOrThrow(Host.hostPortFromString("DB.internal:5432"))
  * endpoint.host // => "db.internal"
@@ -528,7 +528,7 @@ export type HostsTable = ReadonlyMap<DomainName, Arr.NonEmptyReadonlyArray<NetAd
  * **Example** (Parsing a hosts file)
  *
  * ```ts import.meta.vitest
- * import { Host, NetAddress } from "effect/net"
+ * import { Host, NetAddress } from "@corescript/std/net"
  *
  * const hosts = Host.parseHostsFile(`
  * 127.0.0.1 localhost

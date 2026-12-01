@@ -42,7 +42,7 @@ const TypeId = "~effect/Redacted";
  * **Example** (Creating redacted values)
  *
  * ```ts import.meta.vitest
- * import { Redacted } from "effect"
+ * import { Redacted } from "@corescript/std"
  *
  * // Create a redacted value to protect sensitive information
  * const apiKey = Redacted.make("secret-key")
@@ -70,7 +70,7 @@ export interface Redacted<out A = string> extends Redacted.Variance<A>, Equal.Eq
  * **Example** (Using namespace utilities)
  *
  * ```ts import.meta.vitest
- * import { Redacted } from "effect"
+ * import { Redacted } from "@corescript/std"
  *
  * // Use the Redacted namespace for type-level operations
  * const secret = Redacted.make("my-secret")
@@ -115,7 +115,7 @@ export declare namespace Redacted {
      * **Example** (Extracting the redacted value type)
      *
      * ```ts import.meta.vitest
-     * import { Redacted } from "effect"
+     * import { Redacted } from "@corescript/std"
      *
      * type ApiKey = Redacted.Redacted<{ readonly token: string }>
      * type ApiKeyValue = Redacted.Redacted.Value<ApiKey>
@@ -148,7 +148,7 @@ export declare namespace Redacted {
  * **Example** (Checking for redacted values)
  *
  * ```ts import.meta.vitest
- * import { Redacted } from "effect"
+ * import { Redacted } from "@corescript/std"
  *
  * const secret = Redacted.make("my-secret")
  * const plainString = "not-secret"
@@ -180,7 +180,7 @@ export const isRedacted = (u: unknown): u is Redacted<unknown> => hasProperty(u,
  * **Example** (Creating a redacted value)
  *
  * ```ts import.meta.vitest
- * import { Redacted } from "effect"
+ * import { Redacted } from "@corescript/std"
  *
  * const API_KEY = Redacted.make("1234567890")
  * String(API_KEY) // => "<redacted>"
@@ -238,7 +238,7 @@ const Proto = {
  * **Example** (Retrieving a redacted value)
  *
  * ```ts import.meta.vitest
- * import { Redacted } from "effect"
+ * import { Redacted } from "@corescript/std"
  *
  * const API_KEY = Redacted.make("1234567890")
  *
@@ -269,7 +269,7 @@ export const value: <T>(self: Redacted<T>) => T = redacted.value;
  * **Example** (Wiping a redacted value)
  *
  * ```ts import.meta.vitest
- * import { Redacted, Result } from "effect"
+ * import { Redacted, Result } from "@corescript/std"
  *
  * const API_KEY = Redacted.make("1234567890")
  *
@@ -303,7 +303,7 @@ export const wipeUnsafe = <T>(self: Redacted<T>): boolean => redacted.redactedRe
  * **Example** (Comparing redacted values)
  *
  * ```ts import.meta.vitest
- * import { Equivalence, Redacted } from "effect"
+ * import { Equivalence, Redacted } from "@corescript/std"
  *
  * const API_KEY1 = Redacted.make("1234567890")
  * const API_KEY2 = Redacted.make("1-34567890")

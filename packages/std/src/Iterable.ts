@@ -37,7 +37,7 @@ import * as Tuple from "./Tuple.ts";
  * **Example** (Generating values by index)
  *
  * ```ts import.meta.vitest
- * import { Iterable } from "effect"
+ * import { Iterable } from "@corescript/std"
  *
  * // Generate first 5 even numbers
  * const evens = Iterable.makeBy((n) => n * 2, { length: 5 })
@@ -91,7 +91,7 @@ export const makeBy = <A>(
  * **Example** (Creating a range)
  *
  * ```ts import.meta.vitest
- * import { Iterable } from "effect"
+ * import { Iterable } from "@corescript/std"
  *
  * Array.from(Iterable.range(1, 3)) // => [1, 2, 3]
  * ```
@@ -120,7 +120,7 @@ export const range = (start: number, end?: number): Iterable<number> => {
  * **Example** (Repeating a value)
  *
  * ```ts import.meta.vitest
- * import { Iterable } from "effect"
+ * import { Iterable } from "@corescript/std"
  *
  * Array.from(Iterable.replicate("a", 3)) // => ["a", "a", "a"]
  * ```
@@ -188,7 +188,7 @@ export const forever = <A>(self: Iterable<A>): Iterable<A> => repeat(self, Infin
  * **Example** (Converting a record to entries)
  *
  * ```ts import.meta.vitest
- * import { Iterable } from "effect"
+ * import { Iterable } from "@corescript/std"
  *
  * const x = { a: 1, b: 2, c: 3 }
  * Array.from(Iterable.fromRecord(x)) // => [["a", 1], ["b", 2], ["c", 3]]
@@ -216,7 +216,7 @@ export const fromRecord = <K extends string, A>(
  * **Example** (Prepending an element)
  *
  * ```ts import.meta.vitest
- * import { Iterable } from "effect"
+ * import { Iterable } from "@corescript/std"
  *
  * const numbers = [2, 3, 4]
  * const withOne = Iterable.prepend(numbers, 1)
@@ -243,7 +243,7 @@ export const prepend: {
  * **Example** (Prepending another iterable)
  *
  * ```ts import.meta.vitest
- * import { Iterable } from "effect"
+ * import { Iterable } from "@corescript/std"
  *
  * Array.from(Iterable.prependAll([1, 2], ["a", "b"])) // => ["a", "b", 1, 2]
  * ```
@@ -278,7 +278,7 @@ export const prependAll: {
  * **Example** (Appending an element)
  *
  * ```ts import.meta.vitest
- * import { Iterable } from "effect"
+ * import { Iterable } from "@corescript/std"
  *
  * const numbers = [1, 2, 3]
  * Array.from(Iterable.append(numbers, 4)) // => [1, 2, 3, 4]
@@ -316,7 +316,7 @@ export const append: {
  * **Example** (Concatenating iterables)
  *
  * ```ts import.meta.vitest
- * import { Iterable } from "effect"
+ * import { Iterable } from "@corescript/std"
  *
  * Array.from(Iterable.appendAll([1, 2, 3], [4, 5, 6])) // => [1, 2, 3, 4, 5, 6]
  *
@@ -370,7 +370,7 @@ export const appendAll: {
  * **Example** (Tracking running results)
  *
  * ```ts import.meta.vitest
- * import { Iterable } from "effect"
+ * import { Iterable } from "@corescript/std"
  *
  * // Running sum of numbers
  * const numbers = [1, 2, 3, 4, 5]
@@ -421,7 +421,7 @@ export const scan: {
  * **Example** (Checking for emptiness)
  *
  * ```ts import.meta.vitest
- * import { Iterable } from "effect"
+ * import { Iterable } from "@corescript/std"
  *
  * Iterable.isEmpty([]) // => true
  * Iterable.isEmpty([1, 2, 3]) // => false
@@ -442,7 +442,7 @@ export const isEmpty = <A>(self: Iterable<A>): self is Iterable<never> => {
  * **Example** (Counting iterable elements)
  *
  * ```ts import.meta.vitest
- * import { Iterable } from "effect"
+ * import { Iterable } from "@corescript/std"
  *
  * const numbers = [1, 2, 3, 4, 5]
  * Iterable.size(numbers) // => 5
@@ -478,7 +478,7 @@ export const size = <A>(self: Iterable<A>): number => {
  * **Example** (Getting the first element)
  *
  * ```ts import.meta.vitest
- * import { Iterable, Option } from "effect"
+ * import { Iterable, Option } from "@corescript/std"
  *
  * const numbers = [1, 2, 3]
  * Iterable.head(numbers) // => Option.some(1)
@@ -522,7 +522,7 @@ export const head = <A>(self: Iterable<A>): Option<A> => {
  * **Example** (Getting the first element unsafely)
  *
  * ```ts import.meta.vitest
- * import { Iterable } from "effect"
+ * import { Iterable } from "@corescript/std"
  *
  * const numbers = [1, 2, 3]
  * Iterable.headUnsafe(numbers) // => 1
@@ -560,7 +560,7 @@ export const headUnsafe = <A>(self: Iterable<A>): A => {
  * **Example** (Taking from the start)
  *
  * ```ts import.meta.vitest
- * import { Iterable } from "effect"
+ * import { Iterable } from "@corescript/std"
  *
  * const numbers = [1, 2, 3, 4, 5]
  * const firstThree = Iterable.take(numbers, 3)
@@ -613,7 +613,7 @@ export const take: {
  * **Example** (Taking while a predicate holds)
  *
  * ```ts import.meta.vitest
- * import { Iterable } from "effect"
+ * import { Iterable } from "@corescript/std"
  *
  * const numbers = [2, 4, 6, 8, 3, 10, 12]
  * const evenPrefix = Iterable.takeWhile(numbers, (x) => x % 2 === 0)
@@ -679,7 +679,7 @@ export const takeWhile: {
  * **Example** (Dropping from the start)
  *
  * ```ts import.meta.vitest
- * import { Iterable } from "effect"
+ * import { Iterable } from "@corescript/std"
  *
  * const numbers = [1, 2, 3, 4, 5]
  * const withoutFirstTwo = Iterable.drop(numbers, 2)
@@ -734,7 +734,7 @@ export const drop: {
  * **Example** (Finding the first match)
  *
  * ```ts import.meta.vitest
- * import { Iterable, Option } from "effect"
+ * import { Iterable, Option } from "@corescript/std"
  *
  * const numbers = [1, 3, 4, 6, 8]
  * const firstEven = Iterable.findFirst(numbers, (x) => x % 2 === 0)
@@ -807,7 +807,7 @@ export const findFirst: {
  * **Example** (Finding the last match)
  *
  * ```ts import.meta.vitest
- * import { Iterable, Option } from "effect"
+ * import { Iterable, Option } from "@corescript/std"
  *
  * const numbers = [1, 3, 4, 6, 8, 2]
  * const lastEven = Iterable.findLast(numbers, (x) => x % 2 === 0)
@@ -874,7 +874,7 @@ export const findLast: {
  * **Example** (Zipping iterables)
  *
  * ```ts import.meta.vitest
- * import { Iterable } from "effect"
+ * import { Iterable } from "@corescript/std"
  *
  * const numbers = [1, 2, 3]
  * const letters = ["a", "b", "c"]
@@ -918,7 +918,7 @@ export const zip: {
  * **Example** (Zipping with a combining function)
  *
  * ```ts import.meta.vitest
- * import { Iterable } from "effect"
+ * import { Iterable } from "@corescript/std"
  *
  * // Add corresponding elements
  * const a = [1, 2, 3, 4]
@@ -993,7 +993,7 @@ export const zipWith: {
  * **Example** (Interspersing separators)
  *
  * ```ts import.meta.vitest
- * import { Iterable } from "effect"
+ * import { Iterable } from "@corescript/std"
  *
  * // Join numbers with separator
  * const numbers = [1, 2, 3, 4]
@@ -1056,7 +1056,7 @@ export const intersperse: {
  * **Example** (Checking membership with custom equivalence)
  *
  * ```ts import.meta.vitest
- * import { Iterable } from "effect"
+ * import { Iterable } from "@corescript/std"
  *
  * // Custom equivalence for objects
  * const byId = (a: { id: number }, b: { id: number }) => a.id === b.id
@@ -1115,7 +1115,7 @@ export const containsWith = <A>(
  * **Example** (Checking membership)
  *
  * ```ts import.meta.vitest
- * import { Iterable } from "effect"
+ * import { Iterable } from "@corescript/std"
  *
  * const numbers = [1, 2, 3, 4, 5]
  * Iterable.contains(numbers, 3) // => true
@@ -1154,7 +1154,7 @@ export const contains: {
  * **Example** (Chunking an iterable)
  *
  * ```ts import.meta.vitest
- * import { Iterable } from "effect"
+ * import { Iterable } from "@corescript/std"
  *
  * const numbers = [1, 2, 3, 4, 5, 6, 7, 8, 9]
  * const chunks = Iterable.chunksOf(numbers, 3)
@@ -1223,7 +1223,7 @@ export const chunksOf: {
  * **Example** (Grouping consecutive elements with custom equivalence)
  *
  * ```ts import.meta.vitest
- * import { Iterable } from "effect"
+ * import { Iterable } from "@corescript/std"
  *
  * // Group consecutive equal numbers
  * const numbers = [1, 1, 2, 2, 2, 3, 1, 1]
@@ -1304,7 +1304,7 @@ export const groupWith: {
  * **Example** (Grouping consecutive elements)
  *
  * ```ts import.meta.vitest
- * import { Iterable } from "effect"
+ * import { Iterable } from "@corescript/std"
  *
  * const numbers = [1, 1, 2, 2, 2, 3, 1, 1]
  * const grouped = Iterable.group(numbers)
@@ -1353,7 +1353,7 @@ export const group: <A>(self: Iterable<A>) => Iterable<NonEmptyArray<A>> = group
  * **Example** (Grouping by a key)
  *
  * ```ts import.meta.vitest
- * import { Iterable } from "effect"
+ * import { Iterable } from "@corescript/std"
  *
  * // Group by string length
  * const words = ["a", "bb", "ccc", "dd", "eee", "f"]
@@ -1434,7 +1434,7 @@ const constEmptyIterator: Iterator<never> = {
  * **Example** (Creating an empty iterable)
  *
  * ```ts import.meta.vitest
- * import { Iterable } from "effect"
+ * import { Iterable } from "@corescript/std"
  *
  * Array.from(Iterable.empty<string>()) // => []
  * ```
@@ -1456,7 +1456,7 @@ export const empty = <A = never>(): Iterable<A> => constEmpty;
  * **Example** (Wrapping a single value)
  *
  * ```ts import.meta.vitest
- * import { Iterable } from "effect"
+ * import { Iterable } from "@corescript/std"
  *
  * const single = Iterable.of(42)
  * Array.from(single) // => [42]
@@ -1496,7 +1496,7 @@ export const of = <A>(a: A): Iterable<A> => [a];
  * **Example** (Mapping elements)
  *
  * ```ts import.meta.vitest
- * import { Iterable } from "effect"
+ * import { Iterable } from "@corescript/std"
  *
  * // Transform numbers to their squares
  * const numbers = [1, 2, 3, 4, 5]
@@ -1542,7 +1542,7 @@ export const map: {
  * **Example** (Flat mapping iterables)
  *
  * ```ts import.meta.vitest
- * import { Iterable } from "effect"
+ * import { Iterable } from "@corescript/std"
  *
  * // Expand each number to a range
  * const numbers = [1, 2, 3]
@@ -1588,7 +1588,7 @@ export const flatMap: {
  * **Example** (Flattening nested iterables)
  *
  * ```ts import.meta.vitest
- * import { Iterable } from "effect"
+ * import { Iterable } from "@corescript/std"
  *
  * // Flatten nested arrays
  * const nested = [[1, 2], [3, 4], [5, 6]]
@@ -1652,7 +1652,7 @@ export const flatten = <A>(self: Iterable<Iterable<A>>): Iterable<A> => ({
  * **Example** (Filtering and transforming Result values)
  *
  * ```ts import.meta.vitest
- * import { Iterable, Result } from "effect"
+ * import { Iterable, Result } from "@corescript/std"
  *
  * // Parse strings to numbers, keeping only valid ones
  * const strings = ["1", "2", "invalid", "4", "not-a-number"]
@@ -1721,7 +1721,7 @@ export const filterMap: {
  * **Example** (Filtering and transforming until failure)
  *
  * ```ts import.meta.vitest
- * import { Iterable, Result } from "effect"
+ * import { Iterable, Result } from "@corescript/std"
  *
  * // Parse numbers until we hit an invalid one
  * const strings = ["1", "2", "3", "invalid", "4", "5"]
@@ -1783,7 +1783,7 @@ export const filterMapWhile: {
  * **Example** (Extracting Some values)
  *
  * ```ts import.meta.vitest
- * import { Iterable, Option } from "effect"
+ * import { Iterable, Option } from "@corescript/std"
  *
  * Array.from(Iterable.getSomes([Option.some(1), Option.none(), Option.some(2)])) // => [1, 2]
  * ```
@@ -1819,7 +1819,7 @@ export const getSomes = <A>(self: Iterable<Option<A>>): Iterable<A> => {
  * **Example** (Extracting failures)
  *
  * ```ts import.meta.vitest
- * import { Iterable, Result } from "effect"
+ * import { Iterable, Result } from "@corescript/std"
  *
  * Array.from(Iterable.getFailures([
  *   Result.succeed(1),
@@ -1859,7 +1859,7 @@ export const getFailures = <R0, L>(self: Iterable<Result<R0, L>>): Iterable<L> =
  * **Example** (Extracting successes)
  *
  * ```ts import.meta.vitest
- * import { Iterable, Result } from "effect"
+ * import { Iterable, Result } from "@corescript/std"
  *
  * Array.from(Iterable.getSuccesses([
  *   Result.succeed(1),
@@ -1904,7 +1904,7 @@ export const getSuccesses = <R0, L>(self: Iterable<Result<R0, L>>): Iterable<R0>
  * **Example** (Filtering elements)
  *
  * ```ts import.meta.vitest
- * import { Iterable } from "effect"
+ * import { Iterable } from "@corescript/std"
  *
  * // Filter even numbers
  * const numbers = [1, 2, 3, 4, 5, 6]
@@ -1973,7 +1973,7 @@ export const filter: {
  * **Example** (Flat mapping nullable results)
  *
  * ```ts import.meta.vitest
- * import { Iterable } from "effect"
+ * import { Iterable } from "@corescript/std"
  *
  * // Extract valid elements from nullable function results
  * const data = ["1", "2", "invalid", "4"]
@@ -2024,7 +2024,7 @@ export const flatMapNullishOr: {
  * **Example** (Checking whether some element matches)
  *
  * ```ts import.meta.vitest
- * import { Iterable } from "effect"
+ * import { Iterable } from "@corescript/std"
  *
  * const numbers = [1, 3, 5, 7, 8]
  * const hasEven = Iterable.some(numbers, (x) => x % 2 === 0)
@@ -2086,7 +2086,7 @@ export const some: {
  * **Example** (Unfolding state into values)
  *
  * ```ts import.meta.vitest
- * import { Iterable, Option } from "effect"
+ * import { Iterable, Option } from "@corescript/std"
  *
  * // Generate Fibonacci sequence
  * const fibonacci = Iterable.unfold([0, 1], ([a, b]) => Option.some([a, [b, a + b]]))
@@ -2141,7 +2141,7 @@ export const unfold = <B, A>(b: B, f: (b: B) => Option<readonly [A, B]>): Iterab
  * **Example** (Iterating with side effects)
  *
  * ```ts import.meta.vitest
- * import { Iterable } from "effect"
+ * import { Iterable } from "@corescript/std"
  *
  * // Collect each visited element
  * const numbers = [1, 2, 3, 4, 5]
@@ -2198,7 +2198,7 @@ export const forEach: {
  * **Example** (Reducing an iterable)
  *
  * ```ts import.meta.vitest
- * import { Iterable } from "effect"
+ * import { Iterable } from "@corescript/std"
  *
  * // Sum all numbers
  * const numbers = [1, 2, 3, 4, 5]
@@ -2259,7 +2259,7 @@ export const reduce: {
  * **Example** (Deduplicating adjacent elements with custom equivalence)
  *
  * ```ts import.meta.vitest
- * import { Iterable } from "effect"
+ * import { Iterable } from "@corescript/std"
  *
  * // Remove adjacent duplicates with custom equality
  * const numbers = [1, 1, 2, 2, 3, 1, 1]
@@ -2332,7 +2332,7 @@ export const dedupeAdjacentWith: {
  * **Example** (Deduplicating adjacent elements)
  *
  * ```ts import.meta.vitest
- * import { Iterable } from "effect"
+ * import { Iterable } from "@corescript/std"
  *
  * // Remove adjacent duplicate numbers
  * const numbers = [1, 1, 2, 2, 2, 3, 1, 1]
@@ -2375,7 +2375,7 @@ export const dedupeAdjacent: <A>(self: Iterable<A>) => Iterable<A> = dedupeAdjac
  * **Example** (Combining cartesian products)
  *
  * ```ts import.meta.vitest
- * import { Iterable } from "effect"
+ * import { Iterable } from "@corescript/std"
  *
  * // Create coordinate pairs
  * const xs = [1, 2]
@@ -2456,7 +2456,7 @@ export const cartesianWith: {
  * **Example** (Generating cartesian pairs)
  *
  * ```ts import.meta.vitest
- * import { Iterable } from "effect"
+ * import { Iterable } from "@corescript/std"
  *
  * // All pairs of numbers and letters
  * const numbers = [1, 2, 3]
@@ -2499,7 +2499,7 @@ export const cartesian: {
  * **Example** (Counting matching elements)
  *
  * ```ts import.meta.vitest
- * import { Iterable } from "effect"
+ * import { Iterable } from "@corescript/std"
  *
  * Iterable.countBy([1, 2, 3, 4, 5], (n) => n % 2 === 0) // => 2
  * ```

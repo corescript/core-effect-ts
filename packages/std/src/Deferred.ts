@@ -36,7 +36,7 @@ const TypeId = "~effect/Deferred";
  * **Example** (Creating a Deferred for inter-fiber communication)
  *
  * ```ts import.meta.vitest
- * import { Deferred, Effect, Fiber } from "effect"
+ * import { Deferred, Effect, Fiber } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const deferred: Deferred.Deferred<string> = yield* Deferred.make<string>()
@@ -139,7 +139,7 @@ DeferredImpl.prototype = DeferredProto;
  * **Example** (Creating a Deferred unsafely)
  *
  * ```ts import.meta.vitest
- * import { Deferred } from "effect"
+ * import { Deferred } from "@corescript/std"
  *
  * const deferred = Deferred.makeUnsafe<number>()
  * Deferred.isDoneUnsafe(deferred) // => false
@@ -161,7 +161,7 @@ export const makeUnsafe = <A, E = never>(): Deferred<A, E> => new DeferredImpl<A
  * **Example** (Creating a Deferred)
  *
  * ```ts import.meta.vitest
- * import { Deferred, Effect } from "effect"
+ * import { Deferred, Effect } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const deferred = yield* Deferred.make<number>()
@@ -211,7 +211,7 @@ export {
      * **Example** (Awaiting a Deferred value)
      *
      * ```ts import.meta.vitest
-     * import { Deferred, Effect } from "effect"
+     * import { Deferred, Effect } from "@corescript/std"
      *
      * const program = Effect.gen(function*() {
      *   const deferred = yield* Deferred.make<number>()
@@ -250,7 +250,7 @@ export {
  * **Example** (Completing a Deferred from an effect)
  *
  * ```ts import.meta.vitest
- * import { Deferred, Effect } from "effect"
+ * import { Deferred, Effect } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const deferred = yield* Deferred.make<number>()
@@ -298,7 +298,7 @@ export const complete: {
  * **Example** (Completing a Deferred with an effect)
  *
  * ```ts import.meta.vitest
- * import { Deferred, Effect } from "effect"
+ * import { Deferred, Effect } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const deferred = yield* Deferred.make<number>()
@@ -340,7 +340,7 @@ export const completeWith: {
  * **Example** (Completing a Deferred with an Exit)
  *
  * ```ts import.meta.vitest
- * import { Deferred, Effect, Exit } from "effect"
+ * import { Deferred, Effect, Exit } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const deferred = yield* Deferred.make<number>()
@@ -381,7 +381,7 @@ export const done: {
  * **Example** (Failing a Deferred with an error)
  *
  * ```ts import.meta.vitest
- * import { Deferred, Effect, Exit } from "effect"
+ * import { Deferred, Effect, Exit } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const deferred = yield* Deferred.make<number, string>()
@@ -422,7 +422,7 @@ export const fail: {
  * **Example** (Failing a Deferred with a lazy error)
  *
  * ```ts import.meta.vitest
- * import { Deferred, Effect, Exit } from "effect"
+ * import { Deferred, Effect, Exit } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const deferred = yield* Deferred.make<number, string>()
@@ -461,7 +461,7 @@ export const failSync: {
  * **Example** (Failing a Deferred with a Cause)
  *
  * ```ts import.meta.vitest
- * import { Cause, Deferred, Effect, Exit } from "effect"
+ * import { Cause, Deferred, Effect, Exit } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const deferred = yield* Deferred.make<number, string>()
@@ -502,7 +502,7 @@ export const failCause: {
  * **Example** (Failing a Deferred with a lazy Cause)
  *
  * ```ts import.meta.vitest
- * import { Cause, Deferred, Effect, Exit } from "effect"
+ * import { Cause, Deferred, Effect, Exit } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const deferred = yield* Deferred.make<number, string>()
@@ -541,7 +541,7 @@ export const failCauseSync: {
  * **Example** (Killing a Deferred with a defect)
  *
  * ```ts import.meta.vitest
- * import { Deferred, Effect, Exit } from "effect"
+ * import { Deferred, Effect, Exit } from "@corescript/std"
  *
  * const defect = new Error("Something went wrong")
  * const program = Effect.gen(function*() {
@@ -582,7 +582,7 @@ export const die: {
  * **Example** (Killing a Deferred with a lazy defect)
  *
  * ```ts import.meta.vitest
- * import { Deferred, Effect, Exit } from "effect"
+ * import { Deferred, Effect, Exit } from "@corescript/std"
  *
  * const defect = new Error("Lazy error")
  * const program = Effect.gen(function*() {
@@ -623,7 +623,7 @@ export const dieSync: {
  * **Example** (Interrupting a Deferred)
  *
  * ```ts import.meta.vitest
- * import { Deferred, Effect, Exit } from "effect"
+ * import { Deferred, Effect, Exit } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const deferred = yield* Deferred.make<number>()
@@ -661,7 +661,7 @@ export const interrupt = <A, E>(self: Deferred<A, E>): Effect<boolean> =>
  * **Example** (Interrupting a Deferred with a fiber id)
  *
  * ```ts import.meta.vitest
- * import { Deferred, Effect, Exit } from "effect"
+ * import { Deferred, Effect, Exit } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const deferred = yield* Deferred.make<number>()
@@ -695,7 +695,7 @@ export const interruptWith: {
  * **Example** (Checking Deferred completion)
  *
  * ```ts import.meta.vitest
- * import { Deferred, Effect } from "effect"
+ * import { Deferred, Effect } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const deferred = yield* Deferred.make<number>()
@@ -745,7 +745,7 @@ export const isDoneUnsafe = <A, E>(self: Deferred<A, E>): boolean => self.effect
  * **Example** (Polling Deferred completion)
  *
  * ```ts import.meta.vitest
- * import { Deferred, Effect, Option } from "effect"
+ * import { Deferred, Effect, Option } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const deferred = yield* Deferred.make<number>()
@@ -783,7 +783,7 @@ export function poll<A, E>(self: Deferred<A, E>): Effect<Option.Option<Effect<A,
  * **Example** (Completing a Deferred with a value)
  *
  * ```ts import.meta.vitest
- * import { Deferred, Effect } from "effect"
+ * import { Deferred, Effect } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const deferred = yield* Deferred.make<number>()
@@ -824,7 +824,7 @@ export const succeed: {
  * **Example** (Completing a Deferred with a lazy value)
  *
  * ```ts import.meta.vitest
- * import { Deferred, Effect } from "effect"
+ * import { Deferred, Effect } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const deferred = yield* Deferred.make<number>()
@@ -864,7 +864,7 @@ export const sync: {
  * **Example** (Completing a Deferred unsafely)
  *
  * ```ts import.meta.vitest
- * import { Deferred, Effect } from "effect"
+ * import { Deferred, Effect } from "@corescript/std"
  *
  * const deferred = Deferred.makeUnsafe<number>()
  * Deferred.doneUnsafe(deferred, Effect.succeed(42)) // => true
@@ -909,7 +909,7 @@ export const doneUnsafe = <A, E>(self: Deferred<A, E>, effect: Effect<A, E>): bo
  * **Example** (Completing a Deferred from an effect result)
  *
  * ```ts import.meta.vitest
- * import { Deferred, Effect } from "effect"
+ * import { Deferred, Effect } from "@corescript/std"
  *
  * const successEffect = Effect.succeed(42)
  *

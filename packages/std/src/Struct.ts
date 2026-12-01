@@ -42,7 +42,7 @@ import * as Reducer from "./Reducer.ts";
  * **Example** (Flattening an intersection)
  *
  * ```ts import.meta.vitest
- * import type { Struct } from "effect"
+ * import type { Struct } from "@corescript/std"
  *
  * type Original = { a: string } & { b: number }
  *
@@ -76,7 +76,7 @@ export type Simplify<T> = { [K in keyof T]: T[K] } & {};
  * **Example** (Making a readonly type mutable)
  *
  * ```ts import.meta.vitest
- * import type { Struct } from "effect"
+ * import type { Struct } from "@corescript/std"
  *
  * type ReadOnly = { readonly a: string; readonly b: number }
  * type Writable = Struct.Mutable<ReadOnly>
@@ -110,7 +110,7 @@ export type Mutable<T> = { -readonly [K in keyof T]: T[K] } & {};
  * **Example** (Merging two types with overlapping keys)
  *
  * ```ts import.meta.vitest
- * import type { Struct } from "effect"
+ * import type { Struct } from "@corescript/std"
  *
  * type A = { a: string; b: number }
  * type B = { b: boolean; c: string }
@@ -145,7 +145,7 @@ export type Assign<T, U> = Simplify<
  * **Example** (Extracting a property in a pipeline)
  *
  * ```ts import.meta.vitest
- * import { pipe, Struct } from "effect"
+ * import { pipe, Struct } from "@corescript/std"
  *
  * pipe({ name: "Alice", age: 30 }, Struct.get("name")) // => "Alice"
  * ```
@@ -177,7 +177,7 @@ export const get: {
  * **Example** (Reading typed keys)
  *
  * ```ts import.meta.vitest
- * import { Struct } from "effect"
+ * import { Struct } from "@corescript/std"
  *
  * const user = { name: "Alice", age: 30, [Symbol.for("id")]: 1 }
  *
@@ -213,7 +213,7 @@ export const keys = <S extends object>(self: S): Array<keyof S & string> =>
  * **Example** (Selecting specific properties)
  *
  * ```ts import.meta.vitest
- * import { pipe, Struct } from "effect"
+ * import { pipe, Struct } from "@corescript/std"
  *
  * const user = { name: "Alice", age: 30, admin: true }
  * pipe(user, Struct.pick(["name", "age"])) // => { name: "Alice", age: 30 }
@@ -256,7 +256,7 @@ export const pick: {
  * **Example** (Removing a property)
  *
  * ```ts import.meta.vitest
- * import { pipe, Struct } from "effect"
+ * import { pipe, Struct } from "@corescript/std"
  *
  * const user = { name: "Alice", age: 30, password: "secret" }
  * pipe(user, Struct.omit(["password"])) // => { name: "Alice", age: 30 }
@@ -296,7 +296,7 @@ export const omit: {
  * **Example** (Merging structs with overlapping keys)
  *
  * ```ts import.meta.vitest
- * import { pipe, Struct } from "effect"
+ * import { pipe, Struct } from "@corescript/std"
  *
  * const defaults = { theme: "light", lang: "en" }
  * const overrides = { theme: "dark", fontSize: 14 }
@@ -341,7 +341,7 @@ type Evolved<S, E> = Simplify<{
  * **Example** (Transforming selected values)
  *
  * ```ts import.meta.vitest
- * import { pipe, Struct } from "effect"
+ * import { pipe, Struct } from "@corescript/std"
  *
  * const result = pipe(
  *   { name: "alice", age: 30, active: true },
@@ -398,7 +398,7 @@ type KeyEvolved<S, E> = Simplify<{
  * **Example** (Renaming keys with functions)
  *
  * ```ts import.meta.vitest
- * import { pipe, Struct } from "effect"
+ * import { pipe, Struct } from "@corescript/std"
  *
  * const result = pipe(
  *   { name: "Alice", age: 30 },
@@ -454,7 +454,7 @@ type EntryEvolved<S, E> = {
  * **Example** (Transforming keys and values together)
  *
  * ```ts import.meta.vitest
- * import { pipe, Struct } from "effect"
+ * import { pipe, Struct } from "@corescript/std"
  *
  * const result = pipe(
  *   { amount: 100, label: "total" },
@@ -497,7 +497,7 @@ export const evolveEntries: {
  * **Example** (Renaming keys)
  *
  * ```ts import.meta.vitest
- * import { pipe, Struct } from "effect"
+ * import { pipe, Struct } from "@corescript/std"
  *
  * const result = pipe(
  *   { firstName: "Alice", lastName: "Smith", age: 30 },
@@ -554,7 +554,7 @@ export const renameKeys: {
  * **Example** (Comparing structs for equivalence)
  *
  * ```ts import.meta.vitest
- * import { Equivalence, Struct } from "effect"
+ * import { Equivalence, Struct } from "@corescript/std"
  *
  * const PersonEquivalence = Struct.makeEquivalence({
  *   name: Equivalence.strictEqual<string>(),
@@ -594,7 +594,7 @@ export const makeEquivalence = Equivalence.Struct;
  * **Example** (Ordering structs by name then age)
  *
  * ```ts import.meta.vitest
- * import { Number, String, Struct } from "effect"
+ * import { Number, String, Struct } from "@corescript/std"
  *
  * const PersonOrder = Struct.makeOrder({
  *   name: String.Order,
@@ -629,7 +629,7 @@ export const makeOrder = order.Struct;
  * **Example** (Defining a lambda type)
  *
  * ```ts import.meta.vitest
- * import type { Struct } from "effect"
+ * import type { Struct } from "@corescript/std"
  *
  * interface ToString extends Struct.Lambda {
  *   readonly "~lambda.out": string
@@ -667,7 +667,7 @@ export interface Lambda {
  * **Example** (Computing the output type of a lambda)
  *
  * ```ts import.meta.vitest
- * import type { Struct } from "effect"
+ * import type { Struct } from "@corescript/std"
  *
  * interface ToString extends Struct.Lambda {
  *   readonly "~lambda.out": string
@@ -705,7 +705,7 @@ export type Apply<L extends Lambda, V> = (L & { readonly "~lambda.in": V })["~la
  * **Example** (Wrapping values in arrays)
  *
  * ```ts import.meta.vitest
- * import { pipe, Struct } from "effect"
+ * import { pipe, Struct } from "@corescript/std"
  *
  * interface AsArray extends Struct.Lambda {
  *   <A>(self: A): Array<A>
@@ -743,7 +743,7 @@ export const lambda = <L extends (a: any) => any>(f: (a: Parameters<L>[0]) => Re
  * **Example** (Wrapping every value in an array)
  *
  * ```ts import.meta.vitest
- * import { pipe, Struct } from "effect"
+ * import { pipe, Struct } from "@corescript/std"
  *
  * interface AsArray extends Struct.Lambda {
  *   <A>(self: A): Array<A>
@@ -787,7 +787,7 @@ export const map: {
  * **Example** (Wrapping only selected values in arrays)
  *
  * ```ts import.meta.vitest
- * import { pipe, Struct } from "effect"
+ * import { pipe, Struct } from "@corescript/std"
  *
  * interface AsArray extends Struct.Lambda {
  *   <A>(self: A): Array<A>
@@ -845,7 +845,7 @@ export const mapPick: {
  * **Example** (Wrapping all values except one in arrays)
  *
  * ```ts import.meta.vitest
- * import { pipe, Struct } from "effect"
+ * import { pipe, Struct } from "@corescript/std"
  *
  * interface AsArray extends Struct.Lambda {
  *   <A>(self: A): Array<A>
@@ -939,7 +939,7 @@ function buildStruct<
  * **Example** (Combining struct properties)
  *
  * ```ts import.meta.vitest
- * import { Number, String, Struct } from "effect"
+ * import { Number, String, Struct } from "@corescript/std"
  *
  * const C = Struct.makeCombiner<{ readonly n: number; readonly s: string }>({
  *   n: Number.ReducerSum,
@@ -996,7 +996,7 @@ export function makeCombiner<A>(
  * **Example** (Reducing a collection of structs)
  *
  * ```ts import.meta.vitest
- * import { Number, String, Struct } from "effect"
+ * import { Number, String, Struct } from "@corescript/std"
  *
  * const R = Struct.makeReducer<{ readonly n: number; readonly s: string }>({
  *   n: Number.ReducerSum,
@@ -1042,7 +1042,7 @@ export function makeReducer<A>(
  * **Example** (Creating a record)
  *
  * ```ts import.meta.vitest
- * import { Struct } from "effect"
+ * import { Struct } from "@corescript/std"
  *
  * Struct.Record(["a", "b"], "value") // => { a: "value", b: "value" }
  * ```

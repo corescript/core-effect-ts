@@ -28,7 +28,7 @@ import type * as Order from "./Order.ts";
  * **Example** (Combining numbers with addition)
  *
  * ```ts import.meta.vitest
- * import { Combiner } from "effect"
+ * import { Combiner } from "@corescript/std"
  *
  * const Sum = Combiner.make<number>((self, that) => self + that)
  *
@@ -67,7 +67,7 @@ export interface Combiner<A> {
  * **Example** (Multiplying numbers)
  *
  * ```ts import.meta.vitest
- * import { Combiner } from "effect"
+ * import { Combiner } from "@corescript/std"
  *
  * const Product = Combiner.make<number>((self, that) => self * that)
  *
@@ -99,7 +99,7 @@ export function make<A>(combine: (self: A, that: A) => A): Combiner<A> {
  * **Example** (Reversing string concatenation)
  *
  * ```ts import.meta.vitest
- * import { Combiner, String } from "effect"
+ * import { Combiner, String } from "@corescript/std"
  *
  * const Prepend = Combiner.flip(String.ReducerConcat)
  *
@@ -132,7 +132,7 @@ export function flip<A>(combiner: Combiner<A>): Combiner<A> {
  * **Example** (Selecting the minimum of two numbers)
  *
  * ```ts import.meta.vitest
- * import { Combiner, Number } from "effect"
+ * import { Combiner, Number } from "@corescript/std"
  *
  * const Min = Combiner.min(Number.Order)
  *
@@ -166,7 +166,7 @@ export function min<A>(order: Order.Order<A>): Combiner<A> {
  * **Example** (Selecting the maximum of two numbers)
  *
  * ```ts import.meta.vitest
- * import { Combiner, Number } from "effect"
+ * import { Combiner, Number } from "@corescript/std"
  *
  * const Max = Combiner.max(Number.Order)
  *
@@ -197,7 +197,7 @@ export function max<A>(order: Order.Order<A>): Combiner<A> {
  * **Example** (Keeping the first value)
  *
  * ```ts import.meta.vitest
- * import { Combiner } from "effect"
+ * import { Combiner } from "@corescript/std"
  *
  * const First = Combiner.first<number>()
  *
@@ -227,7 +227,7 @@ export function first<A>(): Combiner<A> {
  * **Example** (Keeping the last value)
  *
  * ```ts import.meta.vitest
- * import { Combiner } from "effect"
+ * import { Combiner } from "@corescript/std"
  *
  * const Last = Combiner.last<number>()
  *
@@ -259,7 +259,7 @@ export function last<A>(): Combiner<A> {
  * **Example** (Always returning zero)
  *
  * ```ts import.meta.vitest
- * import { Combiner } from "effect"
+ * import { Combiner } from "@corescript/std"
  *
  * const Zero = Combiner.constant(0)
  *
@@ -295,7 +295,7 @@ export function constant<A>(a: A): Combiner<A> {
  * **Example** (Joining strings with a separator)
  *
  * ```ts import.meta.vitest
- * import { Combiner, String } from "effect"
+ * import { Combiner, String } from "@corescript/std"
  *
  * const commaSep = Combiner.intercalate(",")(String.ReducerConcat)
  *

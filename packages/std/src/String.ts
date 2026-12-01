@@ -51,7 +51,7 @@ export const String = globalThis.String;
  * **Example** (Checking for strings)
  *
  * ```ts import.meta.vitest
- * import { String } from "effect"
+ * import { String } from "@corescript/std"
  *
  * String.isString("a") // => true
  * String.isString(1) // => false
@@ -70,7 +70,7 @@ export const isString: Refinement<unknown, string> = predicate.isString;
  * **Example** (Comparing strings lexicographically)
  *
  * ```ts import.meta.vitest
- * import { String } from "effect"
+ * import { String } from "@corescript/std"
  *
  * String.Order("apple", "banana") // => -1
  * String.Order("banana", "apple") // => 1
@@ -89,7 +89,7 @@ export const Order: order.Order<string> = order.String;
  * **Example** (Comparing strings for equality)
  *
  * ```ts import.meta.vitest
- * import { String } from "effect"
+ * import { String } from "@corescript/std"
  *
  * String.Equivalence("hello", "hello") // => true
  * String.Equivalence("hello", "world") // => false
@@ -111,7 +111,7 @@ export const Equivalence: Equ.Equivalence<string> = Equ.String;
  * **Example** (Referencing the empty string)
  *
  * ```ts import.meta.vitest
- * import { String } from "effect"
+ * import { String } from "@corescript/std"
  *
  * String.empty // => ""
  * String.isEmpty(String.empty) // => true
@@ -129,7 +129,7 @@ export const empty: "" = "" as const;
  * **Example** (Concatenating string literal types)
  *
  * ```ts import.meta.vitest
- * import type { String } from "effect"
+ * import type { String } from "@corescript/std"
  *
  * // Type-level concatenation
  * type Result = String.Concat<"hello", "world"> // "helloworld"
@@ -149,7 +149,7 @@ export type Concat<A extends string, B extends string> = `${A}${B}`;
  * **Example** (Concatenating strings)
  *
  * ```ts import.meta.vitest
- * import { pipe, String } from "effect"
+ * import { pipe, String } from "@corescript/std"
  *
  * String.concat("hello", "world") // => "helloworld"
  * pipe("hello", String.concat("world")) // => "helloworld"
@@ -170,7 +170,7 @@ export const concat: {
  * **Example** (Converting strings to uppercase)
  *
  * ```ts import.meta.vitest
- * import { pipe, String } from "effect"
+ * import { pipe, String } from "@corescript/std"
  *
  * pipe("a", String.toUpperCase) // => "A"
  * String.toUpperCase("hello") // => "HELLO"
@@ -189,7 +189,7 @@ export const toUpperCase = <S extends string>(self: S): Uppercase<S> =>
  * **Example** (Converting strings to lowercase)
  *
  * ```ts import.meta.vitest
- * import { pipe, String } from "effect"
+ * import { pipe, String } from "@corescript/std"
  *
  * pipe("A", String.toLowerCase) // => "a"
  * String.toLowerCase("HELLO") // => "hello"
@@ -208,7 +208,7 @@ export const toLowerCase = <T extends string>(self: T): Lowercase<T> =>
  * **Example** (Capitalizing a string)
  *
  * ```ts import.meta.vitest
- * import { pipe, String } from "effect"
+ * import { pipe, String } from "@corescript/std"
  *
  * pipe("abc", String.capitalize) // => "Abc"
  * String.capitalize("hello") // => "Hello"
@@ -230,7 +230,7 @@ export const capitalize = <T extends string>(self: T): Capitalize<T> => {
  * **Example** (Uncapitalizing a string)
  *
  * ```ts import.meta.vitest
- * import { pipe, String } from "effect"
+ * import { pipe, String } from "@corescript/std"
  *
  * pipe("ABC", String.uncapitalize) // => "aBC"
  * String.uncapitalize("Hello") // => "hello"
@@ -257,7 +257,7 @@ export const uncapitalize = <T extends string>(self: T): Uncapitalize<T> => {
  * **Example** (Replacing a substring)
  *
  * ```ts import.meta.vitest
- * import { pipe, String } from "effect"
+ * import { pipe, String } from "@corescript/std"
  *
  * pipe("abc", String.replace("b", "d")) // => "adc"
  * pipe("hello world", String.replace("world", "Effect")) // => "hello Effect"
@@ -278,7 +278,7 @@ export const replace =
  * **Example** (Trimming whitespace at the type level)
  *
  * ```ts import.meta.vitest
- * import type { String } from "effect"
+ * import type { String } from "@corescript/std"
  *
  * type Result = String.Trim<"  hello  "> // "hello"
  *
@@ -297,7 +297,7 @@ export type Trim<A extends string> = TrimEnd<TrimStart<A>>;
  * **Example** (Trimming whitespace)
  *
  * ```ts import.meta.vitest
- * import { String } from "effect"
+ * import { String } from "@corescript/std"
  *
  * String.trim(" a ") // => "a"
  * String.trim("  hello world  ") // => "hello world"
@@ -315,7 +315,7 @@ export const trim = <A extends string>(self: A): Trim<A> => self.trim() as Trim<
  * **Example** (Trimming leading whitespace at the type level)
  *
  * ```ts import.meta.vitest
- * import type { String } from "effect"
+ * import type { String } from "@corescript/std"
  *
  * type Result = String.TrimStart<"  hello"> // "hello"
  *
@@ -336,7 +336,7 @@ export type TrimStart<A extends string> = A extends `${" " | "\n" | "\t" | "\r"}
  * **Example** (Trimming leading whitespace)
  *
  * ```ts import.meta.vitest
- * import { String } from "effect"
+ * import { String } from "@corescript/std"
  *
  * String.trimStart(" a ") // => "a "
  * String.trimStart("  hello world") // => "hello world"
@@ -355,7 +355,7 @@ export const trimStart = <A extends string>(self: A): TrimStart<A> =>
  * **Example** (Trimming trailing whitespace at the type level)
  *
  * ```ts import.meta.vitest
- * import type { String } from "effect"
+ * import type { String } from "@corescript/std"
  *
  * type Result = String.TrimEnd<"hello  "> // "hello"
  *
@@ -376,7 +376,7 @@ export type TrimEnd<A extends string> = A extends `${infer B}${" " | "\n" | "\t"
  * **Example** (Trimming trailing whitespace)
  *
  * ```ts import.meta.vitest
- * import { String } from "effect"
+ * import { String } from "@corescript/std"
  *
  * String.trimEnd(" a ") // => " a"
  * String.trimEnd("hello world  ") // => "hello world"
@@ -394,7 +394,7 @@ export const trimEnd = <A extends string>(self: A): TrimEnd<A> => self.trimEnd()
  * **Example** (Slicing strings)
  *
  * ```ts import.meta.vitest
- * import { pipe, String } from "effect"
+ * import { pipe, String } from "@corescript/std"
  *
  * pipe("abcd", String.slice(1, 3)) // => "bc"
  * pipe("hello world", String.slice(0, 5)) // => "hello"
@@ -415,7 +415,7 @@ export const slice =
  * **Example** (Checking for empty strings)
  *
  * ```ts import.meta.vitest
- * import { String } from "effect"
+ * import { String } from "@corescript/std"
  *
  * String.isEmpty("") // => true
  * String.isEmpty("a") // => false
@@ -433,7 +433,7 @@ export const isEmpty = (self: string): self is "" => self.length === 0;
  * **Example** (Checking for non-empty strings)
  *
  * ```ts import.meta.vitest
- * import { String } from "effect"
+ * import { String } from "@corescript/std"
  *
  * String.isNonEmpty("") // => false
  * String.isNonEmpty("a") // => true
@@ -467,7 +467,7 @@ interface WellFormedNative {
  * **Example** (Checking for unpaired surrogates)
  *
  * ```ts import.meta.vitest
- * import { String } from "effect"
+ * import { String } from "@corescript/std"
  *
  * String.isWellFormed("abc") // => true
  * String.isWellFormed("\uD83D\uDE00") // => true
@@ -494,7 +494,7 @@ export const isWellFormed = (self: string): boolean =>
  * **Example** (Checking for non-whitespace characters)
  *
  * ```ts import.meta.vitest
- * import { String } from "effect"
+ * import { String } from "@corescript/std"
  *
  * String.hasNonWhitespace("hello") // => true
  * String.hasNonWhitespace("  hello  ") // => true
@@ -514,7 +514,7 @@ export const hasNonWhitespace = (self: string): boolean => /\S/u.test(self);
  * **Example** (Getting string length)
  *
  * ```ts import.meta.vitest
- * import { String } from "effect"
+ * import { String } from "@corescript/std"
  *
  * String.length("abc") // => 3
  * ```
@@ -531,7 +531,7 @@ export const length = (self: string): number => self.length;
  * **Example** (Splitting strings)
  *
  * ```ts import.meta.vitest
- * import { pipe, String } from "effect"
+ * import { pipe, String } from "@corescript/std"
  *
  * pipe("abc", String.split("")) // => ["a", "b", "c"]
  * pipe("", String.split("")) // => [""]
@@ -557,7 +557,7 @@ export const split: {
  * **Example** (Checking for substrings)
  *
  * ```ts import.meta.vitest
- * import { pipe, String } from "effect"
+ * import { pipe, String } from "@corescript/std"
  *
  * pipe("hello world", String.includes("world")) // => true
  * pipe("hello world", String.includes("foo")) // => false
@@ -578,7 +578,7 @@ export const includes =
  * **Example** (Checking string prefixes)
  *
  * ```ts import.meta.vitest
- * import { pipe, String } from "effect"
+ * import { pipe, String } from "@corescript/std"
  *
  * pipe("hello world", String.startsWith("hello")) // => true
  * pipe("hello world", String.startsWith("world")) // => false
@@ -599,7 +599,7 @@ export const startsWith =
  * **Example** (Checking string suffixes)
  *
  * ```ts import.meta.vitest
- * import { pipe, String } from "effect"
+ * import { pipe, String } from "@corescript/std"
  *
  * pipe("hello world", String.endsWith("world")) // => true
  * pipe("hello world", String.endsWith("hello")) // => false
@@ -620,7 +620,7 @@ export const endsWith =
  * **Example** (Reading character codes)
  *
  * ```ts import.meta.vitest
- * import { Option, String } from "effect"
+ * import { Option, String } from "@corescript/std"
  *
  * String.charCodeAt("abc", 1) // => Option.some(98)
  * String.charCodeAt("abc", 4) // => Option.none()
@@ -643,7 +643,7 @@ export const charCodeAt: {
  * **Example** (Extracting substrings)
  *
  * ```ts import.meta.vitest
- * import { pipe, String } from "effect"
+ * import { pipe, String } from "@corescript/std"
  *
  * pipe("abcd", String.substring(1)) // => "bcd"
  * pipe("abcd", String.substring(1, 3)) // => "bc"
@@ -664,7 +664,7 @@ export const substring =
  * **Example** (Accessing characters safely)
  *
  * ```ts import.meta.vitest
- * import { Option, pipe, String } from "effect"
+ * import { Option, pipe, String } from "@corescript/std"
  *
  * pipe("abc", String.at(1)) // => Option.some("b")
  * pipe("abc", String.at(4)) // => Option.none()
@@ -687,7 +687,7 @@ export const at: {
  * **Example** (Reading characters safely)
  *
  * ```ts import.meta.vitest
- * import { Option, pipe, String } from "effect"
+ * import { Option, pipe, String } from "@corescript/std"
  *
  * pipe("abc", String.charAt(1)) // => Option.some("b")
  * pipe("abc", String.charAt(4)) // => Option.none()
@@ -710,7 +710,7 @@ export const charAt: {
  * **Example** (Reading code points)
  *
  * ```ts import.meta.vitest
- * import { Option, pipe, String } from "effect"
+ * import { Option, pipe, String } from "@corescript/std"
  *
  * pipe("abc", String.codePointAt(1)) // => Option.some(98)
  * pipe("abc", String.codePointAt(10)) // => Option.none()
@@ -733,7 +733,7 @@ export const codePointAt: {
  * **Example** (Finding the first substring index)
  *
  * ```ts import.meta.vitest
- * import { Option, pipe, String } from "effect"
+ * import { Option, pipe, String } from "@corescript/std"
  *
  * pipe("abbbc", String.indexOf("b")) // => Option.some(1)
  * pipe("abbbc", String.indexOf("z")) // => Option.none()
@@ -754,7 +754,7 @@ export const indexOf =
  * **Example** (Finding the last substring index)
  *
  * ```ts import.meta.vitest
- * import { Option, pipe, String } from "effect"
+ * import { Option, pipe, String } from "@corescript/std"
  *
  * pipe("abbbc", String.lastIndexOf("b")) // => Option.some(3)
  * pipe("abbbc", String.lastIndexOf("d")) // => Option.none()
@@ -780,7 +780,7 @@ export const lastIndexOf =
  * **Example** (Comparing strings by locale)
  *
  * ```ts import.meta.vitest
- * import { pipe, String } from "effect"
+ * import { pipe, String } from "@corescript/std"
  *
  * pipe("a", String.localeCompare("b")) // => -1
  * pipe("b", String.localeCompare("a")) // => 1
@@ -803,7 +803,7 @@ export const localeCompare =
  * **Example** (Matching regular expressions)
  *
  * ```ts import.meta.vitest
- * import { Option, pipe, String } from "effect"
+ * import { Option, pipe, String } from "@corescript/std"
  *
  * pipe(
  *   "hello",
@@ -829,7 +829,7 @@ export const match =
  * **Example** (Iterating regular expression matches)
  *
  * ```ts import.meta.vitest
- * import { pipe, String } from "effect"
+ * import { pipe, String } from "@corescript/std"
  *
  * const matches = pipe("hello world", String.matchAll(/l/g))
  *
@@ -851,7 +851,7 @@ export const matchAll =
  * **Example** (Normalizing Unicode strings)
  *
  * ```ts import.meta.vitest
- * import { pipe, String } from "effect"
+ * import { pipe, String } from "@corescript/std"
  *
  * const str = "\u1E9B\u0323"
  * Array.from(pipe(str, String.normalize()), (character) => character.codePointAt(0)) // => [0x1e9b, 0x323]
@@ -888,7 +888,7 @@ export const normalize =
  * **Example** (Replacing unpaired surrogates)
  *
  * ```ts import.meta.vitest
- * import { String } from "effect"
+ * import { String } from "@corescript/std"
  *
  * String.toWellFormed("a\uD800b") // => "a\uFFFDb"
  * String.toWellFormed("\uD83D\uDE00") // => "\uD83D\uDE00"
@@ -910,7 +910,7 @@ export const toWellFormed = (self: string): string =>
  * **Example** (Padding strings at the end)
  *
  * ```ts import.meta.vitest
- * import { pipe, String } from "effect"
+ * import { pipe, String } from "@corescript/std"
  *
  * pipe("a", String.padEnd(5)) // => "a    "
  * pipe("a", String.padEnd(5, "_")) // => "a____"
@@ -931,7 +931,7 @@ export const padEnd =
  * **Example** (Padding strings at the start)
  *
  * ```ts import.meta.vitest
- * import { pipe, String } from "effect"
+ * import { pipe, String } from "@corescript/std"
  *
  * pipe("a", String.padStart(5)) // => "    a"
  * pipe("a", String.padStart(5, "_")) // => "____a"
@@ -956,7 +956,7 @@ export const padStart =
  * **Example** (Repeating strings)
  *
  * ```ts import.meta.vitest
- * import { pipe, String } from "effect"
+ * import { pipe, String } from "@corescript/std"
  *
  * pipe("a", String.repeat(5)) // => "aaaaa"
  * pipe("hello", String.repeat(3)) // => "hellohellohello"
@@ -977,7 +977,7 @@ export const repeat =
  * **Example** (Replacing all matches)
  *
  * ```ts import.meta.vitest
- * import { pipe, String } from "effect"
+ * import { pipe, String } from "@corescript/std"
  *
  * pipe("ababb", String.replaceAll("b", "c")) // => "acacc"
  * pipe("ababb", String.replaceAll(/ba/g, "cc")) // => "accbb"
@@ -999,7 +999,7 @@ export const replaceAll =
  * **Example** (Searching strings)
  *
  * ```ts import.meta.vitest
- * import { Option, String } from "effect"
+ * import { Option, String } from "@corescript/std"
  *
  * String.search("ababb", "b") // => Option.some(1)
  * String.search("ababb", /abb/) // => Option.some(2)
@@ -1023,7 +1023,7 @@ export const search: {
  * **Example** (Lowercasing strings by locale)
  *
  * ```ts import.meta.vitest
- * import { pipe, String } from "effect"
+ * import { pipe, String } from "@corescript/std"
  *
  * const str = "\u0130"
  * pipe(str, String.toLocaleLowerCase("tr")) // => "i"
@@ -1044,7 +1044,7 @@ export const toLocaleLowerCase =
  * **Example** (Uppercasing strings by locale)
  *
  * ```ts import.meta.vitest
- * import { pipe, String } from "effect"
+ * import { pipe, String } from "@corescript/std"
  *
  * const str = "i\u0307"
  * pipe(str, String.toLocaleUpperCase("lt-LT")) // => "I"
@@ -1075,7 +1075,7 @@ export const toLocaleUpperCase =
  * **Example** (Taking characters from the start)
  *
  * ```ts import.meta.vitest
- * import { String } from "effect"
+ * import { String } from "@corescript/std"
  *
  * String.takeLeft("Hello World", 5) // => "Hello"
  * ```
@@ -1105,7 +1105,7 @@ export const takeLeft: {
  * **Example** (Taking characters from the end)
  *
  * ```ts import.meta.vitest
- * import { String } from "effect"
+ * import { String } from "@corescript/std"
  *
  * String.takeRight("Hello World", 5) // => "World"
  * ```
@@ -1131,7 +1131,7 @@ const LF = 0x0a;
  * **Example** (Iterating lines without separators)
  *
  * ```ts import.meta.vitest
- * import { String } from "effect"
+ * import { String } from "@corescript/std"
  *
  * Array.from(String.linesIterator("hello\nworld\n")) // => ["hello", "world"]
  * ```
@@ -1149,7 +1149,7 @@ export const linesIterator = (self: string): LinesIterator => linesSeparated(sel
  * **Example** (Iterating lines with separators)
  *
  * ```ts import.meta.vitest
- * import { String } from "effect"
+ * import { String } from "@corescript/std"
  *
  * Array.from(String.linesWithSeparators("hello\nworld\n")) // => ["hello\n", "world\n"]
  * ```
@@ -1167,7 +1167,7 @@ export const linesWithSeparators = (s: string): LinesIterator => linesSeparated(
  * **Example** (Stripping custom margins)
  *
  * ```ts import.meta.vitest
- * import { String } from "effect"
+ * import { String } from "@corescript/std"
  *
  * String.stripMarginWith("  |hello\n  |world", "|") // => "hello\nworld"
  * ```
@@ -1206,7 +1206,7 @@ export const stripMarginWith: {
  * **Example** (Stripping pipe margins)
  *
  * ```ts import.meta.vitest
- * import { String } from "effect"
+ * import { String } from "@corescript/std"
  *
  * String.stripMargin("  |hello\n  |world") // => "hello\nworld"
  * ```
@@ -1229,7 +1229,7 @@ export const stripMargin = (self: string): string => stripMarginWith(self, "|");
  * **Example** (Converting snake_case to camelCase)
  *
  * ```ts import.meta.vitest
- * import { String } from "effect"
+ * import { String } from "@corescript/std"
  *
  * String.snakeToCamel("hello_world") // => "helloWorld"
  * String.snakeToCamel("foo_bar_baz") // => "fooBarBaz"
@@ -1261,7 +1261,7 @@ export const snakeToCamel = (self: string): string => {
  * **Example** (Converting snake_case to PascalCase)
  *
  * ```ts import.meta.vitest
- * import { String } from "effect"
+ * import { String } from "@corescript/std"
  *
  * String.snakeToPascal("hello_world") // => "HelloWorld"
  * String.snakeToPascal("foo_bar_baz") // => "FooBarBaz"
@@ -1287,7 +1287,7 @@ export const snakeToPascal = (self: string): string => {
  * **Example** (Converting snake_case to kebab-case)
  *
  * ```ts import.meta.vitest
- * import { String } from "effect"
+ * import { String } from "@corescript/std"
  *
  * String.snakeToKebab("hello_world") // => "hello-world"
  * String.snakeToKebab("foo_bar_baz") // => "foo-bar-baz"
@@ -1305,7 +1305,7 @@ export const snakeToKebab = (self: string): string => self.replace(/_/g, "-");
  * **Example** (Converting camelCase to snake_case)
  *
  * ```ts import.meta.vitest
- * import { String } from "effect"
+ * import { String } from "@corescript/std"
  *
  * String.camelToSnake("helloWorld") // => "hello_world"
  * String.camelToSnake("fooBarBaz") // => "foo_bar_baz"
@@ -1323,7 +1323,7 @@ export const camelToSnake = (self: string): string => self.replace(/([A-Z])/g, "
  * **Example** (Converting PascalCase to snake_case)
  *
  * ```ts import.meta.vitest
- * import { String } from "effect"
+ * import { String } from "@corescript/std"
  *
  * String.pascalToSnake("HelloWorld") // => "hello_world"
  * String.pascalToSnake("FooBarBaz") // => "foo_bar_baz"
@@ -1342,7 +1342,7 @@ export const pascalToSnake = (self: string): string =>
  * **Example** (Converting kebab-case to snake_case)
  *
  * ```ts import.meta.vitest
- * import { String } from "effect"
+ * import { String } from "@corescript/std"
  *
  * String.kebabToSnake("hello-world") // => "hello_world"
  * String.kebabToSnake("foo-bar-baz") // => "foo_bar_baz"

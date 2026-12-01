@@ -64,7 +64,7 @@ export const symbol = "~effect/Hash";
  * **Example** (Implementing Hash)
  *
  * ```ts import.meta.vitest
- * import { Hash } from "effect"
+ * import { Hash } from "@corescript/std"
  *
  * class MyClass implements Hash.Hash {
  *   constructor(private value: number) {}
@@ -110,7 +110,7 @@ export interface Hash {
  * **Example** (Hashing different values)
  *
  * ```ts import.meta.vitest
- * import { Hash } from "effect"
+ * import { Hash } from "@corescript/std"
  *
  * Hash.hash(42) === Hash.hash(42) // => true
  * Hash.hash("hello") === Hash.hash("hello") // => true
@@ -208,7 +208,7 @@ export const hash: <A>(self: A) => number = <A>(self: A) => {
  * **Example** (Hashing objects by reference)
  *
  * ```ts import.meta.vitest
- * import { Hash } from "effect"
+ * import { Hash } from "@corescript/std"
  *
  * const obj1 = { a: 1 }
  * const obj2 = { a: 1 }
@@ -245,7 +245,7 @@ export const random: <A extends object>(self: A) => number = self => {
  * **Example** (Combining hash values)
  *
  * ```ts import.meta.vitest
- * import { Hash, pipe } from "effect"
+ * import { Hash, pipe } from "@corescript/std"
  *
  * const hash1 = Hash.hash("hello")
  * const hash2 = Hash.hash("world")
@@ -281,7 +281,7 @@ export const combine: {
  * **Example** (Optimizing a hash value)
  *
  * ```ts import.meta.vitest
- * import { Hash } from "effect"
+ * import { Hash } from "@corescript/std"
  *
  * Hash.optimize(1234567890) // => 160826066
  * ```
@@ -308,7 +308,7 @@ export const optimize: (n: number) => number = optimizeHash;
  * **Example** (Checking for Hash support)
  *
  * ```ts import.meta.vitest
- * import { Hash } from "effect"
+ * import { Hash } from "@corescript/std"
  *
  * class MyHashable implements Hash.Hash {
  *   [Hash.symbol]() {
@@ -343,7 +343,7 @@ export const isHash = (u: unknown): u is Hash =>
  * **Example** (Hashing numbers)
  *
  * ```ts import.meta.vitest
- * import { Hash } from "effect"
+ * import { Hash } from "@corescript/std"
  *
  * Number.isInteger(Hash.number(42)) // => true
  * Number.isInteger(Hash.number(3.14)) // => true
@@ -375,7 +375,7 @@ export const number: (n: number) => number = hashNumber;
  * **Example** (Hashing strings)
  *
  * ```ts import.meta.vitest
- * import { Hash } from "effect"
+ * import { Hash } from "@corescript/std"
  *
  * Hash.string("hello") // => 181380007
  * Hash.string("world") // => 164394279
@@ -405,7 +405,7 @@ export const string: (str: string) => number = hashString;
  * **Example** (Hashing selected object keys)
  *
  * ```ts import.meta.vitest
- * import { Hash } from "effect"
+ * import { Hash } from "@corescript/std"
  *
  * const person = { name: "John", age: 30, city: "New York" }
  *
@@ -441,7 +441,7 @@ export const structureKeys: (o: object, keys: Iterable<PropertyKey>) => number =
  * **Example** (Hashing object structures)
  *
  * ```ts import.meta.vitest
- * import { Hash } from "effect"
+ * import { Hash } from "@corescript/std"
  *
  * const obj1 = { name: "John", age: 30 }
  * const obj2 = { name: "Jane", age: 25 }
@@ -478,7 +478,7 @@ export const structure = <A extends object>(o: A) => structureKeys(o, getAllObje
  * **Example** (Hashing arrays)
  *
  * ```ts import.meta.vitest
- * import { Hash } from "effect"
+ * import { Hash } from "@corescript/std"
  *
  * const arr1 = [1, 2, 3]
  * const arr2 = [1, 2, 3]

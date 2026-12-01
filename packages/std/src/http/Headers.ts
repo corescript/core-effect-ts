@@ -909,7 +909,7 @@ const isLinkWhitespace = (char: string | undefined): boolean => char === " " || 
  * **Example** (Reading a pagination link)
  *
  * ```ts import.meta.vitest
- * import { Headers } from "effect/http"
+ * import { Headers } from "@corescript/std/http"
  *
  * const links = Headers.parseLink('</items?page=2>; rel="next last", </items?page=1>; rel="prev"')
  * links.find((link) => link.rel.includes("next"))?.target // => "/items?page=2"
@@ -1049,7 +1049,7 @@ const formatLinkParam = (name: string, value: string): string => {
  * **Example** (Writing canonical and alternate links)
  *
  * ```ts import.meta.vitest
- * import { Headers } from "effect/http"
+ * import { Headers } from "@corescript/std/http"
  *
  * Headers.formatLink([
  *   { target: "https://example.com/en", rel: ["canonical"] },

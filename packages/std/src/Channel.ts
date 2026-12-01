@@ -91,7 +91,7 @@ export const TypeId: TypeId = "~effect/Channel";
  * **Example** (Checking for channels)
  *
  * ```ts import.meta.vitest
- * import { Channel } from "effect"
+ * import { Channel } from "@corescript/std"
  *
  * const channel = Channel.succeed(42)
  * Channel.isChannel(channel) // => true
@@ -135,7 +135,7 @@ export const isChannel = (
  * **Example** (Typing channels)
  *
  * ```ts import.meta.vitest
- * import { Channel, Effect } from "effect"
+ * import { Channel, Effect } from "@corescript/std"
  *
  * // A channel that outputs numbers and requires no environment
  * type NumberChannel = Channel.Channel<number>
@@ -310,7 +310,7 @@ const ChannelProto = {
  * **Example** (Creating channels from transforms)
  *
  * ```ts import.meta.vitest
- * import { Channel, Effect } from "effect"
+ * import { Channel, Effect } from "@corescript/std"
  *
  * const channel = Channel.fromTransform((upstream, scope) =>
  *   Effect.succeed(upstream)
@@ -342,7 +342,7 @@ export const fromTransform = <OutElem, OutErr, OutDone, InElem, InErr, InDone, E
  * **Example** (Transforming pull behavior)
  *
  * ```ts import.meta.vitest
- * import { Channel, Effect } from "effect"
+ * import { Channel, Effect } from "@corescript/std"
  *
  * // Transform a channel by modifying its pull behavior
  * const originalChannel = Channel.fromIterable([1, 2, 3])
@@ -400,7 +400,7 @@ export const transformPull = <
  * **Example** (Creating channels from pulls)
  *
  * ```ts import.meta.vitest
- * import { Cause, Channel, Effect } from "effect"
+ * import { Cause, Channel, Effect } from "@corescript/std"
  *
  * const channel = Channel.fromPull(Effect.sync(() => {
  *   let emitted = false
@@ -478,7 +478,7 @@ export const fromTransformBracket = <
  * **Example** (Extracting channel transforms)
  *
  * ```ts import.meta.vitest
- * import { Channel, Effect } from "effect"
+ * import { Channel, Effect } from "@corescript/std"
  *
  * const channel = Channel.succeed(42)
  * const transform = Channel.toTransform(channel)
@@ -503,7 +503,7 @@ export const toTransform = <OutElem, OutErr, OutDone, InElem, InErr, InDone, Env
  * **Example** (Reading the default chunk size)
  *
  * ```ts import.meta.vitest
- * import { Channel } from "effect"
+ * import { Channel } from "@corescript/std"
  *
  * Channel.DefaultChunkSize // => 4096
  * ```
@@ -547,7 +547,7 @@ const asyncQueue = <A, E = never, R = never>(
  * **Example** (Creating channels from callbacks)
  *
  * ```ts import.meta.vitest
- * import { Channel, Effect, Queue } from "effect"
+ * import { Channel, Effect, Queue } from "@corescript/std"
  *
  * const channel = Channel.callback<number>((queue) =>
  *   Effect.gen(function*() {
@@ -585,7 +585,7 @@ export const callback = <A, E = never, R = never>(
  * **Example** (Creating array channels from callbacks)
  *
  * ```ts import.meta.vitest
- * import { Channel, Effect, Queue } from "effect"
+ * import { Channel, Effect, Queue } from "@corescript/std"
  *
  * const channel = Channel.callbackArray<number>(Effect.fn(function*(queue) {
  *   yield* Queue.offer(queue, 1)
@@ -621,7 +621,7 @@ export const callbackArray = <A, E = never, R = never>(
  * **Example** (Suspending channel creation)
  *
  * ```ts import.meta.vitest
- * import { Channel, Effect } from "effect"
+ * import { Channel, Effect } from "@corescript/std"
  *
  * const channel = Channel.suspend(() => Channel.succeed(42))
  * Effect.runSync(Channel.runCollect(channel)) // => [42]
@@ -655,7 +655,7 @@ export const suspend = <OutElem, OutErr, OutDone, InElem, InErr, InDone, Env>(
  * **Example** (Managing resources with acquire-use-release)
  *
  * ```ts import.meta.vitest
- * import { Channel, Effect } from "effect"
+ * import { Channel, Effect } from "@corescript/std"
  *
  * const released: Array<string> = []
  * const channel = Channel.acquireUseRelease(
@@ -705,7 +705,7 @@ export const acquireUseRelease = <A, E, R, OutElem, OutErr, OutDone, InElem, InE
  * **Example** (Managing resources with acquire-release)
  *
  * ```ts import.meta.vitest
- * import { Channel, Effect } from "effect"
+ * import { Channel, Effect } from "@corescript/std"
  *
  * const released: Array<string> = []
  * const channel = Channel.acquireRelease(
@@ -744,7 +744,7 @@ export const acquireRelease: {
  * **Example** (Creating channels from iterators)
  *
  * ```ts import.meta.vitest
- * import { Channel, Effect } from "effect"
+ * import { Channel, Effect } from "@corescript/std"
  *
  * const numbers = [1, 2, 3, 4, 5]
  * const channel = Channel.fromIterator(() => numbers[Symbol.iterator]())
@@ -772,7 +772,7 @@ export const fromIterator = <A, L>(iterator: LazyArg<Iterator<A, L>>): Channel<A
  * **Example** (Creating channels from arrays)
  *
  * ```ts import.meta.vitest
- * import { Channel, Effect } from "effect"
+ * import { Channel, Effect } from "@corescript/std"
  *
  * const channel = Channel.fromArray([1, 2, 3, 4, 5])
  * Effect.runSync(Channel.runCollect(channel)) // => [1, 2, 3, 4, 5]
@@ -798,7 +798,7 @@ export const fromArray = <A>(array: ReadonlyArray<A>): Channel<A> =>
  * **Example** (Creating channels from chunks)
  *
  * ```ts import.meta.vitest
- * import { Channel, Chunk, Effect } from "effect"
+ * import { Channel, Chunk, Effect } from "@corescript/std"
  *
  * const chunk = Chunk.make(1, 2, 3)
  * const channel = Channel.fromChunk(chunk)
@@ -823,7 +823,7 @@ export const fromChunk = <A>(chunk: Chunk.Chunk<A>): Channel<A> =>
  * **Example** (Batching iterator output)
  *
  * ```ts import.meta.vitest
- * import { Channel, Effect } from "effect"
+ * import { Channel, Effect } from "@corescript/std"
  *
  * // Create a channel from a simple iterator
  * const numberIterator = (): Iterator<number, string> => {
@@ -845,7 +845,7 @@ export const fromChunk = <A>(chunk: Chunk.Chunk<A>): Channel<A> =>
  * **Example** (Batching generator output)
  *
  * ```ts import.meta.vitest
- * import { Channel, Effect } from "effect"
+ * import { Channel, Effect } from "@corescript/std"
  *
  * // Create channel from a generator function
  * function* fibonacci(): Generator<number, void, unknown> {
@@ -899,7 +899,7 @@ export const fromIteratorArray = <A, L>(
  * **Example** (Creating channels from iterables)
  *
  * ```ts import.meta.vitest
- * import { Channel, Effect } from "effect"
+ * import { Channel, Effect } from "@corescript/std"
  *
  * const set = new Set([1, 2, 3])
  * const channel = Channel.fromIterable(set)
@@ -924,7 +924,7 @@ export const fromIterable = <A, L>(iterable: Iterable<A, L>): Channel<A, never, 
  * **Example** (Batching iterable output)
  *
  * ```ts import.meta.vitest
- * import { Channel, Effect } from "effect"
+ * import { Channel, Effect } from "@corescript/std"
  *
  * const numbers = [1, 2, 3, 4, 5]
  * const channel = Channel.fromIterableArray(numbers, 4)
@@ -947,7 +947,7 @@ export const fromIterableArray = <A, L>(
  * **Example** (Creating channels that succeed)
  *
  * ```ts import.meta.vitest
- * import { Channel, Effect } from "effect"
+ * import { Channel, Effect } from "@corescript/std"
  *
  * const channel = Channel.succeed(42)
  * Effect.runSync(Channel.runCollect(channel)) // => [42]
@@ -965,7 +965,7 @@ export const succeed = <A>(value: A): Channel<A> => fromEffect(Effect.succeed(va
  * **Example** (Ending with a value)
  *
  * ```ts import.meta.vitest
- * import { Channel, Effect } from "effect"
+ * import { Channel, Effect } from "@corescript/std"
  *
  * const channel = Channel.end("done")
  * Effect.runSync(Channel.runCollect(channel)) // => []
@@ -994,7 +994,7 @@ export const endSync = <A>(evaluate: LazyArg<A>): Channel<never, never, A> =>
  * **Example** (Computing values lazily)
  *
  * ```ts import.meta.vitest
- * import { Channel, Effect } from "effect"
+ * import { Channel, Effect } from "@corescript/std"
  *
  * let requests = 0
  *
@@ -1017,7 +1017,7 @@ export const sync = <A>(evaluate: LazyArg<A>): Channel<A> => fromEffect(Effect.s
  * **Example** (Creating empty channels)
  *
  * ```ts import.meta.vitest
- * import { Channel, Effect } from "effect"
+ * import { Channel, Effect } from "@corescript/std"
  *
  * // Create an empty channel
  * const emptyChannel = Channel.empty
@@ -1045,7 +1045,7 @@ export const empty: Channel<never> = fromPull(Effect.succeed(Cause.done()));
  * **Example** (Creating non-terminating channels)
  *
  * ```ts import.meta.vitest
- * import { Channel } from "effect"
+ * import { Channel } from "@corescript/std"
  *
  * // Create a channel that never completes
  * const neverChannel = Channel.never
@@ -1075,7 +1075,7 @@ export const never: Channel<never, never, never> = fromPull(Effect.succeed(Effec
  * **Example** (Failing with an error)
  *
  * ```ts import.meta.vitest
- * import { Channel, Effect, Exit } from "effect"
+ * import { Channel, Effect, Exit } from "@corescript/std"
  *
  * const failedChannel = Channel.fail("Something went wrong")
  * Effect.runSync(Effect.exit(Channel.runCollect(failedChannel))) // => Exit.fail("Something went wrong")
@@ -1100,7 +1100,7 @@ export const fail = <E>(error: E): Channel<never, E, never> =>
  * **Example** (Failing with a lazy error)
  *
  * ```ts import.meta.vitest
- * import { Channel, Effect, Exit } from "effect"
+ * import { Channel, Effect, Exit } from "@corescript/std"
  *
  * let attempts = 0
  * const conditionalError = Channel.failSync(() => {
@@ -1131,7 +1131,7 @@ export const failSync = <E>(evaluate: LazyArg<E>): Channel<never, E, never> =>
  * **Example** (Failing with causes)
  *
  * ```ts import.meta.vitest
- * import { Cause, Channel, Effect, Exit } from "effect"
+ * import { Cause, Channel, Effect, Exit } from "@corescript/std"
  *
  * const simpleCause = Cause.fail("Simple error")
  * const failedChannel = Channel.failCause(simpleCause)
@@ -1152,7 +1152,7 @@ export const failCause = <E>(cause: Cause.Cause<E>): Channel<never, E, never> =>
  * **Example** (Failing with lazy causes)
  *
  * ```ts import.meta.vitest
- * import { Cause, Channel, Effect, Exit } from "effect"
+ * import { Cause, Channel, Effect, Exit } from "@corescript/std"
  *
  * // Create a channel that fails with a lazily computed cause
  * let attempts = 0
@@ -1180,7 +1180,7 @@ export const failCauseSync = <E>(evaluate: LazyArg<Cause.Cause<E>>): Channel<nev
  * **Example** (Dying with defects)
  *
  * ```ts import.meta.vitest
- * import { Cause, Channel, Effect, Exit } from "effect"
+ * import { Cause, Channel, Effect, Exit } from "@corescript/std"
  *
  * const defect = "Unrecoverable error"
  * const diedChannel = Channel.die(defect)
@@ -1199,7 +1199,7 @@ export const die = (defect: unknown): Channel<never, never, never> => failCause(
  * **Example** (Creating channels from effects)
  *
  * ```ts import.meta.vitest
- * import { Channel, Effect } from "effect"
+ * import { Channel, Effect } from "@corescript/std"
  *
  * const successChannel = Channel.fromEffect(
  *   Effect.succeed("Hello from effect!")
@@ -1278,7 +1278,7 @@ export const fromEffectTake = <A, E, Done, E2, R>(
  * **Example** (Creating channels from queues)
  *
  * ```ts import.meta.vitest
- * import { Cause, Channel, Effect, Queue } from "effect"
+ * import { Cause, Channel, Effect, Queue } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const queue = yield* Queue.bounded<string, Cause.Done>(3)
@@ -1303,7 +1303,7 @@ export const fromQueue = <A, E>(queue: Queue.Dequeue<A, E>): Channel<A, Exclude<
  * **Example** (Creating batched channels from queues)
  *
  * ```ts import.meta.vitest
- * import { Cause, Channel, Effect, Queue } from "effect"
+ * import { Cause, Channel, Effect, Queue } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const queue = yield* Queue.bounded<number, Cause.Done>(4)
@@ -1341,7 +1341,7 @@ export const identity = <Elem, Err, Done>(): Channel<Elem, Err, Done, Elem, Err,
  * **Example** (Creating channels from subscriptions)
  *
  * ```ts import.meta.vitest
- * import { Channel, Data, Effect, Option, PubSub } from "effect"
+ * import { Channel, Data, Effect, Option, PubSub } from "@corescript/std"
  *
  * class SubscriptionError extends Data.TaggedError("SubscriptionError")<{
  *   readonly reason: string
@@ -1397,7 +1397,7 @@ export const fromSubscription = <A>(subscription: PubSub.Subscription<A>): Chann
  * **Example** (Batching subscription values)
  *
  * ```ts import.meta.vitest
- * import { Channel, Data, Effect, Option, PubSub } from "effect"
+ * import { Channel, Data, Effect, Option, PubSub } from "@corescript/std"
  *
  * class StreamError extends Data.TaggedError("StreamError")<{
  *   readonly message: string
@@ -1426,7 +1426,7 @@ export const fromSubscription = <A>(subscription: PubSub.Subscription<A>): Chann
  * **Example** (Processing subscription values in batches)
  *
  * ```ts import.meta.vitest
- * import { Channel, Data, Effect, Option, PubSub } from "effect"
+ * import { Channel, Data, Effect, Option, PubSub } from "@corescript/std"
  *
  * class BatchProcessingError extends Data.TaggedError("BatchProcessingError")<{
  *   readonly reason: string
@@ -1454,7 +1454,7 @@ export const fromSubscription = <A>(subscription: PubSub.Subscription<A>): Chann
  * **Example** (Aggregating subscription metrics)
  *
  * ```ts import.meta.vitest
- * import { Channel, Effect, Option, PubSub } from "effect"
+ * import { Channel, Effect, Option, PubSub } from "@corescript/std"
  *
  * const metricsAggregator = Effect.gen(function*() {
  *   const metricsPubSub = yield* PubSub.bounded<
@@ -1513,7 +1513,7 @@ export const fromSubscriptionArray = <A>(
  * **Example** (Creating channels from PubSubs)
  *
  * ```ts import.meta.vitest
- * import { Channel, Data, Effect, Option, PubSub } from "effect"
+ * import { Channel, Data, Effect, Option, PubSub } from "@corescript/std"
  *
  * class StreamError extends Data.TaggedError("StreamError")<{
  *   readonly message: string
@@ -1540,7 +1540,7 @@ export const fromSubscriptionArray = <A>(
  * **Example** (Streaming PubSub notifications)
  *
  * ```ts import.meta.vitest
- * import { Channel, Effect, Option, PubSub } from "effect"
+ * import { Channel, Effect, Option, PubSub } from "@corescript/std"
  *
  * const notificationService = Effect.gen(function*() {
  *   const notificationPubSub = yield* PubSub.unbounded<string>({ replay: 1 })
@@ -1566,7 +1566,7 @@ export const fromSubscriptionArray = <A>(
  * **Example** (Processing PubSub events)
  *
  * ```ts import.meta.vitest
- * import { Channel, Effect, Option, PubSub } from "effect"
+ * import { Channel, Effect, Option, PubSub } from "@corescript/std"
  *
  * interface DomainEvent {
  *   readonly type: string
@@ -1618,7 +1618,7 @@ export const fromPubSub = <A>(pubsub: PubSub.PubSub<A>): Channel<A> =>
  * **Example** (Batching PubSub values)
  *
  * ```ts import.meta.vitest
- * import { Channel, Data, Effect, Option, PubSub } from "effect"
+ * import { Channel, Data, Effect, Option, PubSub } from "@corescript/std"
  *
  * class BatchError extends Data.TaggedError("BatchError")<{
  *   readonly message: string
@@ -1646,7 +1646,7 @@ export const fromPubSub = <A>(pubsub: PubSub.PubSub<A>): Channel<A> =>
  * **Example** (Processing PubSub orders in batches)
  *
  * ```ts import.meta.vitest
- * import { Channel, Effect, Option, PubSub } from "effect"
+ * import { Channel, Effect, Option, PubSub } from "@corescript/std"
  *
  * interface Order {
  *   readonly id: string
@@ -1691,7 +1691,7 @@ export const fromPubSub = <A>(pubsub: PubSub.PubSub<A>): Channel<A> =>
  * **Example** (Processing PubSub logs in batches)
  *
  * ```ts import.meta.vitest
- * import { Channel, Effect, Option, PubSub } from "effect"
+ * import { Channel, Effect, Option, PubSub } from "@corescript/std"
  *
  * interface LogEntry {
  *   readonly timestamp: number
@@ -1791,7 +1791,7 @@ export const fromSchedule = <O, E, R>(
  * **Example** (Reading from a Web stream)
  *
  * ```ts import.meta.vitest
- * import { Channel, Effect } from "effect"
+ * import { Channel, Effect } from "@corescript/std"
  *
  * const channel = Channel.fromReadableStream({
  *   evaluate: () => new ReadableStream({
@@ -1878,7 +1878,7 @@ export const pullIntoWritableStream = <A, IE, E>(options: {
  * **Example** (Writing channel input)
  *
  * ```ts import.meta.vitest
- * import { Channel, Effect } from "effect"
+ * import { Channel, Effect } from "@corescript/std"
  *
  * const written: Array<number> = []
  * const sink = Channel.fromWritableStream<never, Error, number>({
@@ -1920,7 +1920,7 @@ export const fromWritableStream = <IE, E, A>(options: {
  * **Example** (Transforming channel input)
  *
  * ```ts import.meta.vitest
- * import { Channel, Effect } from "effect"
+ * import { Channel, Effect } from "@corescript/std"
  *
  * const transform = Channel.fromTransformStream<never, number, number, Error>({
  *   evaluate: () => new TransformStream({
@@ -2106,7 +2106,7 @@ export const fromAsyncIterableArray = <A, D, E>(
  * **Example** (Mapping channel output)
  *
  * ```ts import.meta.vitest
- * import { Channel, Data, Effect } from "effect"
+ * import { Channel, Data, Effect } from "@corescript/std"
  *
  * class TransformError extends Data.TaggedError("TransformError")<{
  *   readonly reason: string
@@ -2248,7 +2248,7 @@ const concurrencyIsSequential = (concurrency: Types.Concurrency | undefined) =>
  * **Example** (Mapping channel output with effects)
  *
  * ```ts import.meta.vitest
- * import { Channel, Effect } from "effect"
+ * import { Channel, Effect } from "@corescript/std"
  *
  * const numbersChannel = Channel.fromIterable([1, 2, 3, 4, 5])
  * const processedChannel = Channel.mapEffect(
@@ -2500,7 +2500,7 @@ export const mapInputError: {
  * **Example** (Tapping channel output)
  *
  * ```ts import.meta.vitest
- * import { Channel, Data, Effect } from "effect"
+ * import { Channel, Data, Effect } from "@corescript/std"
  *
  * class LogError extends Data.TaggedError("LogError")<{
  *   readonly message: string
@@ -2565,7 +2565,7 @@ export const tap: {
  * **Example** (Flat mapping channel output)
  *
  * ```ts import.meta.vitest
- * import { Channel, Data, Effect } from "effect"
+ * import { Channel, Data, Effect } from "@corescript/std"
  *
  * class ProcessError extends Data.TaggedError("ProcessError")<{
  *   readonly cause: string
@@ -2772,7 +2772,7 @@ const flatMapConcurrent = <
  * **Example** (Concatenating with completion values)
  *
  * ```ts import.meta.vitest
- * import { Channel, Data, Effect } from "effect"
+ * import { Channel, Data, Effect } from "@corescript/std"
  *
  * class ConcatError extends Data.TaggedError("ConcatError")<{
  *   readonly reason: string
@@ -2898,7 +2898,7 @@ export const concatWith: {
  * **Example** (Concatenating channels)
  *
  * ```ts import.meta.vitest
- * import { Channel, Data, Effect } from "effect"
+ * import { Channel, Data, Effect } from "@corescript/std"
  *
  * class ConcatError extends Data.TaggedError("ConcatError")<{
  *   readonly reason: string
@@ -3268,7 +3268,7 @@ export const orElseIfEmpty: {
  * **Example** (Flattening nested channels)
  *
  * ```ts import.meta.vitest
- * import { Channel, Data, Effect } from "effect"
+ * import { Channel, Data, Effect } from "@corescript/std"
  *
  * class FlattenError extends Data.TaggedError("FlattenError")<{
  *   readonly cause: string
@@ -3331,7 +3331,7 @@ export const flatten = <
  * **Example** (Flattening arrays of channel output)
  *
  * ```ts import.meta.vitest
- * import { Channel, Data, Effect } from "effect"
+ * import { Channel, Data, Effect } from "@corescript/std"
  *
  * class FlattenError extends Data.TaggedError("FlattenError")<{
  *   readonly message: string
@@ -3435,7 +3435,7 @@ export const flattenTake = <
  * **Example** (Draining channel output)
  *
  * ```ts import.meta.vitest
- * import { Channel, Effect } from "effect"
+ * import { Channel, Effect } from "@corescript/std"
  *
  * // Create a channel that outputs values
  * const sourceChannel = Channel.fromIterable([1, 2, 3, 4, 5])
@@ -3610,7 +3610,7 @@ export const schedule: {
  * **Example** (Filtering channel output)
  *
  * ```ts import.meta.vitest
- * import { Channel, Effect } from "effect"
+ * import { Channel, Effect } from "@corescript/std"
  *
  * // Create a channel with mixed numbers
  * const numbersChannel = Channel.fromIterable([1, 2, 3, 4, 5, 6, 7, 8])
@@ -3825,7 +3825,7 @@ export const filterMapEffect: {
  * **Example** (Filtering array output)
  *
  * ```ts import.meta.vitest
- * import { Array, Channel, Effect } from "effect"
+ * import { Array, Channel, Effect } from "@corescript/std"
  *
  * const nonEmptyArrayPredicate = Array.isReadonlyArrayNonEmpty
  *
@@ -4215,7 +4215,7 @@ export const filterMapArrayEffect: {
  * **Example** (Mapping with accumulated state)
  *
  * ```ts import.meta.vitest
- * import { Channel, Effect } from "effect"
+ * import { Channel, Effect } from "@corescript/std"
  *
  * // Create a channel with numbers
  * const numbersChannel = Channel.fromIterable([1, 2, 3, 4])
@@ -4345,7 +4345,7 @@ export const mapAccum: {
  * **Example** (Scanning channel output)
  *
  * ```ts import.meta.vitest
- * import { Channel, Effect } from "effect"
+ * import { Channel, Effect } from "@corescript/std"
  *
  * // Create a channel with numbers
  * const numbersChannel = Channel.fromIterable([1, 2, 3, 4, 5])
@@ -4403,7 +4403,7 @@ export const scan: {
  * **Example** (Scanning channel output with effects)
  *
  * ```ts import.meta.vitest
- * import { Channel, Data, Effect } from "effect"
+ * import { Channel, Data, Effect } from "@corescript/std"
  *
  * class ScanError extends Data.TaggedError("ScanError")<{
  *   readonly reason: string
@@ -4488,7 +4488,7 @@ export const scanEffect: {
  * **Example** (Recovering from failure causes)
  *
  * ```ts import.meta.vitest
- * import { Cause, Channel, Data, Effect } from "effect"
+ * import { Cause, Channel, Data, Effect } from "@corescript/std"
  *
  * class ProcessError extends Data.TaggedError("ProcessError")<{
  *   readonly reason: string
@@ -4646,7 +4646,7 @@ export const catchCause: {
  * **Example** (Recovering from a defect)
  *
  * ```ts import.meta.vitest
- * import { Channel, Effect } from "effect"
+ * import { Channel, Effect } from "@corescript/std"
  *
  * const channel = Channel.fromEffect(Effect.die("boom")).pipe(
  *   Channel.catchDefect((defect) => Channel.succeed(`recovered: ${defect}`))
@@ -5774,7 +5774,7 @@ export const catchTag: {
  * **Example** (Recovering from nested reasons)
  *
  * ```ts import.meta.vitest
- * import { Channel, Data, Effect } from "effect"
+ * import { Channel, Data, Effect } from "@corescript/std"
  *
  * class RateLimitError extends Data.TaggedError("RateLimitError")<{
  *   retryAfter: number
@@ -6225,7 +6225,7 @@ export const catchReasons: {
  * **Example** (Promoting nested reasons)
  *
  * ```ts import.meta.vitest
- * import { Channel, Data, Effect, Exit } from "effect"
+ * import { Channel, Data, Effect, Exit } from "@corescript/std"
  *
  * class RateLimitError extends Data.TaggedError("RateLimitError")<{
  *   retryAfter: number
@@ -6340,7 +6340,7 @@ export const mapError: {
  * **Example** (Converting failures to defects)
  *
  * ```ts import.meta.vitest
- * import { Cause, Channel, Data, Effect, Exit } from "effect"
+ * import { Cause, Channel, Data, Effect, Exit } from "@corescript/std"
  *
  * class ValidationError extends Data.TaggedError("ValidationError")<{
  *   readonly field: string
@@ -6596,7 +6596,7 @@ export const retry: {
  * **Example** (Switching mapped channels)
  *
  * ```ts import.meta.vitest
- * import { Channel, Data, Effect } from "effect"
+ * import { Channel, Data, Effect } from "@corescript/std"
  *
  * class SwitchError extends Data.TaggedError("SwitchError")<{
  *   readonly reason: string
@@ -6721,7 +6721,7 @@ export const switchMap: {
  * **Example** (Merging nested channels)
  *
  * ```ts import.meta.vitest
- * import { Channel, Data, Effect } from "effect"
+ * import { Channel, Data, Effect } from "@corescript/std"
  *
  * class MergeAllError extends Data.TaggedError("MergeAllError")<{
  *   readonly reason: string
@@ -6964,7 +6964,7 @@ export const mergeAll: {
  * **Example** (Choosing merge halt strategies)
  *
  * ```ts import.meta.vitest
- * import { Channel } from "effect"
+ * import { Channel } from "@corescript/std"
  *
  * // Different halt strategies for channel merging
  * const strategies: Array<Channel.HaltStrategy> = ["left", "right", "both", "either"] // => ["left", "right", "both", "either"]
@@ -6983,7 +6983,7 @@ export type HaltStrategy = "left" | "right" | "both" | "either";
  * **Example** (Merging channels)
  *
  * ```ts import.meta.vitest
- * import { Channel, Effect } from "effect"
+ * import { Channel, Effect } from "@corescript/std"
  *
  * // Create two channels
  * const leftChannel = Channel.fromIterable([1, 2, 3])
@@ -7206,7 +7206,7 @@ export const mergeEffect: {
  * **Example** (Splitting string chunks into lines)
  *
  * ```ts import.meta.vitest
- * import { Effect, Stream } from "effect"
+ * import { Effect, Stream } from "@corescript/std"
  *
  * const result = await Effect.runPromise(Stream.runCollect(
  *   Stream.splitLines(Stream.make("hel", "lo\r\nwor", "ld\n"))
@@ -7404,7 +7404,7 @@ export const encodeText = <Err, Done>(): Channel<
  * **Example** (Piping one channel into another)
  *
  * ```ts import.meta.vitest
- * import { Channel, Data, Effect } from "effect"
+ * import { Channel, Data, Effect } from "@corescript/std"
  *
  * class PipeError extends Data.TaggedError("PipeError")<{
  *   readonly stage: string
@@ -7455,7 +7455,7 @@ export const pipeTo: {
  * **Example** (Piping while preserving failures)
  *
  * ```ts import.meta.vitest
- * import { Channel, Data, Effect, Exit } from "effect"
+ * import { Channel, Data, Effect, Exit } from "@corescript/std"
  *
  * class SourceError extends Data.TaggedError("SourceError")<{
  *   readonly code: number
@@ -7557,7 +7557,7 @@ export const restoreUpstreamFailure = <A, E, R>(
  * **Example** (Unwrapping channel effects)
  *
  * ```ts import.meta.vitest
- * import { Channel, Data, Effect } from "effect"
+ * import { Channel, Data, Effect } from "@corescript/std"
  *
  * class UnwrapError extends Data.TaggedError("UnwrapError")<{
  *   readonly reason: string
@@ -7633,7 +7633,7 @@ export const scoped = <OutElem, OutErr, OutDone, InElem, InErr, InDone, Env>(
  * **Example** (Embedding custom input handling)
  *
  * ```ts import.meta.vitest
- * import { Channel, Effect } from "effect"
+ * import { Channel, Effect } from "@corescript/std"
  *
  * // Create a base channel
  * const baseChannel = Channel.fromIterable([1, 2, 3])
@@ -7988,7 +7988,7 @@ export const onError: {
  * **Example** (Running exit finalizers)
  *
  * ```ts import.meta.vitest
- * import { Channel, Data, Effect, Exit } from "effect"
+ * import { Channel, Data, Effect, Exit } from "@corescript/std"
  *
  * class ExitError extends Data.TaggedError("ExitError")<{
  *   readonly stage: string
@@ -8161,7 +8161,7 @@ export const onEnd: {
  * **Example** (Ensuring cleanup runs)
  *
  * ```ts import.meta.vitest
- * import { Channel, Data, Effect } from "effect"
+ * import { Channel, Data, Effect } from "@corescript/std"
  *
  * class EnsureError extends Data.TaggedError("EnsureError")<{
  *   readonly operation: string
@@ -8755,7 +8755,7 @@ export const bindTo: {
  * **Example** (Counting channel output)
  *
  * ```ts import.meta.vitest
- * import { Channel, Data, Effect } from "effect"
+ * import { Channel, Data, Effect } from "@corescript/std"
  *
  * class CountError extends Data.TaggedError("CountError")<{
  *   readonly reason: string
@@ -8789,7 +8789,7 @@ export const runCount = <OutElem, OutErr, OutDone, Env>(
  * **Example** (Draining channel output at runtime)
  *
  * ```ts import.meta.vitest
- * import { Channel, Data, Effect } from "effect"
+ * import { Channel, Data, Effect } from "@corescript/std"
  *
  * class DrainError extends Data.TaggedError("DrainError")<{
  *   readonly stage: string
@@ -8820,7 +8820,7 @@ export const runDrain = <OutElem, OutErr, OutDone, Env>(
  * **Example** (Running effects for each output)
  *
  * ```ts import.meta.vitest
- * import { Channel, Data, Effect } from "effect"
+ * import { Channel, Data, Effect } from "@corescript/std"
  *
  * class ForEachError extends Data.TaggedError("ForEachError")<{
  *   readonly element: unknown
@@ -8912,7 +8912,7 @@ export const runForEachWhile: {
  * **Example** (Joining channel byte chunks)
  *
  * ```ts import.meta.vitest
- * import { Channel, Effect } from "effect"
+ * import { Channel, Effect } from "@corescript/std"
  *
  * const channel = Channel.fromArray([
  *   [new Uint8Array([1, 2])],
@@ -8974,7 +8974,7 @@ export const mkUint8Array = <OutErr, OutDone, Env>(
  * **Example** (Collecting channel output)
  *
  * ```ts import.meta.vitest
- * import { Channel, Data, Effect } from "effect"
+ * import { Channel, Data, Effect } from "@corescript/std"
  *
  * class CollectError extends Data.TaggedError("CollectError")<{
  *   readonly reason: string
@@ -9076,7 +9076,7 @@ export const runLast = <OutElem, OutErr, OutDone, Env>(
  * **Example** (Folding channel output)
  *
  * ```ts import.meta.vitest
- * import { Channel, Data, Effect } from "effect"
+ * import { Channel, Data, Effect } from "@corescript/std"
  *
  * class FoldError extends Data.TaggedError("FoldError")<{
  *   readonly operation: string
@@ -9203,7 +9203,7 @@ export const runFoldEffect: {
  * **Example** (Converting channels to pulls)
  *
  * ```ts import.meta.vitest
- * import { Channel, Data, Effect } from "effect"
+ * import { Channel, Data, Effect } from "@corescript/std"
  *
  * class PullError extends Data.TaggedError("PullError")<{
  *   readonly step: string
@@ -9251,7 +9251,7 @@ export const toPull: <OutElem, OutErr, OutDone, Env>(
  * **Example** (Converting channels to scoped pulls)
  *
  * ```ts import.meta.vitest
- * import { Channel, Data, Effect, Scope } from "effect"
+ * import { Channel, Data, Effect, Scope } from "@corescript/std"
  *
  * class ScopedPullError extends Data.TaggedError("ScopedPullError")<{
  *   readonly reason: string
@@ -9407,7 +9407,7 @@ export const runIntoQueueArray: {
  * **Example** (Converting channels to queues)
  *
  * ```ts import.meta.vitest
- * import { Channel, Data, Effect, Queue } from "effect"
+ * import { Channel, Data, Effect, Queue } from "@corescript/std"
  *
  * class QueueError extends Data.TaggedError("QueueError")<{
  *   readonly operation: string

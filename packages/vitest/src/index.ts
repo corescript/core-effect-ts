@@ -287,8 +287,8 @@ export const live: Vitest.Tester<Scope.Scope> = internal.live;
  * **Example** (Sharing layers between tests)
  *
  * ```ts
- * import { assert, layer } from "@effect/vitest"
- * import { Effect, Layer, Context } from "effect"
+ * import { assert, layer } from "@corescript/vitest"
+ * import { Effect, Layer, Context } from "@corescript/std"
  *
  * class Foo extends Context.Service<Foo, "foo">()("Foo") {
  *   static layer = Layer.succeed(Foo, "foo")
@@ -323,8 +323,8 @@ export const live: Vitest.Tester<Scope.Scope> = internal.live;
  * **Example** (Building a layer for each test)
  *
  * ```ts
- * import { assert, layer } from "@effect/vitest"
- * import { Effect, Layer, Context, Ref } from "effect"
+ * import { assert, layer } from "@corescript/vitest"
+ * import { Effect, Layer, Context, Ref } from "@corescript/std"
  *
  * class Database extends Context.Service<Database, "database">()("Database") {
  *   static layer = Layer.succeed(Database, "database")
@@ -422,8 +422,8 @@ export const it: Vitest.Methods = internal.it;
  * **Example** (Using a Vitest fixture in an Effect test)
  *
  * ```ts
- * import { assert, makeMethods, test } from "@effect/vitest"
- * import { Effect } from "effect"
+ * import { assert, makeMethods, test } from "@corescript/vitest"
+ * import { Effect } from "@corescript/std"
  *
  * const it = makeMethods(
  *   test.extend("config", { scope: "file" }, () => ({ port: 3000 }))

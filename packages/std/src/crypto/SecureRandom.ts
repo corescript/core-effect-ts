@@ -220,8 +220,8 @@ const makeUuid = (
  * **Example** (Creating a SecureRandom service)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
- * import { SecureRandom } from "effect/crypto"
+ * import { Effect } from "@corescript/std"
+ * import { SecureRandom } from "@corescript/std/crypto"
  *
  * const random = SecureRandom.make((size) => globalThis.crypto.getRandomValues(new Uint8Array(size)))
  *

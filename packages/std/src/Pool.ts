@@ -319,7 +319,7 @@ export const make = <A, E, R>(options: {
  * **Example** (Creating a connection pool)
  *
  * ```ts import.meta.vitest
- * import { Duration, Effect, Pool } from "effect"
+ * import { Duration, Effect, Pool } from "@corescript/std"
  *
  * interface Connection {
  *   readonly execute: (sql: string) => Effect.Effect<ReadonlyArray<string>>
@@ -531,7 +531,7 @@ export const get = <A, E>(self: Pool<A, E>): Effect.Effect<A, E, Scope.Scope> =>
  * **Example** (Running a single operation with a pooled item)
  *
  * ```ts import.meta.vitest
- * import { Effect, Pool } from "effect"
+ * import { Effect, Pool } from "@corescript/std"
  *
  * const program = Effect.scoped(
  *   Effect.flatMap(

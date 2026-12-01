@@ -38,7 +38,7 @@ const TypeId = "~effect/Ref";
  * **Example** (Reading and updating a ref)
  *
  * ```ts import.meta.vitest
- * import { Effect, Ref } from "effect"
+ * import { Effect, Ref } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const counter = yield* Ref.make(0)
@@ -84,7 +84,7 @@ export declare namespace Ref {
      * **Example** (Using invariant refs)
      *
      * ```ts import.meta.vitest
-     * import { Effect, Ref } from "effect"
+     * import { Effect, Ref } from "@corescript/std"
      *
      * const program = Effect.gen(function*() {
      *   const ref = yield* Ref.make(42)
@@ -134,7 +134,7 @@ const RefProto = {
  * **Example** (Creating a ref unsafely)
  *
  * ```ts import.meta.vitest
- * import { Ref } from "effect"
+ * import { Ref } from "@corescript/std"
  *
  * const counter = Ref.makeUnsafe(0)
  * Ref.getUnsafe(counter) // => 0
@@ -160,7 +160,7 @@ export const makeUnsafe = <A>(value: A): Ref<A> => {
  * **Example** (Creating a ref)
  *
  * ```ts import.meta.vitest
- * import { Effect, Ref } from "effect"
+ * import { Effect, Ref } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const ref = yield* Ref.make(42)
@@ -188,7 +188,7 @@ export const make = <A>(value: A): Effect.Effect<Ref<A>> => Effect.sync(() => ma
  * **Example** (Getting the current value)
  *
  * ```ts import.meta.vitest
- * import { Effect, Ref } from "effect"
+ * import { Effect, Ref } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const ref = yield* Ref.make(42)
@@ -216,7 +216,7 @@ export const get = <A>(self: Ref<A>) => Effect.sync(() => self.ref.current);
  * **Example** (Setting a value)
  *
  * ```ts import.meta.vitest
- * import { Effect, Ref } from "effect"
+ * import { Effect, Ref } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const ref = yield* Ref.make(0)
@@ -256,7 +256,7 @@ export const set = dual<
  * **Example** (Replacing a value atomically)
  *
  * ```ts import.meta.vitest
- * import { Effect, Ref } from "effect"
+ * import { Effect, Ref } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const ref = yield* Ref.make("initial")
@@ -297,7 +297,7 @@ export const getAndSet = dual<
  * **Example** (Updating and returning the previous value)
  *
  * ```ts import.meta.vitest
- * import { Effect, Ref } from "effect"
+ * import { Effect, Ref } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const counter = yield* Ref.make(10)
@@ -344,7 +344,7 @@ export const getAndUpdate = dual<
  * **Example** (Conditionally updating and returning the previous value)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option, Ref } from "effect"
+ * import { Effect, Option, Ref } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const counter = yield* Ref.make(5)
@@ -397,7 +397,7 @@ export const getAndUpdateSome = dual<
  * **Example** (Setting and returning the new value)
  *
  * ```ts import.meta.vitest
- * import { Effect, Ref } from "effect"
+ * import { Effect, Ref } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const ref = yield* Ref.make(10)
@@ -442,7 +442,7 @@ export const setAndGet = dual<
  * **Example** (Modifying a value atomically)
  *
  * ```ts import.meta.vitest
- * import { Effect, Ref } from "effect"
+ * import { Effect, Ref } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const counter = yield* Ref.make(10)
@@ -502,7 +502,7 @@ export const modify = dual<
  * **Example** (Conditionally modifying a value)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option, Ref } from "effect"
+ * import { Effect, Option, Ref } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const counter = yield* Ref.make(5)
@@ -559,7 +559,7 @@ export const modifySome: {
  * **Example** (Updating a value)
  *
  * ```ts import.meta.vitest
- * import { Effect, Ref } from "effect"
+ * import { Effect, Ref } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const counter = yield* Ref.make(5)
@@ -604,7 +604,7 @@ export const update = dual<
  * **Example** (Updating and returning the new value)
  *
  * ```ts import.meta.vitest
- * import { Effect, Ref } from "effect"
+ * import { Effect, Ref } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const counter = yield* Ref.make(5)
@@ -646,7 +646,7 @@ export const updateAndGet = dual<
  * **Example** (Conditionally updating a value)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option, Ref } from "effect"
+ * import { Effect, Option, Ref } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const counter = yield* Ref.make(5)
@@ -704,7 +704,7 @@ export const updateSome = dual<
  * **Example** (Conditionally updating and returning the current value)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option, Ref } from "effect"
+ * import { Effect, Option, Ref } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const counter = yield* Ref.make(10)
@@ -758,7 +758,7 @@ export const updateSomeAndGet = dual<
  * **Example** (Reading a ref unsafely)
  *
  * ```ts import.meta.vitest
- * import { Ref } from "effect"
+ * import { Ref } from "@corescript/std"
  *
  * const counter = Ref.makeUnsafe(42)
  * Ref.getUnsafe(counter) // => 42

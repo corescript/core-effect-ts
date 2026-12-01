@@ -50,7 +50,7 @@ const TypeId = "~effect/Sink";
  * **Example** (Running a sink with a stream)
  *
  * ```ts import.meta.vitest
- * import { Effect, Sink, Stream } from "effect"
+ * import { Effect, Sink, Stream } from "@corescript/std"
  *
  * // Create a simple sink that always succeeds with a value
  * const sink: Sink.Sink<number> = Sink.succeed(42)
@@ -197,7 +197,7 @@ const SinkProto = {
  * **Example** (Checking for a sink)
  *
  * ```ts import.meta.vitest
- * import { Sink } from "effect"
+ * import { Sink } from "@corescript/std"
  *
  * const sink = Sink.never
  * const notStream = { data: [1, 2, 3] }
@@ -224,7 +224,7 @@ export const isSink = (u: unknown): u is Sink<unknown, never, unknown, unknown, 
  * **Example** (Using channel completion as the sink result)
  *
  * ```ts import.meta.vitest
- * import { Channel, Effect, Sink, Stream } from "effect"
+ * import { Channel, Effect, Sink, Stream } from "@corescript/std"
  *
  * const channel = Channel.identity<readonly [number, ...Array<number>], never, void>().pipe(
  *   Channel.drain,
@@ -257,7 +257,7 @@ export const fromChannel = <L, In, E, A, R>(
  * **Example** (Collecting values in a Web stream)
  *
  * ```ts import.meta.vitest
- * import { Effect, Sink, Stream } from "effect"
+ * import { Effect, Sink, Stream } from "@corescript/std"
  *
  * const written: Array<number> = []
  * const sink = Sink.fromWritableStream({
@@ -314,7 +314,7 @@ export const fromTransform = <In, A, E, R, L = never>(
  * **Example** (Running a sink as a channel)
  *
  * ```ts import.meta.vitest
- * import { Channel, Effect, Sink, Stream } from "effect"
+ * import { Channel, Effect, Sink, Stream } from "@corescript/std"
  *
  * const channel = Stream.toChannel(Stream.make(1, 2, 3)).pipe(
  *   Channel.pipeTo(Sink.toChannel(Sink.sum))
@@ -571,7 +571,7 @@ export const fromPubSub = <A>(pubsub: PubSub.PubSub<A>): Sink<void, A> =>
  * **Example** (Succeeding with a value)
  *
  * ```ts import.meta.vitest
- * import { Effect, Sink, Stream } from "effect"
+ * import { Effect, Sink, Stream } from "@corescript/std"
  *
  * // Create a sink that always yields the same value
  * const sink = Sink.succeed(42)
@@ -617,7 +617,7 @@ export const suspend = <A, In, L, E, R>(
  * **Example** (Failing with an error)
  *
  * ```ts import.meta.vitest
- * import { Effect, Exit, Sink, Stream } from "effect"
+ * import { Effect, Exit, Sink, Stream } from "@corescript/std"
  *
  * // Create a sink that always fails
  * const sink = Sink.fail("Sink failed")
@@ -639,7 +639,7 @@ export const fail = <E>(e: E): Sink<never, unknown, never, E> => fromEffectEnd(E
  * **Example** (Failing with a lazy error)
  *
  * ```ts import.meta.vitest
- * import { Effect, Exit, Sink, Stream } from "effect"
+ * import { Effect, Exit, Sink, Stream } from "@corescript/std"
  *
  * // Create a sink that fails with a lazy error
  * const sink = Sink.failSync(() => "Lazy error")
@@ -662,7 +662,7 @@ export const failSync = <E>(evaluate: LazyArg<E>): Sink<never, unknown, never, E
  * **Example** (Failing with a cause)
  *
  * ```ts import.meta.vitest
- * import { Cause, Effect, Exit, Sink, Stream } from "effect"
+ * import { Cause, Effect, Exit, Sink, Stream } from "@corescript/std"
  *
  * // Create a sink that fails with a specific cause
  * const sink = Sink.failCause(Cause.fail("Custom cause"))
@@ -685,7 +685,7 @@ export const failCause = <E>(cause: Cause.Cause<E>): Sink<never, unknown, never,
  * **Example** (Failing with a lazy cause)
  *
  * ```ts import.meta.vitest
- * import { Cause, Effect, Exit, Sink, Stream } from "effect"
+ * import { Cause, Effect, Exit, Sink, Stream } from "@corescript/std"
  *
  * // Create a sink that fails with a lazy cause
  * const sink = Sink.failCauseSync(() => Cause.fail("Lazy cause"))
@@ -709,7 +709,7 @@ export const failCauseSync = <E>(
  * **Example** (Dying with a defect)
  *
  * ```ts import.meta.vitest
- * import { Effect, Exit, Sink, Stream } from "effect"
+ * import { Effect, Exit, Sink, Stream } from "@corescript/std"
  *
  * // Create a sink that dies with a defect
  * const sink = Sink.die("Defect error")
@@ -1946,7 +1946,7 @@ export const takeUntilEffect = <In, E, R>(
  * **Example** (Running effects for each item)
  *
  * ```ts import.meta.vitest
- * import { Effect, Sink, Stream } from "effect"
+ * import { Effect, Sink, Stream } from "@corescript/std"
  *
  * const processed: Array<number> = []
  * const sink = Sink.forEach((item: number) => Effect.sync(() => processed.push(item)))
@@ -1972,7 +1972,7 @@ export const forEach = <In, X, E, R>(
  * **Example** (Running effects for each chunk)
  *
  * ```ts import.meta.vitest
- * import { Effect, Sink, Stream } from "effect"
+ * import { Effect, Sink, Stream } from "@corescript/std"
  *
  * const processed: Array<Array<number>> = []
  * const sink = Sink.forEachArray((chunk: ReadonlyArray<number>) => Effect.sync(() => processed.push([...chunk])))
@@ -2054,7 +2054,7 @@ export const forEachWhileArray = <In, E, R>(
  * **Example** (Unwrapping a sink effect)
  *
  * ```ts import.meta.vitest
- * import { Effect, Sink, Stream } from "effect"
+ * import { Effect, Sink, Stream } from "@corescript/std"
  *
  * // Create a sink from an effect that produces a sink
  * const processed: Array<number> = []

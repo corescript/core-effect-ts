@@ -50,7 +50,7 @@ const TypeId = "~effect/Result";
  * **Example** (Creating and matching a Result)
  *
  * ```ts import.meta.vitest
- * import { Result } from "effect"
+ * import { Result } from "@corescript/std"
  *
  * Result.match(Result.succeed(42), {
  *   onSuccess: (value) => `Success: ${value}`,
@@ -80,7 +80,7 @@ export type Result<A, E = never> = Success<A, E> | Failure<A, E>;
  * **Example** (Accessing the failure value)
  *
  * ```ts import.meta.vitest
- * import { Result } from "effect"
+ * import { Result } from "@corescript/std"
  *
  * const failure = Result.fail("Network error")
  *
@@ -142,7 +142,7 @@ export interface ResultIterator<T extends Result<any, any>> {
  * **Example** (Accessing the success value)
  *
  * ```ts import.meta.vitest
- * import { Result } from "effect"
+ * import { Result } from "@corescript/std"
  *
  * const success = Result.succeed(42)
  *
@@ -229,7 +229,7 @@ export interface ResultTypeLambda extends TypeLambda {
  * **Example** (Extracting inner types)
  *
  * ```ts import.meta.vitest
- * import { Result } from "effect"
+ * import { Result } from "@corescript/std"
  *
  * type R = Result.Result<number, string>
  *
@@ -278,7 +278,7 @@ export declare namespace Result {
  * **Example** (Wrapping a value)
  *
  * ```ts import.meta.vitest
- * import { Result } from "effect"
+ * import { Result } from "@corescript/std"
  *
  * Result.succeed(42) // => Result.succeed(42)
  * ```
@@ -306,7 +306,7 @@ export const succeed: <A>(right: A) => Result<A> = result.succeed;
  * **Example** (Creating a failure)
  *
  * ```ts import.meta.vitest
- * import { Result } from "effect"
+ * import { Result } from "@corescript/std"
  *
  * Result.fail("Something went wrong") // => Result.fail("Something went wrong")
  * ```
@@ -338,7 +338,7 @@ export {
      * **Example** (Referencing void results)
      *
      * ```ts import.meta.vitest
-     * import { Result } from "effect"
+     * import { Result } from "@corescript/std"
      *
      * const result: Result.Result<void> = Result.void // => Result.succeed(undefined)
      * ```
@@ -369,7 +369,7 @@ export {
  * **Example** (Failing without a payload)
  *
  * ```ts import.meta.vitest
- * import { Result } from "effect"
+ * import { Result } from "@corescript/std"
  *
  * Result.failVoid // => Result.fail(undefined)
  * ```
@@ -400,7 +400,7 @@ export const failVoid: Result<never, void> = fail(void 0);
  * **Example** (Handling nullable values)
  *
  * ```ts import.meta.vitest
- * import { Result } from "effect"
+ * import { Result } from "@corescript/std"
  *
  * Result.fromNullishOr(1, () => "fallback") // => Result.succeed(1)
  *
@@ -438,7 +438,7 @@ export const fromNullishOr: {
  * **Example** (Converting an Option to a Result)
  *
  * ```ts import.meta.vitest
- * import { Option, Result } from "effect"
+ * import { Option, Result } from "@corescript/std"
  *
  * Result.fromOption(Option.some(1), () => "missing") // => Result.succeed(1)
  *
@@ -501,7 +501,7 @@ export {
      * **Example** (Catching JSON parse errors)
      *
      * ```ts import.meta.vitest
-     * import { Result } from "effect"
+     * import { Result } from "@corescript/std"
      *
      * Result.try(() => JSON.parse('{"name": "Alice"}')) // => Result.succeed({ name: "Alice" })
      *
@@ -537,7 +537,7 @@ export {
  * **Example** (Checking if a value is a Result)
  *
  * ```ts import.meta.vitest
- * import { Result } from "effect"
+ * import { Result } from "@corescript/std"
  *
  * Result.isResult(Result.succeed(1)) // => true
  *
@@ -567,7 +567,7 @@ export const isResult: (input: unknown) => input is Result<unknown, unknown> = r
  * **Example** (Narrowing to failure)
  *
  * ```ts import.meta.vitest
- * import { Result } from "effect"
+ * import { Result } from "@corescript/std"
  *
  * const result = Result.fail("oops")
  *
@@ -600,7 +600,7 @@ export const isFailure: <A, E>(self: Result<A, E>) => self is Failure<A, E> = re
  * **Example** (Narrowing to success)
  *
  * ```ts import.meta.vitest
- * import { Result } from "effect"
+ * import { Result } from "@corescript/std"
  *
  * const result = Result.succeed(42)
  *
@@ -634,7 +634,7 @@ export const isSuccess: <A, E>(self: Result<A, E>) => self is Success<A, E> = re
  * **Example** (Extracting the success as an Option)
  *
  * ```ts import.meta.vitest
- * import { Option, Result } from "effect"
+ * import { Option, Result } from "@corescript/std"
  *
  * Result.getSuccess(Result.succeed("ok")) // => Option.some("ok")
  *
@@ -666,7 +666,7 @@ export const getSuccess: <A, E>(self: Result<A, E>) => Option<A> = result.getSuc
  * **Example** (Extracting the failure as an Option)
  *
  * ```ts import.meta.vitest
- * import { Option, Result } from "effect"
+ * import { Option, Result } from "@corescript/std"
  *
  * Result.getFailure(Result.succeed("ok")) // => Option.none()
  *
@@ -694,7 +694,7 @@ export const getFailure: <A, E>(self: Result<A, E>) => Option<E> = result.getFai
  * **Example** (Comparing Results for equality)
  *
  * ```ts import.meta.vitest
- * import { Equivalence, Result } from "effect"
+ * import { Equivalence, Result } from "@corescript/std"
  *
  * const eq = Result.makeEquivalence(
  *   Equivalence.strictEqual<number>(),
@@ -736,7 +736,7 @@ export const makeEquivalence = <A, E>(
  * **Example** (Mapping both channels)
  *
  * ```ts import.meta.vitest
- * import { pipe, Result } from "effect"
+ * import { pipe, Result } from "@corescript/std"
  *
  * pipe(
  *   Result.succeed(1),
@@ -797,7 +797,7 @@ export const mapBoth: {
  * **Example** (Adding context to an error)
  *
  * ```ts import.meta.vitest
- * import { pipe, Result } from "effect"
+ * import { pipe, Result } from "@corescript/std"
  *
  * pipe(
  *   Result.fail("not found"),
@@ -836,7 +836,7 @@ export const mapError: {
  * **Example** (Doubling the success value)
  *
  * ```ts import.meta.vitest
- * import { pipe, Result } from "effect"
+ * import { pipe, Result } from "@corescript/std"
  *
  * pipe(
  *   Result.succeed(3),
@@ -876,7 +876,7 @@ export const map: {
  * **Example** (Folding to a string)
  *
  * ```ts import.meta.vitest
- * import { pipe, Result } from "effect"
+ * import { pipe, Result } from "@corescript/std"
  *
  * const format = Result.match({
  *   onSuccess: (n: number) => `Got ${n}`,
@@ -939,7 +939,7 @@ export const match: {
  * **Example** (Validating a number)
  *
  * ```ts import.meta.vitest
- * import { pipe, Result } from "effect"
+ * import { pipe, Result } from "@corescript/std"
  *
  * pipe(
  *   5,
@@ -1000,7 +1000,7 @@ export const liftPredicate: {
  * **Example** (Filtering a success value)
  *
  * ```ts import.meta.vitest
- * import { pipe, Result } from "effect"
+ * import { pipe, Result } from "@corescript/std"
  *
  * pipe(
  *   Result.succeed(0),
@@ -1059,7 +1059,7 @@ export const filterOrFail: {
  * **Example** (Extracting the inner value)
  *
  * ```ts import.meta.vitest
- * import { Result } from "effect"
+ * import { Result } from "@corescript/std"
  *
  * Result.merge(Result.succeed(42)) // => 42
  *
@@ -1095,7 +1095,7 @@ export const merge: <A, E>(self: Result<A, E>) => E | A = match({
  * **Example** (Providing a fallback)
  *
  * ```ts import.meta.vitest
- * import { Result } from "effect"
+ * import { Result } from "@corescript/std"
  *
  * Result.getOrElse(Result.succeed(1), () => 0) // => 1
  *
@@ -1134,7 +1134,7 @@ export const getOrElse: {
  * **Example** (Unwrapping to nullable)
  *
  * ```ts import.meta.vitest
- * import { Result } from "effect"
+ * import { Result } from "@corescript/std"
  *
  * Result.getOrNull(Result.succeed(1)) // => 1
  *
@@ -1166,7 +1166,7 @@ export const getOrNull: <A, E>(self: Result<A, E>) => A | null = getOrElse(const
  * **Example** (Unwrapping to optional)
  *
  * ```ts import.meta.vitest
- * import { Result } from "effect"
+ * import { Result } from "@corescript/std"
  *
  * Result.getOrUndefined(Result.succeed(1)) // => 1
  *
@@ -1199,7 +1199,7 @@ export const getOrUndefined: <A, E>(self: Result<A, E>) => A | undefined =
  * **Example** (Throwing a custom error)
  *
  * ```ts import.meta.vitest
- * import { Result } from "effect"
+ * import { Result } from "@corescript/std"
  *
  * Result.getOrThrowWith(Result.succeed(1), () => new Error("fail")) // => 1
  *
@@ -1246,7 +1246,7 @@ export const getOrThrowWith: {
  * **Example** (Unwrapping or throwing)
  *
  * ```ts import.meta.vitest
- * import { Result } from "effect"
+ * import { Result } from "@corescript/std"
  *
  * Result.getOrThrow(Result.succeed(1)) // => 1
  *
@@ -1280,7 +1280,7 @@ export const getOrThrow: <A, E>(self: Result<A, E>) => A = getOrThrowWith(identi
  * **Example** (Recovering from a failure)
  *
  * ```ts import.meta.vitest
- * import { pipe, Result } from "effect"
+ * import { pipe, Result } from "@corescript/std"
  *
  * pipe(
  *   Result.fail("primary failed"),
@@ -1322,7 +1322,7 @@ export const orElse: {
  * **Example** (Validating sequentially)
  *
  * ```ts import.meta.vitest
- * import { pipe, Result } from "effect"
+ * import { pipe, Result } from "@corescript/std"
  *
  * pipe(
  *   Result.succeed(5),
@@ -1367,7 +1367,7 @@ export const flatMap: {
  * **Example** (Chaining Result values with different argument types)
  *
  * ```ts import.meta.vitest
- * import { pipe, Result } from "effect"
+ * import { pipe, Result } from "@corescript/std"
  *
  * // With a function returning a Result
  * const a = pipe(
@@ -1435,7 +1435,7 @@ export const andThen: {
  * **Example** (Collecting a tuple and a struct)
  *
  * ```ts import.meta.vitest
- * import { Result } from "effect"
+ * import { Result } from "@corescript/std"
  *
  * // Tuple
  * Result.all([Result.succeed(1), Result.succeed("two")]) // => Result.succeed([1, "two"])
@@ -1514,7 +1514,7 @@ export const all: <
  * **Example** (Swapping channels)
  *
  * ```ts import.meta.vitest
- * import { Result } from "effect"
+ * import { Result } from "@corescript/std"
  *
  * Result.flip(Result.succeed(42)) // => Result.fail(42)
  *
@@ -1548,7 +1548,7 @@ export const flip = <A, E>(self: Result<A, E>): Result<E, A> =>
  * **Example** (Composing multiple Results)
  *
  * ```ts import.meta.vitest
- * import { Result } from "effect"
+ * import { Result } from "@corescript/std"
  *
  * Result.gen(function*() {
  *   const a = yield* Result.succeed(1)
@@ -1600,7 +1600,7 @@ export const gen: Gen.Gen<ResultTypeLambda> = (...args) => {
  * **Example** (Building an object step by step)
  *
  * ```ts import.meta.vitest
- * import { pipe, Result } from "effect"
+ * import { pipe, Result } from "@corescript/std"
  *
  * pipe(
  *   Result.Do,
@@ -1640,7 +1640,7 @@ export const Do: Result<{}> = succeed({});
  * **Example** (Binding Result values)
  *
  * ```ts import.meta.vitest
- * import { pipe, Result } from "effect"
+ * import { pipe, Result } from "@corescript/std"
  *
  * pipe(
  *   Result.Do,
@@ -1688,7 +1688,7 @@ export const bind: {
  * **Example** (Wrapping a value into a named field)
  *
  * ```ts import.meta.vitest
- * import { pipe, Result } from "effect"
+ * import { pipe, Result } from "@corescript/std"
  *
  * pipe(
  *   Result.succeed(42),
@@ -1738,7 +1738,7 @@ export {
      * **Example** (Adding a computed field)
      *
      * ```ts import.meta.vitest
-     * import { pipe, Result } from "effect"
+     * import { pipe, Result } from "@corescript/std"
      *
      * pipe(
      *   Result.Do,
@@ -1775,7 +1775,7 @@ export {
  * **Example** (Transposing an Option of a Result)
  *
  * ```ts import.meta.vitest
- * import { Option, Result } from "effect"
+ * import { Option, Result } from "@corescript/std"
  *
  * Result.transposeOption(Option.some(Result.succeed(42))) // => Result.succeed(Option.some(42))
  *
@@ -1812,7 +1812,7 @@ export const transposeOption = <A = never, E = never>(
  * **Example** (Mapping and transposing in one step)
  *
  * ```ts import.meta.vitest
- * import { Option, Result } from "effect"
+ * import { Option, Result } from "@corescript/std"
  *
  * const parse = (s: string) =>
  *   isNaN(Number(s))
@@ -1851,7 +1851,7 @@ export const transposeMapOption = dual<
  * **Example** (Succeeding with None)
  *
  * ```ts import.meta.vitest
- * import { Option, Result } from "effect"
+ * import { Option, Result } from "@corescript/std"
  *
  * Result.succeedNone // => Result.succeed(Option.none())
  * ```
@@ -1877,7 +1877,7 @@ export const succeedNone = succeed(option_.none);
  * **Example** (Wrapping a value in Some inside a Result)
  *
  * ```ts import.meta.vitest
- * import { Option, Result } from "effect"
+ * import { Option, Result } from "@corescript/std"
  *
  * Result.succeedSome(42) // => Result.succeed(Option.some(42))
  * ```
@@ -1903,7 +1903,7 @@ export const succeedSome = <A, E = never>(a: A): Result<Option<A>, E> => succeed
  * **Example** (Logging a success value)
  *
  * ```ts import.meta.vitest
- * import { pipe, Result } from "effect"
+ * import { pipe, Result } from "@corescript/std"
  *
  * const values: Array<number> = []
  * const result = pipe(

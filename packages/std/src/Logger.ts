@@ -50,7 +50,7 @@ const TypeId = "~effect/Logger";
  * **Example** (Creating custom loggers)
  *
  * ```ts import.meta.vitest
- * import { Effect, Logger } from "effect"
+ * import { Effect, Logger } from "@corescript/std"
  *
  * const messages: Array<string> = []
  * const stringLogger = Logger.make<unknown, void>((options) => {
@@ -84,7 +84,7 @@ export interface Logger<in Message, out Output> extends Pipeable {
  * **Example** (Accessing logger options)
  *
  * ```ts import.meta.vitest
- * import { Effect, Logger } from "effect"
+ * import { Effect, Logger } from "@corescript/std"
  *
  * const outputs: Array<unknown> = []
  * const detailedLogger = Logger.make((options) => {
@@ -121,7 +121,7 @@ export interface Options<out Message> {
  * **Example** (Checking logger values)
  *
  * ```ts import.meta.vitest
- * import { Logger } from "effect"
+ * import { Logger } from "@corescript/std"
  *
  * const myLogger = Logger.make(() => undefined)
  *
@@ -149,7 +149,7 @@ export const isLogger = (u: unknown): u is Logger<unknown, unknown> =>
  * **Example** (Accessing current loggers)
  *
  * ```ts import.meta.vitest
- * import { Effect, Logger } from "effect"
+ * import { Effect, Logger } from "@corescript/std"
  *
  * const messages: Array<unknown> = []
  * const customLogger = Logger.make((options) => {
@@ -213,7 +213,7 @@ export const LogToStderr: Context.Reference<boolean> = effect.LogToStderr;
  * **Example** (Transforming logger output)
  *
  * ```ts import.meta.vitest
- * import { Effect, Logger } from "effect"
+ * import { Effect, Logger } from "@corescript/std"
  *
  * const outputs: Array<unknown> = []
  * const structuredLogger = Logger.make((options) => ({
@@ -262,8 +262,8 @@ export const map = dual<
  * **Example** (Writing logger output with console.log)
  *
  * ```ts import.meta.vitest
- * import { Effect, Logger } from "effect"
- * import { TestConsole } from "effect/testing"
+ * import { Effect, Logger } from "@corescript/std"
+ * import { TestConsole } from "@corescript/std/testing"
  *
  * // Create a custom formatter
  * const customFormatter = Logger.make((options) =>
@@ -307,8 +307,8 @@ export const withConsoleLog = <Message, Output>(
  * **Example** (Writing logger output with console.error)
  *
  * ```ts import.meta.vitest
- * import { Effect, Logger } from "effect"
- * import { TestConsole } from "effect/testing"
+ * import { Effect, Logger } from "@corescript/std"
+ * import { TestConsole } from "@corescript/std/testing"
  *
  * // Create an error-specific formatter
  * const errorFormatter = Logger.make((options) =>
@@ -353,7 +353,7 @@ export const withConsoleError = <Message, Output>(
  * **Example** (Writing logs with level-based console methods)
  *
  * ```ts import.meta.vitest
- * import { Console, Effect, Logger } from "effect"
+ * import { Console, Effect, Logger } from "@corescript/std"
  *
  * const messages: Array<ReadonlyArray<unknown>> = []
  * const testConsole: Console.Console = Object.assign(Object.create(console), {
@@ -485,7 +485,7 @@ const format =
  * **Example** (Creating loggers from functions)
  *
  * ```ts import.meta.vitest
- * import { Effect, Logger } from "effect"
+ * import { Effect, Logger } from "@corescript/std"
  *
  * const outputs: Array<string> = []
  * const textLogger = Logger.make((options) =>
@@ -514,7 +514,7 @@ export const make: <Message, Output>(
  * **Example** (Referencing the default logger)
  *
  * ```ts import.meta.vitest
- * import { Logger } from "effect"
+ * import { Logger } from "@corescript/std"
  *
  * Logger.isLogger(Logger.defaultLogger) // => true
  * ```
@@ -536,8 +536,8 @@ export const defaultLogger: Logger<unknown, void> = effect.defaultLogger;
  * **Example** (Formatting logs as simple strings)
  *
  * ```ts import.meta.vitest
- * import { Effect, Logger } from "effect"
- * import { TestConsole } from "effect/testing"
+ * import { Effect, Logger } from "@corescript/std"
+ * import { TestConsole } from "@corescript/std/testing"
  *
  * // Use the simple format logger
  * const stableSimple = Logger.map(Logger.formatSimple, (output) =>
@@ -573,8 +573,8 @@ export const formatSimple = effect.loggerMake(format(escapeDoubleQuotes));
  * **Example** (Formatting logs as logfmt)
  *
  * ```ts import.meta.vitest
- * import { Effect, Logger } from "effect"
- * import { TestConsole } from "effect/testing"
+ * import { Effect, Logger } from "@corescript/std"
+ * import { TestConsole } from "@corescript/std/testing"
  *
  * const stableLogFmt = Logger.map(Logger.formatLogFmt, (output) =>
  *   output
@@ -610,8 +610,8 @@ export const formatLogFmt = effect.loggerMake(format(JSON.stringify, 0));
  * **Example** (Formatting logs as structured objects)
  *
  * ```ts import.meta.vitest
- * import { Effect, Logger } from "effect"
- * import { TestConsole } from "effect/testing"
+ * import { Effect, Logger } from "@corescript/std"
+ * import { TestConsole } from "@corescript/std/testing"
  *
  * const stableStructured = Logger.map(Logger.formatStructured, (output) => ({
  *   message: output.message,
@@ -685,8 +685,8 @@ export const formatStructured: Logger<
  * **Example** (Formatting logs as JSON)
  *
  * ```ts import.meta.vitest
- * import { Effect, Formatter, Logger } from "effect"
- * import { TestConsole } from "effect/testing"
+ * import { Effect, Formatter, Logger } from "@corescript/std"
+ * import { TestConsole } from "@corescript/std/testing"
  *
  * const stableJson = Logger.map(Logger.formatJson, (json) => {
  *   const output = JSON.parse(json)
@@ -722,7 +722,7 @@ export const formatJson = map(formatStructured, Formatter.formatJson);
  * **Example** (Batching logger output)
  *
  * ```ts import.meta.vitest
- * import { Effect, Logger } from "effect"
+ * import { Effect, Logger } from "@corescript/std"
  *
  * const flushed: Array<ReadonlyArray<string>> = []
  * const messageLogger = Logger.make((options) => String(options.message))
@@ -819,7 +819,7 @@ export const batched = dual<
  * **Example** (Logging with pretty console output)
  *
  * ```ts import.meta.vitest
- * import { Effect, Logger } from "effect"
+ * import { Effect, Logger } from "@corescript/std"
  *
  * const prettyLogger = Logger.layer([Logger.consolePretty()])
  *
@@ -834,7 +834,7 @@ export const batched = dual<
  * **Example** (Logging with console.error, when the environment has TTY)
  *
  * ```ts import.meta.vitest
- * import { Effect, Layer, Logger } from "effect"
+ * import { Effect, Layer, Logger } from "@corescript/std"
  *
  * const prettyLoggerLayer = Layer.merge(
  *   Logger.layer([Logger.consolePretty()]),
@@ -872,7 +872,7 @@ export const consolePretty: (options?: {
  * **Example** (Logging with pretty console output)
  *
  * ```ts import.meta.vitest
- * import { Effect, Logger } from "effect"
+ * import { Effect, Logger } from "@corescript/std"
  *
  * const prettyLogger = Logger.layer([Logger.consolePrettyBrowser()])
  *
@@ -907,7 +907,7 @@ export const consolePrettyBrowser: (options?: {
  * **Example** (Logging with pretty console output)
  *
  * ```ts import.meta.vitest
- * import { Effect, Logger } from "effect"
+ * import { Effect, Logger } from "@corescript/std"
  *
  * const prettyLogger = Logger.layer([Logger.consolePrettyTty()])
  *
@@ -922,7 +922,7 @@ export const consolePrettyBrowser: (options?: {
  * **Example** (Logging with console.error)
  *
  * ```ts import.meta.vitest
- * import { Effect, Layer, Logger } from "effect"
+ * import { Effect, Layer, Logger } from "@corescript/std"
  *
  * const prettyLoggerLayer = Layer.merge(
  *   Logger.layer([Logger.consolePrettyTty()]),
@@ -957,7 +957,7 @@ export const consolePrettyTty: (options?: {
  * **Example** (Logging logfmt output to the console)
  *
  * ```ts import.meta.vitest
- * import { Logger } from "effect"
+ * import { Logger } from "@corescript/std"
  *
  * Logger.isLogger(Logger.consoleLogFmt) // => true
  * ```
@@ -983,7 +983,7 @@ export const consoleLogFmt: Logger<unknown, void> = withConsoleLog(formatLogFmt)
  * **Example** (Logging structured output to the console)
  *
  * ```ts import.meta.vitest
- * import { Logger } from "effect"
+ * import { Logger } from "@corescript/std"
  *
  * Logger.isLogger(Logger.consoleStructured) // => true
  * ```
@@ -1007,7 +1007,7 @@ export const consoleStructured: Logger<unknown, void> = withConsoleLog(formatStr
  * **Example** (Logging JSON output to the console)
  *
  * ```ts import.meta.vitest
- * import { Logger } from "effect"
+ * import { Logger } from "@corescript/std"
  *
  * Logger.isLogger(Logger.consoleJson) // => true
  * ```
@@ -1036,7 +1036,7 @@ export const consoleJson: Logger<unknown, void> = withConsoleLog(formatJson);
  * **Example** (Recording logs as trace span events)
  *
  * ```ts import.meta.vitest
- * import { Effect, Logger } from "effect"
+ * import { Effect, Logger } from "@corescript/std"
  *
  * const program = Effect.log("span event").pipe(
  *   Effect.withSpan("operation"),
@@ -1063,7 +1063,7 @@ export const tracerLogger: Logger<unknown, void> = effect.tracerLogger;
  * **Example** (Providing logger layers)
  *
  * ```ts import.meta.vitest
- * import { Effect, Logger } from "effect"
+ * import { Effect, Logger } from "@corescript/std"
  *
  * const messages: Array<unknown> = []
  * const customLogger = Logger.make((options) => {
@@ -1122,7 +1122,7 @@ export const layer = <
  * **Example** (Writing JSON logs to a file)
  *
  * ```ts import.meta.vitest
- * import { Effect, FileSystem, Logger } from "effect"
+ * import { Effect, FileSystem, Logger } from "@corescript/std"
  *
  * const writes: Array<string> = []
  * const file = {
@@ -1147,7 +1147,7 @@ export const layer = <
  * **Example** (Writing logs to files)
  *
  * ```ts import.meta.vitest
- * import { Effect, FileSystem, Logger } from "effect"
+ * import { Effect, FileSystem, Logger } from "@corescript/std"
  *
  * const writes: Array<string> = []
  * const file = {

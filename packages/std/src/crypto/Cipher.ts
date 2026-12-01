@@ -140,8 +140,8 @@ export const isKey = (u: unknown): u is Key => Predicate.hasProperty(u, TypeId);
  * **Example** (Encrypting with AES-CBC)
  *
  * ```ts import.meta.vitest
- * import { Effect, Layer } from "effect"
- * import { Cipher, SecureRandom } from "effect/crypto"
+ * import { Effect, Layer } from "@corescript/std"
+ * import { Cipher, SecureRandom } from "@corescript/std/crypto"
  *
  * const program = Effect.gen(function*() {
  *   const cipher = yield* Cipher.Cipher

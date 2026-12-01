@@ -82,7 +82,7 @@ export declare namespace ToJsonSchema {
      * **Example** (Declaring a Unicode length approximation)
      *
      * ```ts import.meta.vitest
-     * import { Schema } from "effect"
+     * import { Schema } from "@corescript/std"
      *
      * const short = Schema.String.check(Schema.makeFilter(
      *   (value: string) => value.length <= 1,
@@ -2546,7 +2546,7 @@ export interface FromJsonSchemaOptions extends FromJsonSchemaExperimentalOptions
      * **Example** (Preserving custom metadata on import and export)
      *
      * ```ts import.meta.vitest
-     * import { JsonSchema, Schema, SchemaRepresentation } from "effect"
+     * import { JsonSchema, Schema, SchemaRepresentation } from "@corescript/std"
      *
      * const document = JsonSchema.fromSchemaDraft2020_12({
      *   type: "string",
@@ -3121,7 +3121,7 @@ export function fromJsonMultiDocument(input: Schema.Json): MultiDocument {
  * **Example** (Restoring a persisted schema)
  *
  * ```ts import.meta.vitest
- * import { Schema, SchemaRepresentation } from "effect"
+ * import { Schema, SchemaRepresentation } from "@corescript/std"
  *
  * const document = SchemaRepresentation.toRepresentation(Schema.Struct({ name: Schema.String }).ast)
  * const persisted = SchemaRepresentation.toJson(document)

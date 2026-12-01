@@ -54,8 +54,8 @@ import * as Supervisor from "../Supervisor.ts";
  * Tests `Effect.timeout` using `TestClock`.
  *
  * ```ts import.meta.vitest
- * import { Effect, Exit, Fiber, pipe } from "effect"
- * import { TestClock } from "effect/testing"
+ * import { Effect, Exit, Fiber, pipe } from "@corescript/std"
+ * import { TestClock } from "@corescript/std/testing"
  *
  * const program = Effect.gen(function*() {
  *   const fiber = yield* pipe(
@@ -74,8 +74,8 @@ import * as Supervisor from "../Supervisor.ts";
  * **Example** (Advancing time deterministically)
  *
  * ```ts import.meta.vitest
- * import { Effect, Fiber } from "effect"
- * import { TestClock } from "effect/testing"
+ * import { Effect, Fiber } from "@corescript/std"
+ * import { TestClock } from "@corescript/std/testing"
  *
  * const program = Effect.gen(function*() {
  *   let executed = false
@@ -135,8 +135,8 @@ export interface TestClock extends Clock.Clock {
  * **Example** (Configuring a test clock)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
- * import { TestClock } from "effect/testing"
+ * import { Effect } from "@corescript/std"
+ * import { TestClock } from "@corescript/std/testing"
  *
  * const program = Effect.gen(function*() {
  *   // Create a TestClock with custom options
@@ -165,8 +165,8 @@ export declare namespace TestClock {
      * **Example** (Configuring the warning delay)
      *
      * ```ts import.meta.vitest
-     * import { Effect } from "effect"
-     * import { TestClock } from "effect/testing"
+     * import { Effect } from "@corescript/std"
+     * import { TestClock } from "@corescript/std/testing"
      *
      * const program = Effect.gen(function*() {
      *   // Create a TestClock with custom warning delay
@@ -264,8 +264,8 @@ const millisToNanos = (millis: number): bigint => {
  * **Example** (Creating a test clock)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
- * import { TestClock } from "effect/testing"
+ * import { Effect } from "@corescript/std"
+ * import { TestClock } from "@corescript/std/testing"
  *
  * const program = Effect.gen(function*() {
  *   // Create a TestClock with default settings
@@ -575,8 +575,8 @@ const makeWithScheduler = Effect.fnUntraced(function* (options?: TestClock.Optio
  * **Example** (Providing a test clock layer)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
- * import { TestClock } from "effect/testing"
+ * import { Effect } from "@corescript/std"
+ * import { TestClock } from "@corescript/std/testing"
  *
  * // Create a TestClock layer
  * const testClockLayer = TestClock.layer()
@@ -616,8 +616,8 @@ export const layer = (options?: TestClock.Options): Layer.Layer<TestClock> =>
  * **Example** (Accessing the test clock)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
- * import { TestClock } from "effect/testing"
+ * import { Effect } from "@corescript/std"
+ * import { TestClock } from "@corescript/std/testing"
  *
  * const program = Effect.gen(function*() {
  *   // Use testClockWith to access the TestClock instance
@@ -650,8 +650,8 @@ export const testClockWith = <A, E, R>(
  * **Example** (Advancing the test clock)
  *
  * ```ts import.meta.vitest
- * import { Effect, Fiber } from "effect"
- * import { TestClock } from "effect/testing"
+ * import { Effect, Fiber } from "@corescript/std"
+ * import { TestClock } from "@corescript/std/testing"
  *
  * const program = Effect.gen(function*() {
  *   let executed = false
@@ -687,8 +687,8 @@ export const adjust = (duration: Duration.Input): Effect.Effect<void> =>
  * **Example** (Setting the test clock time)
  *
  * ```ts import.meta.vitest
- * import { Duration, Effect, Fiber } from "effect"
- * import { TestClock } from "effect/testing"
+ * import { Duration, Effect, Fiber } from "@corescript/std"
+ * import { TestClock } from "@corescript/std/testing"
  *
  * const program = Effect.gen(function*() {
  *   let executed = false
@@ -725,8 +725,8 @@ export const setTime = (timestamp: number): Effect.Effect<void> =>
  * **Example** (Running with the live clock)
  *
  * ```ts import.meta.vitest
- * import { Clock, Effect } from "effect"
- * import { TestClock } from "effect/testing"
+ * import { Clock, Effect } from "@corescript/std"
+ * import { TestClock } from "@corescript/std/testing"
  *
  * const program = Effect.gen(function*() {
  *   // Get the current test time (starts at epoch)

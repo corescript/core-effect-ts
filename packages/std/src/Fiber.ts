@@ -58,7 +58,7 @@ const TypeId = "~effect/Fiber";
  * **Example** (Awaiting a forked fiber)
  *
  * ```ts import.meta.vitest
- * import { Effect, Exit, Fiber } from "effect"
+ * import { Effect, Exit, Fiber } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   // Fork an effect to run in a new fiber
@@ -116,7 +116,7 @@ export interface Fiber<out A, out E = never> extends Pipeable {
  * **Example** (Working with fiber types)
  *
  * ```ts import.meta.vitest
- * import { Effect, Fiber } from "effect"
+ * import { Effect, Fiber } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   // Create a fiber
@@ -149,7 +149,7 @@ export declare namespace Fiber {
      * **Example** (Upcasting fibers safely)
      *
      * ```ts import.meta.vitest
-     * import { Effect, Fiber } from "effect"
+     * import { Effect, Fiber } from "@corescript/std"
      *
      * // Variance allows safe subtyping
      * const fiber: Fiber.Fiber<number, never> = Effect.runFork(Effect.succeed(1))
@@ -231,7 +231,7 @@ export {
      * **Example** (Awaiting a fiber exit)
      *
      * ```ts import.meta.vitest
-     * import { Effect, Exit, Fiber } from "effect"
+     * import { Effect, Exit, Fiber } from "@corescript/std"
      *
      * const program = Effect.gen(function*() {
      *   const fiber = yield* Effect.forkChild(Effect.succeed(42))
@@ -273,7 +273,7 @@ export {
  * **Example** (Awaiting multiple fiber exits)
  *
  * ```ts import.meta.vitest
- * import { Effect, Exit, Fiber } from "effect"
+ * import { Effect, Exit, Fiber } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const fiber1 = yield* Effect.forkChild(Effect.succeed(1))
@@ -323,7 +323,7 @@ export const awaitAll: <A extends Fiber<any, any>>(
  * **Example** (Joining a fiber)
  *
  * ```ts import.meta.vitest
- * import { Effect, Fiber } from "effect"
+ * import { Effect, Fiber } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const fiber = yield* Effect.forkChild(Effect.succeed(42))
@@ -399,7 +399,7 @@ export const joinAll: <A extends Iterable<Fiber<any, any>>>(
  * **Example** (Interrupting a fiber)
  *
  * ```ts import.meta.vitest
- * import { Effect, Fiber } from "effect"
+ * import { Effect, Fiber } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const fiber = yield* Effect.forkChild(
@@ -449,7 +449,7 @@ export const interrupt: <A, E>(self: Fiber<A, E>) => Effect<void> = effect.fiber
  * **Example** (Interrupting a fiber as another fiber)
  *
  * ```ts import.meta.vitest
- * import { Effect, Fiber } from "effect"
+ * import { Effect, Fiber } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const targetFiber = yield* Effect.forkChild(
@@ -503,7 +503,7 @@ export const interruptAs: {
  * **Example** (Interrupting multiple fibers)
  *
  * ```ts import.meta.vitest
- * import { Effect, Fiber } from "effect"
+ * import { Effect, Fiber } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const fiber1 = yield* Effect.forkChild(Effect.never)
@@ -547,7 +547,7 @@ export const interruptAll: <A extends Iterable<Fiber<any, any>>>(fibers: A) => E
  * **Example** (Interrupting multiple fibers as another fiber)
  *
  * ```ts import.meta.vitest
- * import { Effect, Fiber } from "effect"
+ * import { Effect, Fiber } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   // Create a controlling fiber
@@ -590,7 +590,7 @@ export const interruptAllAs: {
  * **Example** (Checking for fibers)
  *
  * ```ts import.meta.vitest
- * import { Effect, Fiber } from "effect"
+ * import { Effect, Fiber } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   // Create a fiber
@@ -628,7 +628,7 @@ export const isFiber = (u: unknown): u is Fiber<unknown, unknown> =>
  * **Example** (Getting the current fiber)
  *
  * ```ts import.meta.vitest
- * import { Effect, Fiber } from "effect"
+ * import { Effect, Fiber } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const current = Fiber.getCurrent()

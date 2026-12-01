@@ -41,7 +41,7 @@ import { hasProperty } from "./Predicate.ts";
  * **Example** (Controlling concurrent access)
  *
  * ```ts import.meta.vitest
- * import { Effect, Semaphore } from "effect"
+ * import { Effect, Semaphore } from "@corescript/std"
  *
  * // Create and use a semaphore for controlling concurrent access
  * const program = Effect.gen(function*() {
@@ -211,7 +211,7 @@ export interface Semaphore {
  * **Example** (Creating an unsafe semaphore)
  *
  * ```ts import.meta.vitest
- * import { Effect, Semaphore } from "effect"
+ * import { Effect, Semaphore } from "@corescript/std"
  *
  * const semaphore = Semaphore.makeUnsafe(3)
  *
@@ -472,7 +472,7 @@ class SemaphoreImpl implements Semaphore {
  * **Example** (Creating a semaphore)
  *
  * ```ts import.meta.vitest
- * import { Effect, Semaphore } from "effect"
+ * import { Effect, Semaphore } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const semaphore = yield* Semaphore.make(2)
@@ -707,7 +707,7 @@ export const take: {
  * **Example** (Holding a permit for a scope)
  *
  * ```ts import.meta.vitest
- * import { Effect, Semaphore } from "effect"
+ * import { Effect, Semaphore } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const semaphore = yield* Semaphore.make(1)

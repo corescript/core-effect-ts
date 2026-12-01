@@ -86,7 +86,7 @@ export interface Key<out Identifier, out Shape> extends Effect<Shape, never, Ide
  * **Example** (Defining a service key)
  *
  * ```ts import.meta.vitest
- * import { Context } from "effect"
+ * import { Context } from "@corescript/std"
  *
  * // Define an identifier for a database service
  * const Database = Context.Service<{ query: (sql: string) => string }>(
@@ -183,7 +183,7 @@ export declare namespace ServiceClass {
  * **Example** (Creating service keys)
  *
  * ```ts import.meta.vitest
- * import { Context } from "effect"
+ * import { Context } from "@corescript/std"
  *
  * // Create a simple service
  * const Database = Context.Service<{
@@ -344,7 +344,7 @@ const ReferenceTypeId = "~effect/Context/Reference" as const;
  * **Example** (Defining a reference with a default value)
  *
  * ```ts import.meta.vitest
- * import { Context } from "effect"
+ * import { Context } from "@corescript/std"
  *
  * // Define a reference with a default value
  * const messages: Array<string> = []
@@ -377,7 +377,7 @@ export interface Reference<in out Shape> extends Service<never, Shape> {
  * **Example** (Extracting service types)
  *
  * ```ts import.meta.vitest
- * import { Context } from "effect"
+ * import { Context } from "@corescript/std"
  *
  * const Database = Context.Service<{
  *   query: (sql: string) => string
@@ -403,7 +403,7 @@ export declare namespace Service {
      * **Example** (Typing any service key)
      *
      * ```ts import.meta.vitest
-     * import { Context } from "effect"
+     * import { Context } from "@corescript/std"
      *
      * // Any represents any possible service type
      * const services: Array<Context.Service.Any> = [
@@ -425,7 +425,7 @@ export declare namespace Service {
      * **Example** (Extracting a service shape)
      *
      * ```ts import.meta.vitest
-     * import { Context } from "effect"
+     * import { Context } from "@corescript/std"
      *
      * const Database = Context.Service<{ query: (sql: string) => string }>(
      *   "Database"
@@ -449,7 +449,7 @@ export declare namespace Service {
      * **Example** (Extracting a service identifier)
      *
      * ```ts import.meta.vitest
-     * import { Context } from "effect"
+     * import { Context } from "@corescript/std"
      *
      * const Database = Context.Service<{ query: (sql: string) => string }>(
      *   "Database"
@@ -481,7 +481,7 @@ const TypeId = "~effect/Context" as const;
  * **Example** (Creating a context with multiple services)
  *
  * ```ts import.meta.vitest
- * import { Context } from "effect"
+ * import { Context } from "@corescript/std"
  *
  * // Create a context with multiple services
  * const Logger = Context.Service<{ log: (msg: string) => void }>("Logger")
@@ -638,7 +638,7 @@ const overlayLookup = (self: ContextImpl<any>, key: string): unknown => {
  * **Example** (Creating a context from a map)
  *
  * ```ts import.meta.vitest
- * import { Context } from "effect"
+ * import { Context } from "@corescript/std"
  *
  * // Create a context from a Map (unsafe)
  * const map = new Map([
@@ -740,7 +740,7 @@ export const hasSameCache = <Services, Services2>(
  * **Example** (Checking for contexts)
  *
  * ```ts import.meta.vitest
- * import { Context } from "effect"
+ * import { Context } from "@corescript/std"
  * Context.isContext(Context.empty()) // => true
  * ```
  *
@@ -759,7 +759,7 @@ export const isContext = (u: unknown): u is Context<never> => hasProperty(u, Typ
  * **Example** (Checking for keys)
  *
  * ```ts import.meta.vitest
- * import { Context } from "effect"
+ * import { Context } from "@corescript/std"
  * Context.isKey(Context.Service("Service")) // => true
  * ```
  *
@@ -775,7 +775,7 @@ export const isKey = (u: unknown): u is Key<any, any> => hasProperty(u, ServiceT
  * **Example** (Checking for references)
  *
  * ```ts import.meta.vitest
- * import { Context } from "effect"
+ * import { Context } from "@corescript/std"
  *
  * const LoggerRef = Context.Reference("Logger", {
  *   defaultValue: () => ({ log: (_msg: string) => {} })
@@ -798,7 +798,7 @@ export const isReference = <I, S>(u: Key<I, S>): u is Reference<S> =>
  * **Example** (Creating an empty context)
  *
  * ```ts import.meta.vitest
- * import { Context } from "effect"
+ * import { Context } from "@corescript/std"
  * Context.empty().mapUnsafe.size // => 0
  * ```
  *
@@ -815,7 +815,7 @@ const emptyContext = makeUnsafe(new Map());
  * **Example** (Creating a context with one service)
  *
  * ```ts import.meta.vitest
- * import { Context } from "effect"
+ * import { Context } from "@corescript/std"
  *
  * const Port = Context.Service<{ PORT: number }>("Port")
  *
@@ -846,7 +846,7 @@ export const make = <I, S>(key: Key<I, S>, service: Types.NoInfer<S>): Context<I
  * **Example** (Adding a service to a context)
  *
  * ```ts import.meta.vitest
- * import { Context, pipe } from "effect"
+ * import { Context, pipe } from "@corescript/std"
  *
  * const Port = Context.Service<{ PORT: number }>("Port")
  * const Timeout = Context.Service<{ TIMEOUT: number }>("Timeout")
@@ -933,7 +933,7 @@ export const addUnsafe = <Services, I, S>(
  * **Example** (Adding optional services)
  *
  * ```ts import.meta.vitest
- * import { Context, Option } from "effect"
+ * import { Context, Option } from "@corescript/std"
  *
  * const Port = Context.Service<{ PORT: number }>("Port")
  *
@@ -996,7 +996,7 @@ export const addOrOmit: {
  * **Example** (Falling back for missing services)
  *
  * ```ts import.meta.vitest
- * import { Context } from "effect"
+ * import { Context } from "@corescript/std"
  *
  * const Logger = Context.Service<{ log: (msg: string) => void }>("Logger")
  * const Database = Context.Service<{ query: (sql: string) => string }>(
@@ -1088,7 +1088,7 @@ export const getOrUndefinedUnsafe = <A, Services = never>(
  * **Example** (Getting services unsafely)
  *
  * ```ts import.meta.vitest
- * import { Context, Option } from "effect"
+ * import { Context, Option } from "@corescript/std"
  *
  * const Port = Context.Service<{ PORT: number }>("Port")
  * const Timeout = Context.Service<{ TIMEOUT: number }>("Timeout")
@@ -1129,7 +1129,7 @@ export const getUnsafe: {
  * **Example** (Getting a service from a context)
  *
  * ```ts import.meta.vitest
- * import { Context, pipe } from "effect"
+ * import { Context, pipe } from "@corescript/std"
  *
  * const Port = Context.Service<{ PORT: number }>("Port")
  * const Timeout = Context.Service<{ TIMEOUT: number }>("Timeout")
@@ -1215,7 +1215,7 @@ const serviceNotFoundError = (service: Key<any, any>) => {
  * **Example** (Getting optional services)
  *
  * ```ts import.meta.vitest
- * import { Context, Option } from "effect"
+ * import { Context, Option } from "@corescript/std"
  *
  * const Port = Context.Service<{ PORT: number }>("Port")
  * const Timeout = Context.Service<{ TIMEOUT: number }>("Timeout")
@@ -1262,7 +1262,7 @@ export const getOption: {
  * **Example** (Merging two contexts)
  *
  * ```ts import.meta.vitest
- * import { Context } from "effect"
+ * import { Context } from "@corescript/std"
  *
  * const Port = Context.Service<{ PORT: number }>("Port")
  * const Timeout = Context.Service<{ TIMEOUT: number }>("Timeout")
@@ -1306,7 +1306,7 @@ export const merge: {
  * **Example** (Merging multiple contexts)
  *
  * ```ts import.meta.vitest
- * import { Context } from "effect"
+ * import { Context } from "@corescript/std"
  *
  * const Port = Context.Service<{ PORT: number }>("Port")
  * const Timeout = Context.Service<{ TIMEOUT: number }>("Timeout")
@@ -1353,7 +1353,7 @@ export const mergeAll = <T extends Array<unknown>>(
  * **Example** (Picking services from a context)
  *
  * ```ts import.meta.vitest
- * import { Context, Option, pipe } from "effect"
+ * import { Context, Option, pipe } from "@corescript/std"
  *
  * const Port = Context.Service<{ PORT: number }>("Port")
  * const Timeout = Context.Service<{ TIMEOUT: number }>("Timeout")
@@ -1405,7 +1405,7 @@ export const pick =
  * **Example** (Omitting services from a context)
  *
  * ```ts import.meta.vitest
- * import { Context, Option, pipe } from "effect"
+ * import { Context, Option, pipe } from "@corescript/std"
  *
  * const Port = Context.Service<{ PORT: number }>("Port")
  * const Timeout = Context.Service<{ TIMEOUT: number }>("Timeout")
@@ -1457,7 +1457,7 @@ export const omit =
  * **Example** (Creating references with default values)
  *
  * ```ts import.meta.vitest
- * import { Context } from "effect"
+ * import { Context } from "@corescript/std"
  *
  * // Create a reference with a default value
  * const messages: Array<string> = []

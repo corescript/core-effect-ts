@@ -68,7 +68,7 @@ import type * as Fiber from "./Fiber.ts";
  * **Example** (Keeping a weak set of live fibers)
  *
  * ```ts import.meta.vitest
- * import { Effect, Fiber, Supervisor } from "effect"
+ * import { Effect, Fiber, Supervisor } from "@corescript/std"
  *
  * // WeakRefs let fibers that block forever be collected; the WeakMap keeps
  * // per-fiber state without pinning the fiber or what it waits on
@@ -157,7 +157,7 @@ import { hasProperty } from "./Predicate.ts";
  * **Example** (Counting the fibers a program starts)
  *
  * ```ts import.meta.vitest
- * import { Effect, Fiber, Supervisor } from "effect"
+ * import { Effect, Fiber, Supervisor } from "@corescript/std"
  *
  * let started = 0
  * const counter: Supervisor.Supervisor = {

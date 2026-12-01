@@ -34,8 +34,8 @@ import * as Layer from "../Layer.ts";
  * **Example** (Capturing console output in tests)
  *
  * ```ts import.meta.vitest
- * import { Console, Effect } from "effect"
- * import { TestConsole } from "effect/testing"
+ * import { Console, Effect } from "@corescript/std"
+ * import { TestConsole } from "@corescript/std/testing"
  *
  * const program = Effect.gen(function*() {
  *   yield* Console.log("Hello, World!")
@@ -134,7 +134,7 @@ export declare namespace TestConsole {
      * **Example** (Typing captured console methods)
      *
      * ```ts import.meta.vitest
-     * import type { TestConsole } from "effect/testing"
+     * import type { TestConsole } from "@corescript/std/testing"
      *
      * const method: TestConsole.TestConsole.Method = "log"
      * ```
@@ -155,7 +155,7 @@ export declare namespace TestConsole {
      * **Example** (Typing captured console entries)
      *
      * ```ts import.meta.vitest
-     * import type { TestConsole } from "effect/testing"
+     * import type { TestConsole } from "@corescript/std/testing"
      *
      * const entry: TestConsole.TestConsole.Entry = {
      *   method: "error",
@@ -186,8 +186,8 @@ export declare namespace TestConsole {
  * **Example** (Creating a test console)
  *
  * ```ts import.meta.vitest
- * import { Console, Effect } from "effect"
- * import { TestConsole } from "effect/testing"
+ * import { Console, Effect } from "@corescript/std"
+ * import { TestConsole } from "@corescript/std/testing"
  *
  * const program = Effect.gen(function*() {
  *   yield* Console.log("Debug message")
@@ -263,8 +263,8 @@ export const make = Effect.sync(() => {
  * **Example** (Accessing the test console service)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
- * import { TestConsole } from "effect/testing"
+ * import { Effect } from "@corescript/std"
+ * import { TestConsole } from "@corescript/std/testing"
  *
  * const program = TestConsole.testConsoleWith((testConsole) =>
  *   Effect.gen(function*() {
@@ -306,8 +306,8 @@ export const testConsoleWith = <A, E, R>(
  * **Example** (Providing a test console layer)
  *
  * ```ts import.meta.vitest
- * import { Console, Effect } from "effect"
- * import { TestConsole } from "effect/testing"
+ * import { Console, Effect } from "@corescript/std"
+ * import { TestConsole } from "@corescript/std/testing"
  *
  * const program = Effect.gen(function*() {
  *   yield* Console.log("This will be captured")
@@ -344,8 +344,8 @@ export const layer: Layer.Layer<TestConsole> = Layer.effect(Console.Console)(mak
  * **Example** (Reading captured log lines)
  *
  * ```ts import.meta.vitest
- * import { Console, Effect } from "effect"
- * import { TestConsole } from "effect/testing"
+ * import { Console, Effect } from "@corescript/std"
+ * import { TestConsole } from "@corescript/std/testing"
  *
  * const program = Effect.gen(function*() {
  *   yield* Console.log("First message")
@@ -383,8 +383,8 @@ export const logLines: Effect.Effect<ReadonlyArray<unknown>, never, never> = tes
  * **Example** (Reading captured error lines)
  *
  * ```ts import.meta.vitest
- * import { Console, Effect } from "effect"
- * import { TestConsole } from "effect/testing"
+ * import { Console, Effect } from "@corescript/std"
+ * import { TestConsole } from "@corescript/std/testing"
  *
  * const program = Effect.gen(function*() {
  *   yield* Console.error("Error message")

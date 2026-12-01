@@ -34,7 +34,7 @@ import * as Reducer from "./Reducer.ts";
  * **Example** (Coercing values to booleans)
  *
  * ```ts import.meta.vitest
- * import { Boolean } from "effect"
+ * import { Boolean } from "@corescript/std"
  *
  * Boolean.Boolean(1) // => true
  * Boolean.Boolean("false") // => true
@@ -57,7 +57,7 @@ export const Boolean = globalThis.Boolean;
  * **Example** (Checking for booleans)
  *
  * ```ts import.meta.vitest
- * import { Boolean } from "effect"
+ * import { Boolean } from "@corescript/std"
  *
  * Boolean.isBoolean(true) // => true
  * Boolean.isBoolean("true") // => false
@@ -79,7 +79,7 @@ export const isBoolean: (input: unknown) => input is boolean = predicate.isBoole
  * **Example** (Pattern matching on booleans)
  *
  * ```ts import.meta.vitest
- * import { Boolean } from "effect"
+ * import { Boolean } from "@corescript/std"
  *
  * Boolean.match(true, {
  *   onFalse: () => "It's false!",
@@ -126,7 +126,7 @@ export const match: {
  * **Example** (Comparing booleans)
  *
  * ```ts import.meta.vitest
- * import { Boolean } from "effect"
+ * import { Boolean } from "@corescript/std"
  *
  * Boolean.Order(false, true) // => -1
  * Boolean.Order(true, false) // => 1
@@ -150,7 +150,7 @@ export const Order: order.Order<boolean> = order.Boolean;
  * **Example** (Comparing booleans for equivalence)
  *
  * ```ts import.meta.vitest
- * import { Boolean } from "effect"
+ * import { Boolean } from "@corescript/std"
  *
  * Boolean.Equivalence(true, true) // => true
  * Boolean.Equivalence(true, false) // => false
@@ -172,7 +172,7 @@ export const Equivalence: Equ.Equivalence<boolean> = Equ.Boolean;
  * **Example** (Negating booleans)
  *
  * ```ts import.meta.vitest
- * import { Boolean } from "effect"
+ * import { Boolean } from "@corescript/std"
  *
  * Boolean.not(true) // => false
  * Boolean.not(false) // => true
@@ -198,7 +198,7 @@ export const not = (self: boolean): boolean => !self;
  * **Example** (Combining booleans with AND)
  *
  * ```ts import.meta.vitest
- * import { Boolean } from "effect"
+ * import { Boolean } from "@corescript/std"
  *
  * Boolean.and(true, true) // => true
  * Boolean.and(true, false) // => false
@@ -225,7 +225,7 @@ export const and: {
  * **Example** (Combining booleans with NAND)
  *
  * ```ts import.meta.vitest
- * import { Boolean } from "effect"
+ * import { Boolean } from "@corescript/std"
  *
  * Boolean.nand(true, true) // => false
  * Boolean.nand(true, false) // => true
@@ -252,7 +252,7 @@ export const nand: {
  * **Example** (Combining booleans with OR)
  *
  * ```ts import.meta.vitest
- * import { Boolean } from "effect"
+ * import { Boolean } from "@corescript/std"
  *
  * Boolean.or(true, true) // => true
  * Boolean.or(true, false) // => true
@@ -279,7 +279,7 @@ export const or: {
  * **Example** (Combining booleans with NOR)
  *
  * ```ts import.meta.vitest
- * import { Boolean } from "effect"
+ * import { Boolean } from "@corescript/std"
  *
  * Boolean.nor(true, true) // => false
  * Boolean.nor(true, false) // => false
@@ -306,7 +306,7 @@ export const nor: {
  * **Example** (Combining booleans with XOR)
  *
  * ```ts import.meta.vitest
- * import { Boolean } from "effect"
+ * import { Boolean } from "@corescript/std"
  *
  * Boolean.xor(true, true) // => false
  * Boolean.xor(true, false) // => true
@@ -333,7 +333,7 @@ export const xor: {
  * **Example** (Checking boolean equivalence)
  *
  * ```ts import.meta.vitest
- * import { Boolean } from "effect"
+ * import { Boolean } from "@corescript/std"
  *
  * Boolean.eqv(true, true) // => true
  * Boolean.eqv(true, false) // => false
@@ -360,7 +360,7 @@ export const eqv: {
  * **Example** (Checking boolean implication)
  *
  * ```ts import.meta.vitest
- * import { Boolean } from "effect"
+ * import { Boolean } from "@corescript/std"
  *
  * Boolean.implies(true, true) // => true
  * Boolean.implies(true, false) // => false
@@ -387,7 +387,7 @@ export const implies: {
  * **Example** (Checking every boolean)
  *
  * ```ts import.meta.vitest
- * import { Boolean } from "effect"
+ * import { Boolean } from "@corescript/std"
  *
  * Boolean.every([true, true, true]) // => true
  * Boolean.every([true, false, true]) // => false
@@ -419,7 +419,7 @@ export const every = (collection: Iterable<boolean>): boolean => {
  * **Example** (Checking some booleans)
  *
  * ```ts import.meta.vitest
- * import { Boolean } from "effect"
+ * import { Boolean } from "@corescript/std"
  *
  * Boolean.some([true, false, true]) // => true
  * Boolean.some([false, false, false]) // => false

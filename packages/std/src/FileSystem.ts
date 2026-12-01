@@ -43,7 +43,7 @@ const TypeId = "~effect/FileSystem";
  * **Example** (Accessing file system operations)
  *
  * ```ts import.meta.vitest
- * import { ByteSize, Effect, FileSystem } from "effect"
+ * import { ByteSize, Effect, FileSystem } from "@corescript/std"
  *
  * const fileSystem = FileSystem.makeNoop({
  *   exists: () => Effect.succeed(true),
@@ -446,7 +446,7 @@ export interface FileSystem {
  * **Example** (Opening files with flags)
  *
  * ```ts import.meta.vitest
- * import type { FileSystem } from "effect"
+ * import type { FileSystem } from "@corescript/std"
  *
  * const flags: ReadonlyArray<FileSystem.OpenFlag> = ["r", "w", "a", "r+"]
  * flags // => ["r", "w", "a", "r+"]
@@ -473,7 +473,7 @@ export type OpenFlag = "r" | "r+" | "w" | "wx" | "w+" | "wx+" | "a" | "ax" | "a+
  * **Example** (Accessing and providing FileSystem)
  *
  * ```ts import.meta.vitest
- * import { Effect, FileSystem } from "effect"
+ * import { Effect, FileSystem } from "@corescript/std"
  *
  * const customFs = FileSystem.makeNoop({
  *   exists: () => Effect.succeed(true),
@@ -657,7 +657,7 @@ const notFound = (method: string, path: string) =>
  * **Example** (Creating a no-op FileSystem)
  *
  * ```ts import.meta.vitest
- * import { Effect, FileSystem, PlatformError } from "effect"
+ * import { Effect, FileSystem, PlatformError } from "@corescript/std"
  *
  * // Create a test filesystem that only allows reading specific files
  * const testFs = FileSystem.makeNoop({
@@ -810,7 +810,7 @@ export const makeNoop = (fileSystem: Partial<FileSystem>): FileSystem =>
  * **Example** (Providing a no-op FileSystem layer)
  *
  * ```ts import.meta.vitest
- * import { Effect, FileSystem } from "effect"
+ * import { Effect, FileSystem } from "@corescript/std"
  *
  * // Create a test layer with specific behaviors
  * const testLayer = FileSystem.layerNoop({
@@ -898,7 +898,7 @@ export const isFile = (u: unknown): u is File => hasProperty(u, FileTypeId);
  * **Example** (Working with file handles)
  *
  * ```ts import.meta.vitest
- * import { ByteSize, Effect, FileSystem, Option } from "effect"
+ * import { ByteSize, Effect, FileSystem, Option } from "@corescript/std"
  *
  * const file: FileSystem.File = {
  *   [FileSystem.FileTypeId]: FileSystem.FileTypeId,
@@ -987,7 +987,7 @@ export declare namespace File {
      * **Example** (Reading a byte range without moving the cursor)
      *
      * ```ts import.meta.vitest
-     * import type { FileSystem } from "effect"
+     * import type { FileSystem } from "@corescript/std"
      *
      * const options: FileSystem.File.ReadOptions = { position: BigInt(1024) }
      * options.position // => 1024n
@@ -1045,7 +1045,7 @@ export declare namespace File {
      * **Example** (Inspecting file information)
      *
      * ```ts import.meta.vitest
-     * import { ByteSize, FileSystem, Option } from "effect"
+     * import { ByteSize, FileSystem, Option } from "@corescript/std"
      *
      * const info: FileSystem.File.Info = {
      *   type: "File",
@@ -1228,7 +1228,7 @@ export declare namespace WatchEvent {
  * **Example** (Providing a custom watch backend)
  *
  * ```ts import.meta.vitest
- * import { Effect, FileSystem, Option, Stream } from "effect"
+ * import { Effect, FileSystem, Option, Stream } from "@corescript/std"
  *
  * // Custom watch backend implementation
  * const customWatchBackend = {

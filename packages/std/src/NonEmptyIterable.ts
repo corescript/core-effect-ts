@@ -71,7 +71,7 @@ export interface NonEmptyIterable<out A> extends Iterable<A> {
  * **Example** (Extracting first and remaining elements)
  *
  * ```ts import.meta.vitest
- * import { Chunk, NonEmptyIterable } from "effect"
+ * import { Chunk, NonEmptyIterable } from "@corescript/std"
  *
  * const [first, rest] = NonEmptyIterable.unprepend(Chunk.make(1, 2, 3))
  *

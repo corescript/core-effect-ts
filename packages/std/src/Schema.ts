@@ -498,7 +498,7 @@ export interface declareConstructor<
  * **Example** (Schema for a parametric `Box<A>` type)
  *
  * ```ts import.meta.vitest
- * import { Effect, Schema, SchemaIssue, SchemaParser } from "effect"
+ * import { Effect, Schema, SchemaIssue, SchemaParser } from "@corescript/std"
  *
  * interface Box<A> {
  *   readonly value: A
@@ -577,7 +577,7 @@ export interface declare<T, Iso = T> extends declareConstructor<T, T, readonly [
  * **Example** (Defining a schema for a custom `UserId` branded type)
  *
  * ```ts import.meta.vitest
- * import { Schema } from "effect"
+ * import { Schema } from "@corescript/std"
  *
  * type UserId = string & { readonly _tag: "UserId" }
  *
@@ -623,7 +623,7 @@ export function declare<T, Iso = T>(
  * **Example** (Inspecting all type parameters of a schema)
  *
  * ```ts import.meta.vitest
- * import { Schema } from "effect"
+ * import { Schema } from "@corescript/std"
  *
  * const schema = Schema.String
  *
@@ -674,7 +674,7 @@ export function revealBottom<S extends Top>(
  * **Example** (Adding a title and description)
  *
  * ```ts import.meta.vitest
- * import { Schema } from "effect"
+ * import { Schema } from "@corescript/std"
  *
  * const Age = Schema.Natural.pipe(
  *   Schema.annotate({
@@ -709,7 +709,7 @@ export function annotate<S extends Top>(
  * **Example** (Adding a title to the encoded representation)
  *
  * ```ts import.meta.vitest
- * import { Schema } from "effect"
+ * import { Schema } from "@corescript/std"
  *
  * const schema = Schema.NumberFromString.pipe(
  *   Schema.annotateEncoded({
@@ -746,7 +746,7 @@ export function annotateEncoded<S extends Top>(
  * **Example** (Customizing the missing-key message for a required field)
  *
  * ```ts import.meta.vitest
- * import { Schema } from "effect"
+ * import { Schema } from "@corescript/std"
  *
  * const schema = Schema.Struct({
  *   username: Schema.String.pipe(
@@ -953,7 +953,7 @@ export declare namespace Schema {
      * **Example** (Extracting the decoded type)
      *
      * ```ts import.meta.vitest
-     * import { Schema } from "effect"
+     * import { Schema } from "@corescript/std"
      *
      * const Person = Schema.Struct({ name: Schema.String, age: Schema.Number })
      * type Person = Schema.Schema.Type<typeof Person>
@@ -985,7 +985,7 @@ export declare namespace Schema {
  * **Example** (Accepting any schema decoding to `string`)
  *
  * ```ts import.meta.vitest
- * import { Schema } from "effect"
+ * import { Schema } from "@corescript/std"
  *
  * const accept = (_schema: Schema.Schema<string>): void => {}
  *
@@ -1017,7 +1017,7 @@ export declare namespace Codec {
      * **Example** (Extracting the encoded type)
      *
      * ```ts import.meta.vitest
-     * import { Schema } from "effect"
+     * import { Schema } from "@corescript/std"
      *
      * const schema = Schema.NumberFromString
      * type Enc = Schema.Codec.Encoded<typeof schema>
@@ -1038,7 +1038,7 @@ export declare namespace Codec {
      * **Example** (Checking decoding service requirements)
      *
      * ```ts import.meta.vitest
-     * import { Schema } from "effect"
+     * import { Schema } from "@corescript/std"
      *
      * const schema = Schema.String
      * type RD = Schema.Codec.DecodingServices<typeof schema>
@@ -1059,7 +1059,7 @@ export declare namespace Codec {
      * **Example** (Checking encoding service requirements)
      *
      * ```ts import.meta.vitest
-     * import { Schema } from "effect"
+     * import { Schema } from "@corescript/std"
      *
      * const schema = Schema.String
      * type RE = Schema.Codec.EncodingServices<typeof schema>
@@ -1093,7 +1093,7 @@ export declare namespace Codec {
  * **Example** (Accepting a codec that decodes to `number` from `string`)
  *
  * ```ts import.meta.vitest
- * import { Schema } from "effect"
+ * import { Schema } from "@corescript/std"
  *
  * const serialize = <T>(codec: Schema.Codec<T, string>, value: T): string =>
  *   Schema.encodeSync(codec)(value)
@@ -1175,7 +1175,7 @@ export interface Encoder<out E, out RE = never> extends Schema<unknown> {
  * **Example** (Recovering encoded type from a schema variable)
  *
  * ```ts import.meta.vitest
- * import { Schema } from "effect"
+ * import { Schema } from "@corescript/std"
  *
  * const schema: Schema.Schema<number> = Schema.NumberFromString
  *
@@ -1235,7 +1235,7 @@ export interface Optic<out T, out Iso> extends Schema<T> {
  * **Example** (Inspecting a SchemaError)
  *
  * ```ts import.meta.vitest
- * import { Result, Schema } from "effect"
+ * import { Result, Schema } from "@corescript/std"
  *
  * const result = Schema.decodeUnknownResult(Schema.Number)("not a number")
  * const message = Result.isFailure(result) ? result.failure.message : ""
@@ -1286,7 +1286,7 @@ export class SchemaError extends Data.TaggedError("SchemaError")<{
  * **Example** (Narrowing Schema errors)
  *
  * ```ts import.meta.vitest
- * import { Result, Schema } from "effect"
+ * import { Result, Schema } from "@corescript/std"
  *
  * const result = Result.try(() => Schema.decodeUnknownSync(Schema.Number)("oops"))
  * const error: unknown = Result.isFailure(result) ? result.failure : undefined
@@ -1362,7 +1362,7 @@ function runSchemaErrorSync<A>(self: Effect.Effect<A, SchemaError>): A {
  * **Example** (Creating a standard schema from a regular schema)
  *
  * ```ts import.meta.vitest
- * import { Schema } from "effect"
+ * import { Schema } from "@corescript/std"
  *
  * // Define custom hook functions for error formatting
  * const leafHook = (issue: any) => {
@@ -1462,7 +1462,7 @@ export function toStandardJSONSchemaV1<S extends Constraint>(
  * **Example** (Defining a basic type guard)
  *
  * ```ts import.meta.vitest
- * import { Schema } from "effect"
+ * import { Schema } from "@corescript/std"
  *
  * const isString = Schema.is(Schema.String)
  *
@@ -1508,7 +1508,7 @@ export const is: typeof SchemaParser.is = SchemaParser.is;
  * **Example** (Asserting and narrowing an input)
  *
  * ```ts import.meta.vitest
- * import { Schema, SchemaIssue } from "effect"
+ * import { Schema, SchemaIssue } from "@corescript/std"
  *
  * const input: unknown = "hello"
  *
@@ -1913,7 +1913,7 @@ export const decodePromise: <S extends ConstraintDecoder<unknown>>(
  * **Example** (Decoding with a transformation schema)
  *
  * ```ts import.meta.vitest
- * import { Schema } from "effect"
+ * import { Schema } from "@corescript/std"
  *
  * const NumberFromString = Schema.NumberFromString
  *
@@ -1985,7 +1985,7 @@ export const decodeSync: <S extends ConstraintDecoder<unknown>>(
  * **Example** (Encoding a value to a string)
  *
  * ```ts import.meta.vitest
- * import { Effect, Schema } from "effect"
+ * import { Effect, Schema } from "@corescript/std"
  *
  * const NumberFromString = Schema.NumberFromString
  *
@@ -2462,7 +2462,7 @@ interface optionalKeyLambda extends Lambda {
  * **Example** (Creating a struct with optional key)
  *
  * ```ts import.meta.vitest
- * import { Schema } from "effect"
+ * import { Schema } from "@corescript/std"
  *
  * const schema = Schema.Struct({
  *   name: Schema.String,
@@ -2532,7 +2532,7 @@ interface optionalLambda extends Lambda {
  * **Example** (Defining an optional field accepting undefined)
  *
  * ```ts import.meta.vitest
- * import { Schema } from "effect"
+ * import { Schema } from "@corescript/std"
  *
  * const schema = Schema.Struct({
  *   name: Schema.String,
@@ -2772,7 +2772,7 @@ function isFlip$(schema: Top): schema is flip<any> {
  * **Example** (Flipping a number-from-string schema)
  *
  * ```ts import.meta.vitest
- * import { Schema } from "effect"
+ * import { Schema } from "@corescript/std"
  *
  * // NumberFromString: decodes string → number
  * const flipped = Schema.flip(Schema.NumberFromString)
@@ -2814,7 +2814,7 @@ export interface Literal<L extends SchemaAST.LiteralValue> extends Bottom<
  * **Example** (Defining a string literal)
  *
  * ```ts import.meta.vitest
- * import { Schema } from "effect"
+ * import { Schema } from "@corescript/std"
  *
  * const schema = Schema.Literal("hello")
  * // Type: Schema.Literal<"hello">
@@ -2956,7 +2956,7 @@ function templateLiteralParts(parts: TemplateLiteral.Parts) {
  * **Example** (Defining a URL path pattern)
  *
  * ```ts import.meta.vitest
- * import { Schema } from "effect"
+ * import { Schema } from "@corescript/std"
  *
  * const schema = Schema.TemplateLiteral(["/user/", Schema.Number])
  * Schema.is(schema)("/user/123") // => true
@@ -3050,7 +3050,7 @@ export interface TemplateLiteralParser<Parts extends TemplateLiteral.Parts> exte
  * **Example** (Parsing path parameters)
  *
  * ```ts import.meta.vitest
- * import { Schema } from "effect"
+ * import { Schema } from "@corescript/std"
  *
  * const schema = Schema.TemplateLiteralParser(["/user/", Schema.NumberFromString])
  * Schema.decodeSync(schema)("/user/42") // => ["/user/", 42]
@@ -3094,7 +3094,7 @@ export interface Enum<A extends { [x: string]: string | number }> extends Bottom
  * **Example** (Defining a direction enum)
  *
  * ```ts import.meta.vitest
- * import { Schema } from "effect"
+ * import { Schema } from "@corescript/std"
  *
  * enum Direction {
  *   Up = "Up",
@@ -3271,7 +3271,7 @@ export interface StringForLiteralAutocomplete extends Bottom<
  * **Example** (Suggesting known HTTP methods)
  *
  * ```ts import.meta.vitest
- * import { Schema } from "effect"
+ * import { Schema } from "@corescript/std"
  *
  * const Method = Schema.Union([
  *   Schema.StringForLiteralAutocomplete,
@@ -3463,7 +3463,7 @@ export interface UniqueSymbol<sym extends symbol> extends Bottom<
  * **Example** (Defining a specific symbol)
  *
  * ```ts import.meta.vitest
- * import { Schema } from "effect"
+ * import { Schema } from "@corescript/std"
  *
  * const mySymbol = Symbol.for("mySymbol")
  * const schema = Schema.UniqueSymbol(mySymbol)
@@ -3664,7 +3664,7 @@ export interface Struct<Fields extends Struct.Fields> extends BottomLazy<
      * **Example** (Reusing fields across structs)
      *
      * ```ts import.meta.vitest
-     * import { Schema } from "effect"
+     * import { Schema } from "@corescript/std"
      *
      * const Timestamped = Schema.Struct({
      *   createdAt: Schema.Date,
@@ -3752,7 +3752,7 @@ function makeStruct<const Fields extends Struct.Fields>(
  * **Example** (Defining a basic struct)
  *
  * ```ts import.meta.vitest
- * import { Schema } from "effect"
+ * import { Schema } from "@corescript/std"
  *
  * const Person = Schema.Struct({
  *   name: Schema.String,
@@ -3796,7 +3796,7 @@ interface fieldsAssign<NewFields extends Struct.Fields> extends Lambda {
  * **Example** (Adding fields to a union of structs)
  *
  * ```ts import.meta.vitest
- * import { Schema, Tuple } from "effect"
+ * import { Schema, Tuple } from "@corescript/std"
  *
  * // Add a new field to all members of a union of structs
  * const schema = Schema.Union([
@@ -3854,7 +3854,7 @@ const canonicalPropertyKey = (key: PropertyKey): string | symbol =>
  * **Example** (Renaming `name` to `full_name` in the encoded form)
  *
  * ```ts import.meta.vitest
- * import { Schema } from "effect"
+ * import { Schema } from "@corescript/std"
  *
  * const Person = Schema.Struct({ name: Schema.String, age: Schema.Number })
  * const Encoded = Person.pipe(Schema.encodeKeys({ name: "full_name" }))
@@ -3921,7 +3921,7 @@ export function encodeKeys<
  * **Example** (Adding a computed `fullName` field)
  *
  * ```ts import.meta.vitest
- * import { Option, Schema } from "effect"
+ * import { Option, Schema } from "@corescript/std"
  *
  * const Person = Schema.Struct({ first: Schema.String, last: Schema.String })
  * const Extended = Person.pipe(
@@ -4209,7 +4209,7 @@ export interface $Record<Key extends Record.Key, Value extends Constraint> exten
  * **Example** (Defining a string-keyed record of numbers)
  *
  * ```ts import.meta.vitest
- * import { Schema } from "effect"
+ * import { Schema } from "@corescript/std"
  *
  * const schema = Schema.Record(Schema.String, Schema.Number)
  *
@@ -4378,7 +4378,7 @@ export declare namespace StructWithRest {
      * **Example** (Checking record compatibility)
      *
      * ```ts import.meta.vitest
-     * import { Schema } from "effect"
+     * import { Schema } from "@corescript/std"
      *
      * const user = Schema.Struct({ id: Schema.String })
      * const stringExtras = [Schema.Record(Schema.String, Schema.String)] as const
@@ -4453,7 +4453,7 @@ export interface StructWithRest<
  * **Example** (Defining structs with string-indexed extra keys)
  *
  * ```ts import.meta.vitest
- * import { Schema } from "effect"
+ * import { Schema } from "@corescript/std"
  *
  * const schema = Schema.StructWithRest(
  *   Schema.Struct({ id: Schema.Number }),
@@ -4685,7 +4685,7 @@ function makeTuple<Elements extends Tuple.Elements>(
  * **Example** (Defining a pair of string and number)
  *
  * ```ts import.meta.vitest
- * import { Schema } from "effect"
+ * import { Schema } from "@corescript/std"
  *
  * const schema = Schema.Tuple([Schema.String, Schema.Number])
  *
@@ -4891,7 +4891,7 @@ export interface TupleWithRest<
  * **Example** (Defining tuples with rest elements)
  *
  * ```ts import.meta.vitest
- * import { Schema } from "effect"
+ * import { Schema } from "@corescript/std"
  *
  * // [string, number, ...boolean[]]
  * const schema = Schema.TupleWithRest(
@@ -4949,7 +4949,7 @@ export {
      * **Example** (Defining an array of strings)
      *
      * ```ts import.meta.vitest
-     * import { Schema } from "effect"
+     * import { Schema } from "@corescript/std"
      *
      * const schema = Schema.Array(Schema.String)
      *
@@ -5009,7 +5009,7 @@ interface NonEmptyArrayLambda extends Lambda {
  * **Example** (Defining a non-empty array of numbers)
  *
  * ```ts import.meta.vitest
- * import { Schema } from "effect"
+ * import { Schema } from "@corescript/std"
  *
  * const schema = Schema.NonEmptyArray(Schema.Number)
  *
@@ -5150,7 +5150,7 @@ interface mutableLambda extends Lambda {
  * **Example** (Defining mutable arrays)
  *
  * ```ts import.meta.vitest
- * import { Schema } from "effect"
+ * import { Schema } from "@corescript/std"
  *
  * const schema = Schema.mutable(Schema.Array(Schema.Number))
  *
@@ -5260,7 +5260,7 @@ function makeUnion<Members extends ReadonlyArray<Constraint>>(
  * **Example** (Defining a string or number union)
  *
  * ```ts import.meta.vitest
- * import { Schema } from "effect"
+ * import { Schema } from "@corescript/std"
  *
  * const schema = Schema.Union([Schema.String, Schema.Number])
  *
@@ -5328,7 +5328,7 @@ export interface Literals<L extends ReadonlyArray<SchemaAST.LiteralValue>> exten
  * **Example** (Defining status codes)
  *
  * ```ts import.meta.vitest
- * import { Schema } from "effect"
+ * import { Schema } from "@corescript/std"
  *
  * const schema = Schema.Literals(["active", "inactive", "pending"])
  * Schema.decodeSync(schema)("active") // => "active"
@@ -5471,7 +5471,7 @@ export interface suspend<S extends Constraint> extends BottomLazy<
  * **Example** (Defining recursive tree schemas)
  *
  * ```ts import.meta.vitest
- * import { Schema } from "effect"
+ * import { Schema } from "@corescript/std"
  *
  * interface Tree {
  *   readonly value: number
@@ -5499,7 +5499,7 @@ export function suspend<S extends Constraint>(f: () => S): suspend<S> {
  * **Example** (Adding checks to a schema)
  *
  * ```ts import.meta.vitest
- * import { Schema } from "effect"
+ * import { Schema } from "@corescript/std"
  *
  * const AgeSchema = Schema.Finite.pipe(
  *   Schema.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(120))
@@ -5703,7 +5703,7 @@ export interface middlewareDecoding<S extends Constraint, RD> extends BottomLazy
  * **Example** (Logging decode failures)
  *
  * ```ts import.meta.vitest
- * import { Effect, Schema } from "effect"
+ * import { Effect, Schema } from "@corescript/std"
  *
  * const events: Array<string> = []
  * const Logged = Schema.String.pipe(
@@ -5773,7 +5773,7 @@ export interface middlewareEncoding<S extends Constraint, RE> extends BottomLazy
  * **Example** (Logging encode failures)
  *
  * ```ts import.meta.vitest
- * import { Effect, Schema } from "effect"
+ * import { Effect, Schema } from "@corescript/std"
  *
  * const events: Array<string> = []
  * const Logged = Schema.String.pipe(
@@ -5820,7 +5820,7 @@ export function middlewareEncoding<S extends Constraint, RE>(
  * **Example** (Returning a default on decode failure)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option, Schema } from "effect"
+ * import { Effect, Option, Schema } from "@corescript/std"
  *
  * const schema = Schema.Number.pipe(
  *   Schema.catchDecoding((_issue) => Effect.succeed(Option.some(0)))
@@ -5984,7 +5984,7 @@ export interface compose<To extends Constraint, From extends Constraint> extends
  * **Example** (Transforming strings to numbers with a schema transformation)
  *
  * ```ts import.meta.vitest
- * import { Schema, SchemaGetter } from "effect"
+ * import { Schema, SchemaGetter } from "@corescript/std"
  *
  * const NumberFromString = Schema.String.pipe(
  *   Schema.decodeTo(
@@ -6102,7 +6102,7 @@ export const BooleanLiterals = Literals([...TrueLiterals.literals, ...FalseLiter
  * **Example** (Trimming string values during encoding/decoding)
  *
  * ```ts import.meta.vitest
- * import { Schema, SchemaGetter } from "effect"
+ * import { Schema, SchemaGetter } from "@corescript/std"
  *
  * const Trimmed = Schema.String.pipe(
  *   Schema.decode({
@@ -6142,7 +6142,7 @@ export function decode<S extends Constraint, RD = never, RE = never>(transformat
  * **Example** (Encoding a number back to a string)
  *
  * ```ts import.meta.vitest
- * import { Schema, SchemaGetter } from "effect"
+ * import { Schema, SchemaGetter } from "@corescript/std"
  *
  * const NumberFromString = Schema.Number.pipe(
  *   Schema.encodeTo(Schema.String, {
@@ -6192,7 +6192,7 @@ export function encodeTo<To extends Constraint, From extends Constraint, RD = ne
  * **Example** (Upper-casing encoded strings)
  *
  * ```ts import.meta.vitest
- * import { Schema, SchemaGetter } from "effect"
+ * import { Schema, SchemaGetter } from "@corescript/std"
  *
  * const UpperFromLower = Schema.String.pipe(
  *   Schema.encode({
@@ -6268,7 +6268,7 @@ export interface withConstructorDefault<
  * **Example** (Defining an optional field with a static default)
  *
  * ```ts import.meta.vitest
- * import { Effect, Schema } from "effect"
+ * import { Effect, Schema } from "@corescript/std"
  *
  * const MySchema = Schema.Struct({
  *   name: Schema.String.pipe(
@@ -6352,7 +6352,7 @@ function toIssueEffect<A, R>(
  * **Example** (Providing a default for a missing struct key)
  *
  * ```ts import.meta.vitest
- * import { Effect, Schema } from "effect"
+ * import { Effect, Schema } from "@corescript/std"
  *
  * const MySchema = Schema.Struct({
  *   name: Schema.String.pipe(Schema.withDecodingDefaultKey(Effect.succeed("anonymous")))
@@ -6467,7 +6467,7 @@ export interface withDecodingDefault<S extends Constraint, R = never> extends de
  * **Example** (Providing a default for an optional field value)
  *
  * ```ts import.meta.vitest
- * import { Effect, Schema } from "effect"
+ * import { Effect, Schema } from "@corescript/std"
  *
  * const MySchema = Schema.Struct({
  *   name: Schema.String.pipe(Schema.optional, Schema.withDecodingDefault(Effect.succeed("anonymous")))
@@ -6567,7 +6567,7 @@ export interface tag<Tag extends SchemaAST.LiteralValue> extends withConstructor
  * **Example** (Defining a discriminated union tag)
  *
  * ```ts import.meta.vitest
- * import { Schema } from "effect"
+ * import { Schema } from "@corescript/std"
  *
  * const A = Schema.Struct({ _tag: Schema.tag("A"), value: Schema.Number })
  *
@@ -6601,7 +6601,7 @@ export function tag<Tag extends SchemaAST.LiteralValue>(literal: Tag): tag<Tag> 
  * **Example** (Omitting tags during encoding)
  *
  * ```ts import.meta.vitest
- * import { Schema } from "effect"
+ * import { Schema } from "@corescript/std"
  *
  * const A = Schema.Struct({
  *   _tag: Schema.tagDefaultOmit("A"),
@@ -6648,7 +6648,7 @@ export type TaggedStruct<Tag extends SchemaAST.LiteralValue, Fields extends Stru
  * **Example** (Defining a tagged struct shorthand)
  *
  * ```ts import.meta.vitest
- * import { Schema } from "effect"
+ * import { Schema } from "@corescript/std"
  *
  * // Defines a struct with a fixed `_tag` field
  * const tagged = Schema.TaggedStruct("A", {
@@ -6667,7 +6667,7 @@ export type TaggedStruct<Tag extends SchemaAST.LiteralValue, Fields extends Stru
  * **Example** (Accessing the literal value of the tag)
  *
  * ```ts import.meta.vitest
- * import { Schema } from "effect"
+ * import { Schema } from "@corescript/std"
  *
  * const tagged = Schema.TaggedStruct("A", {
  *   a: Schema.String
@@ -6799,7 +6799,7 @@ export type toTaggedUnion<
  * **Example** (Adding tagged-union utilities to an existing union)
  *
  * ```ts import.meta.vitest
- * import { Schema } from "effect"
+ * import { Schema } from "@corescript/std"
  *
  * const A = Schema.TaggedStruct("A", { value: Schema.Number })
  * const B = Schema.TaggedStruct("B", { name: Schema.String })
@@ -6951,7 +6951,7 @@ export interface TaggedUnion<Cases extends Record<string, Constraint>> extends B
  * **Example** (Pattern matching a discriminated union)
  *
  * ```ts import.meta.vitest
- * import { Schema } from "effect"
+ * import { Schema } from "@corescript/std"
  *
  * const Shape = Schema.TaggedUnion({
  *   Circle: { radius: Schema.Number },
@@ -7019,7 +7019,7 @@ export interface Opaque<Self, S extends Top, Brand> extends BottomLazyWithoutNew
  * **Example** (Defining opaque structs)
  *
  * ```ts import.meta.vitest
- * import { Schema } from "effect"
+ * import { Schema } from "@corescript/std"
  *
  * class Person extends Schema.Opaque<Person>()(
  *   Schema.Struct({
@@ -7056,7 +7056,7 @@ export interface instanceOf<T, Iso = T> extends declare<T, Iso> {
  * **Example** (Defining a schema for a built-in class)
  *
  * ```ts import.meta.vitest
- * import { Schema } from "effect"
+ * import { Schema } from "@corescript/std"
  *
  * const DateSchema = Schema.instanceOf(Date)
  *
@@ -7113,7 +7113,7 @@ export function link<T>() {
  * **Example** (Reporting failure at a nested path)
  *
  * ```ts import.meta.vitest
- * import { Result, Schema } from "effect"
+ * import { Result, Schema } from "@corescript/std"
  *
  * const schema = Schema.Struct({ password: Schema.String, confirmPassword: Schema.String }).check(
  *   Schema.makeFilter((o) =>
@@ -7131,7 +7131,7 @@ export function link<T>() {
  * **Example** (Reporting multiple failures at once)
  *
  * ```ts import.meta.vitest
- * import { Result, Schema } from "effect"
+ * import { Result, Schema } from "@corescript/std"
  *
  * const schema = Schema.Struct({ a: Schema.Finite, b: Schema.Finite, c: Schema.Finite }).check(
  *   Schema.makeFilter((o) => {
@@ -8789,7 +8789,7 @@ export const isBetweenBigInt: (
  * **Example** (Checking minimum length)
  *
  * ```ts import.meta.vitest
- * import { Schema } from "effect"
+ * import { Schema } from "@corescript/std"
  *
  * const NonEmptyStringSchema = Schema.String.check(Schema.isMinLength(1))
  * const NonEmptyArraySchema = Schema.Array(Schema.Number).check(Schema.isMinLength(1))
@@ -10018,7 +10018,7 @@ const DateString = String.annotate({ expected: "a string that will be decoded as
  * **Example** (Defining a Date schema)
  *
  * ```ts import.meta.vitest
- * import { Schema } from "effect"
+ * import { Schema } from "@corescript/std"
  *
  * const date = Schema.decodeUnknownSync(Schema.Date)(new Date("2024-01-01"))
  * date.toISOString() // => "2024-01-01T00:00:00.000Z"
@@ -10156,7 +10156,7 @@ const JsonString = String.annotate({
  * **Example** (Formatting encoded JSON)
  *
  * ```ts import.meta.vitest
- * import { Schema } from "effect"
+ * import { Schema } from "@corescript/std"
  *
  * const schema = Schema.Struct({ a: Schema.Number })
  * const schemaFromJsonString = Schema.fromJsonString(schema, { space: 2 })
@@ -10356,7 +10356,7 @@ export interface fromFormData<S extends Constraint> extends decodeTo<S, FormData
  * **Example** (Decoding a flat structure)
  *
  * ```ts import.meta.vitest
- * import { Schema } from "effect"
+ * import { Schema } from "@corescript/std"
  *
  * const schema = Schema.fromFormData(
  *   Schema.Struct({
@@ -10374,7 +10374,7 @@ export interface fromFormData<S extends Constraint> extends decodeTo<S, FormData
  * **Example** (Decoding nested fields)
  *
  * ```ts import.meta.vitest
- * import { Schema } from "effect"
+ * import { Schema } from "@corescript/std"
  *
  * const schema = Schema.fromFormData(
  *   Schema.Struct({
@@ -10397,7 +10397,7 @@ export interface fromFormData<S extends Constraint> extends decodeTo<S, FormData
  * **Example** (Parsing non-string values)
  *
  * ```ts import.meta.vitest
- * import { Schema } from "effect"
+ * import { Schema } from "@corescript/std"
  *
  * const schema = Schema.fromFormData(
  *   Schema.toCodecStringTree(
@@ -10489,7 +10489,7 @@ export interface fromURLSearchParams<S extends Constraint> extends decodeTo<S, U
  * **Example** (Decoding a flat structure)
  *
  * ```ts import.meta.vitest
- * import { Schema } from "effect"
+ * import { Schema } from "@corescript/std"
  *
  * const schema = Schema.fromURLSearchParams(
  *   Schema.Struct({
@@ -10505,7 +10505,7 @@ export interface fromURLSearchParams<S extends Constraint> extends decodeTo<S, U
  * **Example** (Decoding nested fields)
  *
  * ```ts import.meta.vitest
- * import { Schema } from "effect"
+ * import { Schema } from "@corescript/std"
  *
  * const schema = Schema.fromURLSearchParams(
  *   Schema.Struct({
@@ -10525,7 +10525,7 @@ export interface fromURLSearchParams<S extends Constraint> extends decodeTo<S, U
  * **Example** (Parsing non-string values)
  *
  * ```ts import.meta.vitest
- * import { Schema } from "effect"
+ * import { Schema } from "@corescript/std"
  *
  * const schema = Schema.fromURLSearchParams(
  *   Schema.toCodecStringTree(
@@ -10808,7 +10808,7 @@ export interface StringFromUriComponent extends decodeTo<String, String> {
  * **Example** (Decoding URI component strings)
  *
  * ```ts import.meta.vitest
- * import { Schema } from "effect"
+ * import { Schema } from "@corescript/std"
  *
  * const PaginationSchema = Schema.Struct({
  *   maxItemPerPage: Schema.Number,
@@ -12147,7 +12147,7 @@ export interface DateTimeUtcFromHttpDate extends decodeTo<DateTimeUtc, String> {
  * **Example** (Decoding an HTTP date)
  *
  * ```ts
- * import { DateTime, Schema } from "effect"
+ * import { DateTime, Schema } from "@corescript/std"
  *
  * const date = Schema.decodeSync(Schema.DateTimeUtcFromHttpDate)("Sun, 06 Nov 1994 08:49:37 GMT")
  * const millis = DateTime.toEpochMillis(date) // => 784111777000
@@ -12726,9 +12726,9 @@ export interface IpMulticastAddressFromString extends refine<
  * **Example** (Decoding a validated multicast address)
  *
  * ```ts import.meta.vitest
- * import { assert } from "@effect/vitest"
- * import { Schema } from "effect"
- * import { NetAddress } from "effect/net"
+ * import { assert } from "@corescript/vitest"
+ * import { Schema } from "@corescript/std"
+ * import { NetAddress } from "@corescript/std/net"
  *
  * const address = Schema.decodeUnknownSync(Schema.IpMulticastAddressFromString)("239.255.0.1")
  * assert.isTrue(NetAddress.isMulticast(address))
@@ -14185,7 +14185,7 @@ export interface Duration extends declare<Duration_.Duration> {
  * **Example** (Defining a Duration schema)
  *
  * ```ts import.meta.vitest
- * import { Duration, Schema } from "effect"
+ * import { Duration, Schema } from "@corescript/std"
  *
  * Schema.decodeUnknownSync(Schema.Duration)(Duration.seconds(5)) // => Duration.seconds(5)
  * ```
@@ -15026,8 +15026,8 @@ export const MacKey = <A extends Mac_.Algorithm>(algorithm: A): MacKey<A> =>
  * **Example** (Reading an HMAC key from the environment)
  *
  * ```ts import.meta.vitest
- * import { Config, ConfigProvider, Effect, Schema } from "effect"
- * import { Mac } from "effect/crypto"
+ * import { Config, ConfigProvider, Effect, Schema } from "@corescript/std"
+ * import { Mac } from "@corescript/std/crypto"
  *
  * const config = Config.schema(Schema.MacKeyFromBytes(Mac.hmacSha256), "HMAC_KEY")
  * const provider = ConfigProvider.fromEnv({ env: { HMAC_KEY: "A".repeat(43) + "=" } })
@@ -16236,7 +16236,7 @@ function graphToArbitrary<N, E, T extends Graph_.Kind>(type: T, node: Codec<N>, 
  * **Example** (Encoding a directed graph as JSON)
  *
  * ```ts import.meta.vitest
- * import { Graph, Schema } from "effect"
+ * import { Graph, Schema } from "@corescript/std"
  *
  * const codec = Schema.toCodecJson(Schema.Graph("directed", Schema.String, Schema.Number))
  * const graph = Graph.directed<string, number>((mutable) => {
@@ -16947,7 +16947,7 @@ export interface RetryAfterFromString extends decodeTo<RetryAfter, String> {
  * **Example** (Decoding a Retry-After header)
  *
  * ```ts
- * import { Schema } from "effect"
+ * import { Schema } from "@corescript/std"
  *
  * const value = Schema.decodeSync(Schema.RetryAfterFromString)("120")
  * // => { _tag: "Duration", duration: Duration.seconds(120) }
@@ -16997,7 +16997,7 @@ export interface LinkHeaderFromString extends decodeTo<
  * **Example** (Decoding a Link header)
  *
  * ```ts
- * import { Schema } from "effect"
+ * import { Schema } from "@corescript/std"
  *
  * const links = Schema.decodeSync(Schema.LinkHeaderFromString)('</items?page=2>; rel="next"')
  * // => [{ target: "/items?page=2", rel: ["next"], params: {} }]
@@ -17085,8 +17085,8 @@ export interface JsonFromUrlParamsField extends decodeTo<fromJsonString<Unknown>
  * **Example** (Decoding a JSON parameter field)
  *
  * ```ts import.meta.vitest
- * import { Schema } from "effect"
- * import { UrlParams } from "effect/http"
+ * import { Schema } from "@corescript/std"
+ * import { UrlParams } from "@corescript/std/http"
  *
  * const extractFoo = Schema.JsonFromUrlParamsField("foo").pipe(
  *   Schema.decodeTo(Schema.Struct({
@@ -17157,8 +17157,8 @@ export interface RecordFromUrlParams extends decodeTo<
  * **Example** (Decoding URL parameters to a record)
  *
  * ```ts import.meta.vitest
- * import { Schema } from "effect"
- * import { UrlParams } from "effect/http"
+ * import { Schema } from "@corescript/std"
+ * import { UrlParams } from "@corescript/std/http"
  *
  * const toStruct = Schema.RecordFromUrlParams.pipe(
  *   Schema.decodeTo(Schema.Struct({
@@ -18158,7 +18158,7 @@ function isStruct(schema: Struct.Fields | Struct<Struct.Fields>): schema is Stru
  * **Example** (Defining a basic class)
  *
  * ```ts import.meta.vitest
- * import { Schema } from "effect"
+ * import { Schema } from "@corescript/std"
  *
  * class Person extends Schema.Class<Person>("Person")({
  *   name: Schema.String,
@@ -18173,7 +18173,7 @@ function isStruct(schema: Struct.Fields | Struct<Struct.Fields>): schema is Stru
  * **Example** (Extending a class)
  *
  * ```ts import.meta.vitest
- * import { Schema } from "effect"
+ * import { Schema } from "@corescript/std"
  *
  * class Animal extends Schema.Class<Animal>("Animal")({
  *   name: Schema.String
@@ -18242,7 +18242,7 @@ export const Class: {
  * **Example** (Defining a tagged class)
  *
  * ```ts import.meta.vitest
- * import { Schema } from "effect"
+ * import { Schema } from "@corescript/std"
  *
  * class Circle extends Schema.TaggedClass<Circle>()("Circle", {
  *   radius: Schema.Number
@@ -18305,7 +18305,7 @@ export const TaggedClass: {
  * **Example** (Schema-backed error)
  *
  * ```ts import.meta.vitest
- * import { Effect, Schema } from "effect"
+ * import { Effect, Schema } from "@corescript/std"
  *
  * class NotFound extends Schema.Error<NotFound>("NotFound")({
  *   id: Schema.Number
@@ -18365,7 +18365,7 @@ export const Error: {
  * **Example** (Defining a tagged error class)
  *
  * ```ts import.meta.vitest
- * import { Effect, Schema } from "effect"
+ * import { Effect, Schema } from "@corescript/std"
  *
  * class NotFound extends Schema.TaggedError<NotFound>()("NotFound", {
  *   id: Schema.Number
@@ -18500,7 +18500,7 @@ export function overrideToEquivalence<S extends Top>(
  * **Example** (Comparing structs)
  *
  * ```ts import.meta.vitest
- * import { Schema } from "effect"
+ * import { Schema } from "@corescript/std"
  *
  * const eq = Schema.toEquivalence(Schema.Struct({ id: Schema.Number, name: Schema.String }))
  *
@@ -18612,7 +18612,7 @@ export interface ToJsonSchemaOptions extends SchemaRepresentation.ToRepresentati
      * **Example** (Including custom annotations)
      *
      * ```ts import.meta.vitest
-     * import { Schema } from "effect"
+     * import { Schema } from "@corescript/std"
      *
      * const schema = Schema.String.annotate({
      *   description: "A name",
@@ -18679,7 +18679,7 @@ export interface ToJsonSchemaOptions extends SchemaRepresentation.ToRepresentati
  * **Example** (Decoding JSON with the matching codec)
  *
  * ```ts import.meta.vitest
- * import { Schema } from "effect"
+ * import { Schema } from "@corescript/std"
  *
  * const schema = Schema.Struct({
  *   name: Schema.optional(Schema.String)
@@ -18970,7 +18970,7 @@ export interface toCodecGoJson<S extends Constraint> extends BottomLazy<
  * **Example** (Decoding a Go response with nil fields)
  *
  * ```ts import.meta.vitest
- * import { Schema } from "effect"
+ * import { Schema } from "@corescript/std"
  *
  * const Container = Schema.Struct({
  *   Id: Schema.String,
@@ -19234,7 +19234,7 @@ export interface JsonObject {
  * **Example** (Validating a JSON value)
  *
  * ```ts import.meta.vitest
- * import { Option, Schema } from "effect"
+ * import { Option, Schema } from "@corescript/std"
  *
  * Schema.decodeUnknownOption(Schema.Json)({ key: [1, true, null] }) // => Option.some({ key: [1, true, null] })
  * ```
@@ -19254,7 +19254,7 @@ export const Json: Codec<Json> = make(SchemaAST.Json);
  * **Example** (Validating a JSON object)
  *
  * ```ts import.meta.vitest
- * import { Option, Schema } from "effect"
+ * import { Option, Schema } from "@corescript/std"
  *
  * Schema.decodeUnknownOption(Schema.JsonObject)({ key: [1, true, null] }) // => Option.some({ key: [1, true, null] })
  * Schema.decodeUnknownOption(Schema.JsonObject)([1, 2, 3]) // => Option.none()
@@ -19388,7 +19388,7 @@ export declare namespace Annotations {
      * **Example** (Defining your own annotations)
      *
      * ```ts import.meta.vitest
-     * import { Schema } from "effect"
+     * import { Schema } from "@corescript/std"
      *
      * // Extend the Annotations interface with a custom `version` annotation
      * declare module "effect/Schema" {

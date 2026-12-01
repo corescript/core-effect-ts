@@ -105,7 +105,7 @@ export interface ErrorReporter {
  * **Example** (Forwarding errors to a callback)
  *
  * ```ts import.meta.vitest
- * import { Effect, ErrorReporter } from "effect"
+ * import { Effect, ErrorReporter } from "@corescript/std"
  *
  * const reports: Array<{ message: string; severity: string; attributes: object }> = []
  * const reporter = ErrorReporter.make(({ error, severity, attributes }) => {
@@ -201,7 +201,7 @@ export const CurrentErrorReporters: Context.Reference<ReadonlySet<ErrorReporter>
  * **Example** (Providing error reporters)
  *
  * ```ts import.meta.vitest
- * import { Effect, ErrorReporter } from "effect"
+ * import { Effect, ErrorReporter } from "@corescript/std"
  *
  * const reports: Array<string> = []
  * const firstReporter = ErrorReporter.make(({ error, severity }) => {
@@ -277,7 +277,7 @@ export const layer = <
  * **Example** (Reporting a cause manually)
  *
  * ```ts import.meta.vitest
- * import { Cause, Effect, ErrorReporter } from "effect"
+ * import { Cause, Effect, ErrorReporter } from "@corescript/std"
  *
  * const messages: Array<string> = []
  * const program = Effect.gen(function*() {
@@ -397,7 +397,7 @@ export type ignore = "~effect/ErrorReporter/ignore";
  * **Example** (Marking errors as ignored)
  *
  * ```ts import.meta.vitest
- * import { Data, ErrorReporter } from "effect"
+ * import { Data, ErrorReporter } from "@corescript/std"
  *
  * class NotFoundError extends Data.TaggedError("NotFoundError")<{}> {
  *   readonly [ErrorReporter.ignore] = true
@@ -469,7 +469,7 @@ export type severity = "~effect/ErrorReporter/severity";
  * **Example** (Setting error severity annotations)
  *
  * ```ts import.meta.vitest
- * import { Data, ErrorReporter } from "effect"
+ * import { Data, ErrorReporter } from "@corescript/std"
  *
  * class DeprecationWarning extends Data.TaggedError("DeprecationWarning")<{}> {
  *   readonly [ErrorReporter.severity] = "Warn" as const
@@ -548,7 +548,7 @@ export type attributes = "~effect/ErrorReporter/attributes";
  * **Example** (Setting error attributes)
  *
  * ```ts import.meta.vitest
- * import { Data, ErrorReporter } from "effect"
+ * import { Data, ErrorReporter } from "@corescript/std"
  *
  * class PaymentError extends Data.TaggedError("PaymentError")<{
  *   readonly orderId: string

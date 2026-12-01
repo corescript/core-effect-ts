@@ -41,7 +41,7 @@ const TypeId = "~effect/Chunk";
  * **Example** (Inspecting chunk values)
  *
  * ```ts import.meta.vitest
- * import { Chunk } from "effect"
+ * import { Chunk } from "@corescript/std"
  *
  * const chunk: Chunk.Chunk<number> = Chunk.make(1, 2, 3)
  * chunk.length // => 3
@@ -69,7 +69,7 @@ export interface Chunk<out A> extends Iterable<A>, Equal.Equal, Pipeable, Inspec
  * **Example** (Working with non-empty chunks)
  *
  * ```ts import.meta.vitest
- * import { Chunk } from "effect"
+ * import { Chunk } from "@corescript/std"
  *
  * const nonEmptyChunk: Chunk.NonEmptyChunk<number> = Chunk.make(1, 2, 3)
  * Chunk.headNonEmpty(nonEmptyChunk) // => 1
@@ -88,7 +88,7 @@ export interface NonEmptyChunk<out A> extends Chunk<A>, NonEmptyIterable<A> {}
  * **Example** (Applying the Chunk type lambda)
  *
  * ```ts import.meta.vitest
- * import type { Chunk, HKT } from "effect"
+ * import type { Chunk, HKT } from "@corescript/std"
  *
  * // Create a Chunk type using the type lambda
  * type NumberChunk = HKT.Kind<Chunk.ChunkTypeLambda, never, never, never, number>
@@ -154,7 +154,7 @@ const emptyArray: ReadonlyArray<never> = [];
  * **Example** (Comparing chunks for equivalence)
  *
  * ```ts import.meta.vitest
- * import { Chunk, Equivalence } from "effect"
+ * import { Chunk, Equivalence } from "@corescript/std"
  *
  * const chunk1 = Chunk.make(1, 2, 3)
  * const chunk2 = Chunk.make(1, 2, 3)
@@ -277,7 +277,7 @@ const makeChunk = <A>(backing: Backing<A>): Chunk<A> => {
  * **Example** (Checking for chunks)
  *
  * ```ts import.meta.vitest
- * import { Chunk } from "effect"
+ * import { Chunk } from "@corescript/std"
  *
  * const chunk = Chunk.make(1, 2, 3)
  * const array = [1, 2, 3]
@@ -304,7 +304,7 @@ const _empty = makeChunk<never>({ _tag: "IEmpty" });
  * **Example** (Creating an empty chunk)
  *
  * ```ts import.meta.vitest
- * import { Chunk } from "effect"
+ * import { Chunk } from "@corescript/std"
  *
  * Chunk.size(Chunk.empty()) // => 0
  * ```
@@ -321,7 +321,7 @@ export const empty: <A = never>() => Chunk<A> = () => _empty;
  * **Example** (Creating a non-empty chunk)
  *
  * ```ts import.meta.vitest
- * import { Chunk } from "effect"
+ * import { Chunk } from "@corescript/std"
  *
  * Chunk.toArray(Chunk.make(1, 2, 3, 4)) // => [1, 2, 3, 4]
  * ```
@@ -340,7 +340,7 @@ export const make = <As extends readonly [any, ...Array<any>]>(
  * **Example** (Creating a single-element chunk)
  *
  * ```ts import.meta.vitest
- * import { Chunk } from "effect"
+ * import { Chunk } from "@corescript/std"
  *
  * Chunk.toArray(Chunk.of("hello")) // => ["hello"]
  * ```
@@ -362,7 +362,7 @@ export const of = <A>(a: A): NonEmptyChunk<A> => makeChunk({ _tag: "ISingleton",
  * **Example** (Creating chunks from iterables)
  *
  * ```ts import.meta.vitest
- * import { Chunk } from "effect"
+ * import { Chunk } from "@corescript/std"
  *
  * Chunk.toArray(Chunk.fromIterable([1, 2, 3])) // => [1, 2, 3]
  * ```
@@ -412,7 +412,7 @@ const toArray_ = <A>(self: Chunk<A>): Array<A> => toReadonlyArray(self).slice();
  * **Example** (Converting chunks to mutable arrays)
  *
  * ```ts import.meta.vitest
- * import { Chunk } from "effect"
+ * import { Chunk } from "@corescript/std"
  *
  * const chunk = Chunk.make(1, 2, 3)
  * const array = Chunk.toArray(chunk)
@@ -463,7 +463,7 @@ const toReadonlyArray_ = <A>(self: Chunk<A>): ReadonlyArray<A> => {
  * **Example** (Converting chunks to readonly arrays)
  *
  * ```ts import.meta.vitest
- * import { Chunk } from "effect"
+ * import { Chunk } from "@corescript/std"
  *
  * const chunk = Chunk.make(1, 2, 3)
  * const readonlyArray = Chunk.toReadonlyArray(chunk)
@@ -521,7 +521,7 @@ const reverseChunk = <A>(self: Chunk<A>): Chunk<A> => {
  * **Example** (Reversing chunks)
  *
  * ```ts import.meta.vitest
- * import { Chunk } from "effect"
+ * import { Chunk } from "@corescript/std"
  *
  * const chunk = Chunk.make(1, 2, 3)
  * Chunk.toArray(Chunk.reverse(chunk)) // => [3, 2, 1]
@@ -546,7 +546,7 @@ export const reverse: <S extends Chunk<any>>(self: S) => Chunk.With<S, Chunk.Inf
  * **Example** (Accessing elements safely)
  *
  * ```ts import.meta.vitest
- * import { Chunk, Option } from "effect"
+ * import { Chunk, Option } from "@corescript/std"
  *
  * const chunk = Chunk.make("a", "b", "c", "d")
  *
@@ -585,7 +585,7 @@ export const get: {
  * **Example** (Creating chunks without copying arrays)
  *
  * ```ts import.meta.vitest
- * import { Chunk } from "effect"
+ * import { Chunk } from "@corescript/std"
  *
  * const array = [1, 2, 3, 4, 5]
  * const chunk = Chunk.fromArrayUnsafe(array)
@@ -622,7 +622,7 @@ export const fromArrayUnsafe = <A>(self: ReadonlyArray<A>): Chunk<A> =>
  * **Example** (Creating non-empty chunks without copying arrays)
  *
  * ```ts import.meta.vitest
- * import { Array, Chunk } from "effect"
+ * import { Array, Chunk } from "@corescript/std"
  *
  * const nonEmptyArray = Array.make(1, 2, 3, 4, 5)
  * const chunk = Chunk.fromNonEmptyArrayUnsafe(nonEmptyArray)
@@ -655,7 +655,7 @@ export const fromNonEmptyArrayUnsafe = <A>(self: NonEmptyReadonlyArray<A>): NonE
  * **Example** (Accessing elements unsafely)
  *
  * ```ts import.meta.vitest
- * import { Chunk, Option } from "effect"
+ * import { Chunk, Option } from "@corescript/std"
  *
  * const chunk = Chunk.make("a", "b", "c", "d")
  *
@@ -714,7 +714,7 @@ const getUnchecked = <A>(self: Chunk<A>, i: number): A => {
  * **Example** (Appending an element)
  *
  * ```ts import.meta.vitest
- * import { Chunk } from "effect"
+ * import { Chunk } from "@corescript/std"
  *
  * const chunk = Chunk.make(1, 2, 3)
  * Chunk.toArray(Chunk.append(chunk, 4)) // => [1, 2, 3, 4]
@@ -742,7 +742,7 @@ export const append: {
  * **Example** (Prepending an element)
  *
  * ```ts import.meta.vitest
- * import { Chunk } from "effect"
+ * import { Chunk } from "@corescript/std"
  *
  * const chunk = Chunk.make(2, 3, 4)
  * Chunk.toArray(Chunk.prepend(chunk, 1)) // => [1, 2, 3, 4]
@@ -768,7 +768,7 @@ export const prepend: {
  * **Example** (Taking elements from the start)
  *
  * ```ts import.meta.vitest
- * import { Chunk } from "effect"
+ * import { Chunk } from "@corescript/std"
  *
  * const chunk = Chunk.make(1, 2, 3, 4, 5)
  * Chunk.toArray(Chunk.take(chunk, 3)) // => [1, 2, 3]
@@ -827,7 +827,7 @@ export const take: {
  * **Example** (Dropping elements from the start)
  *
  * ```ts import.meta.vitest
- * import { Chunk } from "effect"
+ * import { Chunk } from "@corescript/std"
  *
  * const chunk = Chunk.make(1, 2, 3, 4, 5)
  * Chunk.toArray(Chunk.drop(chunk, 2)) // => [3, 4, 5]
@@ -885,7 +885,7 @@ export const drop: {
  * **Example** (Dropping elements from the end)
  *
  * ```ts import.meta.vitest
- * import { Chunk } from "effect"
+ * import { Chunk } from "@corescript/std"
  *
  * const chunk = Chunk.make(1, 2, 3, 4, 5)
  * Chunk.toArray(Chunk.dropRight(chunk, 2)) // => [1, 2, 3]
@@ -908,7 +908,7 @@ export const dropRight: {
  * **Example** (Dropping elements while a predicate matches)
  *
  * ```ts import.meta.vitest
- * import { Chunk } from "effect"
+ * import { Chunk } from "@corescript/std"
  *
  * const chunk = Chunk.make(1, 2, 3, 4, 5)
  * Chunk.toArray(Chunk.dropWhile(chunk, (n) => n < 3)) // => [3, 4, 5]
@@ -938,7 +938,7 @@ export const dropWhile: {
  * **Example** (Prepending all elements)
  *
  * ```ts import.meta.vitest
- * import { Chunk } from "effect"
+ * import { Chunk } from "@corescript/std"
  *
  * Chunk.make(1, 2).pipe(
  *   Chunk.prependAll(Chunk.make("a", "b")),
@@ -971,7 +971,7 @@ export const prependAll: {
  * **Example** (Appending all elements)
  *
  * ```ts import.meta.vitest
- * import { Chunk } from "effect"
+ * import { Chunk } from "@corescript/std"
  *
  * Chunk.make(1, 2).pipe(
  *   Chunk.appendAll(Chunk.make("a", "b")),
@@ -1040,7 +1040,7 @@ export const appendAll: {
  * **Example** (Filtering and mapping values)
  *
  * ```ts import.meta.vitest
- * import { Chunk, Result } from "effect"
+ * import { Chunk, Result } from "@corescript/std"
  *
  * const chunk = Chunk.make("1", "2", "hello", "3", "world")
  * const numbers = Chunk.filterMap(chunk, (str) => {
@@ -1082,7 +1082,7 @@ export const filterMap: {
  * **Example** (Filtering values)
  *
  * ```ts import.meta.vitest
- * import { Chunk } from "effect"
+ * import { Chunk } from "@corescript/std"
  *
  * const chunk = Chunk.make(1, 2, 3, 4, 5, 6)
  * const evenNumbers = Chunk.filter(chunk, (n) => n % 2 === 0)
@@ -1113,7 +1113,7 @@ export const filter: {
  * **Example** (Filtering and mapping while values match)
  *
  * ```ts import.meta.vitest
- * import { Chunk, Result } from "effect"
+ * import { Chunk, Result } from "@corescript/std"
  *
  * const chunk = Chunk.make("1", "2", "hello", "3", "4")
  * Chunk.toArray(Chunk.filterMapWhile(chunk, (s) => {
@@ -1153,7 +1153,7 @@ export const filterMapWhile: {
  * **Example** (Compacting optional values)
  *
  * ```ts import.meta.vitest
- * import { Chunk, Option } from "effect"
+ * import { Chunk, Option } from "@corescript/std"
  *
  * const chunk = Chunk.make(Option.some(1), Option.none(), Option.some(3))
  * Chunk.toArray(Chunk.compact(chunk)) // => [1, 3]
@@ -1179,7 +1179,7 @@ export const compact = <A>(self: Chunk<Option<A>>): Chunk<A> => {
  * **Example** (Flat mapping chunks)
  *
  * ```ts import.meta.vitest
- * import { Chunk } from "effect"
+ * import { Chunk } from "@corescript/std"
  *
  * const chunk = Chunk.make(1, 2, 3)
  * const duplicated = Chunk.flatMap(chunk, (n) => Chunk.make(n, n))
@@ -1238,7 +1238,7 @@ export const flatMap: {
  * **Example** (Iterating over chunk values)
  *
  * ```ts import.meta.vitest
- * import { Chunk } from "effect"
+ * import { Chunk } from "@corescript/std"
  *
  * const chunk = Chunk.make(1, 2, 3, 4)
  *
@@ -1267,7 +1267,7 @@ export const forEach: {
  * **Example** (Flattening nested chunks)
  *
  * ```ts import.meta.vitest
- * import { Chunk } from "effect"
+ * import { Chunk } from "@corescript/std"
  *
  * const nested = Chunk.make(
  *   Chunk.make(1, 2),
@@ -1314,7 +1314,7 @@ export const flatten: <S extends Chunk<Chunk<any>>>(self: S) => Chunk.Flatten<S>
  * **Example** (Splitting into fixed-size chunks)
  *
  * ```ts import.meta.vitest
- * import { Chunk } from "effect"
+ * import { Chunk } from "@corescript/std"
  *
  * const chunk = Chunk.make(1, 2, 3, 4, 5, 6, 7, 8, 9)
  * const chunked = Chunk.chunksOf(chunk, 3)
@@ -1363,7 +1363,7 @@ export const chunksOf: {
  * **Example** (Intersecting chunks)
  *
  * ```ts import.meta.vitest
- * import { Chunk } from "effect"
+ * import { Chunk } from "@corescript/std"
  *
  * const chunk1 = Chunk.make(1, 2, 3, 4)
  * const chunk2 = Chunk.make(3, 4, 5, 6)
@@ -1397,7 +1397,7 @@ export const intersection: {
  * **Example** (Checking for empty chunks)
  *
  * ```ts import.meta.vitest
- * import { Chunk } from "effect"
+ * import { Chunk } from "@corescript/std"
  *
  * Chunk.isEmpty(Chunk.empty()) // => true
  * Chunk.isEmpty(Chunk.make(1, 2, 3)) // => false
@@ -1415,7 +1415,7 @@ export const isEmpty = <A>(self: Chunk<A>): boolean => self.length === 0;
  * **Example** (Checking for non-empty chunks)
  *
  * ```ts import.meta.vitest
- * import { Chunk } from "effect"
+ * import { Chunk } from "@corescript/std"
  *
  * Chunk.isNonEmpty(Chunk.empty()) // => false
  * Chunk.isNonEmpty(Chunk.make(1, 2, 3)) // => true
@@ -1433,7 +1433,7 @@ export const isNonEmpty = <A>(self: Chunk<A>): self is NonEmptyChunk<A> => self.
  * **Example** (Getting the first element)
  *
  * ```ts import.meta.vitest
- * import { Chunk, Option } from "effect"
+ * import { Chunk, Option } from "@corescript/std"
  *
  * Chunk.head(Chunk.empty()) // => Option.none()
  * Chunk.head(Chunk.make(1, 2, 3)) // => Option.some(1)
@@ -1460,7 +1460,7 @@ export const head: <A>(self: Chunk<A>) => Option<A> = get(0);
  * **Example** (Getting the first element unsafely)
  *
  * ```ts import.meta.vitest
- * import { Chunk, Option } from "effect"
+ * import { Chunk, Option } from "@corescript/std"
  *
  * const chunk = Chunk.make(1, 2, 3, 4)
  * Chunk.headUnsafe(chunk) // => 1
@@ -1484,7 +1484,7 @@ export const headUnsafe = <A>(self: Chunk<A>): A => getUnsafe(self, 0);
  * **Example** (Getting the first element of a non-empty chunk)
  *
  * ```ts import.meta.vitest
- * import { Chunk } from "effect"
+ * import { Chunk } from "@corescript/std"
  *
  * const nonEmptyChunk = Chunk.make(1, 2, 3, 4)
  * Chunk.headNonEmpty(nonEmptyChunk) // => 1
@@ -1508,7 +1508,7 @@ export const headNonEmpty: <A>(self: NonEmptyChunk<A>) => A = headUnsafe;
  * **Example** (Getting the last element)
  *
  * ```ts import.meta.vitest
- * import { Chunk, Option } from "effect"
+ * import { Chunk, Option } from "@corescript/std"
  *
  * Chunk.last(Chunk.empty()) // => Option.none()
  * Chunk.last(Chunk.make(1, 2, 3)) // => Option.some(3)
@@ -1535,7 +1535,7 @@ export const last = <A>(self: Chunk<A>): Option<A> => get(self, self.length - 1)
  * **Example** (Getting the last element unsafely)
  *
  * ```ts import.meta.vitest
- * import { Chunk, Option } from "effect"
+ * import { Chunk, Option } from "@corescript/std"
  *
  * const chunk = Chunk.make(1, 2, 3, 4)
  * Chunk.lastUnsafe(chunk) // => 4
@@ -1559,7 +1559,7 @@ export const lastUnsafe = <A>(self: Chunk<A>): A => getUnsafe(self, self.length 
  * **Example** (Getting the last element of a non-empty chunk)
  *
  * ```ts import.meta.vitest
- * import { Chunk } from "effect"
+ * import { Chunk } from "@corescript/std"
  *
  * const nonEmptyChunk = Chunk.make(1, 2, 3, 4)
  * Chunk.lastNonEmpty(nonEmptyChunk) // => 4
@@ -1583,7 +1583,7 @@ export const lastNonEmpty: <A>(self: NonEmptyChunk<A>) => A = lastUnsafe;
  * **Example** (Working with Chunk utility types)
  *
  * ```ts import.meta.vitest
- * import type { Chunk } from "effect"
+ * import type { Chunk } from "@corescript/std"
  *
  * // Extract the element type from a Chunk
  * declare const chunk: Chunk.Chunk<string>
@@ -1604,7 +1604,7 @@ export declare namespace Chunk {
      * **Example** (Inferring element types)
      *
      * ```ts import.meta.vitest
-     * import type { Chunk } from "effect"
+     * import type { Chunk } from "@corescript/std"
      *
      * declare const numberChunk: Chunk.Chunk<number>
      * declare const stringChunk: Chunk.Chunk<string>
@@ -1624,7 +1624,7 @@ export declare namespace Chunk {
      * **Example** (Preserving non-emptiness)
      *
      * ```ts import.meta.vitest
-     * import type { Chunk } from "effect"
+     * import type { Chunk } from "@corescript/std"
      *
      * declare const regularChunk: Chunk.Chunk<number>
      * declare const nonEmptyChunk: Chunk.NonEmptyChunk<number>
@@ -1645,7 +1645,7 @@ export declare namespace Chunk {
      * **Example** (Preserving non-emptiness from either input)
      *
      * ```ts import.meta.vitest
-     * import type { Chunk } from "effect"
+     * import type { Chunk } from "@corescript/std"
      *
      * declare const emptyChunk: Chunk.Chunk<number>
      * declare const nonEmptyChunk: Chunk.NonEmptyChunk<number>
@@ -1683,7 +1683,7 @@ export declare namespace Chunk {
      * **Example** (Requiring non-emptiness from both inputs)
      *
      * ```ts import.meta.vitest
-     * import type { Chunk } from "effect"
+     * import type { Chunk } from "@corescript/std"
      *
      * declare const emptyChunk: Chunk.Chunk<number>
      * declare const nonEmptyChunk: Chunk.NonEmptyChunk<number>
@@ -1721,7 +1721,7 @@ export declare namespace Chunk {
      * **Example** (Flattening nested chunk types)
      *
      * ```ts import.meta.vitest
-     * import type { Chunk } from "effect"
+     * import type { Chunk } from "@corescript/std"
      *
      * declare const nestedChunk: Chunk.Chunk<Chunk.Chunk<number>>
      * declare const nestedNonEmpty: Chunk.NonEmptyChunk<Chunk.NonEmptyChunk<string>>
@@ -1748,7 +1748,7 @@ export declare namespace Chunk {
  * **Example** (Mapping values)
  *
  * ```ts import.meta.vitest
- * import { Chunk } from "effect"
+ * import { Chunk } from "@corescript/std"
  *
  * Chunk.toArray(Chunk.map(Chunk.make(1, 2), (n) => n + 1)) // => [2, 3]
  * ```
@@ -1780,7 +1780,7 @@ export const map: {
  * **Example** (Mapping with accumulated state)
  *
  * ```ts import.meta.vitest
- * import { Chunk } from "effect"
+ * import { Chunk } from "@corescript/std"
  *
  * const chunk = Chunk.make(1, 2, 3, 4, 5)
  * const [finalState, mapped] = Chunk.mapAccum(chunk, 0, (state, current) => [
@@ -1823,7 +1823,7 @@ export const mapAccum: {
  * **Example** (Partitioning with a Result)
  *
  * ```ts import.meta.vitest
- * import { Chunk, Result } from "effect"
+ * import { Chunk, Result } from "@corescript/std"
  *
  * const [passes, fails] = Chunk.partition(Chunk.make(1, -2, 3), (n, i) =>
  *   n > 0 ? Result.succeed(n + i) : Result.fail(`negative:${n}`)
@@ -1868,7 +1868,7 @@ export const partition: {
  * **Example** (Separating successes and failures)
  *
  * ```ts import.meta.vitest
- * import { Chunk, Result } from "effect"
+ * import { Chunk, Result } from "@corescript/std"
  *
  * const chunk = Chunk.make(
  *   Result.succeed(1),
@@ -1902,7 +1902,7 @@ export const separate = <A, B>(self: Chunk<Result<B, A>>): [Chunk<B>, Chunk<A>] 
  * **Example** (Getting chunk size)
  *
  * ```ts import.meta.vitest
- * import { Chunk } from "effect"
+ * import { Chunk } from "@corescript/std"
  *
  * Chunk.size(Chunk.make(1, 2, 3)) // => 3
  * ```
@@ -1919,7 +1919,7 @@ export const size = <A>(self: Chunk<A>): number => self.length;
  * **Example** (Sorting chunks)
  *
  * ```ts import.meta.vitest
- * import { Chunk, Order } from "effect"
+ * import { Chunk, Order } from "@corescript/std"
  *
  * const numbers = Chunk.make(3, 1, 4, 1, 5, 9, 2, 6)
  * Chunk.toArray(Chunk.sort(numbers, Order.Number)) // => [1, 1, 2, 3, 4, 5, 6, 9]
@@ -1949,7 +1949,7 @@ export const sort: {
  * **Example** (Sorting chunks by a derived value)
  *
  * ```ts import.meta.vitest
- * import { Chunk, Order } from "effect"
+ * import { Chunk, Order } from "@corescript/std"
  *
  * const people = Chunk.make(
  *   { name: "Alice", age: 30 },
@@ -1987,7 +1987,7 @@ export const sortWith: {
  * **Example** (Splitting at an index)
  *
  * ```ts import.meta.vitest
- * import { Chunk } from "effect"
+ * import { Chunk } from "@corescript/std"
  *
  * const chunk = Chunk.make(1, 2, 3, 4, 5, 6)
  * const [before, after] = Chunk.splitAt(chunk, 3)
@@ -2027,7 +2027,7 @@ export const splitAt: {
  * **Example** (Splitting non-empty chunks at an index)
  *
  * ```ts import.meta.vitest
- * import { Chunk } from "effect"
+ * import { Chunk } from "@corescript/std"
  *
  * const nonEmptyChunk = Chunk.make(1, 2, 3, 4, 5, 6)
  * const [before, after] = Chunk.splitNonEmptyAt(nonEmptyChunk, 3)
@@ -2069,7 +2069,7 @@ export const splitNonEmptyAt: {
  * **Example** (Splitting chunks into groups)
  *
  * ```ts import.meta.vitest
- * import { Chunk } from "effect"
+ * import { Chunk } from "@corescript/std"
  *
  * const chunk = Chunk.make(1, 2, 3, 4, 5, 6, 7, 8, 9)
  * const chunks = Chunk.split(chunk, 3)
@@ -2103,7 +2103,7 @@ export const split: {
  * **Example** (Splitting at a matching element)
  *
  * ```ts import.meta.vitest
- * import { Chunk } from "effect"
+ * import { Chunk } from "@corescript/std"
  *
  * const chunk = Chunk.make(1, 2, 3, 4, 5, 6)
  * const [before, fromMatch] = Chunk.splitWhere(chunk, (n) => n > 3)
@@ -2151,7 +2151,7 @@ export const splitWhere: {
  * **Example** (Getting the tail safely)
  *
  * ```ts import.meta.vitest
- * import { Chunk, Option } from "effect"
+ * import { Chunk, Option } from "@corescript/std"
  *
  * const chunk = Chunk.make(1, 2, 3, 4)
  * Chunk.tail(chunk) // => Option.some(Chunk.make(2, 3, 4))
@@ -2175,7 +2175,7 @@ export const tail = <A>(self: Chunk<A>): O.Option<Chunk<A>> =>
  * **Example** (Getting the tail of a non-empty chunk)
  *
  * ```ts import.meta.vitest
- * import { Chunk } from "effect"
+ * import { Chunk } from "@corescript/std"
  *
  * const nonEmptyChunk = Chunk.make(1, 2, 3, 4)
  * Chunk.toArray(Chunk.tailNonEmpty(nonEmptyChunk)) // => [2, 3, 4]
@@ -2200,7 +2200,7 @@ export const tailNonEmpty = <A>(self: NonEmptyChunk<A>): Chunk<A> => drop(self, 
  * **Example** (Taking elements from the end)
  *
  * ```ts import.meta.vitest
- * import { Chunk } from "effect"
+ * import { Chunk } from "@corescript/std"
  *
  * const chunk = Chunk.make(1, 2, 3, 4, 5, 6)
  * Chunk.toArray(Chunk.takeRight(chunk, 3)) // => [4, 5, 6]
@@ -2229,7 +2229,7 @@ export const takeRight: {
  * **Example** (Taking elements while a predicate matches)
  *
  * ```ts import.meta.vitest
- * import { Chunk } from "effect"
+ * import { Chunk } from "@corescript/std"
  *
  * const chunk = Chunk.make(1, 2, 3, 4, 3, 2, 1)
  * Chunk.toArray(Chunk.takeWhile(chunk, (n) => n < 4)) // => [1, 2, 3]
@@ -2274,7 +2274,7 @@ export const takeWhile: {
  * **Example** (Unioning chunks)
  *
  * ```ts import.meta.vitest
- * import { Chunk } from "effect"
+ * import { Chunk } from "@corescript/std"
  *
  * const chunk1 = Chunk.make(1, 2, 3)
  * const chunk2 = Chunk.make(3, 4, 5)
@@ -2299,7 +2299,7 @@ export const union: {
  * **Example** (Removing duplicate values)
  *
  * ```ts import.meta.vitest
- * import { Chunk } from "effect"
+ * import { Chunk } from "@corescript/std"
  *
  * const chunk = Chunk.make(1, 2, 2, 3, 1, 4, 3)
  * Chunk.toArray(Chunk.dedupe(chunk)) // => [1, 2, 3, 4]
@@ -2326,7 +2326,7 @@ export const dedupe = <A>(self: Chunk<A>): Chunk<A> =>
  * **Example** (Removing adjacent duplicates)
  *
  * ```ts import.meta.vitest
- * import { Chunk } from "effect"
+ * import { Chunk } from "@corescript/std"
  *
  * const chunk = Chunk.make(1, 1, 2, 2, 2, 3, 1, 1)
  * Chunk.toArray(Chunk.dedupeAdjacent(chunk)) // => [1, 2, 3, 1]
@@ -2353,7 +2353,7 @@ export const dedupeAdjacent = <A>(self: Chunk<A>): Chunk<A> =>
  * **Example** (Unzipping pairs)
  *
  * ```ts import.meta.vitest
- * import { Chunk } from "effect"
+ * import { Chunk } from "@corescript/std"
  *
  * const pairs = Chunk.make(
  *   [1, "a"] as const,
@@ -2386,7 +2386,7 @@ export const unzip = <A, B>(self: Chunk<readonly [A, B]>): [Chunk<A>, Chunk<B>] 
  * **Example** (Zipping chunks with a function)
  *
  * ```ts import.meta.vitest
- * import { Chunk } from "effect"
+ * import { Chunk } from "@corescript/std"
  *
  * const numbers = Chunk.make(1, 2, 3)
  * const letters = Chunk.make("a", "b", "c")
@@ -2415,7 +2415,7 @@ export const zipWith: {
  * **Example** (Zipping chunks)
  *
  * ```ts import.meta.vitest
- * import { Chunk } from "effect"
+ * import { Chunk } from "@corescript/std"
  *
  * const numbers = Chunk.make(1, 2, 3)
  * const letters = Chunk.make("a", "b", "c")
@@ -2444,7 +2444,7 @@ export const zip: {
  * **Example** (Removing an element)
  *
  * ```ts import.meta.vitest
- * import { Chunk } from "effect"
+ * import { Chunk } from "@corescript/std"
  *
  * const chunk = Chunk.make("a", "b", "c", "d")
  * Chunk.toArray(Chunk.remove(chunk, 1)) // => ["a", "c", "d"]
@@ -2474,7 +2474,7 @@ export const remove: {
  * **Example** (Modifying an element)
  *
  * ```ts import.meta.vitest
- * import { Chunk, Option } from "effect"
+ * import { Chunk, Option } from "@corescript/std"
  *
  * const chunk = Chunk.make(1, 2, 3, 4)
  * Chunk.modify(chunk, 1, (n) => n * 10) // => Option.some(Chunk.make(1, 20, 3, 4))
@@ -2504,7 +2504,7 @@ export const modify: {
  * **Example** (Replacing an element)
  *
  * ```ts import.meta.vitest
- * import { Chunk, Option } from "effect"
+ * import { Chunk, Option } from "@corescript/std"
  *
  * const chunk = Chunk.make("a", "b", "c", "d")
  * Chunk.replace(chunk, 1, "X") // => Option.some(Chunk.make("a", "X", "c", "d"))
@@ -2538,7 +2538,7 @@ export const replace: {
  * **Example** (Generating chunks from indices)
  *
  * ```ts import.meta.vitest
- * import { Chunk } from "effect"
+ * import { Chunk } from "@corescript/std"
  *
  * Chunk.toArray(Chunk.makeBy(5, (i) => i * 2)) // => [0, 2, 4, 6, 8]
  * ```
@@ -2564,7 +2564,7 @@ export const makeBy: {
  * **Example** (Creating a range)
  *
  * ```ts import.meta.vitest
- * import { Chunk } from "effect"
+ * import { Chunk } from "@corescript/std"
  *
  * Chunk.toArray(Chunk.range(1, 5)) // => [1, 2, 3, 4, 5]
  * ```
@@ -2586,7 +2586,7 @@ export const range = (start: number, end: number): NonEmptyChunk<number> =>
  * **Example** (Checking membership)
  *
  * ```ts import.meta.vitest
- * import { Chunk } from "effect"
+ * import { Chunk } from "@corescript/std"
  *
  * const chunk = Chunk.make(1, 2, 3, 4, 5)
  * Chunk.contains(chunk, 3) // => true
@@ -2616,7 +2616,7 @@ export const contains: {
  * **Example** (Checking membership with custom equivalence)
  *
  * ```ts import.meta.vitest
- * import { Chunk } from "effect"
+ * import { Chunk } from "@corescript/std"
  *
  * const chunk = Chunk.make({ id: 1, name: "Alice" }, { id: 2, name: "Bob" })
  *
@@ -2652,7 +2652,7 @@ export const containsWith: <A>(isEquivalent: (self: A, that: A) => boolean) => {
  * **Example** (Finding the first matching element)
  *
  * ```ts import.meta.vitest
- * import { Chunk, Option } from "effect"
+ * import { Chunk, Option } from "@corescript/std"
  *
  * const chunk = Chunk.make(1, 2, 3, 4, 5)
  * Chunk.findFirst(chunk, (n) => n > 3) // => Option.some(4)
@@ -2686,7 +2686,7 @@ export const findFirst: {
  * **Example** (Finding the first matching index)
  *
  * ```ts import.meta.vitest
- * import { Chunk, Option } from "effect"
+ * import { Chunk, Option } from "@corescript/std"
  *
  * const chunk = Chunk.make(1, 2, 3, 4, 5)
  * Chunk.findFirstIndex(chunk, (n) => n > 3) // => Option.some(3)
@@ -2715,7 +2715,7 @@ export const findFirstIndex: {
  * **Example** (Finding the last matching element)
  *
  * ```ts import.meta.vitest
- * import { Chunk, Option } from "effect"
+ * import { Chunk, Option } from "@corescript/std"
  *
  * const chunk = Chunk.make(1, 2, 3, 4, 5)
  * Chunk.findLast(chunk, (n) => n < 4) // => Option.some(3)
@@ -2746,7 +2746,7 @@ export const findLast: {
  * **Example** (Finding the last matching index)
  *
  * ```ts import.meta.vitest
- * import { Chunk, Option } from "effect"
+ * import { Chunk, Option } from "@corescript/std"
  *
  * const chunk = Chunk.make(1, 2, 3, 4, 5)
  * Chunk.findLastIndex(chunk, (n) => n < 4) // => Option.some(2)
@@ -2775,7 +2775,7 @@ export const findLastIndex: {
  * **Example** (Checking every element)
  *
  * ```ts import.meta.vitest
- * import { Chunk } from "effect"
+ * import { Chunk } from "@corescript/std"
  *
  * const allPositive = Chunk.make(1, 2, 3, 4, 5)
  * Chunk.every(allPositive, (n) => n > 0) // => true
@@ -2816,7 +2816,7 @@ export const every: {
  * **Example** (Checking for some matching element)
  *
  * ```ts import.meta.vitest
- * import { Chunk } from "effect"
+ * import { Chunk } from "@corescript/std"
  *
  * const chunk = Chunk.make(1, 2, 3, 4, 5)
  * Chunk.some(chunk, (n) => n > 4) // => true
@@ -2853,7 +2853,7 @@ export const some: {
  * **Example** (Joining chunks into a string)
  *
  * ```ts import.meta.vitest
- * import { Chunk } from "effect"
+ * import { Chunk } from "@corescript/std"
  *
  * const chunk = Chunk.make("apple", "banana", "cherry")
  * Chunk.join(chunk, ", ") // => "apple, banana, cherry"
@@ -2883,7 +2883,7 @@ export const join: {
  * **Example** (Reducing from the left)
  *
  * ```ts import.meta.vitest
- * import { Chunk } from "effect"
+ * import { Chunk } from "@corescript/std"
  *
  * const chunk = Chunk.make(1, 2, 3, 4, 5)
  * Chunk.reduce(chunk, 0, (acc, n) => acc + n) // => 15
@@ -2911,7 +2911,7 @@ export const reduce: {
  * **Example** (Reducing from the right)
  *
  * ```ts import.meta.vitest
- * import { Chunk } from "effect"
+ * import { Chunk } from "@corescript/std"
  *
  * const chunk = Chunk.make(1, 2, 3, 4)
  * Chunk.reduceRight(chunk, 0, (acc, n) => acc + n) // => 10
@@ -2944,7 +2944,7 @@ export const reduceRight: {
  * **Example** (Computing difference with custom equivalence)
  *
  * ```ts import.meta.vitest
- * import { Chunk } from "effect"
+ * import { Chunk } from "@corescript/std"
  *
  * const chunk1 = Chunk.make({ id: 1, name: "Alice" }, { id: 2, name: "Bob" })
  * const chunk2 = Chunk.make({ id: 1, name: "Alice" }, { id: 3, name: "Charlie" })
@@ -2986,7 +2986,7 @@ export const differenceWith = <A>(
  * **Example** (Computing chunk difference)
  *
  * ```ts import.meta.vitest
- * import { Chunk } from "effect"
+ * import { Chunk } from "@corescript/std"
  *
  * const chunk1 = Chunk.make(1, 2, 3, 4, 5)
  * const chunk2 = Chunk.make(3, 4, 6, 7)

@@ -60,7 +60,7 @@ import * as SchemaIssue from "./SchemaIssue.ts";
  * **Example** (Creating a middleware that falls back on decode failure)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option, SchemaIssue, SchemaTransformation } from "effect"
+ * import { Effect, Option, SchemaIssue, SchemaTransformation } from "@corescript/std"
  *
  * const fallback = new SchemaTransformation.Middleware<string, string, never, never, never, never>(
  *   (effect) => Effect.catch(effect, () => Effect.succeed(Option.some("fallback"))),
@@ -165,7 +165,7 @@ const TypeId = "~effect/SchemaTransformation/Transformation";
  * **Example** (Composing two transformations)
  *
  * ```ts import.meta.vitest
- * import { SchemaTransformation } from "effect"
+ * import { SchemaTransformation } from "@corescript/std"
  *
  * const trimAndLower = SchemaTransformation.composeTransformation(
  *   SchemaTransformation.trim(),
@@ -237,7 +237,7 @@ export const Transformation: new <T, E, RD = never, RE = never>(
  * **Example** (Trimming and lowercasing a string)
  *
  * ```ts import.meta.vitest
- * import { Schema, SchemaTransformation } from "effect"
+ * import { Schema, SchemaTransformation } from "@corescript/std"
  *
  * const transformation = SchemaTransformation.composeTransformation(
  *   SchemaTransformation.trim(),
@@ -288,7 +288,7 @@ export const composeTransformation: {
  * **Example** (Checking a value)
  *
  * ```ts import.meta.vitest
- * import { SchemaTransformation } from "effect"
+ * import { SchemaTransformation } from "@corescript/std"
  *
  * SchemaTransformation.isTransformation(SchemaTransformation.trim()) // => true
  * SchemaTransformation.isTransformation({ decode: null, encode: null }) // => false
@@ -322,7 +322,7 @@ export function isTransformation(u: unknown): u is Transformation<any, any, unkn
  * **Example** (Wrapping existing getters)
  *
  * ```ts import.meta.vitest
- * import { SchemaGetter, SchemaTransformation } from "effect"
+ * import { SchemaGetter, SchemaTransformation } from "@corescript/std"
  *
  * const t = SchemaTransformation.makeTransformation({
  *   decode: SchemaGetter.transform<number, string>((s) => Number(s)),
@@ -366,7 +366,7 @@ export const makeTransformation = <T, E, RD = never, RE = never>(options: {
  * **Example** (Parsing a date string that can fail)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option, Schema, SchemaIssue, SchemaTransformation } from "effect"
+ * import { Effect, Option, Schema, SchemaIssue, SchemaTransformation } from "@corescript/std"
  *
  * const DateFromString = Schema.String.pipe(
  *   Schema.decodeTo(
@@ -427,7 +427,7 @@ export function transformEffect<T, E, RD = never, RE = never>(options: {
  * **Example** (Converting between cents and dollars)
  *
  * ```ts import.meta.vitest
- * import { Schema, SchemaTransformation } from "effect"
+ * import { Schema, SchemaTransformation } from "@corescript/std"
  *
  * const CentsFromDollars = Schema.Number.pipe(
  *   Schema.decodeTo(
@@ -479,7 +479,7 @@ export function transform<T, E>(options: {
  * **Example** (Converting an optional key to Option)
  *
  * ```ts import.meta.vitest
- * import { Option, Schema, SchemaTransformation } from "effect"
+ * import { Option, Schema, SchemaTransformation } from "@corescript/std"
  *
  * const schema = Schema.Struct({
  *   a: Schema.optionalKey(Schema.Number).pipe(
@@ -531,7 +531,7 @@ export function transformOptional<T, E>(options: {
  * **Example** (Trimming on decode)
  *
  * ```ts import.meta.vitest
- * import { Schema, SchemaTransformation } from "effect"
+ * import { Schema, SchemaTransformation } from "@corescript/std"
  *
  * const Trimmed = Schema.String.pipe(
  *   Schema.decode(SchemaTransformation.trim())
@@ -572,7 +572,7 @@ export function trim(): Transformation<string, string> {
  * **Example** (Converting snake case to camel case)
  *
  * ```ts import.meta.vitest
- * import { Schema, SchemaTransformation } from "effect"
+ * import { Schema, SchemaTransformation } from "@corescript/std"
  *
  * const SnakeToCamel = Schema.String.pipe(
  *   Schema.decode(SchemaTransformation.snakeToCamel())
@@ -608,7 +608,7 @@ export function snakeToCamel(): Transformation<string, string> {
  * **Example** (Lowercasing on decode)
  *
  * ```ts import.meta.vitest
- * import { Schema, SchemaTransformation } from "effect"
+ * import { Schema, SchemaTransformation } from "@corescript/std"
  *
  * const Lowered = Schema.String.pipe(
  *   Schema.decode(SchemaTransformation.toLowerCase())
@@ -644,7 +644,7 @@ export function toLowerCase(): Transformation<string, string> {
  * **Example** (Uppercasing on decode)
  *
  * ```ts import.meta.vitest
- * import { Schema, SchemaTransformation } from "effect"
+ * import { Schema, SchemaTransformation } from "@corescript/std"
  *
  * const Uppered = Schema.String.pipe(
  *   Schema.decode(SchemaTransformation.toUpperCase())
@@ -680,7 +680,7 @@ export function toUpperCase(): Transformation<string, string> {
  * **Example** (Capitalizing on decode)
  *
  * ```ts import.meta.vitest
- * import { Schema, SchemaTransformation } from "effect"
+ * import { Schema, SchemaTransformation } from "@corescript/std"
  *
  * const Capitalized = Schema.String.pipe(
  *   Schema.decode(SchemaTransformation.capitalize())
@@ -716,7 +716,7 @@ export function capitalize(): Transformation<string, string> {
  * **Example** (Uncapitalizing on decode)
  *
  * ```ts import.meta.vitest
- * import { Schema, SchemaTransformation } from "effect"
+ * import { Schema, SchemaTransformation } from "@corescript/std"
  *
  * const Uncapitalized = Schema.String.pipe(
  *   Schema.decode(SchemaTransformation.uncapitalize())
@@ -757,7 +757,7 @@ export function uncapitalize(): Transformation<string, string> {
  * **Example** (Parsing key-value pairs)
  *
  * ```ts import.meta.vitest
- * import { Schema, SchemaTransformation } from "effect"
+ * import { Schema, SchemaTransformation } from "@corescript/std"
  *
  * const Config = Schema.String.pipe(
  *   Schema.decodeTo(
@@ -811,7 +811,7 @@ const passthrough_ = new Transformation(
  * **Example** (Chaining schemas with no conversion)
  *
  * ```ts import.meta.vitest
- * import { Schema, SchemaTransformation } from "effect"
+ * import { Schema, SchemaTransformation } from "@corescript/std"
  *
  * const schema = Schema.Trim.pipe(
  *   Schema.decodeTo(Schema.FiniteFromString, SchemaTransformation.passthrough())
@@ -850,7 +850,7 @@ export function passthrough<T>(): Transformation<T, T> {
  * **Example** (Passing through supertypes)
  *
  * ```ts import.meta.vitest
- * import { SchemaTransformation } from "effect"
+ * import { SchemaTransformation } from "@corescript/std"
  *
  * const t: SchemaTransformation.Transformation<"a" | "b", string> =
  *   SchemaTransformation.passthroughSupertype<"a" | "b", string>()
@@ -885,7 +885,7 @@ export function passthroughSupertype<T>(): Transformation<T, T> {
  * **Example** (Passing through subtypes)
  *
  * ```ts import.meta.vitest
- * import { SchemaTransformation } from "effect"
+ * import { SchemaTransformation } from "@corescript/std"
  *
  * const t: SchemaTransformation.Transformation<string, "a" | "b"> =
  *   SchemaTransformation.passthroughSubtype<string, "a" | "b">()
@@ -922,7 +922,7 @@ export function passthroughSubtype<T>(): Transformation<T, T> {
  * **Example** (Converting a string to a number)
  *
  * ```ts import.meta.vitest
- * import { Schema, SchemaTransformation } from "effect"
+ * import { Schema, SchemaTransformation } from "@corescript/std"
  *
  * const schema = Schema.String.pipe(
  *   Schema.decodeTo(Schema.Number, SchemaTransformation.numberFromString)
@@ -960,7 +960,7 @@ export const numberFromString = new Transformation(
  * **Example** (Converting a string to a BigInt)
  *
  * ```ts import.meta.vitest
- * import { Schema, SchemaTransformation } from "effect"
+ * import { Schema, SchemaTransformation } from "@corescript/std"
  *
  * const schema = Schema.String.pipe(
  *   Schema.decodeTo(Schema.BigInt, SchemaTransformation.bigintFromString)
@@ -994,7 +994,7 @@ export const bigintFromString = new Transformation(SchemaGetter.BigInt(), Schema
  * **Example** (Converting a string to a Date)
  *
  * ```ts import.meta.vitest
- * import { Schema, SchemaTransformation } from "effect"
+ * import { Schema, SchemaTransformation } from "@corescript/std"
  *
  * const schema = Schema.String.pipe(
  *   Schema.decodeTo(Schema.Date, SchemaTransformation.dateFromString)
@@ -1036,7 +1036,7 @@ export const dateFromString: Transformation<globalThis.Date, string> = new Trans
  * **Example** (Converting milliseconds to a Date)
  *
  * ```ts import.meta.vitest
- * import { Schema, SchemaTransformation } from "effect"
+ * import { Schema, SchemaTransformation } from "@corescript/std"
  *
  * const schema = Schema.Number.pipe(
  *   Schema.decodeTo(Schema.Date, SchemaTransformation.dateFromMillis)
@@ -1075,7 +1075,7 @@ export const dateFromMillis: Transformation<globalThis.Date, number> = new Trans
  * **Example** (Converting a string to a Duration)
  *
  * ```ts import.meta.vitest
- * import { Schema, SchemaTransformation } from "effect"
+ * import { Schema, SchemaTransformation } from "@corescript/std"
  *
  * const schema = Schema.String.pipe(
  *   Schema.decodeTo(Schema.Duration, SchemaTransformation.durationFromString)
@@ -1127,7 +1127,7 @@ export const durationFromString: Transformation<Duration.Duration, string> = tra
  * **Example** (Converting nanoseconds to a Duration)
  *
  * ```ts import.meta.vitest
- * import { Schema, SchemaTransformation } from "effect"
+ * import { Schema, SchemaTransformation } from "@corescript/std"
  *
  * const schema = Schema.BigInt.pipe(
  *   Schema.decodeTo(Schema.Duration, SchemaTransformation.durationFromNanos)
@@ -1174,7 +1174,7 @@ export const durationFromNanos: Transformation<Duration.Duration, bigint> = tran
  * **Example** (Converting milliseconds to a Duration)
  *
  * ```ts import.meta.vitest
- * import { Schema, SchemaTransformation } from "effect"
+ * import { Schema, SchemaTransformation } from "@corescript/std"
  *
  * const schema = Schema.Number.pipe(
  *   Schema.decodeTo(Schema.Duration, SchemaTransformation.durationFromMillis)
@@ -1372,7 +1372,7 @@ export const defectFromJson = (options?: ErrorOptions) =>
  * **Example** (Converting nullable values to an Option)
  *
  * ```ts import.meta.vitest
- * import { Option, Schema, SchemaTransformation } from "effect"
+ * import { Option, Schema, SchemaTransformation } from "@corescript/std"
  *
  * const schema = Schema.NullOr(Schema.String).pipe(
  *   Schema.decodeTo(
@@ -1414,7 +1414,7 @@ export function optionFromNullOr<T>(): Transformation<Option.Option<T>, T | null
  * **Example** (Converting undefined-or values to an Option)
  *
  * ```ts import.meta.vitest
- * import { Option, Schema, SchemaTransformation } from "effect"
+ * import { Option, Schema, SchemaTransformation } from "@corescript/std"
  *
  * const schema = Schema.UndefinedOr(Schema.String).pipe(
  *   Schema.decodeTo(
@@ -1459,7 +1459,7 @@ export function optionFromUndefinedOr<T>(): Transformation<Option.Option<T>, T |
  * **Example** (Converting nullish values to an Option and encoding None as null)
  *
  * ```ts import.meta.vitest
- * import { Option, Schema, SchemaTransformation } from "effect"
+ * import { Option, Schema, SchemaTransformation } from "@corescript/std"
  *
  * const schema = Schema.NullishOr(Schema.String).pipe(
  *   Schema.decodeTo(
@@ -1505,7 +1505,7 @@ export function optionFromNullishOr<T>(options?: {
  * **Example** (Converting an optional key to an Option)
  *
  * ```ts import.meta.vitest
- * import { Option, Schema, SchemaTransformation } from "effect"
+ * import { Option, Schema, SchemaTransformation } from "@corescript/std"
  *
  * const schema = Schema.Struct({
  *   name: Schema.optionalKey(Schema.String).pipe(
@@ -1552,7 +1552,7 @@ export function optionFromOptionalKey<T>(): Transformation<Option.Option<T>, T> 
  * **Example** (Converting an optional value to an Option)
  *
  * ```ts import.meta.vitest
- * import { Option, Schema, SchemaTransformation } from "effect"
+ * import { Option, Schema, SchemaTransformation } from "@corescript/std"
  *
  * const schema = Schema.Struct({
  *   age: Schema.optional(Schema.Number).pipe(
@@ -1597,7 +1597,7 @@ export function optionFromOptional<T>(): Transformation<Option.Option<T>, T | un
  * **Example** (Converting a string to a URL)
  *
  * ```ts import.meta.vitest
- * import { Schema, SchemaTransformation } from "effect"
+ * import { Schema, SchemaTransformation } from "@corescript/std"
  *
  * const schema = Schema.String.pipe(
  *   Schema.decodeTo(Schema.URL, SchemaTransformation.urlFromString)
@@ -1677,7 +1677,7 @@ export const bigDecimalFromString: Transformation<BigDecimal.BigDecimal, string>
  * **Example** (Converting Base64 to a Uint8Array)
  *
  * ```ts import.meta.vitest
- * import { Schema, SchemaTransformation } from "effect"
+ * import { Schema, SchemaTransformation } from "@corescript/std"
  *
  * const schema = Schema.String.pipe(
  *   Schema.decodeTo(Schema.Uint8Array, SchemaTransformation.uint8ArrayFromBase64String)
@@ -1714,7 +1714,7 @@ export const uint8ArrayFromBase64String: Transformation<
  * **Example** (Converting Base64 to a string)
  *
  * ```ts import.meta.vitest
- * import { Schema, SchemaTransformation } from "effect"
+ * import { Schema, SchemaTransformation } from "@corescript/std"
  *
  * const schema = Schema.String.pipe(
  *   Schema.decodeTo(Schema.String, SchemaTransformation.stringFromBase64String)
@@ -1750,7 +1750,7 @@ export const stringFromBase64String: Transformation<string, string> = new Transf
  * **Example** (Converting Base64Url to a string)
  *
  * ```ts import.meta.vitest
- * import { Schema, SchemaTransformation } from "effect"
+ * import { Schema, SchemaTransformation } from "@corescript/std"
  *
  * const schema = Schema.String.pipe(
  *   Schema.decodeTo(Schema.String, SchemaTransformation.stringFromBase64UrlString)
@@ -1786,7 +1786,7 @@ export const stringFromBase64UrlString: Transformation<string, string> = new Tra
  * **Example** (Converting hex to a string)
  *
  * ```ts import.meta.vitest
- * import { Schema, SchemaTransformation } from "effect"
+ * import { Schema, SchemaTransformation } from "@corescript/std"
  *
  * const schema = Schema.String.pipe(
  *   Schema.decodeTo(Schema.String, SchemaTransformation.stringFromHexString)
@@ -1825,7 +1825,7 @@ export const stringFromHexString: Transformation<string, string> = new Transform
  * **Example** (Defining a URI component schema)
  *
  * ```ts import.meta.vitest
- * import { Schema, SchemaTransformation } from "effect"
+ * import { Schema, SchemaTransformation } from "@corescript/std"
  *
  * const schema = Schema.String.pipe(
  *   Schema.decodeTo(Schema.String, SchemaTransformation.stringFromUriComponent)
@@ -1865,7 +1865,7 @@ export const stringFromUriComponent: Transformation<string, string> = new Transf
  * **Example** (Parsing JSON)
  *
  * ```ts import.meta.vitest
- * import { Schema, SchemaTransformation } from "effect"
+ * import { Schema, SchemaTransformation } from "@corescript/std"
  *
  * const schema = Schema.String.pipe(
  *   Schema.decodeTo(Schema.Unknown, SchemaTransformation.fromJsonString())
@@ -1912,7 +1912,7 @@ export function fromJsonString(options?: {
  * **Example** (Decoding FormData)
  *
  * ```ts import.meta.vitest
- * import { Schema, SchemaTransformation } from "effect"
+ * import { Schema, SchemaTransformation } from "@corescript/std"
  *
  * const schema = Schema.instanceOf(FormData).pipe(
  *   Schema.decodeTo(Schema.Unknown, SchemaTransformation.fromFormData)
@@ -1952,7 +1952,7 @@ export const fromFormData = new Transformation<unknown, FormData>(
  * **Example** (Decoding URLSearchParams)
  *
  * ```ts import.meta.vitest
- * import { Schema, SchemaTransformation } from "effect"
+ * import { Schema, SchemaTransformation } from "@corescript/std"
  *
  * const schema = Schema.instanceOf(URLSearchParams).pipe(
  *   Schema.decodeTo(Schema.Unknown, SchemaTransformation.fromURLSearchParams)

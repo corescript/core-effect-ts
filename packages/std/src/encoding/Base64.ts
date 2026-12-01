@@ -27,7 +27,7 @@ import { EncodingError } from "./EncodingError.ts";
  * **Example** (Encoding Base64 strings and bytes)
  *
  * ```ts import.meta.vitest
- * import { Base64 } from "effect/encoding"
+ * import { Base64 } from "@corescript/std/encoding"
  *
  * Base64.encode("hello") // => "aGVsbG8="
  *
@@ -61,8 +61,8 @@ export const encode: (input: Uint8Array | string) => string = input =>
  * **Example** (Decoding Base64 bytes)
  *
  * ```ts import.meta.vitest
- * import { Result } from "effect"
- * import { Base64 } from "effect/encoding"
+ * import { Result } from "@corescript/std"
+ * import { Base64 } from "@corescript/std/encoding"
  *
  * Base64.decode("SGVsbG8=") // => Result.succeed(new Uint8Array([72, 101, 108, 108, 111]))
  * ```
@@ -162,8 +162,8 @@ export const decode = (str: string): Result.Result<Uint8Array, EncodingError> =>
  * **Example** (Decoding Base64 strings)
  *
  * ```ts import.meta.vitest
- * import { Result } from "effect"
- * import { Base64 } from "effect/encoding"
+ * import { Result } from "@corescript/std"
+ * import { Base64 } from "@corescript/std/encoding"
  *
  * Base64.decodeString("aGVsbG8=") // => Result.succeed("hello")
  * ```
@@ -190,7 +190,7 @@ export const decodeString = (str: string) => Result.map(decode(str), _ => decode
  * **Example** (Encoding unpadded Base64)
  *
  * ```ts import.meta.vitest
- * import { Base64 } from "effect/encoding"
+ * import { Base64 } from "@corescript/std/encoding"
  *
  * Base64.encodeUnpadded("hello") // => "aGVsbG8"
  * ```
@@ -230,8 +230,8 @@ export const encodeUnpadded: (input: Uint8Array | string) => string = input => {
  * **Example** (Decoding either Base64 alphabet)
  *
  * ```ts import.meta.vitest
- * import { Result } from "effect"
- * import { Base64 } from "effect/encoding"
+ * import { Result } from "@corescript/std"
+ * import { Base64 } from "@corescript/std/encoding"
  *
  * Base64.decodeLenient("+/8=") // => Result.succeed(new Uint8Array([251, 255]))
  * Base64.decodeLenient("-_8") // => Result.succeed(new Uint8Array([251, 255]))

@@ -31,7 +31,7 @@ import * as internal from "./internal/effect.ts";
  * **Example** (Coordinating fibers with a latch)
  *
  * ```ts import.meta.vitest
- * import { Effect, Fiber, Latch } from "effect"
+ * import { Effect, Fiber, Latch } from "@corescript/std"
  *
  * // Create and use a latch for coordination between fibers
  * const program = Effect.gen(function*() {
@@ -142,7 +142,7 @@ export interface Latch {
  * **Example** (Creating a latch unsafely)
  *
  * ```ts import.meta.vitest
- * import { Effect, Fiber, Latch } from "effect"
+ * import { Effect, Fiber, Latch } from "@corescript/std"
  *
  * const latch = Latch.makeUnsafe(false)
  * const waiter = latch.await.pipe(Effect.as("opened"))
@@ -192,7 +192,7 @@ export const isLatch: (u: unknown) => u is Latch = internal.isLatch;
  * **Example** (Creating a latch)
  *
  * ```ts import.meta.vitest
- * import { Effect, Fiber, Latch } from "effect"
+ * import { Effect, Fiber, Latch } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const latch = yield* Latch.make(false)

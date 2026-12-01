@@ -150,7 +150,7 @@ export {
  * **Example** (Managing log annotations)
  *
  * ```ts import.meta.vitest
- * import { Effect, References } from "effect"
+ * import { Effect, References } from "@corescript/std"
  *
  * const logAnnotationExample = Effect.gen(function*() {
  *   // Get current annotations (empty by default)
@@ -216,7 +216,7 @@ export const CurrentLogAnnotations: Context.Reference<ReadonlyRecord<string, unk
  * **Example** (Changing the level of an unqualified log)
  *
  * ```ts import.meta.vitest
- * import { Effect, Logger, References } from "effect"
+ * import { Effect, Logger, References } from "@corescript/std"
  *
  * const levels: Array<string> = []
  * const logger = Logger.make<unknown, void>(({ logLevel }) => {
@@ -252,7 +252,7 @@ export const CurrentLogLevel: Context.Reference<Severity> = references.CurrentLo
  * **Example** (Tracking log spans)
  *
  * ```ts import.meta.vitest
- * import { Effect, References } from "effect"
+ * import { Effect, References } from "@corescript/std"
  *
  * const logSpanExample = Effect.gen(function*() {
  *   // Get current spans (empty by default)
@@ -342,7 +342,7 @@ export const CurrentStackFrame: Context.Reference<StackFrame | undefined> =
  * **Example** (Filtering logs below the minimum level)
  *
  * ```ts import.meta.vitest
- * import { Effect, Logger, References } from "effect"
+ * import { Effect, Logger, References } from "@corescript/std"
  *
  * const levels: Array<string> = []
  * const logger = Logger.make<unknown, void>(({ logLevel }) => {
@@ -379,7 +379,7 @@ export const MinimumLogLevel: Context.Reference<LogLevel> = references.MinimumLo
  * **Example** (Toggling tracing)
  *
  * ```ts import.meta.vitest
- * import { Effect, References } from "effect"
+ * import { Effect, References } from "@corescript/std"
  *
  * const tracingControl = Effect.gen(function*() {
  *   // Check if tracing is enabled (default is true)
@@ -422,7 +422,7 @@ export const TracerEnabled: Context.Reference<boolean> = references.TracerEnable
  * **Example** (Managing span annotations)
  *
  * ```ts import.meta.vitest
- * import { Effect, References } from "effect"
+ * import { Effect, References } from "@corescript/std"
  *
  * const spanAnnotationExample = Effect.gen(function*() {
  *   // Get current annotations (empty by default)
@@ -478,7 +478,7 @@ export const TracerSpanAnnotations: Context.Reference<ReadonlyRecord<string, unk
  * **Example** (Managing span links)
  *
  * ```ts import.meta.vitest
- * import { Effect, References, Tracer } from "effect"
+ * import { Effect, References, Tracer } from "@corescript/std"
  *
  * const spanLinksExample = Effect.gen(function*() {
  *   // Get current links (empty by default)
@@ -539,7 +539,7 @@ export const TracerSpanLinks: Context.Reference<ReadonlyArray<SpanLink>> =
  * **Example** (Toggling trace timing)
  *
  * ```ts import.meta.vitest
- * import { Effect, References } from "effect"
+ * import { Effect, References } from "@corescript/std"
  *
  * const tracingControl = Effect.gen(function*() {
  *   // Check if trace timing is enabled (default is true)
@@ -679,7 +679,7 @@ export {
      * **Example** (Providing a custom scheduler)
      *
      * ```ts import.meta.vitest
-     * import { Effect, References, Scheduler } from "effect"
+     * import { Effect, References, Scheduler } from "@corescript/std"
      *
      * const customScheduling = Effect.gen(function*() {
      *   // Get current scheduler (default is MixedScheduler)

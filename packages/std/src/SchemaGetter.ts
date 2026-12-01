@@ -117,7 +117,7 @@ export interface TransformOptionalEffect<out T, in E, R> extends Pipeable.Pipeab
  * **Example** (Creating and composing getters)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option, SchemaGetter } from "effect"
+ * import { Effect, Option, SchemaGetter } from "@corescript/std"
  *
  * const parseNumber = SchemaGetter.transform<number, string>((s) => Number(s))
  * const double = SchemaGetter.transform<number, number>((n) => n * 2)
@@ -173,7 +173,7 @@ const runGetter = <T, E, R>(
  * **Example** (Running a getter)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option, SchemaGetter } from "effect"
+ * import { Effect, Option, SchemaGetter } from "@corescript/std"
  *
  * const getter = SchemaGetter.transform<number, string>(Number)
  *
@@ -229,7 +229,7 @@ const composeOptionalEffect = <T, E, R, T2, R2>(
  * **Example** (Parsing and normalizing a number)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option, SchemaGetter } from "effect"
+ * import { Effect, Option, SchemaGetter } from "@corescript/std"
  *
  * const getter = SchemaGetter.compose(
  *   SchemaGetter.transform<number, string>(Number),
@@ -319,7 +319,7 @@ export const compose: {
  * **Example** (Mapping a getter result)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option, SchemaGetter } from "effect"
+ * import { Effect, Option, SchemaGetter } from "@corescript/std"
  *
  * const getter = SchemaGetter.transform<number, string>(Number).pipe(
  *   SchemaGetter.map((n) => n * 2)
@@ -355,7 +355,7 @@ export const map: {
  * **Example** (Returning a constant getter)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option, SchemaGetter } from "effect"
+ * import { Effect, Option, SchemaGetter } from "@corescript/std"
  *
  * const alwaysZero = SchemaGetter.succeed(0)
  * Effect.runSync(SchemaGetter.run(alwaysZero, Option.none(), {})) // => Option.some(0)
@@ -389,7 +389,7 @@ export function succeed<const T, E>(t: T): Getter<T, E> {
  * **Example** (Defining an always-failing getter)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option, SchemaGetter, SchemaIssue } from "effect"
+ * import { Effect, Option, SchemaGetter, SchemaIssue } from "@corescript/std"
  *
  * const rejectAll = SchemaGetter.fail<string, string>(
  *   () => new SchemaIssue.InvalidValue({ message: "not allowed" })
@@ -430,7 +430,7 @@ export function fail<T, E>(
  * **Example** (Forbidding a decode direction)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option, SchemaGetter } from "effect"
+ * import { Effect, Option, SchemaGetter } from "@corescript/std"
  *
  * const noEncode = SchemaGetter.forbidden<string, number>(
  *   () => "encoding is not supported"
@@ -471,7 +471,7 @@ export function forbidden<T, E>(message: (oe: Option.Option<E>) => string): Gett
  * **Example** (Rejecting encoding)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option, SchemaGetter } from "effect"
+ * import { Effect, Option, SchemaGetter } from "@corescript/std"
  *
  * const issue = await Effect.runPromise(
  *   Effect.flip(SchemaGetter.run(SchemaGetter.forbiddenEncoding, Option.some("value"), {}))
@@ -509,7 +509,7 @@ const passthrough_: Passthrough = makeGetter({ _tag: "Passthrough" });
  * **Example** (Passing through identity transformations)
  *
  * ```ts import.meta.vitest
- * import { Schema, SchemaGetter } from "effect"
+ * import { Schema, SchemaGetter } from "@corescript/std"
  *
  * // No transformation needed — types already match
  * const StringToString = Schema.String.pipe(
@@ -550,7 +550,7 @@ export function passthrough<T>(): Getter<T, T> {
  * **Example** (Passing through supertypes)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option, SchemaGetter } from "effect"
+ * import { Effect, Option, SchemaGetter } from "@corescript/std"
  *
  * // string extends string, so this is valid
  * const g = SchemaGetter.passthroughSupertype<string, string>()
@@ -584,7 +584,7 @@ export function passthroughSupertype<T>(): Getter<T, T> {
  * **Example** (Passing through subtypes)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option, SchemaGetter } from "effect"
+ * import { Effect, Option, SchemaGetter } from "@corescript/std"
  *
  * // "hello" extends string, so E extends T
  * const g = SchemaGetter.passthroughSubtype<string, "hello">()
@@ -620,7 +620,7 @@ export function passthroughSubtype<T>(): Getter<T, T> {
  * **Example** (Defining a required struct field)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option, SchemaGetter } from "effect"
+ * import { Effect, Option, SchemaGetter } from "@corescript/std"
  *
  * const mustExist = SchemaGetter.required<string>()
  * const issue = await Effect.runPromise(
@@ -668,7 +668,7 @@ export function required<T, E extends T = T>(
  * **Example** (Validating effectfully)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option, SchemaGetter } from "effect"
+ * import { Effect, Option, SchemaGetter } from "@corescript/std"
  *
  * const nonNegative = SchemaGetter.checkEffect<number>((n) =>
  *   Effect.succeed(n >= 0 ? undefined : "must be non-negative")
@@ -718,7 +718,7 @@ export function checkEffect<T, R = never>(
  * **Example** (Transforming strings to numbers)
  *
  * ```ts import.meta.vitest
- * import { Schema, SchemaGetter } from "effect"
+ * import { Schema, SchemaGetter } from "@corescript/std"
  *
  * const NumberFromString = Schema.String.pipe(
  *   Schema.decodeTo(Schema.Number, {
@@ -758,7 +758,7 @@ export function transform<T, E>(f: (e: E) => T): Getter<T, E> {
  * **Example** (Parsing with failure)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option, SchemaGetter, SchemaIssue } from "effect"
+ * import { Effect, Option, SchemaGetter, SchemaIssue } from "@corescript/std"
  *
  * const safeParseInt = SchemaGetter.transformEffect<number, string>(
  *   (s, options) => {
@@ -800,7 +800,7 @@ export function transformEffect<T, E, R = never>(
  * **Example** (Filtering out empty strings)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option, SchemaGetter } from "effect"
+ * import { Effect, Option, SchemaGetter } from "@corescript/std"
  *
  * const skipEmpty = SchemaGetter.transformOptional<string, string>((o) =>
  *   Option.filter(o, (s) => s.length > 0)
@@ -853,7 +853,7 @@ export function transformOptionalEffect<T, E, R = never>(
  * **Example** (Omitting a field during encoding)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option, SchemaGetter } from "effect"
+ * import { Effect, Option, SchemaGetter } from "@corescript/std"
  *
  * const omitField = SchemaGetter.omit<string>()
  * Effect.runSync(SchemaGetter.run(omitField, Option.some("hidden"), {})) // => Option.none()
@@ -887,7 +887,7 @@ export function omit<T>(): Getter<never, T> {
  * **Example** (Providing a default value for an optional field)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option, SchemaGetter } from "effect"
+ * import { Effect, Option, SchemaGetter } from "@corescript/std"
  *
  * const withZero = SchemaGetter.withDefault(Effect.succeed(0))
  * await Effect.runPromise(SchemaGetter.run(withZero, Option.some(undefined), {})) // => Option.some(0)
@@ -926,7 +926,7 @@ export function withDefault<T, R = never>(
  * **Example** (Coercing to a string)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option, SchemaGetter } from "effect"
+ * import { Effect, Option, SchemaGetter } from "@corescript/std"
  *
  * const toString = SchemaGetter.String<number>()
  * Effect.runSync(SchemaGetter.run(toString, Option.some(42), {})) // => Option.some("42")
@@ -958,7 +958,7 @@ export function String<E>(): Getter<string, E> {
  * **Example** (Coercing to a number)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option, SchemaGetter } from "effect"
+ * import { Effect, Option, SchemaGetter } from "@corescript/std"
  *
  * const toNumber = SchemaGetter.Number<string>()
  * Effect.runSync(SchemaGetter.run(toNumber, Option.some("42"), {})) // => Option.some(42)
@@ -989,7 +989,7 @@ export function Number<E>(): Getter<number, E> {
  * **Example** (Coercing to a boolean)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option, SchemaGetter } from "effect"
+ * import { Effect, Option, SchemaGetter } from "@corescript/std"
  *
  * const toBool = SchemaGetter.Boolean<string>()
  * Effect.runSync(SchemaGetter.run(toBool, Option.some("true"), {})) // => Option.some(true)
@@ -1020,7 +1020,7 @@ export function Boolean<E>(): Getter<boolean, E> {
  * **Example** (Coercing to a bigint)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option, SchemaGetter } from "effect"
+ * import { Effect, Option, SchemaGetter } from "@corescript/std"
  *
  * const toBigInt = SchemaGetter.BigInt<string>()
  * Effect.runSync(SchemaGetter.run(toBigInt, Option.some("42"), {})) // => Option.some(42n)
@@ -1062,7 +1062,7 @@ export function BigInt<E extends string | number | bigint | boolean>(): Getter<b
  * **Example** (Coercing to a Date)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option, SchemaGetter } from "effect"
+ * import { Effect, Option, SchemaGetter } from "@corescript/std"
  *
  * const toDate = SchemaGetter.Date<string>()
  * const result = Effect.runSync(SchemaGetter.run(toDate, Option.some("1970-01-01"), {}))
@@ -1089,7 +1089,7 @@ export function Date<E extends string | number | Date>(): Getter<Date, E> {
  * **Example** (Trimming whitespace)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option, SchemaGetter } from "effect"
+ * import { Effect, Option, SchemaGetter } from "@corescript/std"
  *
  * const trimmed = SchemaGetter.trim<string>()
  * Effect.runSync(SchemaGetter.run(trimmed, Option.some("  hello  "), {})) // => Option.some("hello")
@@ -1113,7 +1113,7 @@ export function trim<E extends string>(): Getter<string, E> {
  * **Example** (Capitalizing a string)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option, SchemaGetter } from "effect"
+ * import { Effect, Option, SchemaGetter } from "@corescript/std"
  *
  * const cap = SchemaGetter.capitalize<string>()
  * Effect.runSync(SchemaGetter.run(cap, Option.some("hello"), {})) // => Option.some("Hello")
@@ -1137,7 +1137,7 @@ export function capitalize<E extends string>(): Getter<string, E> {
  * **Example** (Uncapitalizing a string)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option, SchemaGetter } from "effect"
+ * import { Effect, Option, SchemaGetter } from "@corescript/std"
  *
  * const uncap = SchemaGetter.uncapitalize<string>()
  * Effect.runSync(SchemaGetter.run(uncap, Option.some("Hello"), {})) // => Option.some("hello")
@@ -1161,7 +1161,7 @@ export function uncapitalize<E extends string>(): Getter<string, E> {
  * **Example** (Converting snake case to camel case)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option, SchemaGetter } from "effect"
+ * import { Effect, Option, SchemaGetter } from "@corescript/std"
  *
  * const toCamel = SchemaGetter.snakeToCamel<string>()
  * Effect.runSync(SchemaGetter.run(toCamel, Option.some("user_name"), {})) // => Option.some("userName")
@@ -1187,7 +1187,7 @@ export function snakeToCamel<E extends string>(): Getter<string, E> {
  * **Example** (Converting camel case to snake case)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option, SchemaGetter } from "effect"
+ * import { Effect, Option, SchemaGetter } from "@corescript/std"
  *
  * const toSnake = SchemaGetter.camelToSnake<string>()
  * Effect.runSync(SchemaGetter.run(toSnake, Option.some("userName"), {})) // => Option.some("user_name")
@@ -1213,7 +1213,7 @@ export function camelToSnake<E extends string>(): Getter<string, E> {
  * **Example** (Converting to lowercase)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option, SchemaGetter } from "effect"
+ * import { Effect, Option, SchemaGetter } from "@corescript/std"
  *
  * const lower = SchemaGetter.toLowerCase<string>()
  * Effect.runSync(SchemaGetter.run(lower, Option.some("HELLO"), {})) // => Option.some("hello")
@@ -1239,7 +1239,7 @@ export function toLowerCase<E extends string>(): Getter<string, E> {
  * **Example** (Converting to uppercase)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option, SchemaGetter } from "effect"
+ * import { Effect, Option, SchemaGetter } from "@corescript/std"
  *
  * const upper = SchemaGetter.toUpperCase<string>()
  * Effect.runSync(SchemaGetter.run(upper, Option.some("hello"), {})) // => Option.some("HELLO")
@@ -1279,7 +1279,7 @@ type ParseJsonOptions = {
  * **Example** (Parsing JSON)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option, SchemaGetter } from "effect"
+ * import { Effect, Option, SchemaGetter } from "@corescript/std"
  *
  * const parse = SchemaGetter.parseJson<string>()
  * const result = await Effect.runPromise(SchemaGetter.run(parse, Option.some("{\"a\":1}"), {}))
@@ -1346,7 +1346,7 @@ type StringifyJsonOptions = {
  * **Example** (Stringifying JSON)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option, SchemaGetter } from "effect"
+ * import { Effect, Option, SchemaGetter } from "@corescript/std"
  *
  * const stringify = SchemaGetter.stringifyJson()
  * const result = await Effect.runPromise(SchemaGetter.run(stringify, Option.some({ a: 1 }), {}))
@@ -1400,7 +1400,7 @@ export function stringifyJson(options?: StringifyJsonOptions): Getter<string, un
  * **Example** (Parsing a key-value string)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option, SchemaGetter } from "effect"
+ * import { Effect, Option, SchemaGetter } from "@corescript/std"
  *
  * const parse = SchemaGetter.splitKeyValue<string>()
  * const result = Effect.runSync(SchemaGetter.run(parse, Option.some("a=1,b=2"), {}))
@@ -1468,7 +1468,7 @@ export function splitKeyValue<E extends string>(options?: {
  * **Example** (Joining key-value records)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option, SchemaGetter } from "effect"
+ * import { Effect, Option, SchemaGetter } from "@corescript/std"
  *
  * const join = SchemaGetter.joinKeyValue()
  * const result = Effect.runSync(SchemaGetter.run(join, Option.some({ a: "1", b: "2" }), {}))
@@ -1510,7 +1510,7 @@ export function joinKeyValue<E extends Record<PropertyKey, string>>(options?: {
  * **Example** (Splitting a comma-separated string)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option, SchemaGetter } from "effect"
+ * import { Effect, Option, SchemaGetter } from "@corescript/std"
  *
  * const splitComma = SchemaGetter.split<string>()
  * const result = Effect.runSync(SchemaGetter.run(splitComma, Option.some("a,b,c"), {}))
@@ -1556,7 +1556,7 @@ function encodeWithWellFormedString<E extends string | Uint8Array>(
  * **Example** (Encoding to Base64)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option, SchemaGetter } from "effect"
+ * import { Effect, Option, SchemaGetter } from "@corescript/std"
  *
  * const encode = SchemaGetter.encodeBase64<Uint8Array>()
  * const result = Effect.runSync(SchemaGetter.run(encode, Option.some(new Uint8Array([1, 2, 3])), {}))
@@ -1586,7 +1586,7 @@ export function encodeBase64<E extends Uint8Array | string>(): Getter<string, E>
  * **Example** (Encoding to Base64Url)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option, SchemaGetter } from "effect"
+ * import { Effect, Option, SchemaGetter } from "@corescript/std"
  *
  * const encode = SchemaGetter.encodeBase64Url<Uint8Array>()
  * const result = Effect.runSync(SchemaGetter.run(encode, Option.some(new Uint8Array([251, 255])), {}))
@@ -1618,7 +1618,7 @@ export function encodeBase64Url<E extends Uint8Array | string>(options?: {
  * **Example** (Encoding to hex)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option, SchemaGetter } from "effect"
+ * import { Effect, Option, SchemaGetter } from "@corescript/std"
  *
  * const encode = SchemaGetter.encodeHex<Uint8Array>()
  * const result = Effect.runSync(SchemaGetter.run(encode, Option.some(new Uint8Array([1, 2, 3])), {}))
@@ -1646,7 +1646,7 @@ export function encodeHex<E extends Uint8Array | string>(): Getter<string, E> {
  * **Example** (Decoding Base64 to bytes)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option, SchemaGetter } from "effect"
+ * import { Effect, Option, SchemaGetter } from "@corescript/std"
  *
  * const decode = SchemaGetter.decodeBase64<string>()
  * const result = await Effect.runPromise(SchemaGetter.run(decode, Option.some("AQID"), {}))
@@ -1680,7 +1680,7 @@ export function decodeBase64<E extends string>(): Getter<Uint8Array, E> {
  * **Example** (Decoding Base64 to string)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option, SchemaGetter } from "effect"
+ * import { Effect, Option, SchemaGetter } from "@corescript/std"
  *
  * const decode = SchemaGetter.decodeBase64String<string>()
  * const result = await Effect.runPromise(SchemaGetter.run(decode, Option.some("aGVsbG8="), {}))
@@ -1720,7 +1720,7 @@ export function decodeBase64String<E extends string>(): Getter<string, E> {
  * **Example** (Decoding Base64Url to bytes)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option, SchemaGetter } from "effect"
+ * import { Effect, Option, SchemaGetter } from "@corescript/std"
  *
  * const decode = SchemaGetter.decodeBase64Url<string>()
  * const result = await Effect.runPromise(SchemaGetter.run(decode, Option.some("-_8="), {}))
@@ -1760,7 +1760,7 @@ export function decodeBase64Url<E extends string>(): Getter<Uint8Array, E> {
  * **Example** (Decoding Base64Url to string)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option, SchemaGetter } from "effect"
+ * import { Effect, Option, SchemaGetter } from "@corescript/std"
  *
  * const decode = SchemaGetter.decodeBase64UrlString<string>()
  * const result = await Effect.runPromise(SchemaGetter.run(decode, Option.some("aGVsbG8"), {}))
@@ -1800,7 +1800,7 @@ export function decodeBase64UrlString<E extends string>(): Getter<string, E> {
  * **Example** (Decoding hex to bytes)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option, SchemaGetter } from "effect"
+ * import { Effect, Option, SchemaGetter } from "@corescript/std"
  *
  * const decode = SchemaGetter.decodeHex<string>()
  * const result = await Effect.runPromise(SchemaGetter.run(decode, Option.some("010203"), {}))
@@ -1840,7 +1840,7 @@ export function decodeHex<E extends string>(): Getter<Uint8Array, E> {
  * **Example** (Decoding hex to string)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option, SchemaGetter } from "effect"
+ * import { Effect, Option, SchemaGetter } from "@corescript/std"
  *
  * const decode = SchemaGetter.decodeHexString<string>()
  * const result = await Effect.runPromise(SchemaGetter.run(decode, Option.some("68656c6c6f"), {}))
@@ -1881,7 +1881,7 @@ export function decodeHexString<E extends string>(): Getter<string, E> {
  * **Example** (Encoding a URI component)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option, SchemaGetter } from "effect"
+ * import { Effect, Option, SchemaGetter } from "@corescript/std"
  *
  * const encode = SchemaGetter.encodeUriComponent<string>()
  * const result = Effect.runSync(SchemaGetter.run(encode, Option.some("hello world"), {}))
@@ -1908,7 +1908,7 @@ export function encodeUriComponent<E extends string>(): Getter<string, E> {
  * **Example** (Decoding a URI component)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option, SchemaGetter } from "effect"
+ * import { Effect, Option, SchemaGetter } from "@corescript/std"
  *
  * const decode = SchemaGetter.decodeUriComponent<string>()
  * const result = await Effect.runPromise(SchemaGetter.run(decode, Option.some("hello%20world"), {}))
@@ -1953,7 +1953,7 @@ export function decodeUriComponent<E extends string>(): Getter<string, E> {
  * **Example** (Parsing DateTime)
  *
  * ```ts import.meta.vitest
- * import { DateTime, Effect, Option, SchemaGetter } from "effect"
+ * import { DateTime, Effect, Option, SchemaGetter } from "@corescript/std"
  *
  * const parseDate = SchemaGetter.dateTimeUtcFromInput<string>()
  * const result = await Effect.runPromise(
@@ -2001,7 +2001,7 @@ export function dateTimeUtcFromInput<E extends DateTime.DateTime.Input>(): Gette
  * **Example** (Decoding FormData)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option, SchemaGetter } from "effect"
+ * import { Effect, Option, SchemaGetter } from "@corescript/std"
  *
  * const decode = SchemaGetter.decodeFormData()
  * const formData = new FormData()
@@ -2044,7 +2044,7 @@ const collectFormDataEntries = collectBracketPathEntries(
  * **Example** (Encoding to FormData)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option, SchemaGetter } from "effect"
+ * import { Effect, Option, SchemaGetter } from "@corescript/std"
  *
  * const encode = SchemaGetter.encodeFormData()
  * const result = Effect.runSync(SchemaGetter.run(encode, Option.some({ name: "Alice" }), {}))
@@ -2089,7 +2089,7 @@ export function encodeFormData(): Getter<FormData, unknown> {
  * **Example** (Decoding URLSearchParams)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option, SchemaGetter } from "effect"
+ * import { Effect, Option, SchemaGetter } from "@corescript/std"
  *
  * const decode = SchemaGetter.decodeURLSearchParams()
  * const params = new URLSearchParams("user[name]=Alice")
@@ -2127,7 +2127,7 @@ const collectURLSearchParamsEntries = collectBracketPathEntries(Predicate.isStri
  * **Example** (Encoding to URLSearchParams)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option, SchemaGetter } from "effect"
+ * import { Effect, Option, SchemaGetter } from "@corescript/std"
  *
  * const encode = SchemaGetter.encodeURLSearchParams()
  * const result = Effect.runSync(SchemaGetter.run(encode, Option.some({ name: "Alice" }), {}))
@@ -2209,7 +2209,7 @@ const MAX_ARRAY_HOLES = 20;
  * **Example** (Building a tree from bracket paths)
  *
  * ```ts import.meta.vitest
- * import { SchemaGetter } from "effect"
+ * import { SchemaGetter } from "@corescript/std"
  *
  * SchemaGetter.makeTreeRecord([
  *   ["user[name]", "Alice"],
@@ -2318,7 +2318,7 @@ export function makeTreeRecord<A>(
  * **Example** (Flattening an object to bracket paths)
  *
  * ```ts import.meta.vitest
- * import { Predicate, SchemaGetter } from "effect"
+ * import { Predicate, SchemaGetter } from "@corescript/std"
  *
  * const collectStrings = SchemaGetter.collectBracketPathEntries(Predicate.isString)
  * const entries = collectStrings({ user: { name: "Alice", tags: ["admin", "editor"] } })

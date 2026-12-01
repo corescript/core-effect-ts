@@ -534,7 +534,7 @@ export function Constant<const A>(value: A): Arbitrary<A> {
  * **Example** (Removing irrelevant commands)
  *
  * ```ts import.meta.vitest
- * import { Arbitrary, Effect, Schema } from "effect"
+ * import { Arbitrary, Effect, Schema } from "@corescript/std"
  *
  * const command = Arbitrary.schema(Schema.Literals(["Add", "Reset", "Stop"]))
  * const commands = Arbitrary.array(command, { maxLength: 50 })

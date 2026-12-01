@@ -41,7 +41,7 @@ const TypeId = "~effect/FiberHandle";
  * **Example** (Managing a single fiber)
  *
  * ```ts import.meta.vitest
- * import { Effect, Fiber, FiberHandle } from "effect"
+ * import { Effect, Fiber, FiberHandle } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   // Create a FiberHandle that can hold fibers producing strings
@@ -83,7 +83,7 @@ export interface FiberHandle<out A = unknown, out E = unknown>
  * **Example** (Checking fiber handles)
  *
  * ```ts import.meta.vitest
- * import { Effect, FiberHandle } from "effect"
+ * import { Effect, FiberHandle } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const handle = yield* FiberHandle.make()
@@ -132,7 +132,7 @@ const makeUnsafe = <A = unknown, E = unknown>(): FiberHandle<A, E> => {
  * **Example** (Creating a scoped fiber handle)
  *
  * ```ts import.meta.vitest
- * import { Effect, FiberHandle } from "effect"
+ * import { Effect, FiberHandle } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const handle = yield* FiberHandle.make()
@@ -187,7 +187,7 @@ export const make = <A = unknown, E = unknown>(): Effect.Effect<
  * **Example** (Running effects with a fiber handle)
  *
  * ```ts import.meta.vitest
- * import { Cause, Effect, Exit, Fiber, FiberHandle } from "effect"
+ * import { Cause, Effect, Exit, Fiber, FiberHandle } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const run = yield* FiberHandle.makeRuntime<never>()
@@ -245,7 +245,7 @@ export const makeRuntime = <R, E = unknown, A = unknown>(): Effect.Effect<
  * **Example** (Running effects as promises)
  *
  * ```ts import.meta.vitest
- * import { Effect, FiberHandle } from "effect"
+ * import { Effect, FiberHandle } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const run = yield* FiberHandle.makeRuntimePromise()
@@ -296,7 +296,7 @@ const isInternalInterruption = Filter.toPredicate(
  * **Example** (Setting a fiber unsafely)
  *
  * ```ts import.meta.vitest
- * import { Effect, Fiber, FiberHandle } from "effect"
+ * import { Effect, Fiber, FiberHandle } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const handle = yield* FiberHandle.make()
@@ -396,7 +396,7 @@ export const setUnsafe: {
  * **Example** (Setting a fiber safely)
  *
  * ```ts import.meta.vitest
- * import { Effect, Fiber, FiberHandle } from "effect"
+ * import { Effect, Fiber, FiberHandle } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const handle = yield* FiberHandle.make()
@@ -462,7 +462,7 @@ export const set: {
  * **Example** (Reading the current fiber unsafely)
  *
  * ```ts import.meta.vitest
- * import { Effect, FiberHandle, Option } from "effect"
+ * import { Effect, FiberHandle, Option } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const handle = yield* FiberHandle.make()
@@ -494,7 +494,7 @@ export function getUnsafe<A, E>(self: FiberHandle<A, E>): Option.Option<Fiber.Fi
  * **Example** (Reading the current fiber)
  *
  * ```ts import.meta.vitest
- * import { Effect, FiberHandle, Option } from "effect"
+ * import { Effect, FiberHandle, Option } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const handle = yield* FiberHandle.make()
@@ -528,7 +528,7 @@ export function get<A, E>(
  * **Example** (Clearing a fiber handle)
  *
  * ```ts import.meta.vitest
- * import { Effect, FiberHandle, Option } from "effect"
+ * import { Effect, FiberHandle, Option } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const handle = yield* FiberHandle.make()
@@ -609,7 +609,7 @@ const constInterruptedFiber = (function () {
  * **Example** (Running an effect in a fiber handle)
  *
  * ```ts import.meta.vitest
- * import { Effect, Fiber, FiberHandle } from "effect"
+ * import { Effect, Fiber, FiberHandle } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const handle = yield* FiberHandle.make()
@@ -698,7 +698,7 @@ const runImpl = <A, E, R, XE extends E, XA extends A>(
  * **Example** (Capturing a runtime for fiber handles)
  *
  * ```ts import.meta.vitest
- * import { Context, Effect, Fiber, FiberHandle } from "effect"
+ * import { Context, Effect, Fiber, FiberHandle } from "@corescript/std"
  *
  * class Users extends Context.Service<Users, {
  *   readonly getAll: Effect.Effect<Array<unknown>>
@@ -786,7 +786,7 @@ export const runtime: <A, E>(
  * **Example** (Capturing a runtime for promises)
  *
  * ```ts import.meta.vitest
- * import { Effect, FiberHandle } from "effect"
+ * import { Effect, FiberHandle } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const handle = yield* FiberHandle.make()
@@ -866,7 +866,7 @@ export const runtimePromise =
  * **Example** (Propagating fiber failures)
  *
  * ```ts import.meta.vitest
- * import { Effect, Exit, FiberHandle } from "effect"
+ * import { Effect, Exit, FiberHandle } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const handle = yield* FiberHandle.make()
@@ -893,7 +893,7 @@ export const join = <A, E>(self: FiberHandle<A, E>): Effect.Effect<void, E> =>
  * **Example** (Waiting for a fiber to complete)
  *
  * ```ts import.meta.vitest
- * import { Effect, FiberHandle, Option } from "effect"
+ * import { Effect, FiberHandle, Option } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const handle = yield* FiberHandle.make()

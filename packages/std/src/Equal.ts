@@ -40,7 +40,7 @@ import { hasProperty } from "./internal/predicate.ts";
  * **Example** (Implementing Equal on a class)
  *
  * ```ts import.meta.vitest
- * import { Equal, Hash } from "effect"
+ * import { Equal, Hash } from "@corescript/std"
  *
  * class UserId implements Equal.Equal {
  *   constructor(readonly id: string) {}
@@ -92,7 +92,7 @@ export const symbol = "~effect/Equal";
  * **Example** (Comparing coordinates by value)
  *
  * ```ts import.meta.vitest
- * import { Equal, Hash } from "effect"
+ * import { Equal, Hash } from "@corescript/std"
  *
  * class Coordinate implements Equal.Equal {
  *   constructor(readonly x: number, readonly y: number) {}
@@ -157,7 +157,7 @@ export interface Equal extends Hash.Hash {
  * **Example** (Comparing values)
  *
  * ```ts import.meta.vitest
- * import { Equal } from "effect"
+ * import { Equal } from "@corescript/std"
  *
  * Equal.equals(1, 1) // => true
  * Equal.equals(NaN, NaN) // => true
@@ -451,7 +451,7 @@ export function makeCompareSet<A>(equivalence: Equivalence<A>) {
  * **Example** (Checking Equal values)
  *
  * ```ts import.meta.vitest
- * import { Equal, Hash } from "effect"
+ * import { Equal, Hash } from "@corescript/std"
  *
  * class Token implements Equal.Equal {
  *   constructor(readonly value: string) {}
@@ -494,7 +494,7 @@ export const isEqual = (u: unknown): u is Equal =>
  * **Example** (Deduplicating with Equal semantics)
  *
  * ```ts import.meta.vitest
- * import { Array, Equal } from "effect"
+ * import { Array, Equal } from "@corescript/std"
  *
  * Array.dedupeWith([1, 2, 2, 3, 1], Equal.asEquivalence<number>()) // => [1, 2, 3]
  * ```
@@ -527,7 +527,7 @@ export const asEquivalence: <A>() => Equivalence<A> = () => equals;
  * **Example** (Opting out of structural equality)
  *
  * ```ts import.meta.vitest
- * import { Equal } from "effect"
+ * import { Equal } from "@corescript/std"
  *
  * const a = { x: 1 }
  * const b = { x: 1 }
@@ -543,6 +543,8 @@ export const asEquivalence: <A>() => Equivalence<A> = () => equals;
  * @see {@link byReferenceUnsafe} — same effect without a proxy (mutates the
  *   original)
  * @see {@link equals} — the comparison function affected by this opt-out
+ * @corescript-js-only PORT-002 Wraps the object in a `Proxy`. Portable code uses
+ *   `Equal.byReferenceUnsafe(obj)` or an explicit reference wrapper class.
  * @stability stable
  * @category equality
  * @since 4.0.0
@@ -573,7 +575,7 @@ export const byReference = <T extends object>(obj: T): T => byReferenceUnsafe(ne
  * **Example** (Marking an object for reference equality)
  *
  * ```ts import.meta.vitest
- * import { Equal } from "effect"
+ * import { Equal } from "@corescript/std"
  *
  * const obj1 = { a: 1, b: 2 }
  * const obj2 = { a: 1, b: 2 }

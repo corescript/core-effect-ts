@@ -35,7 +35,7 @@ import * as Reducer from "./Reducer.ts";
  * **Example** (Coercing values to numbers)
  *
  * ```ts import.meta.vitest
- * import { Number as N } from "effect"
+ * import { Number as N } from "@corescript/std"
  *
  * N.Number("42") // => 42
  * N.Number("3.14") // => 3.14
@@ -57,7 +57,7 @@ export const Number = globalThis.Number;
  * **Example** (Checking for numbers)
  *
  * ```ts import.meta.vitest
- * import { Number } from "effect"
+ * import { Number } from "@corescript/std"
  *
  * Number.isNumber(2) // => true
  * Number.isNumber("2") // => false
@@ -79,7 +79,7 @@ export const isNumber: (input: unknown) => input is number = predicate.isNumber;
  * **Example** (Adding numbers)
  *
  * ```ts import.meta.vitest
- * import { Number } from "effect"
+ * import { Number } from "@corescript/std"
  *
  * Number.sum(2, 3) // => 5
  * ```
@@ -105,7 +105,7 @@ export const sum: {
  * **Example** (Multiplying numbers)
  *
  * ```ts import.meta.vitest
- * import { Number } from "effect"
+ * import { Number } from "@corescript/std"
  *
  * Number.multiply(2, 3) // => 6
  * ```
@@ -131,7 +131,7 @@ export const multiply: {
  * **Example** (Subtracting numbers)
  *
  * ```ts import.meta.vitest
- * import { Number } from "effect"
+ * import { Number } from "@corescript/std"
  *
  * Number.subtract(2, 3) // => -1
  * ```
@@ -155,7 +155,7 @@ export const subtract: {
  * **Example** (Dividing numbers safely)
  *
  * ```ts import.meta.vitest
- * import { Number, Option } from "effect"
+ * import { Number, Option } from "@corescript/std"
  *
  * Number.divide(6, 3) // => Option.some(2)
  * Number.divide(6, 0) // => Option.none()
@@ -190,7 +190,7 @@ export const divide: {
  * **Example** (Dividing numbers unsafely)
  *
  * ```ts import.meta.vitest
- * import { Number, Result } from "effect"
+ * import { Number, Result } from "@corescript/std"
  *
  * Number.divideUnsafe(6, 3) // => 2
  *
@@ -224,7 +224,7 @@ export const divideUnsafe: {
  * **Example** (Incrementing a number)
  *
  * ```ts import.meta.vitest
- * import { Number } from "effect"
+ * import { Number } from "@corescript/std"
  *
  * Number.increment(2) // => 3
  * ```
@@ -245,7 +245,7 @@ export const increment = (n: number): number => n + 1;
  * **Example** (Decrementing a number)
  *
  * ```ts import.meta.vitest
- * import { Number } from "effect"
+ * import { Number } from "@corescript/std"
  *
  * Number.decrement(3) // => 2
  * ```
@@ -267,7 +267,7 @@ export const decrement = (n: number): number => n - 1;
  * **Example** (Comparing numbers)
  *
  * ```ts import.meta.vitest
- * import { Number } from "effect"
+ * import { Number } from "@corescript/std"
  *
  * Number.Order(1, 2) // => -1
  * Number.Order(2, 1) // => 1
@@ -291,7 +291,7 @@ export const Order: order.Order<number> = order.Number;
  * **Example** (Comparing numbers for equivalence)
  *
  * ```ts import.meta.vitest
- * import { Number } from "effect"
+ * import { Number } from "@corescript/std"
  *
  * Number.Equivalence(1, 1) // => true
  * Number.Equivalence(1, 2) // => false
@@ -314,7 +314,7 @@ export const Equivalence: Equ.Equivalence<number> = Equ.Number;
  * **Example** (Checking less-than comparisons)
  *
  * ```ts import.meta.vitest
- * import { Number } from "effect"
+ * import { Number } from "@corescript/std"
  *
  * Number.isLessThan(2, 3) // => true
  * Number.isLessThan(3, 3) // => false
@@ -340,7 +340,7 @@ export const isLessThan: {
  * **Example** (Checking less-than-or-equal comparisons)
  *
  * ```ts import.meta.vitest
- * import { Number } from "effect"
+ * import { Number } from "@corescript/std"
  *
  * Number.isLessThanOrEqualTo(2, 3) // => true
  * Number.isLessThanOrEqualTo(3, 3) // => true
@@ -366,7 +366,7 @@ export const isLessThanOrEqualTo: {
  * **Example** (Checking greater-than comparisons)
  *
  * ```ts import.meta.vitest
- * import { Number } from "effect"
+ * import { Number } from "@corescript/std"
  *
  * Number.isGreaterThan(2, 3) // => false
  * Number.isGreaterThan(3, 3) // => false
@@ -392,7 +392,7 @@ export const isGreaterThan: {
  * **Example** (Checking greater-than-or-equal comparisons)
  *
  * ```ts import.meta.vitest
- * import { Number } from "effect"
+ * import { Number } from "@corescript/std"
  *
  * Number.isGreaterThanOrEqualTo(2, 3) // => false
  * Number.isGreaterThanOrEqualTo(3, 3) // => true
@@ -418,7 +418,7 @@ export const isGreaterThanOrEqualTo: {
  * **Example** (Checking inclusive ranges)
  *
  * ```ts import.meta.vitest
- * import { Number } from "effect"
+ * import { Number } from "@corescript/std"
  *
  * const between = Number.between({ minimum: 0, maximum: 5 })
  *
@@ -462,7 +462,7 @@ export const between: {
  * **Example** (Clamping to a range)
  *
  * ```ts import.meta.vitest
- * import { Number } from "effect"
+ * import { Number } from "@corescript/std"
  *
  * const clamp = Number.clamp({ minimum: 1, maximum: 5 })
  *
@@ -498,7 +498,7 @@ export const clamp: {
  * **Example** (Finding the minimum)
  *
  * ```ts import.meta.vitest
- * import { Number } from "effect"
+ * import { Number } from "@corescript/std"
  *
  * Number.min(2, 3) // => 2
  * ```
@@ -524,7 +524,7 @@ export const min: {
  * **Example** (Finding the maximum)
  *
  * ```ts import.meta.vitest
- * import { Number } from "effect"
+ * import { Number } from "@corescript/std"
  *
  * Number.max(2, 3) // => 3
  * ```
@@ -550,7 +550,7 @@ export const max: {
  * **Example** (Determining the sign)
  *
  * ```ts import.meta.vitest
- * import { Number } from "effect"
+ * import { Number } from "@corescript/std"
  *
  * Number.sign(-5) // => -1
  * Number.sign(0) // => 0
@@ -573,7 +573,7 @@ export const sign = (n: number): Ordering => Order(n, 0);
  * **Example** (Summing an iterable)
  *
  * ```ts import.meta.vitest
- * import { Number } from "effect"
+ * import { Number } from "@corescript/std"
  *
  * Number.sumAll([2, 3, 4]) // => 9
  * ```
@@ -603,7 +603,7 @@ export const sumAll = (collection: Iterable<number>): number => {
  * **Example** (Multiplying an iterable)
  *
  * ```ts import.meta.vitest
- * import { Number } from "effect"
+ * import { Number } from "@corescript/std"
  *
  * Number.multiplyAll([2, 3, 4]) // => 24
  * ```
@@ -637,7 +637,7 @@ export const multiplyAll = (collection: Iterable<number>): number => {
  * **Example** (Calculating remainders)
  *
  * ```ts import.meta.vitest
- * import { Number } from "effect"
+ * import { Number } from "@corescript/std"
  *
  * Number.remainder(2, 2) // => 0
  * Number.remainder(3, 2) // => 1
@@ -699,7 +699,7 @@ function toScientificInteger(n: number): readonly [coefficient: bigint, exponent
  * **Example** (Finding the next power of two)
  *
  * ```ts import.meta.vitest
- * import { Number } from "effect"
+ * import { Number } from "@corescript/std"
  *
  * Number.nextPow2(5) // => 8
  * Number.nextPow2(17) // => 32
@@ -725,7 +725,7 @@ export const nextPow2 = (n: number): number => {
  * **Example** (Parsing numbers from strings)
  *
  * ```ts import.meta.vitest
- * import { Number, Option } from "effect"
+ * import { Number, Option } from "@corescript/std"
  *
  * Number.parse("42") // => Option.some(42)
  * Number.parse("3.14") // => Option.some(3.14)
@@ -768,7 +768,7 @@ export const parse = (s: string): Option.Option<number> => {
  * **Example** (Rounding with precision)
  *
  * ```ts import.meta.vitest
- * import { Number } from "effect"
+ * import { Number } from "@corescript/std"
  *
  * Number.round(1.1234, 2) // => 1.12
  * Number.round(1.567, 2) // => 1.57

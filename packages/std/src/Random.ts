@@ -55,7 +55,7 @@ export interface Random {
  * **Example** (Accessing the random service)
  *
  * ```ts import.meta.vitest
- * import { Effect, Random } from "effect"
+ * import { Effect, Random } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const float = yield* Random.next
@@ -87,7 +87,7 @@ const randomWith = <A>(f: (random: Random) => A): Effect.Effect<A> =>
  * **Example** (Generating a random number)
  *
  * ```ts import.meta.vitest
- * import { Effect, Random } from "effect"
+ * import { Effect, Random } from "@corescript/std"
  *
  * await Effect.runPromise(Random.next.pipe(Random.withSeed("example"))) // => 0.1633802591287037
  * ```
@@ -108,7 +108,7 @@ export const next: Effect.Effect<number> = randomWith(r => r.nextDoubleUnsafe())
  * **Example** (Generating a random boolean)
  *
  * ```ts import.meta.vitest
- * import { Effect, Random } from "effect"
+ * import { Effect, Random } from "@corescript/std"
  *
  * await Effect.runPromise(Random.nextBoolean.pipe(Random.withSeed("example"))) // => false
  * ```
@@ -131,7 +131,7 @@ export const nextBoolean: Effect.Effect<boolean> = randomWith(r => r.nextDoubleU
  * **Example** (Generating a random integer)
  *
  * ```ts import.meta.vitest
- * import { Effect, Random } from "effect"
+ * import { Effect, Random } from "@corescript/std"
  *
  * await Effect.runPromise(Random.nextInt.pipe(Random.withSeed("example"))) // => -6064002158214091
  * ```
@@ -152,7 +152,7 @@ export const nextInt: Effect.Effect<number> = randomWith(r => r.nextIntUnsafe())
  * **Example** (Generating a bounded random number)
  *
  * ```ts import.meta.vitest
- * import { Effect, Random } from "effect"
+ * import { Effect, Random } from "@corescript/std"
  *
  * await Effect.runPromise(Random.nextBetween(0, 1).pipe(Random.withSeed("example"))) // => 0.1633802591287037
  * ```
@@ -180,7 +180,7 @@ export const nextBetween = (min: number, max: number): Effect.Effect<number> =>
  * **Example** (Generating a bounded random integer)
  *
  * ```ts import.meta.vitest
- * import { Effect, Random } from "effect"
+ * import { Effect, Random } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const diceRoll1 = yield* Random.nextIntBetween(1, 6)
@@ -223,7 +223,7 @@ export const nextIntBetween = (
  * **Example** (Shuffling values)
  *
  * ```ts import.meta.vitest
- * import { Effect, Random } from "effect"
+ * import { Effect, Random } from "@corescript/std"
  *
  * await Effect.runPromise(Random.shuffle([1, 2, 3, 4, 5]).pipe(Random.withSeed("example"))) // => [4, 2, 5, 3, 1]
  * ```
@@ -260,7 +260,7 @@ export const shuffle = <A>(elements: Iterable<A>): Effect.Effect<Array<A>> =>
  * **Example** (Choosing a random value)
  *
  * ```ts import.meta.vitest
- * import { Effect, Random } from "effect"
+ * import { Effect, Random } from "@corescript/std"
  *
  * await Effect.runPromise(Random.choice(["red", "green", "blue"] as const).pipe(Random.withSeed("example"))) // => "red"
  * ```
@@ -310,7 +310,7 @@ export const choice: <Self extends Iterable<unknown>>(
  * **Example** (Seeding random generation)
  *
  * ```ts import.meta.vitest
- * import { Effect, Random } from "effect"
+ * import { Effect, Random } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const value1 = yield* Random.next

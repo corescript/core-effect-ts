@@ -45,7 +45,7 @@ import * as Struct from "./Struct.ts";
  * **Example** (Converting between Celsius and Fahrenheit)
  *
  * ```ts import.meta.vitest
- * import { Optic } from "effect"
+ * import { Optic } from "@corescript/std"
  *
  * const fahrenheit = Optic.makeIso<number, number>(
  *   (c) => c * 9 / 5 + 32,
@@ -82,7 +82,7 @@ export interface Iso<in out S, in out A> extends Lens<S, A>, Prism<S, A> {}
  * **Example** (Wrapping and unwrapping a branded type)
  *
  * ```ts import.meta.vitest
- * import { Optic } from "effect"
+ * import { Optic } from "@corescript/std"
  *
  * type Meters = { readonly value: number }
  * const meters = Optic.makeIso<Meters, number>(
@@ -125,7 +125,7 @@ export function makeIso<S, A>(get: (s: S) => A, set: (a: A) => S): Iso<S, A> {
  * **Example** (Focusing on a struct field)
  *
  * ```ts import.meta.vitest
- * import { Optic } from "effect"
+ * import { Optic } from "@corescript/std"
  *
  * type Person = { readonly name: string; readonly age: number }
  *
@@ -162,7 +162,7 @@ export interface Lens<in out S, in out A> extends Optional<S, A> {
  * **Example** (Focusing on the first element of a pair)
  *
  * ```ts import.meta.vitest
- * import { Optic } from "effect"
+ * import { Optic } from "@corescript/std"
  *
  * const _first = Optic.makeLens<readonly [string, number], string>(
  *   (pair) => pair[0],
@@ -207,7 +207,7 @@ export function makeLens<S, A>(get: (s: S) => A, replace: (a: A, s: S) => S): Le
  * **Example** (Narrowing a tagged union)
  *
  * ```ts import.meta.vitest
- * import { Optic, Result } from "effect"
+ * import { Optic, Result } from "@corescript/std"
  *
  * type Shape =
  *   | { readonly _tag: "Circle"; readonly radius: number }
@@ -248,7 +248,7 @@ export interface Prism<in out S, in out A> extends Optional<S, A> {
  * **Example** (Parsing a string to a number)
  *
  * ```ts import.meta.vitest
- * import { Optic, Result, SchemaIssue } from "effect"
+ * import { Optic, Result, SchemaIssue } from "@corescript/std"
  *
  * const numeric = Optic.makePrism<string, number>(
  *   (s) => {
@@ -297,7 +297,7 @@ export function makePrism<S, A>(
  * **Example** (Creating a positive integer prism)
  *
  * ```ts import.meta.vitest
- * import { Optic, Result, Schema } from "effect"
+ * import { Optic, Result, Schema } from "@corescript/std"
  *
  * const posInt = Optic.fromChecks<number>(
  *   Schema.isGreaterThan(0),
@@ -434,7 +434,7 @@ type ForbidUnion<A, Message extends string> = IsUnion<A> extends true ? [Message
  * **Example** (Focusing on an optional record key)
  *
  * ```ts import.meta.vitest
- * import { Optic, Result } from "effect"
+ * import { Optic, Result } from "@corescript/std"
  *
  * type Env = { [key: string]: string }
  * const _home = Optic.id<Env>().at("HOME")
@@ -479,7 +479,7 @@ export interface Optional<in out S, in out A> {
      * **Example** (Composing a lens with a prism)
      *
      * ```ts import.meta.vitest
-     * import { Optic, Option, Result } from "effect"
+     * import { Optic, Option, Result } from "@corescript/std"
      *
      * type State = { value: Option.Option<number> }
      *
@@ -502,7 +502,7 @@ export interface Optional<in out S, in out A> {
      * **Example** (Incrementing a nested field)
      *
      * ```ts import.meta.vitest
-     * import { Optic } from "effect"
+     * import { Optic } from "@corescript/std"
      *
      * type S = { readonly a: { readonly b: number } }
      * const _b = Optic.id<S>().key("a").key("b")
@@ -525,7 +525,7 @@ export interface Optional<in out S, in out A> {
      * **Example** (Drilling into nested structs)
      *
      * ```ts import.meta.vitest
-     * import { Optic } from "effect"
+     * import { Optic } from "@corescript/std"
      *
      * type S = { readonly a: { readonly b: number } }
      * const _b = Optic.id<S>().key("a").key("b")
@@ -556,7 +556,7 @@ export interface Optional<in out S, in out A> {
      * **Example** (Deleting an optional key)
      *
      * ```ts import.meta.vitest
-     * import { Optic } from "effect"
+     * import { Optic } from "@corescript/std"
      *
      * type S = { readonly a?: number }
      * const _a = Optic.id<S>().optionalKey("a")
@@ -589,7 +589,7 @@ export interface Optional<in out S, in out A> {
      * **Example** (Focusing only on positive numbers)
      *
      * ```ts import.meta.vitest
-     * import { Optic, Result, Schema } from "effect"
+     * import { Optic, Result, Schema } from "@corescript/std"
      *
      * const _pos = Optic.id<number>().check(Schema.isGreaterThan(0))
      *
@@ -621,7 +621,7 @@ export interface Optional<in out S, in out A> {
      * **Example** (Narrowing a union)
      *
      * ```ts import.meta.vitest
-     * import { Optic, Result } from "effect"
+     * import { Optic, Result } from "@corescript/std"
      *
      * type B = { readonly _tag: "b"; readonly b: number }
      * type S = { readonly _tag: "a"; readonly a: string } | B
@@ -662,7 +662,7 @@ export interface Optional<in out S, in out A> {
      * **Example** (Focusing a tagged variant)
      *
      * ```ts import.meta.vitest
-     * import { Optic, Result } from "effect"
+     * import { Optic, Result } from "@corescript/std"
      *
      * type Shape =
      *   | { readonly _tag: "Circle"; readonly radius: number }
@@ -704,7 +704,7 @@ export interface Optional<in out S, in out A> {
      * **Example** (Accessing records safely)
      *
      * ```ts import.meta.vitest
-     * import { Optic, Result } from "effect"
+     * import { Optic, Result } from "@corescript/std"
      *
      * type Env = { [key: string]: number }
      * const _x = Optic.id<Env>().at("x")
@@ -734,7 +734,7 @@ export interface Optional<in out S, in out A> {
      * **Example** (Picking keys)
      *
      * ```ts import.meta.vitest
-     * import { Optic } from "effect"
+     * import { Optic } from "@corescript/std"
      *
      * type S = { readonly a: string; readonly b: number; readonly c: boolean }
      *
@@ -768,7 +768,7 @@ export interface Optional<in out S, in out A> {
      * **Example** (Omitting keys)
      *
      * ```ts import.meta.vitest
-     * import { Optic } from "effect"
+     * import { Optic } from "@corescript/std"
      *
      * type S = { readonly a: string; readonly b: number; readonly c: boolean }
      *
@@ -799,7 +799,7 @@ export interface Optional<in out S, in out A> {
      * **Example** (Filtering undefined values)
      *
      * ```ts import.meta.vitest
-     * import { Optic, Result } from "effect"
+     * import { Optic, Result } from "@corescript/std"
      *
      * const _defined = Optic.id<number | undefined>().notUndefined()
      *
@@ -833,7 +833,7 @@ export interface Optional<in out S, in out A> {
      * **Example** (Incrementing liked posts)
      *
      * ```ts import.meta.vitest
-     * import { Optic, Schema } from "effect"
+     * import { Optic, Schema } from "@corescript/std"
      *
      * type Post = { title: string; likes: number }
      * type S = { user: { posts: ReadonlyArray<Post> } }
@@ -870,7 +870,7 @@ export interface Optional<in out S, in out A> {
      * **Example** (Doubling all focused values)
      *
      * ```ts import.meta.vitest
-     * import { Optic, Schema } from "effect"
+     * import { Optic, Schema } from "@corescript/std"
      *
      * type S = { readonly items: ReadonlyArray<number> }
      *
@@ -907,7 +907,7 @@ export interface Optional<in out S, in out A> {
  * **Example** (Accessing record keys safely)
  *
  * ```ts import.meta.vitest
- * import { Optic, Result, SchemaIssue } from "effect"
+ * import { Optic, Result, SchemaIssue } from "@corescript/std"
  *
  * const atKey = (key: string) => {
  *   const issue = new SchemaIssue.Pointer([key], new SchemaIssue.MissingKey(undefined))
@@ -961,7 +961,7 @@ export function makeOptional<S, A>(
  * **Example** (Traversing array elements with a filter)
  *
  * ```ts import.meta.vitest
- * import { Optic, Schema } from "effect"
+ * import { Optic, Schema } from "@corescript/std"
  *
  * type S = { readonly items: ReadonlyArray<number> }
  *
@@ -1512,7 +1512,7 @@ export const modify: {
  * **Example** (Collecting positive numbers)
  *
  * ```ts import.meta.vitest
- * import { Optic, Schema } from "effect"
+ * import { Optic, Schema } from "@corescript/std"
  *
  * type S = { readonly values: ReadonlyArray<number> }
  *
@@ -1601,7 +1601,7 @@ const identityIso = make([]);
  * **Example** (Starting an optic chain)
  *
  * ```ts import.meta.vitest
- * import { Optic } from "effect"
+ * import { Optic } from "@corescript/std"
  *
  * type S = { readonly x: number }
  *
@@ -1638,7 +1638,7 @@ export function id<S>(): Iso<S, S> {
  * **Example** (Traversing record values)
  *
  * ```ts import.meta.vitest
- * import { Optic, Schema } from "effect"
+ * import { Optic, Schema } from "@corescript/std"
  *
  * const _positiveValues = Optic.entries<number>()
  *   .forEach((entry) => entry.key(1).check(Schema.isGreaterThan(0)))
@@ -1675,7 +1675,7 @@ export function entries<A>(): Iso<Record<string, A>, ReadonlyArray<readonly [str
  * **Example** (Accessing Some value)
  *
  * ```ts import.meta.vitest
- * import { Optic, Option, Result } from "effect"
+ * import { Optic, Option, Result } from "@corescript/std"
  *
  * const _some = Optic.id<Option.Option<number>>().compose(Optic.some())
  *
@@ -1714,7 +1714,7 @@ export function some<A>(): Prism<Option.Option<A>, A> {
  * **Example** (Matching None)
  *
  * ```ts import.meta.vitest
- * import { Optic, Option, Result } from "effect"
+ * import { Optic, Option, Result } from "@corescript/std"
  *
  * const _none = Optic.id<Option.Option<number>>().compose(Optic.none())
  *
@@ -1754,7 +1754,7 @@ export function none<A>(): Prism<Option.Option<A>, undefined> {
  * **Example** (Accessing success)
  *
  * ```ts import.meta.vitest
- * import { Optic, Result } from "effect"
+ * import { Optic, Result } from "@corescript/std"
  *
  * const _ok = Optic.id<Result.Result<number, string>>().compose(Optic.success())
  *
@@ -1791,7 +1791,7 @@ export function success<A, E>(): Prism<Result.Result<A, E>, A> {
  * **Example** (Accessing failure)
  *
  * ```ts import.meta.vitest
- * import { Optic, Result } from "effect"
+ * import { Optic, Result } from "@corescript/std"
  *
  * const _err = Optic.id<Result.Result<number, string>>().compose(Optic.failure())
  *

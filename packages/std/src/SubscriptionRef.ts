@@ -136,7 +136,7 @@ export const make = <A>(value: A): Effect.Effect<SubscriptionRef<A>> =>
  * **Example** (Streaming changes)
  *
  * ```ts import.meta.vitest
- * import { Deferred, Effect, Fiber, Stream, SubscriptionRef } from "effect"
+ * import { Deferred, Effect, Fiber, Stream, SubscriptionRef } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const ref = yield* SubscriptionRef.make(0)
@@ -184,7 +184,7 @@ export const changes = <A>(self: SubscriptionRef<A>): Stream.Stream<A> =>
  * **Example** (Reading the current value unsafely)
  *
  * ```ts import.meta.vitest
- * import { Effect, SubscriptionRef } from "effect"
+ * import { Effect, SubscriptionRef } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const ref = yield* SubscriptionRef.make(42)
@@ -207,7 +207,7 @@ export const getUnsafe = <A>(self: SubscriptionRef<A>): A => self.value;
  * **Example** (Reading the current value)
  *
  * ```ts import.meta.vitest
- * import { Effect, SubscriptionRef } from "effect"
+ * import { Effect, SubscriptionRef } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const ref = yield* SubscriptionRef.make(42)
@@ -231,7 +231,7 @@ export const get = <A>(self: SubscriptionRef<A>): Effect.Effect<A> => Effect.syn
  * **Example** (Getting and setting a value)
  *
  * ```ts import.meta.vitest
- * import { Effect, SubscriptionRef } from "effect"
+ * import { Effect, SubscriptionRef } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const ref = yield* SubscriptionRef.make(10)
@@ -273,7 +273,7 @@ const setUnsafe = <A>(self: SubscriptionRef<A>, value: A) => {
  * **Example** (Getting and updating a value)
  *
  * ```ts import.meta.vitest
- * import { Effect, SubscriptionRef } from "effect"
+ * import { Effect, SubscriptionRef } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const ref = yield* SubscriptionRef.make(10)
@@ -311,7 +311,7 @@ export const getAndUpdate: {
  * **Example** (Getting and updating with an effect)
  *
  * ```ts import.meta.vitest
- * import { Effect, SubscriptionRef } from "effect"
+ * import { Effect, SubscriptionRef } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const ref = yield* SubscriptionRef.make(10)
@@ -368,7 +368,7 @@ export const getAndUpdateEffect: {
  * **Example** (Getting and conditionally updating a value)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option, SubscriptionRef } from "effect"
+ * import { Effect, Option, SubscriptionRef } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const ref = yield* SubscriptionRef.make(10)
@@ -422,7 +422,7 @@ export const getAndUpdateSome: {
  * **Example** (Getting and conditionally updating with an effect)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option, SubscriptionRef } from "effect"
+ * import { Effect, Option, SubscriptionRef } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const ref = yield* SubscriptionRef.make(10)
@@ -472,7 +472,7 @@ export const getAndUpdateSomeEffect: {
  * **Example** (Modifying a value)
  *
  * ```ts import.meta.vitest
- * import { Effect, SubscriptionRef } from "effect"
+ * import { Effect, SubscriptionRef } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const ref = yield* SubscriptionRef.make(10)
@@ -513,7 +513,7 @@ export const modify: {
  * **Example** (Modifying with an effect)
  *
  * ```ts import.meta.vitest
- * import { Effect, SubscriptionRef } from "effect"
+ * import { Effect, SubscriptionRef } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const ref = yield* SubscriptionRef.make(10)
@@ -574,7 +574,7 @@ export const modifyEffect: {
  * **Example** (Conditionally modifying a value)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option, SubscriptionRef } from "effect"
+ * import { Effect, Option, SubscriptionRef } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const ref = yield* SubscriptionRef.make(10)
@@ -631,7 +631,7 @@ export const modifySome: {
  * **Example** (Conditionally modifying with an effect)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option, SubscriptionRef } from "effect"
+ * import { Effect, Option, SubscriptionRef } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const ref = yield* SubscriptionRef.make(10)
@@ -688,7 +688,7 @@ export const modifySomeEffect: {
  * **Example** (Setting a value)
  *
  * ```ts import.meta.vitest
- * import { Effect, SubscriptionRef } from "effect"
+ * import { Effect, SubscriptionRef } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const ref = yield* SubscriptionRef.make(0)
@@ -719,7 +719,7 @@ export const set: {
  * **Example** (Setting and reading the new value)
  *
  * ```ts import.meta.vitest
- * import { Effect, SubscriptionRef } from "effect"
+ * import { Effect, SubscriptionRef } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const ref = yield* SubscriptionRef.make(0)
@@ -753,7 +753,7 @@ export const setAndGet: {
  * **Example** (Updating a value)
  *
  * ```ts import.meta.vitest
- * import { Effect, SubscriptionRef } from "effect"
+ * import { Effect, SubscriptionRef } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const ref = yield* SubscriptionRef.make(10)
@@ -784,7 +784,7 @@ export const update: {
  * **Example** (Updating with an effect)
  *
  * ```ts import.meta.vitest
- * import { Effect, SubscriptionRef } from "effect"
+ * import { Effect, SubscriptionRef } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const ref = yield* SubscriptionRef.make(10)
@@ -822,7 +822,7 @@ export const updateEffect: {
  * **Example** (Updating and reading the new value)
  *
  * ```ts import.meta.vitest
- * import { Effect, SubscriptionRef } from "effect"
+ * import { Effect, SubscriptionRef } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const ref = yield* SubscriptionRef.make(10)
@@ -858,7 +858,7 @@ export const updateAndGet: {
  * **Example** (Updating with an effect and reading the new value)
  *
  * ```ts import.meta.vitest
- * import { Effect, SubscriptionRef } from "effect"
+ * import { Effect, SubscriptionRef } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const ref = yield* SubscriptionRef.make(10)
@@ -903,7 +903,7 @@ export const updateAndGetEffect: {
  * **Example** (Conditionally updating a value)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option, SubscriptionRef } from "effect"
+ * import { Effect, Option, SubscriptionRef } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const ref = yield* SubscriptionRef.make(10)
@@ -953,7 +953,7 @@ export const updateSome: {
  * **Example** (Conditionally updating with an effect)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option, SubscriptionRef } from "effect"
+ * import { Effect, Option, SubscriptionRef } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const ref = yield* SubscriptionRef.make(10)
@@ -1011,7 +1011,7 @@ export const updateSomeEffect: {
  * **Example** (Conditionally updating and reading the new value)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option, SubscriptionRef } from "effect"
+ * import { Effect, Option, SubscriptionRef } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const ref = yield* SubscriptionRef.make(10)
@@ -1061,7 +1061,7 @@ export const updateSomeAndGet: {
  * **Example** (Conditionally updating with an effect and reading the new value)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option, SubscriptionRef } from "effect"
+ * import { Effect, Option, SubscriptionRef } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const ref = yield* SubscriptionRef.make(10)

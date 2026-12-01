@@ -443,7 +443,7 @@ export const isGraph: <N = unknown, E = unknown, T extends Kind = Kind, U = neve
  * **Example** (Preserving graph indexes)
  *
  * ```ts import.meta.vitest
- * import { Graph } from "effect"
+ * import { Graph } from "@corescript/std"
  *
  * const graph = Graph.fromSnapshot({
  *   type: "directed",
@@ -546,7 +546,7 @@ export const fromSnapshot = <N, E, T extends Kind>(snapshot: Snapshot<N, E, T>):
  * **Example** (Round-tripping a graph snapshot)
  *
  * ```ts import.meta.vitest
- * import { Equal, Graph } from "effect"
+ * import { Equal, Graph } from "@corescript/std"
  *
  * const graph = Graph.fromSnapshot({
  *   type: "undirected",
@@ -589,7 +589,7 @@ export const toSnapshot = <N, E, T extends Kind = "directed">(
  * **Example** (Constructing by kind)
  *
  * ```ts import.meta.vitest
- * import { Graph } from "effect"
+ * import { Graph } from "@corescript/std"
  *
  * const makeGraph = Graph.make("directed")
  * const graph = makeGraph<string, number>((mutable) => {
@@ -636,7 +636,7 @@ export const make =
  * **Example** (Creating a directed graph)
  *
  * ```ts import.meta.vitest
- * import { Graph } from "effect"
+ * import { Graph } from "@corescript/std"
  *
  * // Directed graph with initial nodes and edges
  * const graph = Graph.directed<string, string>((mutable) => {
@@ -673,7 +673,7 @@ export const directed: <N, E>(
  * **Example** (Creating an undirected graph)
  *
  * ```ts import.meta.vitest
- * import { Graph } from "effect"
+ * import { Graph } from "@corescript/std"
  *
  * // Undirected graph with initial nodes and edges
  * const graph = Graph.undirected<string, string>((mutable) => {
@@ -715,7 +715,7 @@ export const undirected: <N, E>(
  * **Example** (Beginning a mutation scope)
  *
  * ```ts import.meta.vitest
- * import { Graph } from "effect"
+ * import { Graph } from "@corescript/std"
  *
  * const graph = Graph.directed<string, number>()
  * const mutable = Graph.beginMutation(graph)
@@ -752,7 +752,7 @@ export const beginMutation = <N, E, T extends Kind = "directed">(
  * **Example** (Ending a mutation scope)
  *
  * ```ts import.meta.vitest
- * import { Graph } from "effect"
+ * import { Graph } from "@corescript/std"
  *
  * const graph = Graph.directed<string, number>()
  * const mutable = Graph.beginMutation(graph)
@@ -819,7 +819,7 @@ const mutateScoped = <N, E, T extends Kind>(
  * **Example** (Applying scoped mutations)
  *
  * ```ts import.meta.vitest
- * import { Graph } from "effect"
+ * import { Graph } from "@corescript/std"
  *
  * const graph = Graph.directed<string, number>()
  * const newGraph = Graph.mutate(graph, (mutable) => {
@@ -1042,7 +1042,7 @@ const assertSameKind = <N, E>(self: Graph<N, E, Kind>, that: Graph<N, E, Kind>):
  * **Example** (Combining graphs)
  *
  * ```ts import.meta.vitest
- * import { Graph } from "effect"
+ * import { Graph } from "@corescript/std"
  *
  * const left = Graph.directed<{ id: string }, string>((mutable) => {
  *   const a = Graph.addNode(mutable, { id: "A" })
@@ -1142,7 +1142,7 @@ export const compose: {
  * **Example** (Finding shared structure)
  *
  * ```ts import.meta.vitest
- * import { Graph } from "effect"
+ * import { Graph } from "@corescript/std"
  *
  * const left = Graph.directed<string, string>((mutable) => {
  *   const a = Graph.addNode(mutable, "A")
@@ -1256,7 +1256,7 @@ export const intersection: {
  * **Example** (Removing shared edges)
  *
  * ```ts import.meta.vitest
- * import { Graph } from "effect"
+ * import { Graph } from "@corescript/std"
  *
  * const left = Graph.directed<string, string>((mutable) => {
  *   const a = Graph.addNode(mutable, "A")
@@ -1356,7 +1356,7 @@ export const difference: {
  * **Example** (Finding differing edges)
  *
  * ```ts import.meta.vitest
- * import { Graph } from "effect"
+ * import { Graph } from "@corescript/std"
  *
  * const left = Graph.directed<string, string>((mutable) => {
  *   const a = Graph.addNode(mutable, "A")
@@ -1462,7 +1462,7 @@ export const symmetricDifference: {
  * **Example** (Finding missing relationships)
  *
  * ```ts import.meta.vitest
- * import { Graph } from "effect"
+ * import { Graph } from "@corescript/std"
  *
  * const graph = Graph.directed<string, string>((mutable) => {
  *   const a = Graph.addNode(mutable, "A")
@@ -1572,7 +1572,7 @@ export interface NeighborhoodConfig {
  * **Example** (Getting a local neighborhood)
  *
  * ```ts import.meta.vitest
- * import { Graph } from "effect"
+ * import { Graph } from "@corescript/std"
  *
  * const graph = Graph.directed<string, string>((mutable) => {
  *   const a = Graph.addNode(mutable, "A")
@@ -1783,7 +1783,7 @@ export const sum: {
  * **Example** (Adding nodes)
  *
  * ```ts import.meta.vitest
- * import { Graph } from "effect"
+ * import { Graph } from "@corescript/std"
  *
  * Graph.mutate(Graph.directed<string, number>(), (mutable) => {
  *   Graph.addNode(mutable, "Node A") // => 0
@@ -1827,7 +1827,7 @@ export const addNode = <N, E, T extends Kind = "directed">(
  * **Example** (Getting node data)
  *
  * ```ts import.meta.vitest
- * import { Graph, Option } from "effect"
+ * import { Graph, Option } from "@corescript/std"
  *
  * const graph = Graph.mutate(Graph.directed<string, number>(), (mutable) => {
  *   Graph.addNode(mutable, "Node A")
@@ -1867,7 +1867,7 @@ export const getNode: {
  * **Example** (Checking node existence)
  *
  * ```ts import.meta.vitest
- * import { Graph } from "effect"
+ * import { Graph } from "@corescript/std"
  *
  * const graph = Graph.mutate(Graph.directed<string, number>(), (mutable) => {
  *   Graph.addNode(mutable, "Node A")
@@ -1905,7 +1905,7 @@ export const hasNode: {
  * **Example** (Counting nodes)
  *
  * ```ts import.meta.vitest
- * import { Graph } from "effect"
+ * import { Graph } from "@corescript/std"
  *
  * const emptyGraph = Graph.directed<string, number>()
  * Graph.nodeCount(emptyGraph) // => 0
@@ -1933,7 +1933,7 @@ export const nodeCount = <N, E, T extends Kind = "directed">(
  * **Example** (Finding the first matching node)
  *
  * ```ts import.meta.vitest
- * import { Graph, Option } from "effect"
+ * import { Graph, Option } from "@corescript/std"
  *
  * const graph = Graph.mutate(Graph.directed<string, number>(), (mutable) => {
  *   Graph.addNode(mutable, "Node A")
@@ -1983,7 +1983,7 @@ export const findNode: {
  * **Example** (Finding matching nodes)
  *
  * ```ts import.meta.vitest
- * import { Graph } from "effect"
+ * import { Graph } from "@corescript/std"
  *
  * const graph = Graph.mutate(Graph.directed<string, number>(), (mutable) => {
  *   Graph.addNode(mutable, "Start A")
@@ -2034,7 +2034,7 @@ export const findNodes: {
  * **Example** (Finding the first matching edge)
  *
  * ```ts import.meta.vitest
- * import { Graph, Option } from "effect"
+ * import { Graph, Option } from "@corescript/std"
  *
  * const graph = Graph.mutate(Graph.directed<string, number>(), (mutable) => {
  *   const nodeA = Graph.addNode(mutable, "Node A")
@@ -2086,7 +2086,7 @@ export const findEdge: {
  * **Example** (Finding matching edges)
  *
  * ```ts import.meta.vitest
- * import { Graph } from "effect"
+ * import { Graph } from "@corescript/std"
  *
  * const graph = Graph.mutate(Graph.directed<string, number>(), (mutable) => {
  *   const nodeA = Graph.addNode(mutable, "Node A")
@@ -2150,7 +2150,7 @@ export const findEdges: {
  * **Example** (Updating node data)
  *
  * ```ts import.meta.vitest
- * import { Graph, Option } from "effect"
+ * import { Graph, Option } from "@corescript/std"
  *
  * const graph = Graph.directed<string, number>((mutable) => {
  *   Graph.addNode(mutable, "Node A")
@@ -2198,7 +2198,7 @@ export const updateNode = <N, E, T extends Kind = "directed">(
  * **Example** (Updating edge data)
  *
  * ```ts import.meta.vitest
- * import { Graph, Option } from "effect"
+ * import { Graph, Option } from "@corescript/std"
  *
  * const result = Graph.mutate(Graph.directed<string, number>(), (mutable) => {
  *   const nodeA = Graph.addNode(mutable, "Node A")
@@ -2256,7 +2256,7 @@ export const updateEdge = <N, E, T extends Kind = "directed">(
  * **Example** (Mapping node data)
  *
  * ```ts import.meta.vitest
- * import { Graph, Option } from "effect"
+ * import { Graph, Option } from "@corescript/std"
  *
  * const graph = Graph.directed<string, number>((mutable) => {
  *   Graph.addNode(mutable, "node a")
@@ -2308,7 +2308,7 @@ export const mapNodes = <N, E, T extends Kind = "directed">(
  * **Example** (Mapping edge data)
  *
  * ```ts import.meta.vitest
- * import { Graph, Option } from "effect"
+ * import { Graph, Option } from "@corescript/std"
  *
  * const graph = Graph.directed<string, number>((mutable) => {
  *   const a = Graph.addNode(mutable, "A")
@@ -2365,7 +2365,7 @@ export const mapEdges = <N, E, T extends Kind = "directed">(
  * **Example** (Reversing edge directions)
  *
  * ```ts import.meta.vitest
- * import { Graph, Option } from "effect"
+ * import { Graph, Option } from "@corescript/std"
  *
  * const graph = Graph.directed<string, number>((mutable) => {
  *   const a = Graph.addNode(mutable, "A")
@@ -2420,7 +2420,7 @@ export const reverse = <N, E, T extends Kind = "directed">(
  * **Example** (Filtering and mapping nodes)
  *
  * ```ts import.meta.vitest
- * import { Graph, Option } from "effect"
+ * import { Graph, Option } from "@corescript/std"
  *
  * const graph = Graph.directed<string, number>((mutable) => {
  *   const a = Graph.addNode(mutable, "active")
@@ -2480,7 +2480,7 @@ export const filterMapNodes = <N, E, T extends Kind = "directed">(
  * **Example** (Filtering and mapping edges)
  *
  * ```ts import.meta.vitest
- * import { Graph, Option } from "effect"
+ * import { Graph, Option } from "@corescript/std"
  *
  * const graph = Graph.directed<string, number>((mutable) => {
  *   const a = Graph.addNode(mutable, "A")
@@ -2546,7 +2546,7 @@ export const filterMapEdges = <N, E, T extends Kind = "directed">(
  * **Example** (Filtering nodes)
  *
  * ```ts import.meta.vitest
- * import { Graph } from "effect"
+ * import { Graph } from "@corescript/std"
  *
  * const graph = Graph.directed<string, number>((mutable) => {
  *   Graph.addNode(mutable, "active")
@@ -2598,7 +2598,7 @@ export const filterNodes = <N, E, T extends Kind = "directed">(
  * **Example** (Filtering edges)
  *
  * ```ts import.meta.vitest
- * import { Graph } from "effect"
+ * import { Graph } from "@corescript/std"
  *
  * const graph = Graph.directed<string, number>((mutable) => {
  *   const a = Graph.addNode(mutable, "A")
@@ -2690,7 +2690,7 @@ const invalidateCycleFlagOnAddition = <N, E, T extends Kind = "directed">(
  * **Example** (Adding edges)
  *
  * ```ts import.meta.vitest
- * import { Graph } from "effect"
+ * import { Graph } from "@corescript/std"
  *
  * Graph.mutate(Graph.directed<string, number>(), (mutable) => {
  *   const nodeA = Graph.addNode(mutable, "Node A")
@@ -2775,7 +2775,7 @@ export const addEdge = <N, E, T extends Kind = "directed">(
  * **Example** (Removing a node)
  *
  * ```ts import.meta.vitest
- * import { Graph } from "effect"
+ * import { Graph } from "@corescript/std"
  *
  * const result = Graph.mutate(Graph.directed<string, number>(), (mutable) => {
  *   const nodeA = Graph.addNode(mutable, "Node A")
@@ -2902,7 +2902,7 @@ const removeNodeInternal = <N, E, T extends Kind = "directed">(
  * **Example** (Removing an edge)
  *
  * ```ts import.meta.vitest
- * import { Graph } from "effect"
+ * import { Graph } from "@corescript/std"
  *
  * const result = Graph.mutate(Graph.directed<string, number>(), (mutable) => {
  *   const nodeA = Graph.addNode(mutable, "Node A")
@@ -3041,7 +3041,7 @@ const removeEdgeInternal = <N, E, T extends Kind = "directed">(
  * **Example** (Getting edge data)
  *
  * ```ts import.meta.vitest
- * import { Graph, Option } from "effect"
+ * import { Graph, Option } from "@corescript/std"
  *
  * const graph = Graph.mutate(Graph.directed<string, number>(), (mutable) => {
  *   const nodeA = Graph.addNode(mutable, "Node A")
@@ -3092,7 +3092,7 @@ export const getEdge: {
  * **Example** (Checking edge existence)
  *
  * ```ts import.meta.vitest
- * import { Graph } from "effect"
+ * import { Graph } from "@corescript/std"
  *
  * const graph = Graph.mutate(Graph.directed<string, number>(), (mutable) => {
  *   const nodeA = Graph.addNode(mutable, "Node A")
@@ -3159,7 +3159,7 @@ export const hasEdge: {
  * **Example** (Counting edges)
  *
  * ```ts import.meta.vitest
- * import { Graph } from "effect"
+ * import { Graph } from "@corescript/std"
  *
  * const emptyGraph = Graph.directed<string, number>()
  * Graph.edgeCount(emptyGraph) // => 0
@@ -3583,7 +3583,7 @@ const ScanDegreeLimit = 32;
  * **Example** (Getting outgoing neighbors)
  *
  * ```ts import.meta.vitest
- * import { Graph } from "effect"
+ * import { Graph } from "@corescript/std"
  *
  * const graph = Graph.mutate(Graph.directed<string, number>(), (mutable) => {
  *   const nodeA = Graph.addNode(mutable, "Node A")
@@ -3731,7 +3731,7 @@ export const predecessors: {
  * **Example** (Traversing directed neighbors)
  *
  * ```ts import.meta.vitest
- * import { Graph } from "effect"
+ * import { Graph } from "@corescript/std"
  *
  * const graph = Graph.directed<string, string>((mutable) => {
  *   const a = Graph.addNode(mutable, "A")
@@ -3800,7 +3800,7 @@ export const neighborsDirected: {
  * **Example** (Configuring GraphViz labels)
  *
  * ```ts import.meta.vitest
- * import type { Graph } from "effect"
+ * import type { Graph } from "@corescript/std"
  *
  * // Basic options with custom labels
  * const basicOptions: Graph.GraphVizOptions<string, number> = {
@@ -3859,7 +3859,7 @@ const escapeGraphVizString = (value: string): string =>
  * **Example** (Exporting GraphViz DOT)
  *
  * ```ts import.meta.vitest
- * import { Graph } from "effect"
+ * import { Graph } from "@corescript/std"
  *
  * const graph = Graph.mutate(Graph.directed<string, number>(), (mutable) => {
  *   const nodeA = Graph.addNode(mutable, "Node A")
@@ -3950,7 +3950,7 @@ export const toGraphViz: {
  * **Example** (Selecting Mermaid node shapes)
  *
  * ```ts import.meta.vitest
- * import type { Graph } from "effect"
+ * import type { Graph } from "@corescript/std"
  *
  * // Shape selector function for different node types
  * const shapeSelector = (nodeData: string): Graph.MermaidNodeShape => {
@@ -3995,7 +3995,7 @@ export type MermaidNodeShape =
  * **Example** (Configuring Mermaid directions)
  *
  * ```ts import.meta.vitest
- * import type { Graph } from "effect"
+ * import type { Graph } from "@corescript/std"
  *
  * // Horizontal workflow diagram
  * const horizontalOptions: Graph.MermaidOptions<string, string> = {
@@ -4040,7 +4040,7 @@ export type MermaidDirection =
  * **Example** (Selecting Mermaid diagram types)
  *
  * ```ts import.meta.vitest
- * import type { Graph } from "effect"
+ * import type { Graph } from "@corescript/std"
  *
  * // Force flowchart format (even for undirected graphs)
  * const flowchartOptions: Graph.MermaidOptions<string, string> = {
@@ -4081,7 +4081,7 @@ export type MermaidDiagramType =
  * **Example** (Configuring Mermaid output)
  *
  * ```ts import.meta.vitest
- * import type { Graph } from "effect"
+ * import type { Graph } from "@corescript/std"
  *
  * // Basic options with custom labels
  * const basicOptions: Graph.MermaidOptions<string, number> = {
@@ -4204,7 +4204,7 @@ const formatMermaidNode = (nodeId: string, label: string, shape: MermaidNodeShap
  * **Example** (Exporting a Mermaid diagram)
  *
  * ```ts import.meta.vitest
- * import { Graph } from "effect"
+ * import { Graph } from "@corescript/std"
  *
  * const graph = Graph.directed<string, string>((mutable) => {
  *   const app = Graph.addNode(mutable, "App")
@@ -4310,7 +4310,7 @@ export type Direction = "outgoing" | "incoming";
  * **Example** (Traversing by direction)
  *
  * ```ts import.meta.vitest
- * import { Graph } from "effect"
+ * import { Graph } from "@corescript/std"
  *
  * const graph = Graph.directed<string, string>((mutable) => {
  *   const a = Graph.addNode(mutable, "A")
@@ -4452,7 +4452,7 @@ export const findCycle = <N, E, T extends Kind = "directed">(
  * **Example** (Checking cycles)
  *
  * ```ts import.meta.vitest
- * import { Graph } from "effect"
+ * import { Graph } from "@corescript/std"
  *
  * // Acyclic directed graph (DAG)
  * const dag = Graph.directed<string, string>((mutable) => {
@@ -4583,7 +4583,7 @@ export const isAcyclic = <N, E, T extends Kind = "directed">(
  * **Example** (Checking bipartite graphs)
  *
  * ```ts import.meta.vitest
- * import { Graph } from "effect"
+ * import { Graph } from "@corescript/std"
  *
  * // Bipartite graph (alternating coloring possible)
  * const bipartite = Graph.undirected<string, string>((mutable) => {
@@ -4736,7 +4736,7 @@ const bipartiteColors = <N, E>(
  * **Example** (Matching a bipartite graph)
  *
  * ```ts import.meta.vitest
- * import { Graph } from "effect"
+ * import { Graph } from "@corescript/std"
  *
  * const graph = Graph.undirected<string, string>((mutable) => {
  *   for (const node of ["A", "B", "X", "Y"]) Graph.addNode(mutable, node)
@@ -5160,7 +5160,7 @@ export const hasPath: {
  * **Example** (Finding connected components)
  *
  * ```ts import.meta.vitest
- * import { Graph } from "effect"
+ * import { Graph } from "@corescript/std"
  *
  * const graph = Graph.undirected<string, string>((mutable) => {
  *   const a = Graph.addNode(mutable, "A")
@@ -5394,7 +5394,7 @@ const analyzeLowLinks = <N, E>(
  * **Example** (Finding bridge edges)
  *
  * ```ts import.meta.vitest
- * import { Graph } from "effect"
+ * import { Graph } from "@corescript/std"
  *
  * const graph = Graph.undirected<void, void>((mutable) => {
  *   for (let i = 0; i < 3; i++) Graph.addNode(mutable, undefined)
@@ -5435,7 +5435,7 @@ export const bridges = <N, E>(
  * **Example** (Finding articulation points)
  *
  * ```ts import.meta.vitest
- * import { Graph } from "effect"
+ * import { Graph } from "@corescript/std"
  *
  * const graph = Graph.undirected<void, void>((mutable) => {
  *   for (let i = 0; i < 3; i++) Graph.addNode(mutable, undefined)
@@ -5479,7 +5479,7 @@ export const articulationPoints = <N, E>(
  * **Example** (Finding biconnected components)
  *
  * ```ts import.meta.vitest
- * import { Graph } from "effect"
+ * import { Graph } from "@corescript/std"
  *
  * const graph = Graph.undirected<void, void>((mutable) => {
  *   for (let i = 0; i < 5; i++) Graph.addNode(mutable, undefined)
@@ -5742,7 +5742,7 @@ const solveMaximumFlow = <N, E>(
  * **Example** (Computing maximum flow)
  *
  * ```ts import.meta.vitest
- * import { Graph } from "effect"
+ * import { Graph } from "@corescript/std"
  *
  * const graph = Graph.directed<string, number>((mutable) => {
  *   for (const node of ["source", "a", "target"]) Graph.addNode(mutable, node)
@@ -5802,7 +5802,7 @@ export const maximumFlow: {
  * **Example** (Partitioning a minimum cut)
  *
  * ```ts import.meta.vitest
- * import { Graph } from "effect"
+ * import { Graph } from "@corescript/std"
  *
  * const graph = Graph.directed<string, number>((mutable) => {
  *   for (const node of ["source", "a", "target"]) Graph.addNode(mutable, node)
@@ -5940,7 +5940,7 @@ export const weaklyConnectedComponents = <N, E>(
  * **Example** (Finding strongly connected components)
  *
  * ```ts import.meta.vitest
- * import { Graph } from "effect"
+ * import { Graph } from "@corescript/std"
  *
  * const graph = Graph.directed<string, string>((mutable) => {
  *   const a = Graph.addNode(mutable, "A")
@@ -6621,7 +6621,7 @@ export interface DijkstraConfig<E> {
  * **Example** (Finding shortest paths with Dijkstra)
  *
  * ```ts import.meta.vitest
- * import { Graph, Option } from "effect"
+ * import { Graph, Option } from "@corescript/std"
  *
  * const graph = Graph.directed<string, number>((mutable) => {
  *   const a = Graph.addNode(mutable, "A")
@@ -6828,7 +6828,7 @@ export interface AllPairsResult<E> {
  * **Example** (Finding all-pairs shortest paths)
  *
  * ```ts import.meta.vitest
- * import { Graph } from "effect"
+ * import { Graph } from "@corescript/std"
  *
  * const graph = Graph.directed<string, number>((mutable) => {
  *   const a = Graph.addNode(mutable, "A")
@@ -7082,7 +7082,7 @@ export interface AstarConfig<E, N> {
  * **Example** (Finding shortest paths with A*)
  *
  * ```ts import.meta.vitest
- * import { Graph, Option } from "effect"
+ * import { Graph, Option } from "@corescript/std"
  *
  * const graph = Graph.directed<{ x: number; y: number }, number>((mutable) => {
  *   const a = Graph.addNode(mutable, { x: 0, y: 0 })
@@ -7317,7 +7317,7 @@ export interface BellmanFordConfig<E> {
  * **Example** (Finding shortest paths with Bellman-Ford)
  *
  * ```ts import.meta.vitest
- * import { Graph, Option } from "effect"
+ * import { Graph, Option } from "@corescript/std"
  *
  * const graph = Graph.directed<string, number>((mutable) => {
  *   const a = Graph.addNode(mutable, "A")
@@ -7901,7 +7901,7 @@ export const allShortestPaths: {
  * **Example** (Working with node walkers)
  *
  * ```ts import.meta.vitest
- * import { Graph } from "effect"
+ * import { Graph } from "@corescript/std"
  *
  * const graph = Graph.directed<string, number>((mutable) => {
  *   const a = Graph.addNode(mutable, "A")
@@ -7942,7 +7942,7 @@ export class Walker<T, N> implements Iterable<[T, N]> {
      * **Example** (Visiting walker elements)
      *
      * ```ts import.meta.vitest
-     * import { Graph } from "effect"
+     * import { Graph } from "@corescript/std"
      *
      * const graph = Graph.directed<string, number>((mutable) => {
      *   const a = Graph.addNode(mutable, "A")
@@ -8057,7 +8057,7 @@ export type EdgeWalker<E> = Walker<EdgeIndex, Edge<E>>;
  * **Example** (Iterating walker indices)
  *
  * ```ts import.meta.vitest
- * import { Graph } from "effect"
+ * import { Graph } from "@corescript/std"
  *
  * const graph = Graph.directed<string, number>((mutable) => {
  *   const a = Graph.addNode(mutable, "A")
@@ -8082,7 +8082,7 @@ export const indices = <T, N>(walker: Walker<T, N>): Iterable<T> =>
  * **Example** (Iterating walker values)
  *
  * ```ts import.meta.vitest
- * import { Graph } from "effect"
+ * import { Graph } from "@corescript/std"
  *
  * const graph = Graph.directed<string, number>((mutable) => {
  *   const a = Graph.addNode(mutable, "A")
@@ -8106,7 +8106,7 @@ export const values = <T, N>(walker: Walker<T, N>): Iterable<N> => walker.visit(
  * **Example** (Iterating walker entries)
  *
  * ```ts import.meta.vitest
- * import { Graph } from "effect"
+ * import { Graph } from "@corescript/std"
  *
  * const graph = Graph.directed<string, number>((mutable) => {
  *   const a = Graph.addNode(mutable, "A")
@@ -8183,7 +8183,7 @@ export interface SearchConfig {
  * **Example** (Traversing depth-first)
  *
  * ```ts import.meta.vitest
- * import { Graph } from "effect"
+ * import { Graph } from "@corescript/std"
  *
  * const graph = Graph.directed<string, number>((mutable) => {
  *   const a = Graph.addNode(mutable, "A")
@@ -8398,7 +8398,7 @@ export const dfs: {
  * **Example** (Traversing breadth-first)
  *
  * ```ts import.meta.vitest
- * import { Graph } from "effect"
+ * import { Graph } from "@corescript/std"
  *
  * const graph = Graph.directed<string, number>((mutable) => {
  *   const a = Graph.addNode(mutable, "A")
@@ -8596,7 +8596,7 @@ export interface TopoConfig {
  * **Example** (Sorting topologically)
  *
  * ```ts import.meta.vitest
- * import { Graph } from "effect"
+ * import { Graph } from "@corescript/std"
  *
  * const graph = Graph.directed<string, number>((mutable) => {
  *   const a = Graph.addNode(mutable, "A")
@@ -8750,7 +8750,7 @@ export const topo: {
  * **Example** (Traversing in postorder)
  *
  * ```ts import.meta.vitest
- * import { Graph } from "effect"
+ * import { Graph } from "@corescript/std"
  *
  * const graph = Graph.directed<string, number>((mutable) => {
  *   const root = Graph.addNode(mutable, "root")
@@ -8919,7 +8919,7 @@ export const dfsPostOrder: {
  * **Example** (Iterating all nodes)
  *
  * ```ts import.meta.vitest
- * import { Graph } from "effect"
+ * import { Graph } from "@corescript/std"
  *
  * const graph = Graph.directed<string, number>((mutable) => {
  *   const a = Graph.addNode(mutable, "A")
@@ -8975,7 +8975,7 @@ export const nodes = <N, E, T extends Kind = "directed">(
  * **Example** (Iterating all edges)
  *
  * ```ts import.meta.vitest
- * import { Graph } from "effect"
+ * import { Graph } from "@corescript/std"
  *
  * const graph = Graph.directed<string, number>((mutable) => {
  *   const a = Graph.addNode(mutable, "A")
@@ -9060,7 +9060,7 @@ export interface ExternalsConfig {
  * **Example** (Iterating external nodes)
  *
  * ```ts import.meta.vitest
- * import { Graph } from "effect"
+ * import { Graph } from "@corescript/std"
  *
  * const graph = Graph.directed<string, number>((mutable) => {
  *   const source = Graph.addNode(mutable, "source") // 0 - no incoming

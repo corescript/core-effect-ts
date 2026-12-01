@@ -57,7 +57,7 @@ const TypeId = "~effect/RequestResolver";
  * **Example** (Defining a request resolver)
  *
  * ```ts import.meta.vitest
- * import { Effect, Exit, Request, RequestResolver } from "effect"
+ * import { Effect, Exit, Request, RequestResolver } from "@corescript/std"
  *
  * interface GetUserRequest extends Request.Request<string, Error> {
  *   readonly _tag: "GetUserRequest"
@@ -234,7 +234,7 @@ const defaultKey = (_request: unknown): unknown => defaultKeyObject;
  * **Example** (Creating a request resolver)
  *
  * ```ts import.meta.vitest
- * import { Effect, Exit, Request, RequestResolver } from "effect"
+ * import { Effect, Exit, Request, RequestResolver } from "@corescript/std"
  *
  * // Define a request type
  * interface GetUserRequest extends Request.Request<string, Error> {
@@ -293,7 +293,7 @@ export const make = <A extends Request.Any>(
  * **Example** (Grouping requests by key)
  *
  * ```ts import.meta.vitest
- * import { Effect, Exit, Request, RequestResolver } from "effect"
+ * import { Effect, Exit, Request, RequestResolver } from "@corescript/std"
  *
  * interface GetUserByRole extends Request.Request<string, Error> {
  *   readonly _tag: "GetUserByRole"
@@ -359,7 +359,7 @@ const hashGroupKey = <A, K>(get: (entry: Request.Entry<A>) => K) => {
  * **Example** (Creating a resolver from a pure function)
  *
  * ```ts import.meta.vitest
- * import { Effect, Request, RequestResolver } from "effect"
+ * import { Effect, Request, RequestResolver } from "@corescript/std"
  *
  * interface GetSquareRequest extends Request.Request<number> {
  *   readonly _tag: "GetSquareRequest"
@@ -404,7 +404,7 @@ export const fromFunction = <A extends Request.Any>(
  * **Example** (Batching pure request handling)
  *
  * ```ts import.meta.vitest
- * import { Effect, Request, RequestResolver } from "effect"
+ * import { Effect, Request, RequestResolver } from "@corescript/std"
  *
  * interface GetDoubleRequest extends Request.Request<number> {
  *   readonly _tag: "GetDoubleRequest"
@@ -457,7 +457,7 @@ export const fromFunctionBatched = <A extends Request.Any>(
  * **Example** (Creating a resolver from an effectful function)
  *
  * ```ts import.meta.vitest
- * import { Effect, Request, RequestResolver } from "effect"
+ * import { Effect, Request, RequestResolver } from "@corescript/std"
  *
  * interface GetUserFromAPIRequest extends Request.Request<string> {
  *   readonly _tag: "GetUserFromAPIRequest"
@@ -525,7 +525,7 @@ export const fromEffect = <A extends Request.Any>(
  * **Example** (Handling tagged request batches)
  *
  * ```ts import.meta.vitest
- * import { Effect, Request, RequestResolver } from "effect"
+ * import { Effect, Request, RequestResolver } from "@corescript/std"
  *
  * interface GetUser extends Request.Request<string, Error> {
  *   readonly _tag: "GetUser"
@@ -618,7 +618,7 @@ export const fromEffectTagged =
  * **Example** (Setting an effectful batch delay)
  *
  * ```ts import.meta.vitest
- * import { Effect, Exit, Request, RequestResolver } from "effect"
+ * import { Effect, Exit, Request, RequestResolver } from "@corescript/std"
  *
  * interface GetDataRequest extends Request.Request<string> {
  *   readonly _tag: "GetDataRequest"
@@ -677,7 +677,7 @@ export const setDelayEffect: {
  * **Example** (Setting a batch delay)
  *
  * ```ts import.meta.vitest
- * import { Effect, Exit, Request, RequestResolver } from "effect"
+ * import { Effect, Exit, Request, RequestResolver } from "@corescript/std"
  *
  * interface GetDataRequest extends Request.Request<string> {
  *   readonly _tag: "GetDataRequest"
@@ -726,7 +726,7 @@ export const setDelay: {
  * **Example** (Running effects around request resolution)
  *
  * ```ts import.meta.vitest
- * import { Effect, Exit, Request, RequestResolver } from "effect"
+ * import { Effect, Exit, Request, RequestResolver } from "@corescript/std"
  *
  * interface GetDataRequest extends Request.Request<string> {
  *   readonly _tag: "GetDataRequest"
@@ -846,7 +846,7 @@ export const never: RequestResolver<never> = make(() => Effect.never);
  * **Example** (Limiting parallel request batches)
  *
  * ```ts import.meta.vitest
- * import { Effect, Exit, Request, RequestResolver } from "effect"
+ * import { Effect, Exit, Request, RequestResolver } from "@corescript/std"
  *
  * interface GetDataRequest extends Request.Request<string> {
  *   readonly _tag: "GetDataRequest"
@@ -904,7 +904,7 @@ export const batchN: {
  * **Example** (Grouping resolver requests)
  *
  * ```ts import.meta.vitest
- * import { Effect, Exit, Request, RequestResolver } from "effect"
+ * import { Effect, Exit, Request, RequestResolver } from "@corescript/std"
  *
  * interface GetUserRequest extends Request.Request<string> {
  *   readonly _tag: "GetUserRequest"
@@ -990,7 +990,7 @@ export const grouped: {
  * **Example** (Racing request resolvers)
  *
  * ```ts import.meta.vitest
- * import { Effect, Exit, Request, RequestResolver } from "effect"
+ * import { Effect, Exit, Request, RequestResolver } from "@corescript/std"
  *
  * interface GetDataRequest extends Request.Request<string> {
  *   readonly _tag: "GetDataRequest"
@@ -1054,7 +1054,7 @@ export const race: {
  * **Example** (Adding a tracing span)
  *
  * ```ts import.meta.vitest
- * import { Effect, Exit, Request, RequestResolver } from "effect"
+ * import { Effect, Exit, Request, RequestResolver } from "@corescript/std"
  *
  * interface GetDataRequest extends Request.Request<string> {
  *   readonly _tag: "GetDataRequest"

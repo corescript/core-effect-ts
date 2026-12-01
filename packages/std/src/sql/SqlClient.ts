@@ -115,8 +115,8 @@ export interface Base extends Constructor {
      * **Example** (Retrying serialization failures and deadlocks)
      *
      * ```ts
-     * import { Effect, Schedule } from "effect"
-     * import { SqlClient } from "effect/sql"
+     * import { Effect, Schedule } from "@corescript/std"
+     * import { SqlClient } from "@corescript/std/sql"
      *
      * const program = Effect.gen(function*() {
      *   const sql = yield* SqlClient.SqlClient
@@ -213,8 +213,8 @@ export interface Base extends Constructor {
      * **Example** (Setting row-level security context for one query)
      *
      * ```ts
-     * import { Effect } from "effect"
-     * import { SqlClient } from "effect/sql"
+     * import { Effect } from "@corescript/std"
+     * import { SqlClient } from "@corescript/std/sql"
      *
      * const items = (org: string) =>
      *   Effect.gen(function*() {
@@ -1086,8 +1086,8 @@ export const SafeIntegers = Context.Reference<boolean>("effect/sql/SqlClient/Saf
  * **Example** (Starting a serializable transaction)
  *
  * ```ts
- * import { Effect } from "effect"
- * import { SqlClient } from "effect/sql"
+ * import { Effect } from "@corescript/std"
+ * import { SqlClient } from "@corescript/std/sql"
  *
  * const program = Effect.gen(function*() {
  *   const sql = yield* SqlClient.SqlClient

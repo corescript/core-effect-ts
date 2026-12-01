@@ -185,7 +185,7 @@ export declare namespace Option {
      * **Example** (Extracting the value type)
      *
      * ```ts import.meta.vitest
-     * import { Option } from "effect"
+     * import { Option } from "@corescript/std"
      *
      * const myOption: Option.Option<string> = Option.some("value")
      * type MyType = Option.Option.Value<typeof myOption>
@@ -249,7 +249,7 @@ export interface OptionTypeLambda extends TypeLambda {
  * **Example** (Creating an empty Option)
  *
  * ```ts import.meta.vitest
- * import { Option } from "effect"
+ * import { Option } from "@corescript/std"
  *
  * //      ┌─── Option<never>
  * //      ▼
@@ -280,7 +280,7 @@ export const none = <A = never>(): Option<A> => option.none;
  * **Example** (Wrapping a value)
  *
  * ```ts import.meta.vitest
- * import { Option } from "effect"
+ * import { Option } from "@corescript/std"
  *
  * //      ┌─── Option<number>
  * //      ▼
@@ -311,7 +311,7 @@ export const some: <A>(value: A) => Option<A> = option.some;
  * **Example** (Checking if a value is an Option)
  *
  * ```ts import.meta.vitest
- * import { Option } from "effect"
+ * import { Option } from "@corescript/std"
  *
  * Option.isOption(Option.some(1)) // => true
  * Option.isOption(Option.none()) // => true
@@ -341,7 +341,7 @@ export const isOption: (input: unknown) => input is Option<unknown> = option.isO
  * **Example** (Checking for None)
  *
  * ```ts import.meta.vitest
- * import { Option } from "effect"
+ * import { Option } from "@corescript/std"
  *
  * Option.isNone(Option.some(1)) // => false
  * Option.isNone(Option.none()) // => true
@@ -369,7 +369,7 @@ export const isNone: <A>(self: Option<A>) => self is None<A> = option.isNone;
  * **Example** (Checking for Some)
  *
  * ```ts import.meta.vitest
- * import { Option } from "effect"
+ * import { Option } from "@corescript/std"
  *
  * Option.isSome(Option.some(1)) // => true
  * Option.isSome(Option.none()) // => false
@@ -400,7 +400,7 @@ export const isSome: <A>(self: Option<A>) => self is Some<A> = option.isSome;
  * **Example** (Matching on an Option)
  *
  * ```ts import.meta.vitest
- * import { Option } from "effect"
+ * import { Option } from "@corescript/std"
  *
  * Option.match(Option.some(1), {
  *   onNone: () => "Option is empty",
@@ -457,7 +457,7 @@ export const match: {
  * **Example** (Converting a parser to a type guard)
  *
  * ```ts import.meta.vitest
- * import { Option } from "effect"
+ * import { Option } from "@corescript/std"
  *
  * type MyData = string | number
  *
@@ -500,7 +500,7 @@ export const toRefinement =
  * **Example** (Getting the first element)
  *
  * ```ts import.meta.vitest
- * import { Option } from "effect"
+ * import { Option } from "@corescript/std"
  *
  * Option.fromIterable([1, 2, 3]) // => Option.some(1)
  * Option.fromIterable([]) // => Option.none()
@@ -535,7 +535,7 @@ export const fromIterable = <A>(collection: Iterable<A>): Option<A> => {
  * **Example** (Extracting the success side)
  *
  * ```ts import.meta.vitest
- * import { Option, Result } from "effect"
+ * import { Option, Result } from "@corescript/std"
  *
  * Option.getSuccess(Result.succeed("ok")) // => Option.some("ok")
  * Option.getSuccess(Result.fail("err")) // => Option.none()
@@ -565,7 +565,7 @@ export const getSuccess: <A, E>(self: Result<A, E>) => Option<A> = result.getSuc
  * **Example** (Extracting the failure side)
  *
  * ```ts import.meta.vitest
- * import { Option, Result } from "effect"
+ * import { Option, Result } from "@corescript/std"
  *
  * Option.getFailure(Result.succeed("ok")) // => Option.none()
  * Option.getFailure(Result.fail("err")) // => Option.some("err")
@@ -596,7 +596,7 @@ export const getFailure: <A, E>(self: Result<A, E>) => Option<E> = result.getFai
  * **Example** (Unwrapping with a fallback)
  *
  * ```ts import.meta.vitest
- * import { Option } from "effect"
+ * import { Option } from "@corescript/std"
  *
  * Option.some(1).pipe(Option.getOrElse(() => 0)) // => 1
  * Option.none().pipe(Option.getOrElse(() => 0)) // => 0
@@ -634,7 +634,7 @@ export const getOrElse: {
  * **Example** (Providing a fallback Option)
  *
  * ```ts import.meta.vitest
- * import { Option } from "effect"
+ * import { Option } from "@corescript/std"
  *
  * Option.none().pipe(Option.orElse(() => Option.some("b"))) // => Option.some("b")
  * Option.some("a").pipe(Option.orElse(() => Option.some("b"))) // => Option.some("a")
@@ -670,7 +670,7 @@ export const orElse: {
  * **Example** (Providing a fallback value)
  *
  * ```ts import.meta.vitest
- * import { Option } from "effect"
+ * import { Option } from "@corescript/std"
  *
  * Option.none().pipe(Option.orElseSome(() => "b")) // => Option.some("b")
  * Option.some("a").pipe(Option.orElseSome(() => "b")) // => Option.some("a")
@@ -706,7 +706,7 @@ export const orElseSome: {
  * **Example** (Tracking value source)
  *
  * ```ts import.meta.vitest
- * import { Option, Result } from "effect"
+ * import { Option, Result } from "@corescript/std"
  *
  * const fallback = () => Option.some("fallback")
  *
@@ -743,7 +743,7 @@ export const orElseResult: {
  * **Example** (Finding the first Some)
  *
  * ```ts import.meta.vitest
- * import { Option } from "effect"
+ * import { Option } from "@corescript/std"
  *
  * Option.firstSomeOf([
  *   Option.none(),
@@ -786,7 +786,7 @@ export const firstSomeOf = <T, C extends Iterable<Option<T>> = Iterable<Option<T
  * **Example** (Converting nullable values to an Option)
  *
  * ```ts import.meta.vitest
- * import { Option } from "effect"
+ * import { Option } from "@corescript/std"
  *
  * Option.fromNullishOr(undefined) // => Option.none()
  * Option.fromNullishOr(null) // => Option.none()
@@ -821,7 +821,7 @@ export const fromNullishOr = <A>(a: A): Option<NonNullable<A>> =>
  * **Example** (Converting possibly undefined values to an Option)
  *
  * ```ts import.meta.vitest
- * import { Option } from "effect"
+ * import { Option } from "@corescript/std"
  *
  * Option.fromUndefinedOr(undefined) // => Option.none()
  * Option.fromUndefinedOr(null) // => Option.some(null)
@@ -855,7 +855,7 @@ export const fromUndefinedOr = <A>(a: A): Option<Exclude<A, undefined>> =>
  * **Example** (Converting possibly null values to an Option)
  *
  * ```ts import.meta.vitest
- * import { Option } from "effect"
+ * import { Option } from "@corescript/std"
  *
  * Option.fromNullOr(null) // => Option.none()
  * Option.fromNullOr(undefined) // => Option.some(undefined)
@@ -888,7 +888,7 @@ export const fromNullOr = <A>(a: A): Option<Exclude<A, null>> =>
  * **Example** (Lifting a parser)
  *
  * ```ts import.meta.vitest
- * import { Option } from "effect"
+ * import { Option } from "@corescript/std"
  *
  * const parse = (s: string): number | undefined => {
  *   const n = parseFloat(s)
@@ -930,7 +930,7 @@ export const liftNullishOr =
  * **Example** (Unwrapping to null)
  *
  * ```ts import.meta.vitest
- * import { Option } from "effect"
+ * import { Option } from "@corescript/std"
  *
  * Option.getOrNull(Option.some(1)) // => 1
  * Option.getOrNull(Option.none()) // => null
@@ -961,7 +961,7 @@ export const getOrNull: <A>(self: Option<A>) => A | null = getOrElse(constNull);
  * **Example** (Unwrapping to undefined)
  *
  * ```ts import.meta.vitest
- * import { Option } from "effect"
+ * import { Option } from "@corescript/std"
  *
  * Option.getOrUndefined(Option.some(1)) // => 1
  * Option.getOrUndefined(Option.none()) // => undefined
@@ -991,7 +991,7 @@ export const getOrUndefined: <A>(self: Option<A>) => A | undefined = getOrElse(c
  * **Example** (Lifting JSON.parse)
  *
  * ```ts import.meta.vitest
- * import { Option } from "effect"
+ * import { Option } from "@corescript/std"
  *
  * const parse = Option.liftThrowable(JSON.parse)
  *
@@ -1031,7 +1031,7 @@ export const liftThrowable =
  * **Example** (Throwing a custom error)
  *
  * ```ts import.meta.vitest
- * import { Option, Result } from "effect"
+ * import { Option, Result } from "@corescript/std"
  *
  * Option.getOrThrowWith(Option.some(1), () => new Error("missing")) // => 1
  *
@@ -1075,7 +1075,7 @@ export const getOrThrowWith: {
  * **Example** (Throwing a default error)
  *
  * ```ts import.meta.vitest
- * import { Option, Result } from "effect"
+ * import { Option, Result } from "@corescript/std"
  *
  * Option.getOrThrow(Option.some(1)) // => 1
  *
@@ -1114,7 +1114,7 @@ export const getOrThrow: <A>(self: Option<A>) => A = getOrThrowWith(
  * **Example** (Mapping over an Option)
  *
  * ```ts import.meta.vitest
- * import { Option } from "effect"
+ * import { Option } from "@corescript/std"
  *
  * Option.map(Option.some(2), (n) => n * 2) // => Option.some(4)
  * Option.map(Option.none(), (n: number) => n * 2) // => Option.none()
@@ -1145,7 +1145,7 @@ export const map: {
  * **Example** (Replacing a value)
  *
  * ```ts import.meta.vitest
- * import { Option } from "effect"
+ * import { Option } from "@corescript/std"
  *
  * Option.as(Option.some(42), "new value") // => Option.some("new value")
  * Option.as(Option.none(), "new value") // => Option.none()
@@ -1175,7 +1175,7 @@ export const as: {
  * **Example** (Voiding the value)
  *
  * ```ts import.meta.vitest
- * import { Option } from "effect"
+ * import { Option } from "@corescript/std"
  *
  * Option.asVoid(Option.some(42)) // => Option.some(undefined)
  * Option.asVoid(Option.none()) // => Option.none()
@@ -1201,7 +1201,7 @@ export {
      * **Example** (Referencing Option.void)
      *
      * ```ts import.meta.vitest
-     * import { Option } from "effect"
+     * import { Option } from "@corescript/std"
      *
      * Option.void // => Option.some(undefined)
      * ```
@@ -1233,7 +1233,7 @@ export {
  * **Example** (Chaining optional lookups)
  *
  * ```ts import.meta.vitest
- * import { Option } from "effect"
+ * import { Option } from "@corescript/std"
  *
  * interface User {
  *   readonly name: string
@@ -1284,7 +1284,7 @@ export const flatMap: {
  * **Example** (Chaining with andThen)
  *
  * ```ts import.meta.vitest
- * import { Option } from "effect"
+ * import { Option } from "@corescript/std"
  *
  * // Chain with a function returning Option
  * Option.andThen(Option.some(5), (x) => Option.some(x * 2)) // => Option.some(10)
@@ -1336,7 +1336,7 @@ export const andThen: {
  * **Example** (Navigating optional properties)
  *
  * ```ts import.meta.vitest
- * import { Option } from "effect"
+ * import { Option } from "@corescript/std"
  *
  * interface Employee {
  *   company?: { address?: { street?: { name?: string } } }
@@ -1381,7 +1381,7 @@ export const flatMapNullishOr: {
  * **Example** (Flattening nested Options)
  *
  * ```ts import.meta.vitest
- * import { Option } from "effect"
+ * import { Option } from "@corescript/std"
  *
  * Option.flatten(Option.some(Option.some("value"))) // => Option.some("value")
  * Option.flatten(Option.some(Option.none())) // => Option.none()
@@ -1411,7 +1411,7 @@ export const flatten: <A>(self: Option<Option<A>>) => Option<A> = flatMap(identi
  * **Example** (Keeping the second value)
  *
  * ```ts import.meta.vitest
- * import { Option } from "effect"
+ * import { Option } from "@corescript/std"
  *
  * Option.zipRight(Option.some(1), Option.some("hello")) // => Option.some("hello")
  * Option.zipRight(Option.none(), Option.some("hello")) // => Option.none()
@@ -1445,7 +1445,7 @@ export const zipRight: {
  * **Example** (Keeping the first value)
  *
  * ```ts import.meta.vitest
- * import { Option } from "effect"
+ * import { Option } from "@corescript/std"
  *
  * Option.zipLeft(Option.some("hello"), Option.some(1)) // => Option.some("hello")
  * Option.zipLeft(Option.some("hello"), Option.none()) // => Option.none()
@@ -1480,7 +1480,7 @@ export const zipLeft: {
  * **Example** (Composing parsers)
  *
  * ```ts import.meta.vitest
- * import { Option } from "effect"
+ * import { Option } from "@corescript/std"
  *
  * const parse = (s: string): Option.Option<number> =>
  *   isNaN(Number(s)) ? Option.none() : Option.some(Number(s))
@@ -1528,7 +1528,7 @@ export const composeK: {
  * **Example** (Validating without transforming)
  *
  * ```ts import.meta.vitest
- * import { Option } from "effect"
+ * import { Option } from "@corescript/std"
  *
  * const getInteger = (n: number) =>
  *   Number.isInteger(n) ? Option.some(n) : Option.none()
@@ -1568,7 +1568,7 @@ export const tap: {
  * **Example** (Pairing two Options)
  *
  * ```ts import.meta.vitest
- * import { Option } from "effect"
+ * import { Option } from "@corescript/std"
  *
  * Option.product(Option.some("hello"), Option.some(42)) // => Option.some(["hello", 42])
  * Option.product(Option.none(), Option.some(42)) // => Option.none()
@@ -1605,7 +1605,7 @@ export const product: {
  * **Example** (Combining many Options)
  *
  * ```ts import.meta.vitest
- * import { Option } from "effect"
+ * import { Option } from "@corescript/std"
  *
  * const first = Option.some(1)
  * const rest = [Option.some(2), Option.some(3)]
@@ -1660,7 +1660,7 @@ export const productMany: {
  * **Example** (Combining a tuple and a struct)
  *
  * ```ts import.meta.vitest
- * import { Option } from "effect"
+ * import { Option } from "@corescript/std"
  *
  * const maybeName: Option.Option<string> = Option.some("John")
  * const maybeAge: Option.Option<number> = Option.some(25)
@@ -1730,7 +1730,7 @@ export const all: <const I extends Iterable<Option<any>> | Record<PropertyKey, O
  * **Example** (Combining with a function)
  *
  * ```ts import.meta.vitest
- * import { Option } from "effect"
+ * import { Option } from "@corescript/std"
  *
  * Option.zipWith(
  *   Option.some("John"),
@@ -1770,7 +1770,7 @@ export const zipWith: {
  * **Example** (Summing present values)
  *
  * ```ts import.meta.vitest
- * import { Option, pipe } from "effect"
+ * import { Option, pipe } from "@corescript/std"
  *
  * const items = [Option.some(1), Option.none(), Option.some(2), Option.none()]
  *
@@ -1810,7 +1810,7 @@ export const reduceCompact: {
  * **Example** (Converting to an array)
  *
  * ```ts import.meta.vitest
- * import { Option } from "effect"
+ * import { Option } from "@corescript/std"
  *
  * Option.toArray(Option.some(1)) // => [1]
  * Option.toArray(Option.none()) // => []
@@ -1841,7 +1841,7 @@ export const toArray = <A>(self: Option<A>): Array<A> => (isNone(self) ? [] : [s
  * **Example** (Partitioning by Result)
  *
  * ```ts import.meta.vitest
- * import { Option, Result } from "effect"
+ * import { Option, Result } from "@corescript/std"
  *
  * const parseNumber = (s: string): Result.Result<number, string> => {
  *   const n = Number(s)
@@ -1894,7 +1894,7 @@ export const partitionMap: {
  * **Example** (Filtering and transforming)
  *
  * ```ts import.meta.vitest
- * import { Option, Result } from "effect"
+ * import { Option, Result } from "@corescript/std"
  *
  * Option.filterMap(
  *   Option.some(2),
@@ -1938,7 +1938,7 @@ export const filterMap: {
  * **Example** (Filtering with a predicate)
  *
  * ```ts import.meta.vitest
- * import { Option } from "effect"
+ * import { Option } from "@corescript/std"
  *
  * const removeEmpty = (input: Option.Option<string>) =>
  *   Option.filter(input, (value) => value !== "")
@@ -1981,7 +1981,7 @@ export const filter: {
  * **Example** (Comparing Options)
  *
  * ```ts import.meta.vitest
- * import { Equivalence, Option } from "effect"
+ * import { Equivalence, Option } from "@corescript/std"
  *
  * const eq = Option.makeEquivalence(Equivalence.strictEqual<number>())
  *
@@ -2019,7 +2019,7 @@ export const makeEquivalence = <A>(
  * **Example** (Ordering Options)
  *
  * ```ts import.meta.vitest
- * import { Number as N, Option } from "effect"
+ * import { Number as N, Option } from "@corescript/std"
  *
  * const ord = Option.makeOrder(N.Order)
  *
@@ -2053,7 +2053,7 @@ export const makeOrder = <A>(O: Order<A>): Order<Option<A>> =>
  * **Example** (Lifting addition)
  *
  * ```ts import.meta.vitest
- * import { Option } from "effect"
+ * import { Option } from "@corescript/std"
  *
  * const addOptions = Option.lift2((a: number, b: number) => a + b)
  *
@@ -2092,7 +2092,7 @@ export const lift2 = <A, B, C>(
  * **Example** (Validating positive numbers)
  *
  * ```ts import.meta.vitest
- * import { Option } from "effect"
+ * import { Option } from "@corescript/std"
  *
  * const parsePositive = Option.liftPredicate((n: number) => n > 0)
  *
@@ -2134,7 +2134,7 @@ export const liftPredicate: {
  * **Example** (Checking with custom equivalence)
  *
  * ```ts import.meta.vitest
- * import { Equivalence, Option } from "effect"
+ * import { Equivalence, Option } from "@corescript/std"
  *
  * const check = Option.containsWith(Equivalence.strictEqual<number>())
  *
@@ -2176,7 +2176,7 @@ export const containsWith = <A>(
  * **Example** (Checking containment)
  *
  * ```ts import.meta.vitest
- * import { Option } from "effect"
+ * import { Option } from "@corescript/std"
  *
  * Option.some(2).pipe(Option.contains(2)) // => true
  * Option.some(1).pipe(Option.contains(2)) // => false
@@ -2212,7 +2212,7 @@ export const contains: {
  * **Example** (Testing a condition)
  *
  * ```ts import.meta.vitest
- * import { Option } from "effect"
+ * import { Option } from "@corescript/std"
  *
  * const isEven = (n: number) => n % 2 === 0
  *
@@ -2253,7 +2253,7 @@ export const exists: {
  * **Example** (Starting do notation)
  *
  * ```ts import.meta.vitest
- * import { Option, pipe } from "effect"
+ * import { Option, pipe } from "@corescript/std"
  *
  * pipe(
  *   Option.some(2),
@@ -2300,7 +2300,7 @@ export {
      * **Example** (Adding a computed value)
      *
      * ```ts import.meta.vitest
-     * import { Option, pipe } from "effect"
+     * import { Option, pipe } from "@corescript/std"
      *
      * pipe(
      *   Option.Do,
@@ -2332,7 +2332,7 @@ export {
  * **Example** (Binding Option values)
  *
  * ```ts import.meta.vitest
- * import { Option, pipe } from "effect"
+ * import { Option, pipe } from "@corescript/std"
  *
  * pipe(
  *   Option.Do,
@@ -2375,7 +2375,7 @@ export const bind: {
  * **Example** (Building Option pipelines with do notation)
  *
  * ```ts import.meta.vitest
- * import { Option, pipe } from "effect"
+ * import { Option, pipe } from "@corescript/std"
  *
  * pipe(
  *   Option.Do,
@@ -2414,7 +2414,7 @@ export const Do: Option<{}> = some({});
  * **Example** (Sequencing Option computations with generator syntax)
  *
  * ```ts import.meta.vitest
- * import { Option } from "effect"
+ * import { Option } from "@corescript/std"
  *
  * const maybeName: Option.Option<string> = Option.some("John")
  * const maybeAge: Option.Option<number> = Option.some(25)
@@ -2466,7 +2466,7 @@ export const gen: Gen.Gen<OptionTypeLambda> = (...args) => {
  * **Example** (Reducing with first-wins semantics)
  *
  * ```ts import.meta.vitest
- * import { Number, Option } from "effect"
+ * import { Number, Option } from "@corescript/std"
  *
  * const reducer = Option.makeReducer(Number.ReducerSum)
  * reducer.combineAll([Option.some(1), Option.none(), Option.some(2)]) // => Option.some(3)
@@ -2504,7 +2504,7 @@ export function makeReducer<A>(combiner: Combiner.Combiner<A>): Reducer.Reducer<
  * **Example** (Fail-fast combining)
  *
  * ```ts import.meta.vitest
- * import { Number, Option } from "effect"
+ * import { Number, Option } from "@corescript/std"
  *
  * const combiner = Option.makeCombinerFailFast(Number.ReducerSum)
  * combiner.combine(Option.some(1), Option.some(2)) // => Option.some(3)
@@ -2544,7 +2544,7 @@ export function makeCombinerFailFast<A>(
  * **Example** (Fail-fast reducing)
  *
  * ```ts import.meta.vitest
- * import { Number, Option } from "effect"
+ * import { Number, Option } from "@corescript/std"
  *
  * const reducer = Option.makeReducerFailFast(Number.ReducerSum)
  * reducer.combineAll([Option.some(1), Option.some(2)]) // => Option.some(3)

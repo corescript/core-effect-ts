@@ -31,7 +31,7 @@ import * as Reducer from "./Reducer.ts";
  * **Example** (Defining simple number equivalence)
  *
  * ```ts import.meta.vitest
- * import type { Equivalence } from "effect"
+ * import type { Equivalence } from "@corescript/std"
  *
  * const numberEq: Equivalence.Equivalence<number> = (a, b) => a === b
  *
@@ -42,7 +42,7 @@ import * as Reducer from "./Reducer.ts";
  * **Example** (Defining custom object equivalence)
  *
  * ```ts import.meta.vitest
- * import type { Equivalence } from "effect"
+ * import type { Equivalence } from "@corescript/std"
  *
  * interface Point {
  *   x: number
@@ -78,7 +78,7 @@ export type Equivalence<in A> = (self: A, that: A) => boolean;
  * **Example** (Type-level usage)
  *
  * ```ts import.meta.vitest
- * import type { Equivalence, HKT } from "effect"
+ * import type { Equivalence, HKT } from "@corescript/std"
  *
  * // Used internally for type-level computations
  * type NumberEquivalence = HKT.Kind<
@@ -119,7 +119,7 @@ export interface EquivalenceTypeLambda extends TypeLambda {
  * **Example** (Case-insensitive string equivalence)
  *
  * ```ts import.meta.vitest
- * import { Equivalence } from "effect"
+ * import { Equivalence } from "@corescript/std"
  *
  * const caseInsensitive = Equivalence.make<string>((a, b) =>
  *   a.toLowerCase() === b.toLowerCase()
@@ -136,7 +136,7 @@ export interface EquivalenceTypeLambda extends TypeLambda {
  * **Example** (Comparing numbers with tolerance)
  *
  * ```ts import.meta.vitest
- * import { Equivalence } from "effect"
+ * import { Equivalence } from "@corescript/std"
  *
  * const tolerance = Equivalence.make<number>((a, b) => Math.abs(a - b) < 0.0001)
  *
@@ -178,7 +178,7 @@ const isStrictEquivalent = (x: unknown, y: unknown) => x === y;
  * **Example** (Comparing primitive types)
  *
  * ```ts import.meta.vitest
- * import { Equivalence } from "effect"
+ * import { Equivalence } from "@corescript/std"
  *
  * const strictEq = Equivalence.strictEqual<number>()
  *
@@ -190,7 +190,7 @@ const isStrictEquivalent = (x: unknown, y: unknown) => x === y;
  * **Example** (Comparing objects by reference)
  *
  * ```ts import.meta.vitest
- * import { Equivalence } from "effect"
+ * import { Equivalence } from "@corescript/std"
  *
  * const obj = { value: 42 }
  * const strictObjEq = Equivalence.strictEqual<typeof obj>()
@@ -217,7 +217,7 @@ export const strictEqual: <A>() => Equivalence<A> = () => isStrictEquivalent;
  * **Example** (Comparing strings)
  *
  * ```ts import.meta.vitest
- * import { Equivalence } from "effect"
+ * import { Equivalence } from "@corescript/std"
  *
  * Equivalence.String("hello", "hello") // => true
  * Equivalence.String("hello", "world") // => false
@@ -239,7 +239,7 @@ export const String: Equivalence<string> = isStrictEquivalent;
  * **Example** (Comparing numbers)
  *
  * ```ts import.meta.vitest
- * import { Equivalence } from "effect"
+ * import { Equivalence } from "@corescript/std"
  *
  * Equivalence.Number(1, 1) // => true
  * Equivalence.Number(1, 2) // => false
@@ -264,7 +264,7 @@ export const Number: Equivalence<number> = make(
  * **Example** (Comparing booleans)
  *
  * ```ts import.meta.vitest
- * import { Equivalence } from "effect"
+ * import { Equivalence } from "@corescript/std"
  *
  * Equivalence.Boolean(true, true) // => true
  * Equivalence.Boolean(true, false) // => false
@@ -286,7 +286,7 @@ export const Boolean: Equivalence<boolean> = isStrictEquivalent;
  * **Example** (Comparing bigints)
  *
  * ```ts import.meta.vitest
- * import { Equivalence } from "effect"
+ * import { Equivalence } from "@corescript/std"
  *
  * Equivalence.BigInt(1n, 1n) // => true
  * Equivalence.BigInt(1n, 2n) // => false
@@ -315,7 +315,7 @@ export const BigInt: Equivalence<bigint> = isStrictEquivalent;
  * **Example** (Combining name and age equivalences)
  *
  * ```ts import.meta.vitest
- * import { Equivalence } from "effect"
+ * import { Equivalence } from "@corescript/std"
  *
  * interface Person {
  *   name: string
@@ -374,7 +374,7 @@ export const combine: {
  * **Example** (Combining multiple field equivalences)
  *
  * ```ts import.meta.vitest
- * import { Equivalence } from "effect"
+ * import { Equivalence } from "@corescript/std"
  *
  * interface Point3D {
  *   x: number
@@ -408,7 +408,7 @@ export const combine: {
  * **Example** (Handling empty collections)
  *
  * ```ts import.meta.vitest
- * import { Equivalence } from "effect"
+ * import { Equivalence } from "@corescript/std"
  *
  * // Empty collection always returns true
  * const alwaysEq = Equivalence.combineAll([])
@@ -452,7 +452,7 @@ export const combineAll = <A>(collection: Iterable<Equivalence<A>>): Equivalence
  * **Example** (Deriving equivalence from an object property)
  *
  * ```ts import.meta.vitest
- * import { Equivalence } from "effect"
+ * import { Equivalence } from "@corescript/std"
  *
  * interface User {
  *   id: number
@@ -477,7 +477,7 @@ export const combineAll = <A>(collection: Iterable<Equivalence<A>>): Equivalence
  * **Example** (Case-insensitive string equivalence)
  *
  * ```ts import.meta.vitest
- * import { Equivalence } from "effect"
+ * import { Equivalence } from "@corescript/std"
  *
  * const caseInsensitiveEq = Equivalence.mapInput(
  *   Equivalence.strictEqual<string>(),
@@ -520,7 +520,7 @@ export const mapInput: {
  * **Example** (Comparing homogeneous tuples)
  *
  * ```ts import.meta.vitest
- * import { Equivalence } from "effect"
+ * import { Equivalence } from "@corescript/std"
  *
  * const stringTupleEq = Equivalence.Tuple([
  *   Equivalence.strictEqual<string>(),
@@ -539,7 +539,7 @@ export const mapInput: {
  * **Example** (Comparing tuples with custom equivalences)
  *
  * ```ts import.meta.vitest
- * import { Equivalence } from "effect"
+ * import { Equivalence } from "@corescript/std"
  *
  * const caseInsensitive = Equivalence.mapInput(
  *   Equivalence.strictEqual<string>(),
@@ -610,7 +610,7 @@ export {
      * **Example** (Comparing number arrays)
      *
      * ```ts import.meta.vitest
-     * import { Equivalence } from "effect"
+     * import { Equivalence } from "@corescript/std"
      *
      * const numberArrayEq = Equivalence.Array(Equivalence.strictEqual<number>())
      *
@@ -622,7 +622,7 @@ export {
      * **Example** (Case-insensitive string array)
      *
      * ```ts import.meta.vitest
-     * import { Equivalence } from "effect"
+     * import { Equivalence } from "@corescript/std"
      *
      * const caseInsensitive = Equivalence.mapInput(
      *   Equivalence.strictEqual<string>(),
@@ -665,7 +665,7 @@ export {
  * **Example** (Comparing structs with different equivalences per field)
  *
  * ```ts import.meta.vitest
- * import { Equivalence } from "effect"
+ * import { Equivalence } from "@corescript/std"
  *
  * interface Person {
  *   name: string
@@ -695,7 +695,7 @@ export {
  * **Example** (Comparing specific fields)
  *
  * ```ts import.meta.vitest
- * import { Equivalence } from "effect"
+ * import { Equivalence } from "@corescript/std"
  *
  * const nameAgeEq = Equivalence.Struct({
  *   name: Equivalence.strictEqual<string>(),
@@ -747,7 +747,7 @@ export function Struct<R extends Record<PropertyKey, Equivalence<any>>>(
  * **Example** (Defining records with string values)
  *
  * ```ts import.meta.vitest
- * import { Equivalence } from "effect"
+ * import { Equivalence } from "@corescript/std"
  *
  * const stringRecordEq = Equivalence.Record(Equivalence.strictEqual<string>())
  *
@@ -764,7 +764,7 @@ export function Struct<R extends Record<PropertyKey, Equivalence<any>>>(
  * **Example** (Defining records with number values)
  *
  * ```ts import.meta.vitest
- * import { Equivalence } from "effect"
+ * import { Equivalence } from "@corescript/std"
  *
  * const numberRecordEq = Equivalence.Record(Equivalence.strictEqual<number>())
  *
@@ -817,7 +817,7 @@ export function Record<A>(value: Equivalence<A>): Equivalence<Record<PropertyKey
  * **Example** (Creating a Reducer)
  *
  * ```ts import.meta.vitest
- * import { Equivalence } from "effect"
+ * import { Equivalence } from "@corescript/std"
  *
  * const reducer = Equivalence.makeReducer<number>()
  * const equivalences = [
@@ -858,7 +858,7 @@ export function makeReducer<A>() {
  * **Example** (Comparing Date values)
  *
  * ```ts import.meta.vitest
- * import { Equivalence } from "effect"
+ * import { Equivalence } from "@corescript/std"
  *
  * const d1 = new Date("2020-01-01T00:00:00.000Z")
  * const d2 = new Date("2020-01-01T00:00:00.000Z")
@@ -875,7 +875,7 @@ export function makeReducer<A>() {
  * **Example** (Comparing reference and value equality)
  *
  * ```ts import.meta.vitest
- * import { Equivalence } from "effect"
+ * import { Equivalence } from "@corescript/std"
  *
  * const d1 = new Date(0)
  * const d2 = new Date(0)

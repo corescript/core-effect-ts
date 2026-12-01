@@ -247,7 +247,7 @@ export type Services<T> = T extends Effect<infer _A, infer _E, infer _R> ? _R : 
  * **Example** (Checking whether a value is an Effect)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  *
  * Effect.isEffect(Effect.succeed(1)) // => true
  * Effect.isEffect("hello") // => false
@@ -465,7 +465,7 @@ export declare namespace All {
  * **Example** (Collecting tuple results in order)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  *
  * const tupleOfEffects = [
  *   Effect.succeed(42),
@@ -482,7 +482,7 @@ export declare namespace All {
  * **Example** (Collecting iterable results in order)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  *
  * const iterableOfEffects: Iterable<Effect.Effect<number>> = [1, 2, 3].map(
  *   Effect.succeed
@@ -498,7 +498,7 @@ export declare namespace All {
  * **Example** (Collecting struct results by key)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  *
  * const structOfEffects = {
  *   a: Effect.succeed(42),
@@ -515,7 +515,7 @@ export declare namespace All {
  * **Example** (Collecting record results by key)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  *
  * const recordOfEffects: Record<string, Effect.Effect<number>> = {
  *   key1: Effect.succeed(1),
@@ -532,7 +532,7 @@ export declare namespace All {
  * **Example** (Stopping on the first failure)
  *
  * ```ts import.meta.vitest
- * import { Effect, Exit } from "effect"
+ * import { Effect, Exit } from "@corescript/std"
  * const output: Array<unknown> = []
  * const record = (value: unknown) => Effect.sync(() => { output.push(value) })
  *
@@ -579,7 +579,7 @@ export const all: <
  * **Example** (Separating successes and failures)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  *
  * const program = Effect.partition([0, 1, 2, 3], (n) =>
  *   n % 2 === 0 ? Effect.fail(`${n} is even`) : Effect.succeed(n)
@@ -622,7 +622,7 @@ export const partition: {
  * **Example** (Summing values sequentially)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * const program = Effect.reduce(
@@ -669,7 +669,7 @@ export const reduce: {
  * **Example** (Validating every element)
  *
  * ```ts import.meta.vitest
- * import { Effect, Exit } from "effect"
+ * import { Effect, Exit } from "@corescript/std"
  *
  * const program = Effect.validate([0, 1, 2, 3], (n) =>
  *   n % 2 === 0 ? Effect.fail(`${n} is even`) : Effect.succeed(n)
@@ -730,7 +730,7 @@ export const validate: {
  * **Example** (Finding the first successful match)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option } from "effect"
+ * import { Effect, Option } from "@corescript/std"
  *
  * const program = Effect.findFirst([1, 2, 3, 4], (n) => Effect.succeed(n > 2))
  *
@@ -820,7 +820,7 @@ export const findFirstFilter: {
  * **Example** (Mapping over an iterable with effects)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * const result = Effect.forEach(
@@ -836,7 +836,7 @@ export const findFirstFilter: {
  * **Example** (Running effects without collecting results)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * // Apply effects but discard the results
@@ -892,7 +892,7 @@ export const forEach: {
  * **Example** (Getting the first element)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option } from "effect"
+ * import { Effect, Option } from "@corescript/std"
  *
  * const first = await Effect.runPromise(Effect.head(Effect.succeed([1, 2, 3])))
  * first // => 1
@@ -915,7 +915,7 @@ export const head: <A, E, R>(
  * **Example** (Repeating an effectful loop)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * let counter = 0
@@ -977,7 +977,7 @@ export const whileLoop: <A, E, R>(options: {
  * **Example** (Wrapping a non-rejecting Promise)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  *
  * const succeedAsync = (message: string) =>
  *   Effect.promise<string>(() => Promise.resolve(message))
@@ -1038,7 +1038,7 @@ export const promise: <A>(evaluate: (signal: AbortSignal) => PromiseLike<A>) => 
  * **Example** (Wrapping a fetch request that may fail)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  *
  * const getTodo = (id: number) =>
  *   Effect.tryPromise(() => Promise.resolve({ id, completed: false }))
@@ -1052,7 +1052,7 @@ export const promise: <A>(evaluate: (signal: AbortSignal) => PromiseLike<A>) => 
  * **Example** (Mapping Promise rejections to a tagged error)
  *
  * ```ts import.meta.vitest
- * import { Data, Effect } from "effect"
+ * import { Data, Effect } from "@corescript/std"
  *
  * class TodoFetchError extends Data.TaggedError("TodoFetchError")<{ readonly cause: unknown }> {}
  *
@@ -1094,7 +1094,7 @@ export const tryPromise: {
  * **Example** (Creating a successful effect)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  *
  * // Creating an effect that represents a successful scenario
  * //
@@ -1117,7 +1117,7 @@ export const succeed: <A>(value: A) => Effect<A> = internal.succeed;
  * **Example** (Succeeding with Option.none)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option } from "effect"
+ * import { Effect, Option } from "@corescript/std"
  *
  * const program = Effect.succeedNone
  *
@@ -1136,7 +1136,7 @@ export const succeedNone: Effect<Option<never>> = internal.succeedNone;
  * **Example** (Succeeding with Option.some)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option } from "effect"
+ * import { Effect, Option } from "@corescript/std"
  *
  * const program = Effect.succeedSome(42)
  *
@@ -1173,7 +1173,7 @@ export const succeedSome: <A>(value: A) => Effect<Option<A>> = internal.succeedS
  * **Example** (Lazily evaluating side effects)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  *
  * let i = 0
  *
@@ -1191,7 +1191,7 @@ export const succeedSome: <A>(value: A) => Effect<Option<A>> = internal.succeedS
  * **Example** (Suspending recursive Fibonacci evaluation)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  *
  * const blowsUp = (n: number): Effect.Effect<number> =>
  *   n < 2
@@ -1216,7 +1216,7 @@ export const succeedSome: <A>(value: A) => Effect<Option<A>> = internal.succeedS
  * **Example** (Helping TypeScript infer recursive effect types)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  *
  * //   Without suspend, TypeScript may struggle with type inference.
  * //   Inferred type:
@@ -1267,7 +1267,7 @@ export const suspend: <A, E, R>(effect: LazyArg<Effect<A, E, R>>) => Effect<A, E
  * **Example** (Capturing synchronous logging in an Effect)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * const log = (message: string) =>
@@ -1346,7 +1346,7 @@ export {
  * **Example** (Integrating callback APIs)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * const fromCallback = (message: string) =>
@@ -1385,7 +1385,7 @@ export const callback: <A, E = never, R = never>(
  * **Example** (Creating a never-ending effect)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option } from "effect"
+ * import { Effect, Option } from "@corescript/std"
  *
  * const program = Effect.timeoutOption(Effect.never, 0)
  * await Effect.runPromise(program) // => Option.none()
@@ -1404,7 +1404,7 @@ export const never: Effect<never> = internal.never;
  * **Example** (Starting do notation)
  *
  * ```ts import.meta.vitest
- * import { Effect, pipe } from "effect"
+ * import { Effect, pipe } from "@corescript/std"
  *
  * const program = pipe(
  *   Effect.Do,
@@ -1539,7 +1539,7 @@ export const bind: {
  * **Example** (Sequencing effects with generators)
  *
  * ```ts import.meta.vitest
- * import { Data, Effect } from "effect"
+ * import { Data, Effect } from "@corescript/std"
  *
  * class DiscountRateError extends Data.TaggedError("DiscountRateError")<{}> {}
  *
@@ -1643,7 +1643,7 @@ export declare namespace gen {
  * **Example** (Creating a failed effect)
  *
  * ```ts import.meta.vitest
- * import { Data, Effect } from "effect"
+ * import { Data, Effect } from "@corescript/std"
  *
  * class OperationFailedError extends Data.TaggedError("OperationFailedError")<{}> {}
  *
@@ -1676,7 +1676,7 @@ export const fail: <E>(error: E) => Effect<never, E> = internal.fail;
  * **Example** (Lazily creating failures)
  *
  * ```ts import.meta.vitest
- * import { Data, Effect } from "effect"
+ * import { Data, Effect } from "@corescript/std"
  *
  * class ProgramError extends Data.TaggedError("ProgramError")<{ readonly operation: string }> {}
  *
@@ -1708,7 +1708,7 @@ export const failSync: <E>(evaluate: LazyArg<E>) => Effect<never, E> = internal.
  * **Example** (Failing with a full Cause)
  *
  * ```ts import.meta.vitest
- * import { Cause, Effect } from "effect"
+ * import { Cause, Effect } from "@corescript/std"
  *
  * const program = Effect.failCause(
  *   Cause.fail("Network error")
@@ -1737,7 +1737,7 @@ export const failCause: <E>(cause: Cause.Cause<E>) => Effect<never, E> = interna
  * **Example** (Lazily creating a Cause)
  *
  * ```ts import.meta.vitest
- * import { Cause, Effect } from "effect"
+ * import { Cause, Effect } from "@corescript/std"
  *
  * const program = Effect.failCauseSync(() =>
  *   Cause.fail("Error computed at runtime")
@@ -1773,7 +1773,7 @@ export const failCauseSync: <E>(evaluate: LazyArg<Cause.Cause<E>>) => Effect<nev
  * **Example** (Failing on division by zero)
  *
  * ```ts import.meta.vitest
- * import { Effect, Exit } from "effect"
+ * import { Effect, Exit } from "@corescript/std"
  *
  * const defect = new Error("Cannot divide by zero")
  * const divide = (a: number, b: number) =>
@@ -1831,7 +1831,7 @@ export {
      * **Example** (Parsing JSON)
      *
      * ```ts import.meta.vitest
-     * import { Effect } from "effect"
+     * import { Effect } from "@corescript/std"
      *
      * const parseJSON = (input: string) =>
      *   Effect.try(() => JSON.parse(input))
@@ -1847,7 +1847,7 @@ export {
      * **Example** (Mapping exceptions to a tagged error)
      *
      * ```ts import.meta.vitest
-     * import { Data, Effect } from "effect"
+     * import { Data, Effect } from "@corescript/std"
      *
      * class JsonParsingError extends Data.TaggedError("JsonParsingError")<{ readonly cause: unknown }> {}
      *
@@ -1876,7 +1876,7 @@ export {
  * **Example** (Yielding to other fibers)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * const program = Effect.gen(function*() {
@@ -1901,7 +1901,7 @@ export const yieldNow: Effect<void> = internal.yieldNow;
  * **Example** (Yielding with priority)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * const program = Effect.gen(function*() {
@@ -1926,7 +1926,7 @@ export const yieldNowWith: (priority?: number) => Effect<void> = internal.yieldN
  * **Example** (Reading the current fiber)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  *
  * const program = Effect.withFiber((fiber) => Effect.succeed(typeof fiber.id))
  *
@@ -1947,7 +1947,7 @@ export const withFiber: <A, E = never, R = never>(
  * **Example** (Computing a value from the current fiber)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  *
  * const program = Effect.withFiberSucceed((fiber) => typeof fiber.id)
  *
@@ -1972,7 +1972,7 @@ export const withFiberSucceed: <A, R = never>(
  * **Example** (Converting a Result into an Effect)
  *
  * ```ts import.meta.vitest
- * import { Effect, Result } from "effect"
+ * import { Effect, Result } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * const success = Result.succeed(42)
@@ -2012,7 +2012,7 @@ export const fromResult: <A, E>(result: Result.Result<A, E>) => Effect<A, E> = i
  * **Example** (Converting an Option into an Effect)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option } from "effect"
+ * import { Effect, Option } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * const some = Option.some(42)
@@ -2070,7 +2070,7 @@ export const fromOption: <
  * **Example** (Transposing an Option of an Effect)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option } from "effect"
+ * import { Effect, Option } from "@corescript/std"
  *
  * const some = Option.some(Effect.succeed(42))
  *
@@ -2096,7 +2096,7 @@ export const transposeOption: <A = never, E = never, R = never>(
  * **Example** (Failing on nullish values)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * const program = Effect.fn(function*(input: string | null) {
@@ -2145,7 +2145,7 @@ export const fromNullishOr: <A>(value: A) => Effect<NonNullable<A>, Cause.NoSuch
  * **Example** (Choosing flatMap syntax variants)
  *
  * ```ts import.meta.vitest
- * import { Effect, pipe } from "effect"
+ * import { Effect, pipe } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * const myEffect = Effect.succeed(1)
@@ -2166,7 +2166,7 @@ export const fromNullishOr: <A>(value: A) => Effect<NonNullable<A>, Cause.NoSuch
  * **Example** (Sequencing dependent effects)
  *
  * ```ts import.meta.vitest
- * import { Data, Effect, pipe } from "effect"
+ * import { Data, Effect, pipe } from "@corescript/std"
  *
  * class DiscountRateError extends Data.TaggedError("DiscountRateError")<{}> {}
  *
@@ -2212,7 +2212,7 @@ export const flatMap: {
  * **Example** (Flattening nested effects)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * const nested = Effect.succeed(Effect.succeed("hello"))
@@ -2256,7 +2256,7 @@ export const flatten: <A, E, R, E2, R2>(
  * **Example** (Choosing andThen syntax variants)
  *
  * ```ts import.meta.vitest
- * import { Effect, pipe } from "effect"
+ * import { Effect, pipe } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * const myEffect = Effect.succeed(1)
@@ -2277,7 +2277,7 @@ export const flatten: <A, E, R, E2, R2>(
  * **Example** (Sequencing a discount calculation after fetching a total)
  *
  * ```ts import.meta.vitest
- * import { Data, Effect, pipe } from "effect"
+ * import { Data, Effect, pipe } from "@corescript/std"
  *
  * class DiscountRateError extends Data.TaggedError("DiscountRateError")<{}> {}
  *
@@ -2349,7 +2349,7 @@ export const andThen: {
  * **Example** (Logging a step in a pipeline)
  *
  * ```ts import.meta.vitest
- * import { Data, Effect, pipe } from "effect"
+ * import { Data, Effect, pipe } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * class DiscountRateError extends Data.TaggedError("DiscountRateError")<{}> {}
@@ -2431,7 +2431,7 @@ export const tap: {
  * **Example** (Capturing success or failure as Result)
  *
  * ```ts import.meta.vitest
- * import { Effect, Result } from "effect"
+ * import { Effect, Result } from "@corescript/std"
  *
  * const success = Effect.succeed(42)
  * const failure = Effect.fail("Something went wrong")
@@ -2482,7 +2482,7 @@ export const result: <A, E, R>(self: Effect<A, E, R>) => Effect<Result.Result<A,
  * **Example** (Capturing success or failure as Option)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option } from "effect"
+ * import { Effect, Option } from "@corescript/std"
  *
  * const program = Effect.all([
  *   Effect.option(Effect.succeed(1)),
@@ -2522,7 +2522,7 @@ export const option: <A, E, R>(self: Effect<A, E, R>) => Effect<Option<A>, never
  * **Example** (Capturing completion as Exit)
  *
  * ```ts import.meta.vitest
- * import { Effect, Exit } from "effect"
+ * import { Effect, Exit } from "@corescript/std"
  *
  * const success = Effect.succeed(42)
  * const failure = Effect.fail("Something went wrong")
@@ -2567,7 +2567,7 @@ export const exit: <A, E, R>(self: Effect<A, E, R>) => Effect<Exit.Exit<A, E>, n
  * **Example** (Choosing map syntax variants)
  *
  * ```ts import.meta.vitest
- * import { Effect, pipe } from "effect"
+ * import { Effect, pipe } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * const myEffect = Effect.succeed(1)
@@ -2588,7 +2588,7 @@ export const exit: <A, E, R>(self: Effect<A, E, R>) => Effect<Exit.Exit<A, E>, n
  * **Example** (Adding a service charge)
  *
  * ```ts import.meta.vitest
- * import { Effect, pipe } from "effect"
+ * import { Effect, pipe } from "@corescript/std"
  *
  * const addServiceCharge = (amount: number) => amount + 1
  *
@@ -2630,7 +2630,7 @@ export const map: {
  * **Example** (Replacing a success value)
  *
  * ```ts import.meta.vitest
- * import { Effect, pipe } from "effect"
+ * import { Effect, pipe } from "@corescript/std"
  *
  * // Replaces the value 5 with the constant "new value"
  * const program = pipe(Effect.succeed(5), Effect.as("new value"))
@@ -2656,7 +2656,7 @@ export const as: {
  * **Example** (Wrapping success in Option.some)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option } from "effect"
+ * import { Effect, Option } from "@corescript/std"
  *
  * const program = Effect.asSome(Effect.succeed(42))
  *
@@ -2675,7 +2675,7 @@ export const asSome: <A, E, R>(self: Effect<A, E, R>) => Effect<Option<A>, E, R>
  * **Example** (Discarding success values)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  *
  * const program = Effect.asVoid(Effect.succeed(42))
  *
@@ -2702,7 +2702,7 @@ export const asVoid: <A, E, R>(self: Effect<A, E, R>) => Effect<void, E, R> = in
  * **Example** (Swapping success and failure channels)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  *
  * //      ┌─── Effect<number, string, never>
  * //      ▼
@@ -2744,7 +2744,7 @@ export const flip: <A, E, R>(self: Effect<A, E, R>) => Effect<E, A, R> = interna
  * **Example** (Combining two effects sequentially)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  *
  * const task1 = Effect.succeed(1)
  * const task2 = Effect.succeed("hello")
@@ -2761,7 +2761,7 @@ export const flip: <A, E, R>(self: Effect<A, E, R>) => Effect<E, A, R> = interna
  * **Example** (Combining two effects concurrently)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  *
  * const task1 = Effect.succeed(1)
  * const task2 = Effect.succeed("hello")
@@ -2810,7 +2810,7 @@ export const zip: {
  * **Example** (Combining two success values with a function)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  *
  * const task1 = Effect.succeed(1)
  * const task2 = Effect.succeed("hello")
@@ -2915,7 +2915,7 @@ export {
  * **Example** (Handling a tagged error)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  *
  * class NetworkError {
  *   readonly _tag = "NetworkError"
@@ -3036,7 +3036,7 @@ export const catchTag: {
  * **Example** (Handling multiple tagged errors)
  *
  * ```ts import.meta.vitest
- * import { Data, Effect } from "effect"
+ * import { Data, Effect } from "@corescript/std"
  *
  * // Define tagged error types
  * class ValidationError extends Data.TaggedError("ValidationError")<{
@@ -3183,7 +3183,7 @@ export const catchTags: {
  * **Example** (Handling an error reason)
  *
  * ```ts import.meta.vitest
- * import { Data, Effect } from "effect"
+ * import { Data, Effect } from "@corescript/std"
  *
  * class RateLimitError extends Data.TaggedError("RateLimitError")<{
  *   retryAfter: number
@@ -3320,7 +3320,7 @@ type UnhandledParent<E, K extends string, Handled extends string> =
  * **Example** (Handling multiple error reasons)
  *
  * ```ts import.meta.vitest
- * import { Data, Effect } from "effect"
+ * import { Data, Effect } from "@corescript/std"
  *
  * class RateLimitError extends Data.TaggedError("RateLimitError")<{
  *   retryAfter: number
@@ -3508,7 +3508,7 @@ export type TagsWithReason<E> = {
  * **Example** (Extracting the reason from a tagged error)
  *
  * ```ts import.meta.vitest
- * import { Data, Effect } from "effect"
+ * import { Data, Effect } from "@corescript/std"
  *
  * class RateLimitError extends Data.TaggedError("RateLimitError")<{
  *   retryAfter: number
@@ -3574,7 +3574,7 @@ export const unwrapReason: {
  * **Example** (Recovering from full failure causes)
  *
  * ```ts import.meta.vitest
- * import { Cause, Effect } from "effect"
+ * import { Cause, Effect } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * // An effect that might fail in different ways
@@ -3635,7 +3635,7 @@ export const catchCause: {
  * **Example** (Recovering from defects)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * // An effect that might throw an unexpected error (defect)
@@ -3690,7 +3690,7 @@ export const catchDefect: {
  * **Example** (Recovering when a predicate matches)
  *
  * ```ts import.meta.vitest
- * import { Data, Effect, Filter } from "effect"
+ * import { Data, Effect, Filter } from "@corescript/std"
  *
  * class NotFound extends Data.TaggedError("NotFound")<{ id: string }> {}
  *
@@ -3835,7 +3835,7 @@ export const catchFilter: {
  * **Example** (Recovering from missing Option values)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option } from "effect"
+ * import { Effect, Option } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * const some = Effect.fromNullishOr(1).pipe(Effect.catchNoSuchElement)
@@ -3877,7 +3877,7 @@ export const catchNoSuchElement: <A, E, R>(
  * **Example** (Recovering from selected causes)
  *
  * ```ts import.meta.vitest
- * import { Cause, Effect } from "effect"
+ * import { Cause, Effect } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * const httpRequest = Effect.fail("Network Error")
@@ -3974,7 +3974,7 @@ export const catchCauseFilter: {
  * **Example** (Transforming the error channel)
  *
  * ```ts import.meta.vitest
- * import { Data, Effect } from "effect"
+ * import { Data, Effect } from "@corescript/std"
  *
  * class TaskError extends Data.TaggedError("TaskError")<{ readonly message: string }> {}
  *
@@ -4024,7 +4024,7 @@ export const mapError: {
  * **Example** (Transforming success and failure channels)
  *
  * ```ts import.meta.vitest
- * import { Data, Effect } from "effect"
+ * import { Data, Effect } from "@corescript/std"
  *
  * class TaskError extends Data.TaggedError("TaskError")<{ readonly message: string }> {}
  *
@@ -4071,7 +4071,7 @@ export const mapBoth: {
  * **Example** (Converting typed failures into defects)
  *
  * ```ts import.meta.vitest
- * import { Data, Effect, Exit } from "effect"
+ * import { Data, Effect, Exit } from "@corescript/std"
  *
  * class DivideByZeroError extends Data.TaggedError("DivideByZeroError")<{}> {}
  *
@@ -4106,7 +4106,7 @@ export const orDie: <A, E, R>(self: Effect<A, E, R>) => Effect<A, never, R> = in
  * **Example** (Running effects on failure)
  *
  * ```ts import.meta.vitest
- * import { Effect, Exit } from "effect"
+ * import { Effect, Exit } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * // Simulate a task that fails with an error
@@ -4148,7 +4148,7 @@ export const tapError: {
  * **Example** (Running effects for tagged failures)
  *
  * ```ts import.meta.vitest
- * import { Data, Effect, Exit } from "effect"
+ * import { Data, Effect, Exit } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * class NetworkError extends Data.TaggedError("NetworkError")<{
@@ -4211,7 +4211,7 @@ export const tapErrorTag: {
  * **Example** (Observing full failure causes)
  *
  * ```ts import.meta.vitest
- * import { Cause, Effect, Exit } from "effect"
+ * import { Cause, Effect, Exit } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * const task = Effect.fail("Something went wrong")
@@ -4256,7 +4256,7 @@ export const tapCause: {
  * **Example** (Observing selected failure causes)
  *
  * ```ts import.meta.vitest
- * import { Cause, Effect, Exit } from "effect"
+ * import { Cause, Effect, Exit } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * const task = Effect.fail("Network timeout")
@@ -4342,7 +4342,7 @@ export const tapCauseFilter: {
  * **Example** (Observing defects)
  *
  * ```ts import.meta.vitest
- * import { Effect, Exit } from "effect"
+ * import { Effect, Exit } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * // Simulate a severe failure in the system
@@ -4384,7 +4384,7 @@ export const tapDefect: {
  * **Example** (Retrying until success)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * let attempts = 0
@@ -4504,7 +4504,7 @@ export declare namespace Retry {
  * **Example** (Retrying with a schedule)
  *
  * ```ts import.meta.vitest
- * import { Data, Effect, Schedule } from "effect"
+ * import { Data, Effect, Schedule } from "@corescript/std"
  *
  * class AttemptError extends Data.TaggedError("AttemptError")<{ readonly attempt: number }> {}
  *
@@ -4587,7 +4587,7 @@ export const retry: {
  * **Example** (Falling back after retries are exhausted)
  *
  * ```ts import.meta.vitest
- * import { Data, Effect, Schedule } from "effect"
+ * import { Data, Effect, Schedule } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * class NetworkTimeoutError extends Data.TaggedError("NetworkTimeoutError")<{}> {}
@@ -4649,7 +4649,7 @@ export const retryOrElse: {
  * **Example** (Exposing failures as causes)
  *
  * ```ts import.meta.vitest
- * import { Cause, Effect } from "effect"
+ * import { Cause, Effect } from "@corescript/std"
  *
  * const task = Effect.fail("Something went wrong")
  *
@@ -4697,7 +4697,7 @@ export const sandbox: <A, E, R>(self: Effect<A, E, R>) => Effect<A, Cause.Cause<
  * **Example** (Discarding success and failure values)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  *
  * //      ┌─── Effect<number, string, never>
  * //      ▼
@@ -4712,7 +4712,7 @@ export const sandbox: <A, E, R>(self: Effect<A, E, R>) => Effect<A, Cause.Cause<
  * **Example** (Logging failures while ignoring results)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  *
  * const task = Effect.fail("Uh oh!")
  *
@@ -4766,7 +4766,7 @@ export const ignore: <
  * **Example** (Ignoring failures and logging causes)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  *
  * const task = Effect.fail("boom")
  *
@@ -4822,7 +4822,7 @@ export const ignoreCause: <
  * **Example** (Retrying with an execution plan)
  *
  * ```ts import.meta.vitest
- * import { Context, Effect, ExecutionPlan, Layer } from "effect"
+ * import { Context, Effect, ExecutionPlan, Layer } from "@corescript/std"
  *
  * const Endpoint = Context.Service<{ url: string }>("Endpoint")
  *
@@ -4846,7 +4846,7 @@ export const ignoreCause: <
  * **Example** (Observing execution-plan attempts)
  *
  * ```ts import.meta.vitest
- * import { Context, Effect, ExecutionPlan, Layer } from "effect"
+ * import { Context, Effect, ExecutionPlan, Layer } from "@corescript/std"
  *
  * const Endpoint = Context.Service<{ url: string }>("Endpoint")
  *
@@ -4958,7 +4958,7 @@ export const withErrorReporting: <
  * **Example** (Replacing failures with a value)
  *
  * ```ts import.meta.vitest
- * import { Effect, Exit } from "effect"
+ * import { Effect, Exit } from "@corescript/std"
  *
  * const validate = (age: number): Effect.Effect<number, string> => {
  *   if (age < 0) {
@@ -5009,7 +5009,7 @@ export const orElseSucceed: {
  * **Example** (Trying alternatives until one succeeds)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  *
  * const primary = Effect.fail("primary unavailable")
  * const secondary = Effect.succeed("secondary result")
@@ -5073,7 +5073,7 @@ export const firstSuccessOf: <Eff extends Effect<any, any, any>>(
  * **Example** (Failing when work takes too long)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  *
  * const timedEffect = Effect.never.pipe(Effect.timeout(0))
  * const error = await Effect.runPromise(Effect.flip(timedEffect))
@@ -5132,7 +5132,7 @@ export const timeout: {
  * **Example** (Returning None on timeout)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option } from "effect"
+ * import { Effect, Option } from "@corescript/std"
  *
  * const timedOutEffect = Effect.never.pipe(Effect.timeoutOption(0))
  * await Effect.runPromise(timedOutEffect) // => Option.none()
@@ -5176,7 +5176,7 @@ export const timeoutOption: {
  * **Example** (Falling back on timeout)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * const program = Effect.timeoutOrElse(Effect.never, {
@@ -5218,7 +5218,7 @@ export const timeoutOrElse: {
  * **Example** (Delaying an effect)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * const program = Effect.delay(Effect.sync(() => { output.push("Delayed message") }), 0)
@@ -5244,7 +5244,7 @@ export const delay: {
  * **Example** (Pausing without blocking)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * const program = Effect.gen(function*() {
@@ -5274,7 +5274,7 @@ export const sleep: (duration: Duration.Input) => Effect<void> = internal.sleep;
  * **Example** (Measuring execution time)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const [, value] = yield* Effect.timed(Effect.succeed("ok"))
@@ -5329,7 +5329,7 @@ export const timed: <A, E, R>(
  * **Example** (Racing many effects)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  *
  * const raced = Effect.raceAll([
  *   Effect.succeed("Fast"),
@@ -5382,7 +5382,7 @@ export const raceAll: <Eff extends Effect<any, any, any>>(
  * **Example** (Taking the first settled result)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  *
  * const raced = Effect.raceAllFirst([
  *   Effect.fail("First failed"),
@@ -5432,7 +5432,7 @@ export const raceAllFirst: <Eff extends Effect<any, any, any>>(
  * **Example** (Racing two effects)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * const fastFail = Effect.fail("fast-fail")
@@ -5506,7 +5506,7 @@ export const race: {
  * **Example** (Observing the winning fiber)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * const fastFail = Effect.fail("fast-fail")
@@ -5563,7 +5563,7 @@ export const raceFirst: {
  * **Example** (Filtering success values)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * // Sync predicate
@@ -5682,7 +5682,7 @@ export const filterMapEffect: {
  * **Example** (Filtering with a fallback effect)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  *
  * // An effect that produces a number
  * const program = Effect.succeed(5)
@@ -5767,7 +5767,7 @@ export const filterMapOrElse: {
  * **Example** (Filtering with a custom failure)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  *
  * // An effect that produces a number
  * const program = Effect.succeed(5)
@@ -5884,7 +5884,7 @@ export const filterMapOrFail: {
  * **Example** (Conditionally running an effect)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option } from "effect"
+ * import { Effect, Option } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * const shouldLog = true
@@ -5941,7 +5941,7 @@ export const when: {
  * **Example** (Matching success and failure values)
  *
  * ```ts import.meta.vitest
- * import { Data, Effect } from "effect"
+ * import { Data, Effect } from "@corescript/std"
  *
  * class ExampleError extends Data.TaggedError("ExampleError")<{ readonly message: string }> {}
  *
@@ -6012,7 +6012,7 @@ export const match: {
  * **Example** (Pattern matching eagerly when possible)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * const program = Effect.gen(function*() {
@@ -6066,7 +6066,7 @@ export const matchEager: {
  * **Example** (Matching on success or failure causes)
  *
  * ```ts import.meta.vitest
- * import { Cause, Effect } from "effect"
+ * import { Cause, Effect } from "@corescript/std"
  *
  * const task = Effect.fail("Something went wrong")
  *
@@ -6120,7 +6120,7 @@ export const matchCause: {
  * **Example** (Eagerly matching already completed effects)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  *
  * const handleResult = Effect.matchCauseEager(Effect.succeed(42), {
  *   onSuccess: (value) => `Success: ${value}`,
@@ -6211,7 +6211,7 @@ export const matchCauseEffectEager: {
  * **Example** (Effectfully matching on causes)
  *
  * ```ts import.meta.vitest
- * import { Cause, Data, Effect, Result } from "effect"
+ * import { Cause, Data, Effect, Result } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * class TaskError extends Data.TaggedError("TaskError")<{ readonly message: string }> {}
@@ -6288,7 +6288,7 @@ export const matchCauseEffect: {
  * **Example** (Matching success and failure with effectful handlers)
  *
  * ```ts import.meta.vitest
- * import { Data, Effect } from "effect"
+ * import { Data, Effect } from "@corescript/std"
  *
  * class ExampleError extends Data.TaggedError("ExampleError")<{ readonly message: string }> {}
  *
@@ -6350,7 +6350,7 @@ export const matchEffect: {
  * **Example** (Checking whether an effect fails)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * const program = Effect.gen(function*() {
@@ -6380,7 +6380,7 @@ export const isFailure: <A, E, R>(self: Effect<A, E, R>) => Effect<boolean, neve
  * **Example** (Checking whether an effect succeeds)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * const program = Effect.gen(function*() {
@@ -6421,7 +6421,7 @@ export const isSuccess: <A, E, R>(self: Effect<A, E, R>) => Effect<boolean, neve
  * **Example** (Reading the full context)
  *
  * ```ts import.meta.vitest
- * import { Context, Effect, Option } from "effect"
+ * import { Context, Effect, Option } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * const Logger = Context.Service<{
@@ -6475,7 +6475,7 @@ export const context: <R = never>() => Effect<Context.Context<R>, never, R> = in
  * **Example** (Deriving values from the context)
  *
  * ```ts import.meta.vitest
- * import { Context, Effect, Option } from "effect"
+ * import { Context, Effect, Option } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * const Logger = Context.Service<{
@@ -6529,7 +6529,7 @@ export const contextWith: <R, A, E, R2>(
  * **Example** (Providing dependencies with a layer)
  *
  * ```ts import.meta.vitest
- * import { Context, Effect, Layer } from "effect"
+ * import { Context, Effect, Layer } from "@corescript/std"
  *
  * interface Database {
  *   readonly query: (sql: string) => Effect.Effect<string>
@@ -6621,7 +6621,7 @@ export const provide: {
  * **Example** (Providing a complete context)
  *
  * ```ts import.meta.vitest
- * import { Context, Effect } from "effect"
+ * import { Context, Effect } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * // Define service keys
@@ -6680,7 +6680,7 @@ export const provideContext: {
  * **Example** (Running with a complete context)
  *
  * ```ts import.meta.vitest
- * import { Context, Effect } from "effect"
+ * import { Context, Effect } from "@corescript/std"
  *
  * class Config extends Context.Service<Config, {
  *   readonly greeting: string
@@ -6716,7 +6716,7 @@ export const setContext: {
  * **Example** (Accessing a required service)
  *
  * ```ts import.meta.vitest
- * import { Context, Effect } from "effect"
+ * import { Context, Effect } from "@corescript/std"
  *
  * interface Database {
  *   readonly query: (sql: string) => Effect.Effect<string>
@@ -6759,7 +6759,7 @@ export const service: <I, S>(service: Context.Key<I, S>) => Effect<S, never, I> 
  * **Example** (Accessing an optional service)
  *
  * ```ts import.meta.vitest
- * import { Context, Effect, Option } from "effect"
+ * import { Context, Effect, Option } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * // Define a service key
@@ -6800,7 +6800,7 @@ export const serviceOption: <I, S>(key: Context.Key<I, S>) => Effect<Option<S>> 
  * **Example** (Updating the context before running)
  *
  * ```ts import.meta.vitest
- * import { Context, Effect } from "effect"
+ * import { Context, Effect } from "@corescript/std"
  *
  * // Define services
  * const Logger = Context.Service<{
@@ -6854,7 +6854,7 @@ export const updateContext: {
  * **Example** (Replacing a service for one effect)
  *
  * ```ts import.meta.vitest
- * import { Context, Effect } from "effect"
+ * import { Context, Effect } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * // Define a counter service
@@ -6912,7 +6912,7 @@ export const updateService: {
  * **Example** (Updating a reference within a scope)
  *
  * ```ts import.meta.vitest
- * import { Context, Effect } from "effect"
+ * import { Context, Effect } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * const CurrentNumber = Context.Reference<number>("CurrentNumber", {
@@ -6975,7 +6975,7 @@ export const updateServiceScoped: <I, A>(
  * **Example** (Providing a service value)
  *
  * ```ts import.meta.vitest
- * import { Context, Effect } from "effect"
+ * import { Context, Effect } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * // Define a service for configuration
@@ -7044,7 +7044,7 @@ export const provideService: {
  * **Example** (Providing a service with an effect)
  *
  * ```ts import.meta.vitest
- * import { Context, Effect } from "effect"
+ * import { Context, Effect } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * // Define a database connection service
@@ -7104,7 +7104,7 @@ export const provideServiceEffect: {
  * **Example** (Accessing the current scope)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * const program = Effect.gen(function*() {
@@ -7145,7 +7145,7 @@ export const scope: Effect<Scope, never, Scope> = internal.scope;
  * **Example** (Running a scoped acquisition)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * const resource = Effect.acquireRelease(
@@ -7183,7 +7183,7 @@ export const scoped: <A, E, R>(self: Effect<A, E, R>) => Effect<A, E, Exclude<R,
  * **Example** (Working with an explicit scope)
  *
  * ```ts import.meta.vitest
- * import { Effect, Scope } from "effect"
+ * import { Effect, Scope } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * const program = Effect.scopedWith((scope) =>
@@ -7237,7 +7237,7 @@ export const scopedWith: <A, E, R>(f: (scope: Scope) => Effect<A, E, R>) => Effe
  * **Example** (Acquiring and releasing a resource)
  *
  * ```ts import.meta.vitest
- * import { Effect, Exit } from "effect"
+ * import { Effect, Exit } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * // Simulate a resource that needs cleanup
@@ -7312,7 +7312,7 @@ export const acquireRelease: <A, E, R, R2>(
  * **Example** (Acquiring a disposable resource)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * class Resource implements Disposable {
@@ -7375,7 +7375,7 @@ export const acquireDisposable: <A extends AsyncDisposable | Disposable, E, R>(
  * **Example** (Acquiring resources with cleanup)
  *
  * ```ts import.meta.vitest
- * import { Effect, Exit } from "effect"
+ * import { Effect, Exit } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * interface Database {
@@ -7443,7 +7443,7 @@ export const acquireUseRelease: <Resource, E, R, A, E2, R2, E3, R3>(
  * **Example** (Registering scope finalizers)
  *
  * ```ts import.meta.vitest
- * import { Effect, Exit } from "effect"
+ * import { Effect, Exit } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * const program = Effect.scoped(
@@ -7495,7 +7495,7 @@ export const addFinalizer: <R>(
  * **Example** (Always running cleanup)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * const task = Effect.gen(function*() {
@@ -7532,7 +7532,7 @@ export const ensuring: {
  * **Example** (Running cleanup on failure)
  *
  * ```ts import.meta.vitest
- * import { Cause, Data, Effect, Exit } from "effect"
+ * import { Cause, Data, Effect, Exit } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * class TaskError extends Data.TaggedError("TaskError")<{ readonly message: string }> {}
@@ -7574,7 +7574,7 @@ export const onError: {
  * **Example** (Running cleanup for selected failures)
  *
  * ```ts import.meta.vitest
- * import { Cause, Effect, Exit } from "effect"
+ * import { Cause, Effect, Exit } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * const task = Effect.fail("boom")
@@ -7689,7 +7689,7 @@ export const onExitPrimitive: <A, E, R, XE = never, XR = never>(
  * **Example** (Observing every exit)
  *
  * ```ts import.meta.vitest
- * import { Effect, Exit } from "effect"
+ * import { Effect, Exit } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * const task = Effect.succeed(42)
@@ -7730,7 +7730,7 @@ export const onExit: {
  * **Example** (Observing selected exits)
  *
  * ```ts import.meta.vitest
- * import { Effect, Exit } from "effect"
+ * import { Effect, Exit } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * const program = Effect.onExitIf(
@@ -7826,7 +7826,7 @@ export const onExitFilter: {
  * **Example** (Memoizing an effect until invalidated)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  * const output: Array<unknown> = []
  * const record = (value: unknown) => Effect.sync(() => { output.push(value) })
  *
@@ -7896,7 +7896,7 @@ export const cached: <A, E, R>(self: Effect<A, E, R>) => Effect<Effect<A, E, R>>
  * **Example** (Memoizing an effect with TTL)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  * const output: Array<unknown> = []
  * const record = (value: unknown) => Effect.sync(() => { output.push(value) })
  *
@@ -7920,7 +7920,7 @@ export const cached: <A, E, R>(self: Effect<A, E, R>) => Effect<Effect<A, E, R>>
  * **Example** (Caching successes while retrying failures)
  *
  * ```ts import.meta.vitest
- * import { Effect, Exit } from "effect"
+ * import { Effect, Exit } from "@corescript/std"
  *
  * let attempts = 0
  * const task = Effect.suspend(() =>
@@ -7985,7 +7985,7 @@ export const cachedWithTTL: {
  * **Example** (Memoizing with TTL and invalidation)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  * const output: Array<unknown> = []
  * const record = (value: unknown) => Effect.sync(() => { output.push(value) })
  *
@@ -8045,7 +8045,7 @@ export const cachedInvalidateWithTTL: {
  * **Example** (Creating an interrupted effect)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   return yield* Effect.interrupt
@@ -8074,7 +8074,7 @@ export const interrupt: Effect<never> = internal.interrupt;
  * **Example** (Allowing interruption)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option } from "effect"
+ * import { Effect, Option } from "@corescript/std"
  *
  * const program = Effect.interruptible(Effect.never).pipe(
  *   Effect.timeoutOption(0)
@@ -8101,7 +8101,7 @@ export const interruptible: <A, E, R>(self: Effect<A, E, R>) => Effect<A, E, R> 
  * **Example** (Running cleanup on interruption)
  *
  * ```ts import.meta.vitest
- * import { Effect, Fiber } from "effect"
+ * import { Effect, Fiber } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * const task = Effect.forever(Effect.succeed("working..."))
@@ -8142,7 +8142,7 @@ export const onInterrupt: {
  * **Example** (Preventing interruption)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * const criticalTask = Effect.gen(function*() {
@@ -8176,7 +8176,7 @@ export const uninterruptible: <A, E, R>(self: Effect<A, E, R>) => Effect<A, E, R
  * **Example** (Restoring interruption in protected regions)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * const program = Effect.uninterruptibleMask((restore) =>
@@ -8219,7 +8219,7 @@ export const uninterruptibleMask: <A, E, R>(
  * **Example** (Controlling interruptibility locally)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * const program = Effect.interruptibleMask((restore) =>
@@ -8354,7 +8354,7 @@ export declare namespace Repeat {
  * **Example** (Repeating forever)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option } from "effect"
+ * import { Effect, Option } from "@corescript/std"
  *
  * const program = Effect.forever(Effect.never).pipe(Effect.timeoutOption(0))
  * await Effect.runPromise(program) // => Option.none()
@@ -8421,7 +8421,7 @@ export const forever: <
  *
  * ```ts import.meta.vitest
  * // Success Example
- * import { Effect, Schedule } from "effect"
+ * import { Effect, Schedule } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * const action = Effect.sync(() => { output.push("success") })
@@ -8436,7 +8436,7 @@ export const forever: <
  *
  * ```ts import.meta.vitest
  * // Failure Example
- * import { Effect, Schedule } from "effect"
+ * import { Effect, Schedule } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * let count = 0
@@ -8523,7 +8523,7 @@ export const repeat: {
  * **Example** (Recovering after repetition stops)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option, Schedule } from "effect"
+ * import { Effect, Option, Schedule } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * let attempt = 0
@@ -8607,7 +8607,7 @@ export const replicate: {
  * **Example** (Replicating an effect)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * const program = Effect.gen(function*() {
@@ -8672,7 +8672,7 @@ export const replicateEffect: {
  * **Example** (Scheduling repeated execution)
  *
  * ```ts import.meta.vitest
- * import { Effect, Schedule } from "effect"
+ * import { Effect, Schedule } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * const task = Effect.gen(function*() {
@@ -8726,7 +8726,7 @@ export const schedule: {
  * **Example** (Scheduling from an initial value)
  *
  * ```ts import.meta.vitest
- * import { Effect, Schedule } from "effect"
+ * import { Effect, Schedule } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * const task = (input: number) =>
@@ -8772,7 +8772,7 @@ export const scheduleFrom: {
  * **Example** (Accessing the current tracer)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const currentTracer = yield* Effect.tracer
@@ -8794,7 +8794,7 @@ export const tracer: Effect<Tracer> = internal.tracer;
  * **Example** (Providing a tracer)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const tracer = yield* Effect.tracer
@@ -8824,7 +8824,7 @@ export const withTracer: {
  * **Example** (Enabling or disabling tracing)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  *
  * const program = Effect.succeed(42).pipe(
  *   Effect.withSpan("my-span"),
@@ -8849,7 +8849,7 @@ export const withTracerEnabled: {
  * **Example** (Enabling or disabling tracing timing)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  *
  * const program = Effect.succeed(42).pipe(
  *   Effect.withSpan("my-span"),
@@ -8874,7 +8874,7 @@ export const withTracerTiming: {
  * **Example** (Annotating all spans)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  *
  * const program = Effect.succeed("result")
  *
@@ -8913,7 +8913,7 @@ export const annotateSpans: {
  * **Example** (Annotating the current span)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   yield* Effect.annotateCurrentSpan("userId", "123")
@@ -8948,7 +8948,7 @@ export const annotateCurrentSpan: {
  * **Example** (Reading the current span)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const span = yield* Effect.currentSpan
@@ -8977,7 +8977,7 @@ export const currentSpan: Effect<Span, Cause.NoSuchElementError> = internal.curr
  * **Example** (Reading the parent span)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  *
  * const childOperation = Effect.gen(function*() {
  *   const parentSpan = yield* Effect.currentParentSpan
@@ -9008,7 +9008,7 @@ export const currentParentSpan: Effect<AnySpan, Cause.NoSuchElementError> =
  * **Example** (Providing span annotations)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const annotations = yield* Effect.spanAnnotations
@@ -9035,7 +9035,7 @@ export const spanAnnotations: Effect<Readonly<Record<string, unknown>>> = intern
  * **Example** (Providing span links)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   // Get the current span links
@@ -9064,7 +9064,7 @@ export const spanLinks: Effect<ReadonlyArray<SpanLink>> = internal.spanLinks;
  * **Example** (Linking one span to another span)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  *
  * const program = Effect.withSpan(Effect.gen(function*() {
  *   const parentSpan = yield* Effect.currentSpan
@@ -9079,7 +9079,7 @@ export const spanLinks: Effect<ReadonlyArray<SpanLink>> = internal.spanLinks;
  * **Example** (Linking multiple spans at once)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const span1 = yield* Effect.makeSpan("span-1")
@@ -9124,7 +9124,7 @@ export const linkSpans: {
  * **Example** (Creating a span manually)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const span = yield* Effect.makeSpan("my-operation")
@@ -9153,7 +9153,7 @@ export const makeSpan: (name: string, options?: SpanOptionsNoTrace) => Effect<Sp
  * **Example** (Creating a scoped standalone span)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  *
  * const program = Effect.scoped(
  *   Effect.gen(function*() {
@@ -9187,7 +9187,7 @@ export const makeSpanScoped: (
  * **Example** (Running an effect with a standalone span)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  *
  * const program = Effect.useSpan(
  *   "user-operation",
@@ -9215,7 +9215,7 @@ export const useSpan: {
  * **Example** (Wrapping an effect in a child span)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  *
  * const task = Effect.succeed("result")
  *
@@ -9252,7 +9252,7 @@ export const withSpan: {
  * **Example** (Creating a scoped child span)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  *
  * const program = Effect.scoped(
  *   Effect.gen(function*() {
@@ -9286,7 +9286,7 @@ export const withSpanScoped: {
  * **Example** (Setting a parent span)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const span = yield* Effect.makeSpan("parent-span")
@@ -9327,7 +9327,7 @@ export const withParentSpan: {
  * **Example** (Executing a request through a resolver)
  *
  * ```ts import.meta.vitest
- * import { Effect, Exit, Request, RequestResolver } from "effect"
+ * import { Effect, Exit, Request, RequestResolver } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * interface GetUser extends Request.Request<string> {
@@ -9436,7 +9436,7 @@ export const requestUnsafe: <A extends Request.Any>(
  * **Example** (Forking a child fiber)
  *
  * ```ts import.meta.vitest
- * import { Effect, Fiber } from "effect"
+ * import { Effect, Fiber } from "@corescript/std"
  *
  * const task = Effect.succeed("result")
  *
@@ -9510,7 +9510,7 @@ export const forkChild: <
  * **Example** (Forking into a supplied scope)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  *
  * const task = Effect.never
  *
@@ -9581,7 +9581,7 @@ export const forkIn: {
  * **Example** (Forking into the current scope)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  *
  * const backgroundTask = Effect.never
  *
@@ -9650,7 +9650,7 @@ export const forkScoped: <
  * **Example** (Forking a detached fiber)
  *
  * ```ts import.meta.vitest
- * import { Effect, Fiber } from "effect"
+ * import { Effect, Fiber } from "@corescript/std"
  *
  * const daemonTask = Effect.succeed("daemon result")
  *
@@ -9725,7 +9725,7 @@ export const awaitAllChildren: <A, E, R>(self: Effect<A, E, R>) => Effect<A, E, 
  * **Example** (Accessing the current fiber)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * const program = Effect.gen(function*() {
@@ -9749,7 +9749,7 @@ export const fiber: Effect<Fiber<unknown, unknown>> = internal.fiber;
  * **Example** (Accessing the current fiber id)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  *
  * const program = Effect.fiberId.pipe(Effect.map((id) => typeof id))
  * Effect.runSync(program) // => "number"
@@ -9813,7 +9813,7 @@ export interface RunOptions {
  * **Example** (Running an effect in the background)
  *
  * ```ts import.meta.vitest
- * import { Effect, Fiber } from "effect"
+ * import { Effect, Fiber } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * //      ┌─── Effect<string, never, never>
@@ -9856,7 +9856,7 @@ export const runFork: <A, E>(
  * **Example** (Running with services in the background)
  *
  * ```ts import.meta.vitest
- * import { Context, Effect, Fiber } from "effect"
+ * import { Context, Effect, Fiber } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * interface Logger {
@@ -9906,7 +9906,7 @@ export const runForkWith: <R>(
  * **Example** (Running with services and a callback)
  *
  * ```ts import.meta.vitest
- * import { Context, Effect } from "effect"
+ * import { Context, Effect } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * interface Logger {
@@ -9959,7 +9959,7 @@ export const runCallbackWith: <R>(
  * **Example** (Running with a callback)
  *
  * ```ts import.meta.vitest
- * import { Effect, Exit } from "effect"
+ * import { Effect, Exit } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * const program = Effect.gen(function*() {
@@ -10008,7 +10008,7 @@ export const runCallback: <A, E>(
  * **Example** (Running a successful effect as a Promise)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  *
  * await Effect.runPromise(Effect.succeed(1)) // => 1
  * ```
@@ -10017,7 +10017,7 @@ export const runCallback: <A, E>(
  *
  * ```ts import.meta.vitest
  * //Example: Handling a Failing Effect as a Rejected Promise
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * await Effect.runPromise(Effect.fail("my error")).catch(() => {
@@ -10047,7 +10047,7 @@ export const runPromise: <A, E>(
  * **Example** (Running with services as a promise)
  *
  * ```ts import.meta.vitest
- * import { Context, Effect } from "effect"
+ * import { Context, Effect } from "@corescript/std"
  *
  * interface Config {
  *   apiUrl: string
@@ -10094,7 +10094,7 @@ export const runPromiseWith: <R>(
  * **Example** (Observing promise results as Exit)
  *
  * ```ts import.meta.vitest
- * import { Effect, Exit } from "effect"
+ * import { Effect, Exit } from "@corescript/std"
  *
  * // Execute a successful effect and get the Exit result as a Promise
  * await Effect.runPromiseExit(Effect.succeed(1)) // => Exit.succeed(1)
@@ -10125,7 +10125,7 @@ export const runPromiseExit: <A, E>(
  * **Example** (Running with services as an Exit promise)
  *
  * ```ts import.meta.vitest
- * import { Context, Effect, Exit } from "effect"
+ * import { Context, Effect, Exit } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * interface Database {
@@ -10177,7 +10177,7 @@ export const runPromiseExitWith: <R>(
  * **Example** (Running a synchronous effect)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * const program = Effect.sync(() => {
@@ -10193,7 +10193,7 @@ export const runPromiseExitWith: <R>(
  * **Example** (Throwing for failed or async effects)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * try {
@@ -10230,7 +10230,7 @@ export const runSync: <A, E>(effect: Effect<A, E>) => A = internal.runSync;
  * **Example** (Running synchronously with services)
  *
  * ```ts import.meta.vitest
- * import { Context, Effect } from "effect"
+ * import { Context, Effect } from "@corescript/std"
  *
  * interface MathService {
  *   add: (a: number, b: number) => number
@@ -10280,7 +10280,7 @@ export const runSyncWith: <R>(context: Context.Context<R>) => <A, E>(effect: Eff
  * **Example** (Observing synchronous results as Exit)
  *
  * ```ts import.meta.vitest
- * import { Effect, Exit } from "effect"
+ * import { Effect, Exit } from "@corescript/std"
  *
  * Effect.runSyncExit(Effect.succeed(1)) // => Exit.succeed(1)
  *
@@ -10290,7 +10290,7 @@ export const runSyncWith: <R>(context: Context.Context<R>) => <A, E>(effect: Eff
  * **Example** (Capturing async work as a Die cause)
  *
  * ```ts import.meta.vitest
- * import { Cause, Effect, Exit } from "effect"
+ * import { Cause, Effect, Exit } from "@corescript/std"
  *
  * const exit = Effect.runSyncExit(Effect.promise(() => Promise.resolve(1)))
  * const isAsyncDie = Exit.isFailure(exit) && Exit.hasDies(exit) && exit.cause.reasons.some(
@@ -10319,7 +10319,7 @@ export const runSyncExit: <A, E>(effect: Effect<A, E>) => Exit.Exit<A, E> = inte
  * **Example** (Running synchronously with services as Exit)
  *
  * ```ts import.meta.vitest
- * import { Context, Effect, Exit } from "effect"
+ * import { Context, Effect, Exit } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * // Define a logger service
@@ -10383,7 +10383,7 @@ export declare namespace fn {
      * **Example** (Annotating an Effect function)
      *
      * ```ts import.meta.vitest
-     * import { Effect } from "effect"
+     * import { Effect } from "@corescript/std"
      *
      * const f = Effect.fnUntraced(function*(
      *   value: string
@@ -10400,7 +10400,7 @@ export declare namespace fn {
      * **Example** (Annotating a parametric Effect function)
      *
      * ```ts import.meta.vitest
-     * import { Effect } from "effect"
+     * import { Effect } from "@corescript/std"
      *
      * const f = Effect.fnUntraced(function*<A>(
      *   value: A
@@ -15737,7 +15737,7 @@ export declare namespace fn {
  * **Example** (Defining untraced effect functions)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  *
  * const f = Effect.fnUntraced(function*(
  *   value: string
@@ -15754,7 +15754,7 @@ export declare namespace fn {
  * **Example** (Transforming the returned Effect)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  *
  * const f = Effect.fnUntraced(
  *   function*(value: string) {
@@ -15773,7 +15773,7 @@ export declare namespace fn {
  * **Example** (Annotating an untraced non-parametric function)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  *
  * const f = Effect.fnUntraced(function*(
  *   value: string
@@ -15790,7 +15790,7 @@ export declare namespace fn {
  * **Example** (Annotating an untraced parametric function)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  *
  * const f = Effect.fnUntraced(function*<A>(
  *   value: A
@@ -15839,7 +15839,7 @@ export const fnUntraced: fn.Untraced = internal.fnUntraced;
  * **Example** (Defining traced effect functions)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  *
  * const f = Effect.fn("calculateLength")(function*(value: string) {
  *   return yield* Effect.succeed(value.length)
@@ -15854,7 +15854,7 @@ export const fnUntraced: fn.Untraced = internal.fnUntraced;
  * **Example** (Transforming the returned Effect)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  *
  * const f = Effect.fn("formatLength")(
  *   function*(value: string) {
@@ -15873,7 +15873,7 @@ export const fnUntraced: fn.Untraced = internal.fnUntraced;
  * **Example** (Binding this)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  *
  * class Counter {
  *   count = 0
@@ -15898,7 +15898,7 @@ export const fnUntraced: fn.Untraced = internal.fnUntraced;
  * **Example** (Annotating a traced non-parametric function)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  *
  * const f = Effect.fn("calculateLength")(function*(
  *   value: string
@@ -15915,7 +15915,7 @@ export const fnUntraced: fn.Untraced = internal.fnUntraced;
  * **Example** (Annotating a traced parametric function)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  *
  * const f = Effect.fn("succeed")(function*<A>(
  *   value: A
@@ -15948,7 +15948,7 @@ export const fn: fn.Traced & {
  * **Example** (Accessing the Clock service)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  *
  * const program = Effect.clockWith((clock) =>
  *   clock.currentTimeMillis.pipe(
@@ -15981,7 +15981,7 @@ export const clockWith: <A, E, R>(f: (clock: Clock) => Effect<A, E, R>) => Effec
  * **Example** (Logging at a dynamic level)
  *
  * ```ts import.meta.vitest
- * import { Effect, Logger, References } from "effect"
+ * import { Effect, Logger, References } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * const logWarn = Effect.logWithLevel("Warn")
@@ -16013,7 +16013,7 @@ export const logWithLevel: (level?: Severity) => (...message: ReadonlyArray<any>
  * **Example** (Logging at the default level)
  *
  * ```ts import.meta.vitest
- * import { Effect, Logger } from "effect"
+ * import { Effect, Logger } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * const program = Effect.gen(function*() {
@@ -16042,7 +16042,7 @@ export const log: (...message: ReadonlyArray<any>) => Effect<void> = internal.lo
  * **Example** (Logging fatal messages)
  *
  * ```ts import.meta.vitest
- * import { Effect, Logger } from "effect"
+ * import { Effect, Logger } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * const program = Effect.gen(function*() {
@@ -16070,7 +16070,7 @@ export const logFatal: (...message: ReadonlyArray<any>) => Effect<void> =
  * **Example** (Logging warnings)
  *
  * ```ts import.meta.vitest
- * import { Effect, Logger } from "effect"
+ * import { Effect, Logger } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * const program = Effect.gen(function*() {
@@ -16097,7 +16097,7 @@ export const logWarning: (...message: ReadonlyArray<any>) => Effect<void> =
  * **Example** (Logging errors)
  *
  * ```ts import.meta.vitest
- * import { Effect, Logger } from "effect"
+ * import { Effect, Logger } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * const program = Effect.gen(function*() {
@@ -16124,7 +16124,7 @@ export const logError: (...message: ReadonlyArray<any>) => Effect<void> =
  * **Example** (Logging information)
  *
  * ```ts import.meta.vitest
- * import { Effect, Logger } from "effect"
+ * import { Effect, Logger } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * const program = Effect.gen(function*() {
@@ -16151,7 +16151,7 @@ export const logInfo: (...message: ReadonlyArray<any>) => Effect<void> =
  * **Example** (Logging debug messages)
  *
  * ```ts import.meta.vitest
- * import { Effect, Logger, References } from "effect"
+ * import { Effect, Logger, References } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * const program = Effect.gen(function*() {
@@ -16182,7 +16182,7 @@ export const logDebug: (...message: ReadonlyArray<any>) => Effect<void> =
  * **Example** (Logging trace messages)
  *
  * ```ts import.meta.vitest
- * import { Effect, Logger, References } from "effect"
+ * import { Effect, Logger, References } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * const program = Effect.gen(function*() {
@@ -16213,7 +16213,7 @@ export const logTrace: (...message: ReadonlyArray<any>) => Effect<void> =
  * **Example** (Adding a logger to an effect)
  *
  * ```ts import.meta.vitest
- * import { Effect, Logger } from "effect"
+ * import { Effect, Logger } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * // Create a custom logger that logs to the console
@@ -16292,7 +16292,7 @@ export const withSupervisor: {
  * **Example** (Adding log annotations)
  *
  * ```ts import.meta.vitest
- * import { Effect, Logger } from "effect"
+ * import { Effect, Logger } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * const program = Effect.gen(function*() {
@@ -16361,7 +16361,7 @@ export const annotateLogs: {
  * **Example** (Adding scoped log annotations)
  *
  * ```ts import.meta.vitest
- * import { Effect, Logger } from "effect"
+ * import { Effect, Logger } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * const program = Effect.scoped(
@@ -16396,7 +16396,7 @@ export const annotateLogsScoped: {
  * **Example** (Adding a log span)
  *
  * ```ts import.meta.vitest
- * import { Effect, Logger } from "effect"
+ * import { Effect, Logger } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * const databaseOperation = Effect.gen(function*() {
@@ -16449,7 +16449,7 @@ export const withLogSpan: {
  * **Example** (Counting executions)
  *
  * ```ts import.meta.vitest
- * import { Effect, Metric } from "effect"
+ * import { Effect, Metric } from "@corescript/std"
  *
  * const counter = Metric.counter("effect_executions", {
  *   description: "Counts effect executions"
@@ -16466,7 +16466,7 @@ export const withLogSpan: {
  * **Example** (Mapping exits)
  *
  * ```ts import.meta.vitest
- * import { Effect, Exit, Metric } from "effect"
+ * import { Effect, Exit, Metric } from "@corescript/std"
  *
  * const exitTracker = Metric.frequency("exit_types", {
  *   description: "Tracks success/failure/defect counts"
@@ -16531,7 +16531,7 @@ export const track: {
  * **Example** (Counting successful results)
  *
  * ```ts import.meta.vitest
- * import { Effect, Metric } from "effect"
+ * import { Effect, Metric } from "@corescript/std"
  *
  * const successCounter = Metric.counter("successes").pipe(
  *   Metric.withConstantInput(1)
@@ -16548,7 +16548,7 @@ export const track: {
  * **Example** (Mapping successes before tracking)
  *
  * ```ts import.meta.vitest
- * import { Effect, Metric } from "effect"
+ * import { Effect, Metric } from "@corescript/std"
  *
  * // Track successful request sizes
  * const requestSizeGauge = Metric.gauge("request_size_bytes")
@@ -16607,7 +16607,7 @@ export const trackSuccesses: {
  * **Example** (Counting expected failures)
  *
  * ```ts import.meta.vitest
- * import { Effect, Metric } from "effect"
+ * import { Effect, Metric } from "@corescript/std"
  *
  * const errorCounter = Metric.counter("errors").pipe(
  *   Metric.withConstantInput(1)
@@ -16624,7 +16624,7 @@ export const trackSuccesses: {
  * **Example** (Mapping errors before tracking)
  *
  * ```ts import.meta.vitest
- * import { Data, Effect, Metric } from "effect"
+ * import { Data, Effect, Metric } from "@corescript/std"
  *
  * class ConnectionFailedError extends Data.TaggedError("ConnectionFailedError")<{}> {}
  *
@@ -16685,7 +16685,7 @@ export const trackErrors: {
  * **Example** (Counting defects)
  *
  * ```ts import.meta.vitest
- * import { Effect, Metric } from "effect"
+ * import { Effect, Metric } from "@corescript/std"
  *
  * const defectCounter = Metric.counter("defects").pipe(
  *   Metric.withConstantInput(1)
@@ -16702,7 +16702,7 @@ export const trackErrors: {
  * **Example** (Mapping defects before tracking)
  *
  * ```ts import.meta.vitest
- * import { Effect, Metric } from "effect"
+ * import { Effect, Metric } from "@corescript/std"
  *
  * // Track defect types using frequency metric
  * const defectTypeFrequency = Metric.frequency("defect_types")
@@ -16758,7 +16758,7 @@ export const trackDefects: {
  * **Example** (Recording execution duration)
  *
  * ```ts import.meta.vitest
- * import { Effect, Metric } from "effect"
+ * import { Effect, Metric } from "@corescript/std"
  *
  * const executionTimer = Metric.timer("execution_time")
  *
@@ -16773,7 +16773,7 @@ export const trackDefects: {
  * **Example** (Mapping duration before tracking)
  *
  * ```ts import.meta.vitest
- * import { Effect, Metric } from "effect"
+ * import { Effect, Metric } from "@corescript/std"
  *
  * // Track execution time in milliseconds using custom mapping
  * const durationGauge = Metric.gauge("execution_millis")
@@ -16919,7 +16919,7 @@ export interface TransactionMetaInner {
  * **Example** (Reading transaction metadata)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  *
  * const program = Effect.tx(Effect.gen(function*() {
  *   const tx = yield* Effect.Transaction
@@ -16960,7 +16960,7 @@ export class Transaction extends Context.Service<Transaction, TransactionMeta>()
  * **Example** (Running a transaction)
  *
  * ```ts import.meta.vitest
- * import { Effect, TxRef } from "effect"
+ * import { Effect, TxRef } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * const program = Effect.gen(function*() {
@@ -17124,7 +17124,7 @@ function clearTransaction(state: TransactionMetaInner) {
  * **Example** (Retrying transactions)
  *
  * ```ts import.meta.vitest
- * import { Deferred, Effect, TxRef } from "effect"
+ * import { Deferred, Effect, TxRef } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const ref = yield* TxRef.make(0)
@@ -17466,7 +17466,7 @@ type EffectifyArgs<F extends (...args: Array<any>) => any> =
  * **Example** (Converting callbacks to effects)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  *
  * const uppercase = (
  *   input: string,
@@ -17482,7 +17482,7 @@ type EffectifyArgs<F extends (...args: Array<any>) => any> =
  * **Example** (Mapping callback errors to typed failures)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  *
  * const fail = (
  *   input: string,
@@ -17564,7 +17564,7 @@ export const effectify: {
  * **Example** (Constraining the success type)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  *
  * // Define a constraint that the success type must be a number
  * const satisfiesNumber = Effect.satisfiesSuccessType<number>()
@@ -17599,7 +17599,7 @@ export const satisfiesSuccessType =
  * **Example** (Constraining the error type)
  *
  * ```ts import.meta.vitest
- * import { Data, Effect } from "effect"
+ * import { Data, Effect } from "@corescript/std"
  *
  * class ValidationError extends Data.TaggedError("ValidationError")<{}> {}
  *
@@ -17636,7 +17636,7 @@ export const satisfiesErrorType =
  * **Example** (Constraining the services type)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  *
  * // Define a constraint that requires a string as the requirements type
  * const satisfiesStringServices = Effect.satisfiesServicesType<string>()
@@ -17675,7 +17675,7 @@ export const satisfiesServicesType =
  * **Example** (Mapping already completed effects)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  *
  * // For resolved effects, the mapping is applied immediately
  * const resolved = Effect.succeed(5)
@@ -17718,7 +17718,7 @@ export const mapEager: {
  * **Example** (Mapping errors eagerly when possible)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * // For resolved failure effects, the error mapping is applied immediately
@@ -17768,7 +17768,7 @@ export const mapErrorEager: {
  * **Example** (Mapping both channels eagerly when possible)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * // For resolved effects, the appropriate mapping is applied immediately
@@ -17821,7 +17821,7 @@ export const mapBothEager: {
  * **Example** (Flat mapping eagerly when possible)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  *
  * // For resolved effects, the flatMap is applied immediately
  * const resolved = Effect.succeed(5)
@@ -17874,7 +17874,7 @@ export const flatMapEager: {
  * **Example** (Catching failures eagerly when possible)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  * const output: Array<unknown> = []
  *
  * // For resolved failure effects, the catch function is applied immediately
@@ -17933,7 +17933,7 @@ export const catchEager: {
  * **Example** (Defining eager untraced effect functions)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
+ * import { Effect } from "@corescript/std"
  *
  * const computation = Effect.fnUntracedEager(function*() {
  *   yield* Effect.succeed(1)

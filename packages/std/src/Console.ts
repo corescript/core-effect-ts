@@ -62,7 +62,7 @@ export interface Console {
  * **Example** (Accessing the current console)
  *
  * ```ts import.meta.vitest
- * import { Console, Effect } from "effect"
+ * import { Console, Effect } from "@corescript/std"
  *
  * const messages: Array<unknown> = []
  * const testConsole: Console.Console = Object.assign(Object.create(console), {
@@ -92,7 +92,7 @@ export const Console: Context.Reference<Console> = effect.ConsoleRef;
  * **Example** (Accessing the current console service)
  *
  * ```ts import.meta.vitest
- * import { Console, Effect } from "effect"
+ * import { Console, Effect } from "@corescript/std"
  *
  * const messages: Array<unknown> = []
  * const testConsole: Console.Console = Object.assign(Object.create(console), {
@@ -124,7 +124,7 @@ export const consoleWith = <A, E, R>(
  * **Example** (Logging failed assertions)
  *
  * ```ts import.meta.vitest
- * import { Console, Effect } from "effect"
+ * import { Console, Effect } from "@corescript/std"
  *
  * const errors: Array<unknown> = []
  * const testConsole: Console.Console = Object.assign(Object.create(console), {
@@ -168,7 +168,7 @@ export const assert = (condition: boolean, ...args: ReadonlyArray<any>): Effect.
  * **Example** (Clearing console output)
  *
  * ```ts import.meta.vitest
- * import { Console, Effect } from "effect"
+ * import { Console, Effect } from "@corescript/std"
  *
  * const operations: Array<string> = []
  * const testConsole: Console.Console = Object.assign(Object.create(console), {
@@ -201,7 +201,7 @@ export const clear: Effect.Effect<void> = consoleWith(console =>
  * **Example** (Counting repeated calls)
  *
  * ```ts import.meta.vitest
- * import { Console, Effect } from "effect"
+ * import { Console, Effect } from "@corescript/std"
  *
  * const counters = new Map<string, number>()
  * const messages: Array<string> = []
@@ -239,7 +239,7 @@ export const count = (label?: string): Effect.Effect<void> =>
  * **Example** (Resetting a counter)
  *
  * ```ts import.meta.vitest
- * import { Console, Effect } from "effect"
+ * import { Console, Effect } from "@corescript/std"
  *
  * const counters = new Map<string, number>()
  * const messages: Array<string> = []
@@ -285,7 +285,7 @@ export const countReset = (label?: string): Effect.Effect<void> =>
  * **Example** (Writing debug messages)
  *
  * ```ts import.meta.vitest
- * import { Console, Effect } from "effect"
+ * import { Console, Effect } from "@corescript/std"
  *
  * const messages: Array<ReadonlyArray<unknown>> = []
  * const testConsole: Console.Console = Object.assign(Object.create(console), {
@@ -317,7 +317,7 @@ export const debug = (...args: ReadonlyArray<any>): Effect.Effect<void> =>
  * **Example** (Inspecting an object)
  *
  * ```ts import.meta.vitest
- * import { Console, Effect } from "effect"
+ * import { Console, Effect } from "@corescript/std"
  *
  * const inspected: Array<unknown> = []
  * const testConsole: Console.Console = Object.assign(Object.create(console), {
@@ -354,7 +354,7 @@ export const dir = (item: any, options?: any): Effect.Effect<void> =>
  * **Example** (Inspecting XML-like data)
  *
  * ```ts import.meta.vitest
- * import { Console, Effect } from "effect"
+ * import { Console, Effect } from "@corescript/std"
  *
  * const messages: Array<unknown> = []
  * const testConsole: Console.Console = Object.assign(Object.create(console), {
@@ -386,7 +386,7 @@ export const dirxml = (...args: ReadonlyArray<any>): Effect.Effect<void> =>
  * **Example** (Writing error messages)
  *
  * ```ts import.meta.vitest
- * import { Console, Effect } from "effect"
+ * import { Console, Effect } from "@corescript/std"
  *
  * const messages: Array<ReadonlyArray<unknown>> = []
  * const testConsole: Console.Console = Object.assign(Object.create(console), {
@@ -425,7 +425,7 @@ export const error = (...args: ReadonlyArray<any>): Effect.Effect<void> =>
  * **Example** (Grouping scoped output)
  *
  * ```ts import.meta.vitest
- * import { Console, Effect } from "effect"
+ * import { Console, Effect } from "@corescript/std"
  *
  * const operations: Array<string> = []
  * const testConsole: Console.Console = Object.assign(Object.create(console), {
@@ -485,7 +485,7 @@ export const group = (
  * **Example** (Writing informational messages)
  *
  * ```ts import.meta.vitest
- * import { Console, Effect } from "effect"
+ * import { Console, Effect } from "@corescript/std"
  *
  * const messages: Array<ReadonlyArray<unknown>> = []
  * const testConsole: Console.Console = Object.assign(Object.create(console), {
@@ -524,7 +524,7 @@ export const info = (...args: ReadonlyArray<any>): Effect.Effect<void> =>
  * **Example** (Writing log messages)
  *
  * ```ts import.meta.vitest
- * import { Console, Effect } from "effect"
+ * import { Console, Effect } from "@corescript/std"
  *
  * const messages: Array<ReadonlyArray<unknown>> = []
  * const testConsole: Console.Console = Object.assign(Object.create(console), {
@@ -562,7 +562,7 @@ export const log = (...args: ReadonlyArray<any>): Effect.Effect<void> =>
  * **Example** (Displaying tabular data)
  *
  * ```ts import.meta.vitest
- * import { Console, Effect } from "effect"
+ * import { Console, Effect } from "@corescript/std"
  *
  * const calls: Array<unknown> = []
  * const testConsole: Console.Console = Object.assign(Object.create(console), {
@@ -602,7 +602,7 @@ export const table = (tabularData: any, properties?: ReadonlyArray<string>): Eff
  * **Example** (Timing scoped work)
  *
  * ```ts import.meta.vitest
- * import { Console, Effect } from "effect"
+ * import { Console, Effect } from "@corescript/std"
  *
  * const operations: Array<string> = []
  * const testConsole: Console.Console = Object.assign(Object.create(console), {
@@ -648,7 +648,7 @@ export const time = (label?: string | undefined): Effect.Effect<void, never, Sco
  * **Example** (Logging timer progress)
  *
  * ```ts import.meta.vitest
- * import { Console, Effect } from "effect"
+ * import { Console, Effect } from "@corescript/std"
  *
  * const operations: Array<unknown> = []
  * const testConsole: Console.Console = Object.assign(Object.create(console), {
@@ -689,7 +689,7 @@ export const timeLog = (label?: string, ...args: ReadonlyArray<any>): Effect.Eff
  * **Example** (Writing stack traces)
  *
  * ```ts import.meta.vitest
- * import { Console, Effect } from "effect"
+ * import { Console, Effect } from "@corescript/std"
  *
  * const traces: Array<ReadonlyArray<unknown>> = []
  * const testConsole: Console.Console = Object.assign(Object.create(console), {
@@ -723,7 +723,7 @@ export const trace = (...args: ReadonlyArray<any>): Effect.Effect<void> =>
  * **Example** (Writing warning messages)
  *
  * ```ts import.meta.vitest
- * import { Console, Effect } from "effect"
+ * import { Console, Effect } from "@corescript/std"
  *
  * const messages: Array<ReadonlyArray<unknown>> = []
  * const testConsole: Console.Console = Object.assign(Object.create(console), {
@@ -761,7 +761,7 @@ export const warn = (...args: ReadonlyArray<any>): Effect.Effect<void> =>
  * **Example** (Wrapping an effect in a group)
  *
  * ```ts import.meta.vitest
- * import { Console, Effect } from "effect"
+ * import { Console, Effect } from "@corescript/std"
  *
  * const operations: Array<string> = []
  * const testConsole: Console.Console = Object.assign(Object.create(console), {
@@ -834,7 +834,7 @@ export const withGroup = dual<
  * **Example** (Timing an effect)
  *
  * ```ts import.meta.vitest
- * import { Console, Effect } from "effect"
+ * import { Console, Effect } from "@corescript/std"
  *
  * const operations: Array<string> = []
  * const testConsole: Console.Console = Object.assign(Object.create(console), {

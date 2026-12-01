@@ -109,7 +109,7 @@ declare abstract class MixinBase extends Class<any, any, any> {
  * **Example** (Evaluating a mixed-in class)
  *
  * ```ts import.meta.vitest
- * import { Effect, Effectable } from "effect"
+ * import { Effect, Effectable } from "@corescript/std"
  *
  * class Box {
  *   constructor(readonly value: number) {}

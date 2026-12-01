@@ -32,7 +32,7 @@ const TypeId = "~effect/Request";
  * **Example** (Defining typed requests)
  *
  * ```ts import.meta.vitest
- * import type { Request } from "effect"
+ * import type { Request } from "@corescript/std"
  *
  * // Define a request that fetches a user by ID
  * interface GetUser extends Request.Request<string, Error> {
@@ -106,7 +106,7 @@ export interface Variance<out A, out E, out R> {
  * **Example** (Using generated request constructors)
  *
  * ```ts import.meta.vitest
- * import { Request } from "effect"
+ * import { Request } from "@corescript/std"
  *
  * interface GetUser extends Request.Request<string, Error> {
  *   readonly _tag: "GetUser"
@@ -135,7 +135,7 @@ export interface Constructor<R extends Request<any, any, any>, T extends keyof R
  * **Example** (Extracting a request error type)
  *
  * ```ts import.meta.vitest
- * import type { Request } from "effect"
+ * import type { Request } from "@corescript/std"
  *
  * interface GetUser extends Request.Request<string, Error> {
  *   readonly id: number
@@ -162,7 +162,7 @@ export type Error<T extends Request<any, any, any>> = [T] extends [
  * **Example** (Extracting a request success type)
  *
  * ```ts import.meta.vitest
- * import type { Request } from "effect"
+ * import type { Request } from "@corescript/std"
  *
  * interface GetUser extends Request.Request<string, Error> {
  *   readonly _tag: "GetUser"
@@ -203,7 +203,7 @@ export type Services<T extends Request<any, any, any>> = [T] extends [
  * **Example** (Extracting a request result type)
  *
  * ```ts import.meta.vitest
- * import type { Request } from "effect"
+ * import type { Request } from "@corescript/std"
  *
  * interface GetUser extends Request.Request<string, Error> {
  *   readonly _tag: "GetUser"
@@ -258,7 +258,7 @@ export const RequestPrototype: Request<any, any, any> = {
  * **Example** (Checking request values)
  *
  * ```ts import.meta.vitest
- * import { Request } from "effect"
+ * import { Request } from "@corescript/std"
  *
  * declare const User: unique symbol
  * declare const UserNotFound: unique symbol
@@ -295,7 +295,7 @@ export const isRequest = (u: unknown): u is Request<unknown, unknown, unknown> =
  * **Example** (Creating untagged request constructors)
  *
  * ```ts import.meta.vitest
- * import { Request } from "effect"
+ * import { Request } from "@corescript/std"
  *
  * declare const UserProfile: unique symbol
  * declare const ProfileError: unique symbol
@@ -340,7 +340,7 @@ export const of =
  * **Example** (Creating tagged request constructors)
  *
  * ```ts import.meta.vitest
- * import { Request } from "effect"
+ * import { Request } from "@corescript/std"
  *
  * declare const User: unique symbol
  * declare const UserNotFound: unique symbol
@@ -395,7 +395,7 @@ export const tagged =
  * **Example** (Defining request classes)
  *
  * ```ts import.meta.vitest
- * import { Request } from "effect"
+ * import { Request } from "@corescript/std"
  *
  * class GetUser extends Request.Class<{ id: number }, string, Error> {
  *   constructor(readonly id: number) {
@@ -439,7 +439,7 @@ export const Class: new <A extends Record<string, any>, Success, Error = never, 
  * **Example** (Defining tagged request classes)
  *
  * ```ts import.meta.vitest
- * import { Request } from "effect"
+ * import { Request } from "@corescript/std"
  *
  * class GetUserById
  *   extends Request.TaggedClass("GetUserById")<{ id: number }, string, Error>

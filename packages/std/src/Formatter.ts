@@ -27,7 +27,7 @@ import { getRedacted, redact, symbolRedactable } from "./Redactable.ts";
  * **Example** (Defining a custom formatter)
  *
  * ```ts import.meta.vitest
- * import type { Formatter } from "effect"
+ * import type { Formatter } from "@corescript/std"
  *
  * const upper: Formatter.Formatter<string> = (s) => s.toUpperCase()
  *
@@ -80,7 +80,7 @@ export interface Formatter<in Value, out Format = string> {
  * **Example** (Formatting compact output)
  *
  * ```ts import.meta.vitest
- * import { Formatter } from "effect"
+ * import { Formatter } from "@corescript/std"
  *
  * Formatter.format({ a: 1, b: [2, 3] }) // => "{\"a\":1,\"b\":[2,3]}"
  * ```
@@ -88,7 +88,7 @@ export interface Formatter<in Value, out Format = string> {
  * **Example** (Pretty-printed output)
  *
  * ```ts import.meta.vitest
- * import { Formatter } from "effect"
+ * import { Formatter } from "@corescript/std"
  *
  * const output = Formatter.format({ a: 1, b: [2, 3] }, { space: 2 })
  * output // => "{\n  \"a\": 1,\n  \"b\": [\n    2,\n    3\n  ]\n}"
@@ -97,7 +97,7 @@ export interface Formatter<in Value, out Format = string> {
  * **Example** (Handling circular references)
  *
  * ```ts import.meta.vitest
- * import { Formatter } from "effect"
+ * import { Formatter } from "@corescript/std"
  *
  * const obj: any = { name: "loop" }
  * obj.self = obj
@@ -287,7 +287,7 @@ function safeGet(input: object, key: PropertyKey): unknown {
  * **Example** (Formatting compact JSON)
  *
  * ```ts import.meta.vitest
- * import { Formatter } from "effect"
+ * import { Formatter } from "@corescript/std"
  *
  * Formatter.formatJson({ name: "Alice", age: 30 }) // => "{\"name\":\"Alice\",\"age\":30}"
  * ```
@@ -295,7 +295,7 @@ function safeGet(input: object, key: PropertyKey): unknown {
  * **Example** (Handling circular references)
  *
  * ```ts import.meta.vitest
- * import { Formatter } from "effect"
+ * import { Formatter } from "@corescript/std"
  *
  * const obj: any = { name: "test" }
  * obj.self = obj
@@ -305,7 +305,7 @@ function safeGet(input: object, key: PropertyKey): unknown {
  * **Example** (Pretty-printed JSON)
  *
  * ```ts import.meta.vitest
- * import { Formatter } from "effect"
+ * import { Formatter } from "@corescript/std"
  *
  * const output = Formatter.formatJson({ name: "Alice", age: 30 }, { space: 2 })
  * output // => "{\n  \"name\": \"Alice\",\n  \"age\": 30\n}"

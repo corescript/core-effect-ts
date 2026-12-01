@@ -457,7 +457,7 @@ export declare namespace SocketAddress {
  * **Example** (Deriving the family of an internet address)
  *
  * ```ts import.meta.vitest
- * import { NetAddress } from "effect/net"
+ * import { NetAddress } from "@corescript/std/net"
  *
  * const family: NetAddress.Family<NetAddress.InetAddressV6> = NetAddress.ipv6Loopback
  * ```
@@ -505,8 +505,8 @@ export type FamilyAddress<F extends IpFamily> = F extends "IPv4" ? Ipv4Address :
  * **Example** (Selecting the internet address for a family)
  *
  * ```ts import.meta.vitest
- * import { Result } from "effect"
- * import { NetAddress } from "effect/net"
+ * import { Result } from "@corescript/std"
+ * import { NetAddress } from "@corescript/std/net"
  *
  * const endpoint: NetAddress.Inet<NetAddress.Ipv4Address> = Result.getOrThrow(
  *   NetAddress.inetAddressV4(NetAddress.ipv4Loopback, 8080)
@@ -529,7 +529,7 @@ export type Inet<A extends IpAddress = IpAddress> = A extends Ipv4Address
  * **Example** (Selecting multicast interfaces by family)
  *
  * ```ts import.meta.vitest
- * import { NetAddress } from "effect/net"
+ * import { NetAddress } from "@corescript/std/net"
  *
  * const ipv4Interface: NetAddress.MulticastInterface<NetAddress.Ipv4Address> =
  *   NetAddress.ipv4Unspecified
@@ -612,7 +612,7 @@ export const width = (address: IpAddress): 32 | 128 => (isIpv4Address(address) ?
  * **Example** (Reading address families)
  *
  * ```ts import.meta.vitest
- * import { NetAddress } from "effect/net"
+ * import { NetAddress } from "@corescript/std/net"
  *
  * NetAddress.familyOf(NetAddress.ipv4Loopback) // => "IPv4"
  * NetAddress.familyOf(NetAddress.inetAddressFromStringUnsafe("[::1]:80")) // => "IPv6"
@@ -1161,8 +1161,8 @@ export const ipFromStringUnsafe = (input: string): IpAddress =>
  * **Example** (Converting IP address inputs)
  *
  * ```ts import.meta.vitest
- * import { Result } from "effect"
- * import { NetAddress } from "effect/net"
+ * import { Result } from "@corescript/std"
+ * import { NetAddress } from "@corescript/std/net"
  *
  * const address = Result.getOrThrow(NetAddress.ipFromInput("192.0.2.1"))
  * NetAddress.formatIp(address) // => "192.0.2.1"
@@ -1521,8 +1521,8 @@ export const isLoopback = <A extends IpAddress>(self: A): self is LoopbackAddres
  * **Example** (Classifying IP and MAC group addresses)
  *
  * ```ts import.meta.vitest
- * import { assert } from "@effect/vitest"
- * import { NetAddress } from "effect/net"
+ * import { assert } from "@corescript/vitest"
+ * import { NetAddress } from "@corescript/std/net"
  *
  * const ip = NetAddress.ipFromStringUnsafe("239.255.0.1")
  * const mac = NetAddress.macAddressFromStringUnsafe("ff:ff:ff:ff:ff:ff")

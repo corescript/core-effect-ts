@@ -150,7 +150,7 @@ export const asDequeue: <A, E>(self: Queue<A, E>) => Dequeue<A, E> = identity;
  * **Example** (Offering through enqueue handles)
  *
  * ```ts import.meta.vitest
- * import { Effect, Queue } from "effect"
+ * import { Effect, Queue } from "@corescript/std"
  *
  * // Function that only needs write access to a queue
  * const producer = (enqueue: Queue.Enqueue<string>) =>
@@ -219,7 +219,7 @@ export declare namespace Enqueue {
  * **Example** (Taking through dequeue handles)
  *
  * ```ts import.meta.vitest
- * import { Effect, Queue } from "effect"
+ * import { Effect, Queue } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const queue = yield* Queue.bounded<string, never>(10)
@@ -287,7 +287,7 @@ export declare namespace Dequeue {
  * **Example** (Offering and taking queue values)
  *
  * ```ts import.meta.vitest
- * import { Effect, Queue } from "effect"
+ * import { Effect, Queue } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   // Create a bounded queue
@@ -447,7 +447,7 @@ const QueueProto = {
  * **Example** (Creating queues)
  *
  * ```ts import.meta.vitest
- * import { Cause, Effect, Queue } from "effect"
+ * import { Cause, Effect, Queue } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const queue = yield* Queue.make<number, string | Cause.Done>()
@@ -512,7 +512,7 @@ export const make = <A, E = never>(
  * **Example** (Creating bounded queues)
  *
  * ```ts import.meta.vitest
- * import { Effect, Queue } from "effect"
+ * import { Effect, Queue } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const queue = yield* Queue.bounded<string>(5)
@@ -546,7 +546,7 @@ export const bounded = <A, E = never>(capacity: number): Effect<Queue<A, E>> => 
  * **Example** (Creating sliding queues)
  *
  * ```ts import.meta.vitest
- * import { Effect, Queue } from "effect"
+ * import { Effect, Queue } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const queue = yield* Queue.sliding<number>(3)
@@ -585,7 +585,7 @@ export const sliding = <A, E = never>(capacity: number): Effect<Queue<A, E>> =>
  * **Example** (Creating dropping queues)
  *
  * ```ts import.meta.vitest
- * import { Effect, Queue } from "effect"
+ * import { Effect, Queue } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const queue = yield* Queue.dropping<number>(2)
@@ -622,7 +622,7 @@ export const dropping = <A, E = never>(capacity: number): Effect<Queue<A, E>> =>
  * **Example** (Creating unbounded queues)
  *
  * ```ts import.meta.vitest
- * import { Effect, Queue } from "effect"
+ * import { Effect, Queue } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const queue = yield* Queue.unbounded<string>()
@@ -669,7 +669,7 @@ export const unbounded = <A, E = never>(): Effect<Queue<A, E>> => make();
  * **Example** (Offering a value)
  *
  * ```ts import.meta.vitest
- * import { Effect, Queue } from "effect"
+ * import { Effect, Queue } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const queue = yield* Queue.bounded<number>(3)
@@ -721,7 +721,7 @@ export const offer: {
  * **Example** (Offering a value synchronously)
  *
  * ```ts import.meta.vitest
- * import { Effect, Queue } from "effect"
+ * import { Effect, Queue } from "@corescript/std"
  *
  * // Create a queue effect and extract the queue for unsafe operations
  * const program = Effect.gen(function*() {
@@ -796,7 +796,7 @@ export const offerUnsafe = <A, E>(self: Enqueue<A, E>, message: Types.NoInfer<A>
  * **Example** (Offering multiple values)
  *
  * ```ts import.meta.vitest
- * import { Effect, Queue } from "effect"
+ * import { Effect, Queue } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const queue = yield* Queue.dropping<number>(3)
@@ -844,7 +844,7 @@ export const offerAll: {
  * **Example** (Offering multiple values synchronously)
  *
  * ```ts import.meta.vitest
- * import { Effect, Queue } from "effect"
+ * import { Effect, Queue } from "@corescript/std"
  *
  * // Create a bounded queue and use unsafe API
  * const program = Effect.gen(function*() {
@@ -903,7 +903,7 @@ export const offerAllUnsafe = <A, E>(self: Enqueue<A, E>, messages: Iterable<A>)
  * **Example** (Failing queues with an error)
  *
  * ```ts import.meta.vitest
- * import { Effect, Exit, Queue } from "effect"
+ * import { Effect, Exit, Queue } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const queue = yield* Queue.bounded<number, string>(10)
@@ -937,7 +937,7 @@ export const fail: {
  * **Example** (Failing queues with a cause)
  *
  * ```ts import.meta.vitest
- * import { Cause, Effect, Exit, Queue } from "effect"
+ * import { Cause, Effect, Exit, Queue } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const queue = yield* Queue.bounded<number, string>(10)
@@ -981,7 +981,7 @@ export const failCause: {
  * **Example** (Failing queues with a cause synchronously)
  *
  * ```ts import.meta.vitest
- * import { Cause, Effect, Exit, Queue } from "effect"
+ * import { Cause, Effect, Exit, Queue } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const queue = yield* Queue.bounded<number, string>(10)
@@ -1033,7 +1033,7 @@ export const failCauseUnsafe = <A, E>(self: Enqueue<A, E>, cause: Cause<E>): boo
  * **Example** (Ending queues)
  *
  * ```ts import.meta.vitest
- * import { Cause, Effect, Queue } from "effect"
+ * import { Cause, Effect, Queue } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const queue = yield* Queue.bounded<number, Cause.Done>(10)
@@ -1082,7 +1082,7 @@ export const end = <A, E>(self: Enqueue<A, E | Done>): Effect<boolean> =>
  * **Example** (Ending queues synchronously)
  *
  * ```ts import.meta.vitest
- * import { Cause, Effect, Queue } from "effect"
+ * import { Cause, Effect, Queue } from "@corescript/std"
  *
  * // Create a queue and use unsafe operations
  * const program = Effect.gen(function*() {
@@ -1127,7 +1127,7 @@ export const endUnsafe = <A, E>(self: Enqueue<A, E | Done>) =>
  * **Example** (Interrupting queues gracefully)
  *
  * ```ts import.meta.vitest
- * import { Cause, Effect, Queue } from "effect"
+ * import { Cause, Effect, Queue } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const queue = yield* Queue.bounded<number>(10)
@@ -1174,7 +1174,7 @@ export const interrupt = <A, E>(self: Enqueue<A, E>): Effect<boolean> =>
  * **Example** (Shutting down queues)
  *
  * ```ts import.meta.vitest
- * import { Effect, Queue } from "effect"
+ * import { Effect, Queue } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const queue = yield* Queue.bounded<number>(2)
@@ -1248,7 +1248,7 @@ export const shutdownUnsafe = <A, E>(self: Enqueue<A, E>): boolean => {
  * **Example** (Clearing queued values)
  *
  * ```ts import.meta.vitest
- * import { Effect, Queue } from "effect"
+ * import { Effect, Queue } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const queue = yield* Queue.bounded<number>(10)
@@ -1301,7 +1301,7 @@ export const clear = <A, E>(self: Dequeue<A, E>): Effect<Array<A>, Pull.ExcludeD
  * **Example** (Taking all available values)
  *
  * ```ts import.meta.vitest
- * import { Cause, Effect, Queue } from "effect"
+ * import { Cause, Effect, Queue } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const queue = yield* Queue.bounded<number, Cause.Done>(5)
@@ -1330,7 +1330,7 @@ export const takeAll = <A, E>(self: Dequeue<A, E>): Effect<Arr.NonEmptyArray<A>,
  * **Example** (Collecting values until completion)
  *
  * ```ts import.meta.vitest
- * import { Cause, Effect, Queue } from "effect"
+ * import { Cause, Effect, Queue } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const queue = yield* Queue.bounded<number, Cause.Done>(5)
@@ -1385,7 +1385,7 @@ export const collect = <A, E>(self: Dequeue<A, E | Done>): Effect<Array<A>, Pull
  * **Example** (Taking a fixed number of values)
  *
  * ```ts import.meta.vitest
- * import { Cause, Effect, Queue } from "effect"
+ * import { Cause, Effect, Queue } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const queue = yield* Queue.bounded<number, Cause.Done>(10)
@@ -1431,7 +1431,7 @@ export const takeN: {
  * **Example** (Taking a bounded batch of values)
  *
  * ```ts import.meta.vitest
- * import { Cause, Effect, Queue } from "effect"
+ * import { Cause, Effect, Queue } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const queue = yield* Queue.bounded<number>(10)
@@ -1485,7 +1485,7 @@ export const takeBetween: {
  * **Example** (Taking one value)
  *
  * ```ts import.meta.vitest
- * import { Cause, Effect, Exit, Queue } from "effect"
+ * import { Cause, Effect, Exit, Queue } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const queue = yield* Queue.bounded<string, Cause.Done>(3)
@@ -1541,7 +1541,7 @@ export const take: <A, E>(self: Dequeue<A, E>) => Effect<A, E> = core.makePrimit
  * **Example** (Polling without blocking)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option, Queue } from "effect"
+ * import { Effect, Option, Queue } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const queue = yield* Queue.bounded<number>(10)
@@ -1586,7 +1586,7 @@ export const poll = <A, E>(self: Dequeue<A, E>): Effect<Option.Option<A>> =>
  * **Example** (Peeking at the next value)
  *
  * ```ts import.meta.vitest
- * import { Cause, Effect, Queue } from "effect"
+ * import { Cause, Effect, Queue } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const queue = yield* Queue.bounded<number>(10)
@@ -1636,7 +1636,7 @@ export const peek = <A, E>(self: Dequeue<A, E>): Effect<A, E> =>
  * **Example** (Taking one value synchronously)
  *
  * ```ts import.meta.vitest
- * import { Effect, Exit, Queue } from "effect"
+ * import { Effect, Exit, Queue } from "@corescript/std"
  *
  * // Create a queue and use unsafe operations
  * const program = Effect.gen(function*() {
@@ -1696,7 +1696,7 @@ export const takeUnsafe = <A, E>(self: Dequeue<A, E>): Exit<A, E> | undefined =>
  * **Example** (Releasing a waiting taker synchronously)
  *
  * ```ts import.meta.vitest
- * import { Effect, Fiber, Queue } from "effect"
+ * import { Effect, Fiber, Queue } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const queue = yield* Queue.unbounded<number>()
@@ -1735,7 +1735,7 @@ export const flushUnsafe = <A, E>(self: Enqueue<A, E>): void => releaseTakers(se
  * **Example** (Releasing a waiting taker)
  *
  * ```ts import.meta.vitest
- * import { Effect, Fiber, Queue } from "effect"
+ * import { Effect, Fiber, Queue } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const queue = yield* Queue.unbounded<number>()
@@ -1818,7 +1818,7 @@ export {
  * **Example** (Checking queue size)
  *
  * ```ts import.meta.vitest
- * import { Cause, Effect, Queue } from "effect"
+ * import { Cause, Effect, Queue } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const queue = yield* Queue.bounded<number, Cause.Done>(10)
@@ -1856,7 +1856,7 @@ export const size = <A, E>(self: Dequeue<A, E>): Effect<number> =>
  * **Example** (Checking if queues are full)
  *
  * ```ts import.meta.vitest
- * import { Cause, Effect, Queue } from "effect"
+ * import { Cause, Effect, Queue } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const queue = yield* Queue.bounded<number, Cause.Done>(3)
@@ -1898,7 +1898,7 @@ export const isFull = <A, E>(self: Dequeue<A, E>): Effect<boolean> =>
  * **Example** (Checking queue size synchronously)
  *
  * ```ts import.meta.vitest
- * import { Cause, Effect, Queue } from "effect"
+ * import { Cause, Effect, Queue } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const queue = yield* Queue.bounded<number, Cause.Done>(10)
@@ -1943,7 +1943,7 @@ export const sizeUnsafe = <A, E>(self: Dequeue<A, E>): number =>
  * **Example** (Checking fullness synchronously)
  *
  * ```ts import.meta.vitest
- * import { Cause, Effect, Queue } from "effect"
+ * import { Cause, Effect, Queue } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const queue = yield* Queue.bounded<number, Cause.Done>(3)
@@ -1974,7 +1974,7 @@ export const isFullUnsafe = <A, E>(self: Dequeue<A, E>): boolean =>
  * **Example** (Running effects into queues)
  *
  * ```ts import.meta.vitest
- * import { Cause, Effect, Exit, Queue } from "effect"
+ * import { Cause, Effect, Exit, Queue } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const queue = yield* Queue.bounded<number, Cause.Done>(10)

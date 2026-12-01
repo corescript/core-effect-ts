@@ -68,7 +68,7 @@ export const ReasonTypeId: "~effect/Cause/Reason" = core.CauseReasonTypeId;
  * **Example** (Creating and inspecting a cause)
  *
  * ```ts import.meta.vitest
- * import { Cause } from "effect"
+ * import { Cause } from "@corescript/std"
  *
  * Cause.fail("Something went wrong") // => Cause.fail("Something went wrong")
  * ```
@@ -88,7 +88,7 @@ export interface Cause<out E> extends Pipeable, Inspectable, Equal {
  * **Example** (Checking the runtime type)
  *
  * ```ts import.meta.vitest
- * import { Cause } from "effect"
+ * import { Cause } from "@corescript/std"
  *
  * Cause.isCause(Cause.fail("error")) // => true
  * Cause.isCause("not a cause") // => false
@@ -106,7 +106,7 @@ export const isCause: (self: unknown) => self is Cause<unknown> = core.isCause;
  * **Example** (Checking the runtime type)
  *
  * ```ts import.meta.vitest
- * import { Cause } from "effect"
+ * import { Cause } from "@corescript/std"
  *
  * const reason = Cause.fail("error").reasons[0]
  * Cause.isReason(reason) // => true
@@ -137,7 +137,7 @@ export const isReason: (self: unknown) => self is Reason<unknown> = core.isCause
  * **Example** (Narrowing a reason)
  *
  * ```ts import.meta.vitest
- * import { Cause } from "effect"
+ * import { Cause } from "@corescript/std"
  *
  * const reason = Cause.fail("error").reasons[0]
  * if (Cause.isFailReason(reason)) {
@@ -162,7 +162,7 @@ export type Reason<E> = Fail<E> | Die | Interrupt;
  * **Example** (Filtering fail reasons)
  *
  * ```ts import.meta.vitest
- * import { Cause } from "effect"
+ * import { Cause } from "@corescript/std"
  *
  * const cause = Cause.fail("error")
  * const fails = cause.reasons.filter(Cause.isFailReason)
@@ -189,7 +189,7 @@ export const isFailReason: <E>(self: Reason<E>) => self is Fail<E> = core.isFail
  * **Example** (Filtering die reasons)
  *
  * ```ts import.meta.vitest
- * import { Cause } from "effect"
+ * import { Cause } from "@corescript/std"
  *
  * const cause = Cause.die("defect")
  * const dies = cause.reasons.filter(Cause.isDieReason)
@@ -216,7 +216,7 @@ export const isDieReason: <E>(self: Reason<E>) => self is Die = core.isDieReason
  * **Example** (Filtering interrupt reasons)
  *
  * ```ts import.meta.vitest
- * import { Cause } from "effect"
+ * import { Cause } from "@corescript/std"
  *
  * const cause = Cause.interrupt(123)
  * const interrupts = cause.reasons.filter(Cause.isInterruptReason)
@@ -245,7 +245,7 @@ export declare namespace Cause {
      * **Example** (Extracting the error type)
      *
      * ```ts import.meta.vitest
-     * import type { Cause } from "effect"
+     * import type { Cause } from "@corescript/std"
      *
      * // string
      * type E = Cause.Cause.Error<Cause.Cause<string>>
@@ -295,7 +295,7 @@ export declare namespace Reason {
      * **Example** (Extracting the error type)
      *
      * ```ts import.meta.vitest
-     * import type { Cause } from "effect"
+     * import type { Cause } from "@corescript/std"
      *
      * // string
      * type E = Cause.Reason.Error<Cause.Reason<string>>
@@ -324,7 +324,7 @@ export declare namespace Reason {
  * **Example** (Accessing the defect)
  *
  * ```ts import.meta.vitest
- * import { Cause } from "effect"
+ * import { Cause } from "@corescript/std"
  *
  * const cause = Cause.die("Unexpected")
  * const reason = cause.reasons[0]
@@ -360,7 +360,7 @@ export interface Die extends Cause.ReasonProto<"Die"> {
  * **Example** (Accessing the error)
  *
  * ```ts import.meta.vitest
- * import { Cause } from "effect"
+ * import { Cause } from "@corescript/std"
  *
  * const cause = Cause.fail("Something went wrong")
  * const reason = cause.reasons[0]
@@ -391,7 +391,7 @@ export interface Fail<out E> extends Cause.ReasonProto<"Fail"> {
  * **Example** (Accessing the fiber ID)
  *
  * ```ts import.meta.vitest
- * import { Cause } from "effect"
+ * import { Cause } from "@corescript/std"
  *
  * const cause = Cause.interrupt(123)
  * const reason = cause.reasons[0]
@@ -430,7 +430,7 @@ export interface Interrupt extends Cause.ReasonProto<"Interrupt"> {
  * **Example** (Building a cause from reasons)
  *
  * ```ts import.meta.vitest
- * import { Cause } from "effect"
+ * import { Cause } from "@corescript/std"
  *
  * const reasons = [
  *   Cause.makeFailReason("err1"),
@@ -464,7 +464,7 @@ export const fromReasons: <E>(reasons: ReadonlyArray<Reason<E>>) => Cause<E> =
  * **Example** (Combining with the empty cause)
  *
  * ```ts import.meta.vitest
- * import { Cause } from "effect"
+ * import { Cause } from "@corescript/std"
  *
  * Cause.combine(Cause.empty, Cause.fail("boom")) // => Cause.fail("boom")
  * ```
@@ -488,7 +488,7 @@ export const empty: Cause<never> = core.causeEmpty;
  * **Example** (Creating a fail cause)
  *
  * ```ts import.meta.vitest
- * import { Cause } from "effect"
+ * import { Cause } from "@corescript/std"
  *
  * Cause.fail("Something went wrong") // => Cause.fromReasons([Cause.makeFailReason("Something went wrong")])
  * ```
@@ -513,7 +513,7 @@ export const fail: <E>(error: E) => Cause<E> = core.causeFail;
  * **Example** (Creating a die cause)
  *
  * ```ts import.meta.vitest
- * import { Cause } from "effect"
+ * import { Cause } from "@corescript/std"
  *
  * Cause.die("Unexpected") // => Cause.fromReasons([Cause.makeDieReason("Unexpected")])
  * ```
@@ -534,7 +534,7 @@ export const die: (defect: unknown) => Cause<never> = core.causeDie;
  * **Example** (Creating an interrupt cause)
  *
  * ```ts import.meta.vitest
- * import { Cause } from "effect"
+ * import { Cause } from "@corescript/std"
  *
  * Cause.interrupt(123) // => Cause.fromReasons([Cause.makeInterruptReason(123)])
  * ```
@@ -559,7 +559,7 @@ export const interrupt: (fiberId?: number | undefined) => Cause<never> = effect.
  * **Example** (Creating a Fail reason)
  *
  * ```ts import.meta.vitest
- * import { Cause } from "effect"
+ * import { Cause } from "@corescript/std"
  *
  * Cause.makeFailReason("error") // => Cause.fail("error").reasons[0]
  * ```
@@ -584,7 +584,7 @@ export const makeFailReason = <E>(error: E): Fail<E> => new core.Fail(error);
  * **Example** (Creating a Die reason)
  *
  * ```ts import.meta.vitest
- * import { Cause } from "effect"
+ * import { Cause } from "@corescript/std"
  *
  * Cause.makeDieReason("bug") // => Cause.die("bug").reasons[0]
  * ```
@@ -610,7 +610,7 @@ export const makeDieReason = (defect: unknown): Die => new core.Die(defect);
  * **Example** (Creating an Interrupt reason)
  *
  * ```ts import.meta.vitest
- * import { Cause } from "effect"
+ * import { Cause } from "@corescript/std"
  *
  * Cause.makeInterruptReason(42) // => Cause.interrupt(42).reasons[0]
  * ```
@@ -636,7 +636,7 @@ export const makeInterruptReason: (fiberId?: number | undefined) => Interrupt =
  * **Example** (Checking interrupt-only causes)
  *
  * ```ts import.meta.vitest
- * import { Cause } from "effect"
+ * import { Cause } from "@corescript/std"
  *
  * Cause.hasInterruptsOnly(Cause.interrupt(123)) // => true
  * Cause.hasInterruptsOnly(Cause.fail("error")) // => false
@@ -670,7 +670,7 @@ export const hasInterruptsOnly: <E>(self: Cause<E>) => boolean = effect.hasInter
  * **Example** (Mapping errors to uppercase)
  *
  * ```ts import.meta.vitest
- * import { Cause } from "effect"
+ * import { Cause } from "@corescript/std"
  *
  * const cause = Cause.fail("error")
  * const mapped = Cause.map(cause, (e) => e.toUpperCase())
@@ -706,7 +706,7 @@ export const map: {
  * **Example** (Combining two causes)
  *
  * ```ts import.meta.vitest
- * import { Cause } from "effect"
+ * import { Cause } from "@corescript/std"
  *
  * const combined = Cause.combine(Cause.fail("error1"), Cause.fail("error2"))
  * combined // => Cause.fromReasons([Cause.makeFailReason("error1"), Cause.makeFailReason("error2")])
@@ -751,7 +751,7 @@ export const combine: {
  * **Example** (Squashing a cause)
  *
  * ```ts import.meta.vitest
- * import { Cause } from "effect"
+ * import { Cause } from "@corescript/std"
  *
  * Cause.squash(Cause.fail("error")) // => "error"
  * Cause.squash(Cause.die("defect")) // => "defect"
@@ -777,7 +777,7 @@ export const squash: <E>(self: Cause<E>) => unknown = effect.causeSquash;
  * **Example** (Checking for typed errors)
  *
  * ```ts import.meta.vitest
- * import { Cause } from "effect"
+ * import { Cause } from "@corescript/std"
  *
  * Cause.hasFails(Cause.fail("error")) // => true
  * Cause.hasFails(Cause.die("defect")) // => false
@@ -806,7 +806,7 @@ export const hasFails: <E>(self: Cause<E>) => boolean = effect.hasFails;
  * **Example** (Extracting the first Fail reason)
  *
  * ```ts import.meta.vitest
- * import { Cause, Result } from "effect"
+ * import { Cause, Result } from "@corescript/std"
  *
  * Cause.findFail(Cause.fail("error")) // => Result.succeed(Cause.makeFailReason("error"))
  * ```
@@ -835,7 +835,7 @@ export const findFail: <E>(self: Cause<E>) => Result.Result<Fail<E>, Cause<never
  * **Example** (Extracting the first error value)
  *
  * ```ts import.meta.vitest
- * import { Cause, Result } from "effect"
+ * import { Cause, Result } from "@corescript/std"
  *
  * Cause.findError(Cause.fail("error")) // => Result.succeed("error")
  * ```
@@ -861,7 +861,7 @@ export const findError: <E>(self: Cause<E>) => Result.Result<E, Cause<never>> = 
  * **Example** (Extracting an error as Option)
  *
  * ```ts import.meta.vitest
- * import { Cause, Option } from "effect"
+ * import { Cause, Option } from "@corescript/std"
  *
  * Cause.findErrorOption(Cause.fail("error")) // => Option.some("error")
  * Cause.findErrorOption(Cause.die("defect")) // => Option.none()
@@ -886,7 +886,7 @@ export const findErrorOption: <E>(input: Cause<E>) => Option<E> = effect.findErr
  * **Example** (Checking for defects)
  *
  * ```ts import.meta.vitest
- * import { Cause } from "effect"
+ * import { Cause } from "@corescript/std"
  *
  * Cause.hasDies(Cause.die("defect")) // => true
  * Cause.hasDies(Cause.fail("error")) // => false
@@ -914,7 +914,7 @@ export const hasDies: <E>(self: Cause<E>) => boolean = effect.hasDies;
  * **Example** (Extracting the first Die reason)
  *
  * ```ts import.meta.vitest
- * import { Cause, Result } from "effect"
+ * import { Cause, Result } from "@corescript/std"
  *
  * Cause.findDie(Cause.die("defect")) // => Result.succeed(Cause.makeDieReason("defect"))
  * ```
@@ -941,7 +941,7 @@ export const findDie: <E>(self: Cause<E>) => Result.Result<Die, Cause<E>> = effe
  * **Example** (Extracting the first defect)
  *
  * ```ts import.meta.vitest
- * import { Cause, Result } from "effect"
+ * import { Cause, Result } from "@corescript/std"
  *
  * Cause.findDefect(Cause.die("defect")) // => Result.succeed("defect")
  * ```
@@ -962,7 +962,7 @@ export const findDefect: <E>(self: Cause<E>) => Result.Result<unknown, Cause<E>>
  * **Example** (Checking for interruptions)
  *
  * ```ts import.meta.vitest
- * import { Cause } from "effect"
+ * import { Cause } from "@corescript/std"
  *
  * Cause.hasInterrupts(Cause.interrupt(123)) // => true
  * Cause.hasInterrupts(Cause.fail("error")) // => false
@@ -991,7 +991,7 @@ export const hasInterrupts: <E>(self: Cause<E>) => boolean = effect.hasInterrupt
  * **Example** (Extracting the first interrupt)
  *
  * ```ts import.meta.vitest
- * import { Cause, Result } from "effect"
+ * import { Cause, Result } from "@corescript/std"
  *
  * Cause.findInterrupt(Cause.interrupt(42)) // => Result.succeed(Cause.makeInterruptReason(42))
  * ```
@@ -1018,7 +1018,7 @@ export const findInterrupt: <E>(self: Cause<E>) => Result.Result<Interrupt, Caus
  * **Example** (Collecting interruptors)
  *
  * ```ts import.meta.vitest
- * import { Cause } from "effect"
+ * import { Cause } from "@corescript/std"
  *
  * const cause = Cause.combine(
  *   Cause.interrupt(1),
@@ -1055,7 +1055,7 @@ export const interruptors: <E>(self: Cause<E>) => ReadonlySet<number> = effect.c
  * **Example** (Extracting interruptors with Result)
  *
  * ```ts import.meta.vitest
- * import { Cause, Result } from "effect"
+ * import { Cause, Result } from "@corescript/std"
  *
  * Cause.filterInterruptors(Cause.interrupt(1)) // => Result.succeed(new Set([1]))
  * ```
@@ -1099,7 +1099,7 @@ export const filterInterruptors: <E>(self: Cause<E>) => Result.Result<Set<number
  * **Example** (Converting a cause to errors)
  *
  * ```ts import.meta.vitest
- * import { Cause } from "effect"
+ * import { Cause } from "@corescript/std"
  *
  * Cause.prettyErrors(Cause.fail(new Error("boom")))[0].message // => "boom"
  * ```
@@ -1151,7 +1151,7 @@ export const prettyErrors: <E>(
  * **Example** (Rendering a cause)
  *
  * ```ts import.meta.vitest
- * import { Cause } from "effect"
+ * import { Cause } from "@corescript/std"
  *
  * Cause.pretty(Cause.fail("something went wrong")).includes("something went wrong") // => true
  * ```
@@ -1178,7 +1178,7 @@ export const pretty: <E>(cause: Cause<E>) => string = effect.causePretty;
  * **Example** (Yielding an error in Effect.gen)
  *
  * ```ts import.meta.vitest
- * import { Cause, Effect, Exit } from "effect"
+ * import { Cause, Effect, Exit } from "@corescript/std"
  *
  * const error = new Cause.NoSuchElementError("not found")
  *
@@ -1204,7 +1204,7 @@ export interface YieldableError extends Error, Pipeable, Inspectable {
  * **Example** (Checking the runtime type)
  *
  * ```ts import.meta.vitest
- * import { Cause } from "effect"
+ * import { Cause } from "@corescript/std"
  *
  * Cause.isNoSuchElementError(new Cause.NoSuchElementError()) // => true
  * Cause.isNoSuchElementError("nope") // => false
@@ -1266,7 +1266,7 @@ export interface NoSuchElementError extends YieldableError {
  * **Example** (Creating a NoSuchElementError)
  *
  * ```ts import.meta.vitest
- * import { Cause } from "effect"
+ * import { Cause } from "@corescript/std"
  *
  * new Cause.NoSuchElementError("Element not found").message // => "Element not found"
  * ```
@@ -1286,7 +1286,7 @@ export const NoSuchElementError: new (message?: string) => NoSuchElementError =
  * **Example** (Checking the runtime type)
  *
  * ```ts import.meta.vitest
- * import { Cause } from "effect"
+ * import { Cause } from "@corescript/std"
  *
  * Cause.isDone(Cause.Done()) // => true
  * Cause.isDone("not done") // => false
@@ -1325,7 +1325,7 @@ export const DoneTypeId: "~effect/Cause/Done" = core.DoneTypeId;
  * **Example** (Signaling queue completion)
  *
  * ```ts import.meta.vitest
- * import { Cause, Effect, Queue } from "effect"
+ * import { Cause, Effect, Queue } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const queue = yield* Queue.bounded<number, Cause.Done>(10)
@@ -1401,7 +1401,7 @@ export const Done: <A = void>(value?: A) => Done<A> = core.Done;
  * **Example** (Failing with Done)
  *
  * ```ts import.meta.vitest
- * import { Cause, Effect, Exit } from "effect"
+ * import { Cause, Effect, Exit } from "@corescript/std"
  *
  * const program = Cause.done("finished")
  *
@@ -1431,7 +1431,7 @@ export const TimeoutErrorTypeId: "~effect/Cause/TimeoutError" = effect.TimeoutEr
  * **Example** (Checking the runtime type)
  *
  * ```ts import.meta.vitest
- * import { Cause } from "effect"
+ * import { Cause } from "@corescript/std"
  *
  * Cause.isTimeoutError(new Cause.TimeoutError()) // => true
  * Cause.isTimeoutError("nope") // => false
@@ -1466,7 +1466,7 @@ export interface TimeoutError extends YieldableError {
  * **Example** (Creating a TimeoutError)
  *
  * ```ts import.meta.vitest
- * import { Cause } from "effect"
+ * import { Cause } from "@corescript/std"
  *
  * new Cause.TimeoutError("Operation timed out").message // => "Operation timed out"
  * ```
@@ -1493,7 +1493,7 @@ export const IllegalArgumentErrorTypeId: "~effect/Cause/IllegalArgumentError" =
  * **Example** (Checking the runtime type)
  *
  * ```ts import.meta.vitest
- * import { Cause } from "effect"
+ * import { Cause } from "@corescript/std"
  *
  * Cause.isIllegalArgumentError(new Cause.IllegalArgumentError()) // => true
  * Cause.isIllegalArgumentError("nope") // => false
@@ -1529,7 +1529,7 @@ export interface IllegalArgumentError extends YieldableError {
  * **Example** (Creating an IllegalArgumentError)
  *
  * ```ts import.meta.vitest
- * import { Cause } from "effect"
+ * import { Cause } from "@corescript/std"
  *
  * new Cause.IllegalArgumentError("Invalid argument").message // => "Invalid argument"
  * ```
@@ -1547,7 +1547,7 @@ export const IllegalArgumentError: new (message?: string) => IllegalArgumentErro
  * **Example** (Checking the runtime type)
  *
  * ```ts import.meta.vitest
- * import { Cause } from "effect"
+ * import { Cause } from "@corescript/std"
  *
  * Cause.isExceededCapacityError(new Cause.ExceededCapacityError()) // => true
  * Cause.isExceededCapacityError("nope") // => false
@@ -1602,7 +1602,7 @@ export interface ExceededCapacityError extends YieldableError {
  * **Example** (Creating an ExceededCapacityError)
  *
  * ```ts import.meta.vitest
- * import { Cause } from "effect"
+ * import { Cause } from "@corescript/std"
  *
  * new Cause.ExceededCapacityError("Queue full").message // => "Queue full"
  * ```
@@ -1632,7 +1632,7 @@ export const AsyncFiberErrorTypeId: "~effect/Cause/AsyncFiberError" = effect.Asy
  * **Example** (Checking the runtime type)
  *
  * ```ts import.meta.vitest
- * import { Cause, Effect } from "effect"
+ * import { Cause, Effect } from "@corescript/std"
  *
  * const fiber = Effect.runFork(Effect.void)
  *
@@ -1663,7 +1663,7 @@ export const isAsyncFiberError: (u: unknown) => u is AsyncFiberError = effect.is
  * **Example** (Accessing the fiber)
  *
  * ```ts import.meta.vitest
- * import { Cause, Effect } from "effect"
+ * import { Cause, Effect } from "@corescript/std"
  *
  * const fiber = Effect.runFork(Effect.void)
  *
@@ -1694,7 +1694,7 @@ export interface AsyncFiberError extends YieldableError {
  * **Example** (Creating an AsyncFiberError)
  *
  * ```ts import.meta.vitest
- * import { Cause, Effect } from "effect"
+ * import { Cause, Effect } from "@corescript/std"
  *
  * const fiber = Effect.runFork(Effect.void)
  *
@@ -1725,7 +1725,7 @@ export const UnknownErrorTypeId: "~effect/Cause/UnknownError" = effect.UnknownEr
  * **Example** (Checking the runtime type)
  *
  * ```ts import.meta.vitest
- * import { Cause } from "effect"
+ * import { Cause } from "@corescript/std"
  *
  * Cause.isUnknownError(new Cause.UnknownError("x")) // => true
  * Cause.isUnknownError("nope") // => false
@@ -1763,7 +1763,7 @@ export interface UnknownError extends YieldableError {
  * **Example** (Creating an UnknownError)
  *
  * ```ts import.meta.vitest
- * import { Cause } from "effect"
+ * import { Cause } from "@corescript/std"
  *
  * new Cause.UnknownError({ raw: true }, "Unexpected value").message // => "Unexpected value"
  * ```
@@ -1795,7 +1795,7 @@ export const UnknownError: new (cause: unknown, message?: string) => UnknownErro
  * **Example** (Annotating a cause)
  *
  * ```ts import.meta.vitest
- * import { Cause, Context } from "effect"
+ * import { Cause, Context } from "@corescript/std"
  *
  * class RequestId extends Context.Service<RequestId, string>()("RequestId") {}
  *
@@ -1833,7 +1833,7 @@ export const annotate: {
  * **Example** (Reading reason annotations)
  *
  * ```ts import.meta.vitest
- * import { Cause, Context } from "effect"
+ * import { Cause, Context } from "@corescript/std"
  *
  * class RequestId extends Context.Service<RequestId, string>()("RequestId") {}
  *
@@ -1867,7 +1867,7 @@ export const reasonAnnotations: <E>(self: Reason<E>) => Context.Context<never> =
  * **Example** (Reading merged annotations)
  *
  * ```ts import.meta.vitest
- * import { Cause, Context } from "effect"
+ * import { Cause, Context } from "@corescript/std"
  *
  * class RequestId extends Context.Service<RequestId, string>()("RequestId") {}
  *

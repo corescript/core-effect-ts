@@ -34,7 +34,7 @@ import * as InternalRecord from "./internal/record.ts";
  * **Example** (Defining a predicate)
  *
  * ```ts import.meta.vitest
- * import { Predicate } from "effect"
+ * import { Predicate } from "@corescript/std"
  *
  * const isPositive: Predicate.Predicate<number> = (n) => n > 0
  *
@@ -68,7 +68,7 @@ export interface Predicate<in A> {
  * **Example** (Type-level usage)
  *
  * ```ts import.meta.vitest
- * import { Predicate } from "effect"
+ * import { Predicate } from "@corescript/std"
  *
  * type P = Predicate.Predicate<number>
  * type TL = Predicate.PredicateTypeLambda
@@ -103,7 +103,7 @@ export interface PredicateTypeLambda extends TypeLambda {
  * **Example** (Narrowing unknown values)
  *
  * ```ts import.meta.vitest
- * import { Predicate } from "effect"
+ * import { Predicate } from "@corescript/std"
  *
  * const isString: Predicate.Refinement<unknown, string> = (u): u is string => typeof u === "string"
  *
@@ -140,7 +140,7 @@ export interface Refinement<in A, out B extends A> {
  * **Example** (Extracting predicate input)
  *
  * ```ts import.meta.vitest
- * import { Predicate } from "effect"
+ * import { Predicate } from "@corescript/std"
  *
  * type IsString = Predicate.Predicate<string>
  * type Input = Predicate.Predicate.In<IsString>
@@ -170,7 +170,7 @@ export declare namespace Predicate {
      * **Example** (Inferring the input type)
      *
      * ```ts import.meta.vitest
-     * import { Predicate } from "effect"
+     * import { Predicate } from "@corescript/std"
      *
      * type P = Predicate.Predicate<number>
      * type Input = Predicate.Predicate.In<P>
@@ -199,7 +199,7 @@ export declare namespace Predicate {
      * **Example** (Using generic constraints)
      *
      * ```ts import.meta.vitest
-     * import { Predicate } from "effect"
+     * import { Predicate } from "@corescript/std"
      *
      * type AnyPredicate = Predicate.Predicate.Any
      *
@@ -230,7 +230,7 @@ export declare namespace Predicate {
  * **Example** (Extracting refinement types)
  *
  * ```ts import.meta.vitest
- * import { Predicate } from "effect"
+ * import { Predicate } from "@corescript/std"
  *
  * type IsString = Predicate.Refinement<unknown, string>
  * type Input = Predicate.Refinement.In<IsString>
@@ -260,7 +260,7 @@ export declare namespace Refinement {
      * **Example** (Inferring the input type)
      *
      * ```ts import.meta.vitest
-     * import { Predicate } from "effect"
+     * import { Predicate } from "@corescript/std"
      *
      * type R = Predicate.Refinement<unknown, string>
      * type Input = Predicate.Refinement.In<R>
@@ -291,7 +291,7 @@ export declare namespace Refinement {
      * **Example** (Inferring the output type)
      *
      * ```ts import.meta.vitest
-     * import { Predicate } from "effect"
+     * import { Predicate } from "@corescript/std"
      *
      * type R = Predicate.Refinement<unknown, string>
      * type Output = Predicate.Refinement.Out<R>
@@ -319,7 +319,7 @@ export declare namespace Refinement {
      * **Example** (Using generic constraints)
      *
      * ```ts import.meta.vitest
-     * import { Predicate } from "effect"
+     * import { Predicate } from "@corescript/std"
      *
      * type AnyRefinement = Predicate.Refinement.Any
      *
@@ -351,7 +351,7 @@ export declare namespace Refinement {
  * **Example** (Checking string length)
  *
  * ```ts import.meta.vitest
- * import { Predicate } from "effect"
+ * import { Predicate } from "@corescript/std"
  *
  * const isLongerThan2 = Predicate.mapInput((s: string) => s.length)(
  *   (n: number) => n > 2
@@ -393,7 +393,7 @@ export const mapInput: {
  * **Example** (Checking exact length)
  *
  * ```ts import.meta.vitest
- * import { Predicate } from "effect"
+ * import { Predicate } from "@corescript/std"
  *
  * const isPair = Predicate.isTupleOf(2)
  *
@@ -430,7 +430,7 @@ export const isTupleOf: {
  * **Example** (Checking minimum length)
  *
  * ```ts import.meta.vitest
- * import { Predicate } from "effect"
+ * import { Predicate } from "@corescript/std"
  *
  * const hasAtLeast2 = Predicate.isTupleOfAtLeast(2)
  *
@@ -468,7 +468,7 @@ export const isTupleOfAtLeast: {
  * **Example** (Filtering truthy values)
  *
  * ```ts import.meta.vitest
- * import { Predicate } from "effect"
+ * import { Predicate } from "@corescript/std"
  *
  * const values = [0, 1, "", "ok", false]
  * const truthy = values.filter(Predicate.isTruthy) // => [1, "ok"]
@@ -498,7 +498,7 @@ export function isTruthy(input: unknown): boolean {
  * **Example** (Guarding a Set)
  *
  * ```ts import.meta.vitest
- * import { Predicate } from "effect"
+ * import { Predicate } from "@corescript/std"
  *
  * const data: unknown = new Set([1, 2])
  *
@@ -531,7 +531,7 @@ export function isSet(input: unknown): input is Set<unknown> {
  * **Example** (Guarding a Map)
  *
  * ```ts import.meta.vitest
- * import { Predicate } from "effect"
+ * import { Predicate } from "@corescript/std"
  *
  * const data: unknown = new Map([["a", 1]])
  *
@@ -565,7 +565,7 @@ export function isMap(input: unknown): input is Map<unknown, unknown> {
  * **Example** (Guarding strings)
  *
  * ```ts import.meta.vitest
- * import { Predicate } from "effect"
+ * import { Predicate } from "@corescript/std"
  *
  * const data: unknown = "hi"
  *
@@ -600,7 +600,7 @@ export function isString(input: unknown): input is string {
  * **Example** (Guarding numbers)
  *
  * ```ts import.meta.vitest
- * import { Predicate } from "effect"
+ * import { Predicate } from "@corescript/std"
  *
  * const data: unknown = 42
  *
@@ -634,7 +634,7 @@ export function isNumber(input: unknown): input is number {
  * **Example** (Guarding booleans)
  *
  * ```ts import.meta.vitest
- * import { Predicate } from "effect"
+ * import { Predicate } from "@corescript/std"
  *
  * const data: unknown = true
  *
@@ -668,7 +668,7 @@ export function isBoolean(input: unknown): input is boolean {
  * **Example** (Guarding bigints)
  *
  * ```ts import.meta.vitest
- * import { Predicate } from "effect"
+ * import { Predicate } from "@corescript/std"
  *
  * const data: unknown = 1n
  *
@@ -701,7 +701,7 @@ export function isBigInt(input: unknown): input is bigint {
  * **Example** (Guarding symbols)
  *
  * ```ts import.meta.vitest
- * import { Predicate } from "effect"
+ * import { Predicate } from "@corescript/std"
  *
  * const data: unknown = Symbol.for("id")
  *
@@ -734,7 +734,7 @@ export function isSymbol(input: unknown): input is symbol {
  * **Example** (Guarding property keys)
  *
  * ```ts import.meta.vitest
- * import { Predicate } from "effect"
+ * import { Predicate } from "@corescript/std"
  *
  * const key: unknown = "name"
  * const obj: Record<PropertyKey, unknown> = { name: "Ada" }
@@ -770,7 +770,7 @@ export function isPropertyKey(u: unknown): u is PropertyKey {
  * **Example** (Guarding functions)
  *
  * ```ts import.meta.vitest
- * import { Predicate } from "effect"
+ * import { Predicate } from "@corescript/std"
  *
  * const data: unknown = () => 1
  *
@@ -803,7 +803,7 @@ export function isFunction(input: unknown): input is Function {
  * **Example** (Guarding undefined values)
  *
  * ```ts import.meta.vitest
- * import { Predicate } from "effect"
+ * import { Predicate } from "@corescript/std"
  *
  * const data: unknown = undefined
  *
@@ -835,7 +835,7 @@ export function isUndefined(input: unknown): input is undefined {
  * **Example** (Filtering undefined values)
  *
  * ```ts import.meta.vitest
- * import { Predicate } from "effect"
+ * import { Predicate } from "@corescript/std"
  *
  * const values = [1, undefined, 2]
  * const defined = values.filter(Predicate.isNotUndefined) // => [1, 2]
@@ -865,7 +865,7 @@ export function isNotUndefined<A>(input: A): input is Exclude<A, undefined> {
  * **Example** (Guarding null values)
  *
  * ```ts import.meta.vitest
- * import { Predicate } from "effect"
+ * import { Predicate } from "@corescript/std"
  *
  * const data: unknown = null
  *
@@ -897,7 +897,7 @@ export function isNull(input: unknown): input is null {
  * **Example** (Filtering null values)
  *
  * ```ts import.meta.vitest
- * import { Predicate } from "effect"
+ * import { Predicate } from "@corescript/std"
  *
  * const values = [1, null, 2]
  * const nonNull = values.filter(Predicate.isNotNull) // => [1, 2]
@@ -927,7 +927,7 @@ export function isNotNull<A>(input: A): input is Exclude<A, null> {
  * **Example** (Guarding nullish values)
  *
  * ```ts import.meta.vitest
- * import { Predicate } from "effect"
+ * import { Predicate } from "@corescript/std"
  *
  * const values = [0, null, "", undefined]
  * const nullish = values.filter(Predicate.isNullish) // => [null, undefined]
@@ -959,7 +959,7 @@ export function isNullish<A>(input: A): input is A & (null | undefined) {
  * **Example** (Filtering non-nullish values)
  *
  * ```ts import.meta.vitest
- * import { Predicate } from "effect"
+ * import { Predicate } from "@corescript/std"
  *
  * const values = [0, null, "", undefined]
  * const present = values.filter(Predicate.isNotNullish) // => [0, ""]
@@ -986,7 +986,7 @@ export function isNotNullish<A>(input: A): input is NonNullable<A> {
  * **Example** (Matching no values)
  *
  * ```ts import.meta.vitest
- * import { Predicate } from "effect"
+ * import { Predicate } from "@corescript/std"
  *
  * Predicate.isNever("anything") // => false
  * ```
@@ -1010,7 +1010,7 @@ export function isNever(_: unknown): _ is never {
  * **Example** (Matching every value)
  *
  * ```ts import.meta.vitest
- * import { Predicate } from "effect"
+ * import { Predicate } from "@corescript/std"
  *
  * Predicate.isUnknown(123) // => true
  * ```
@@ -1039,7 +1039,7 @@ export function isUnknown(_: unknown): _ is unknown {
  * **Example** (Checking objects or arrays)
  *
  * ```ts import.meta.vitest
- * import { Predicate } from "effect"
+ * import { Predicate } from "@corescript/std"
  *
  * Predicate.isObjectOrArray([]) // => true
  * ```
@@ -1073,7 +1073,7 @@ export function isObjectOrArray(
  * **Example** (Guarding objects)
  *
  * ```ts import.meta.vitest
- * import { Predicate } from "effect"
+ * import { Predicate } from "@corescript/std"
  *
  * Predicate.isObject({ a: 1 }) // => true
  * Predicate.isObject([1, 2]) // => false
@@ -1107,7 +1107,7 @@ export function isObject(input: unknown): input is { [x: PropertyKey]: unknown }
  * **Example** (Checking readonly objects)
  *
  * ```ts import.meta.vitest
- * import { Predicate } from "effect"
+ * import { Predicate } from "@corescript/std"
  *
  * const data: unknown = { a: 1 }
  *
@@ -1138,7 +1138,7 @@ export function isReadonlyObject(input: unknown): input is { readonly [x: Proper
  * **Example** (Checking object keywords)
  *
  * ```ts import.meta.vitest
- * import { Predicate } from "effect"
+ * import { Predicate } from "@corescript/std"
  *
  * Predicate.isObjectKeyword(() => 1) // => true
  * Predicate.isObjectKeyword(null) // => false
@@ -1170,7 +1170,7 @@ export function isObjectKeyword(input: unknown): input is object {
  * **Example** (Guarding object properties)
  *
  * ```ts import.meta.vitest
- * import { Predicate } from "effect"
+ * import { Predicate } from "@corescript/std"
  *
  * const hasName = Predicate.hasProperty("name")
  * const data: unknown = { name: "Ada" }
@@ -1206,7 +1206,7 @@ export const hasProperty: {
  * **Example** (Guarding tagged values)
  *
  * ```ts import.meta.vitest
- * import { Predicate } from "effect"
+ * import { Predicate } from "@corescript/std"
  *
  * const isOk = Predicate.isTagged("Ok")
  *
@@ -1241,7 +1241,7 @@ export const isTagged: {
  * **Example** (Guarding errors)
  *
  * ```ts import.meta.vitest
- * import { Predicate } from "effect"
+ * import { Predicate } from "@corescript/std"
  *
  * const data: unknown = new Error("boom")
  *
@@ -1271,7 +1271,7 @@ export function isError(input: unknown): input is Error {
  * **Example** (Guarding Uint8Array values)
  *
  * ```ts import.meta.vitest
- * import { Predicate } from "effect"
+ * import { Predicate } from "@corescript/std"
  *
  * const data: unknown = new Uint8Array([1, 2])
  *
@@ -1302,7 +1302,7 @@ export function isUint8Array(input: unknown): input is Uint8Array {
  * **Example** (Guarding Date values)
  *
  * ```ts import.meta.vitest
- * import { Predicate } from "effect"
+ * import { Predicate } from "@corescript/std"
  *
  * const data: unknown = new Date()
  *
@@ -1332,7 +1332,7 @@ export function isDate(input: unknown): input is Date {
  * **Example** (Guarding iterables)
  *
  * ```ts import.meta.vitest
- * import { Predicate } from "effect"
+ * import { Predicate } from "@corescript/std"
  *
  * const data: unknown = [1, 2, 3]
  *
@@ -1363,7 +1363,7 @@ export function isIterable(input: unknown): input is Iterable<unknown> {
  * **Example** (Guarding promises)
  *
  * ```ts import.meta.vitest
- * import { Predicate } from "effect"
+ * import { Predicate } from "@corescript/std"
  *
  * const data: unknown = Promise.resolve(1)
  *
@@ -1399,7 +1399,7 @@ export function isPromise(input: unknown): input is Promise<unknown> {
  * **Example** (Guarding promise-like values)
  *
  * ```ts import.meta.vitest
- * import { Predicate } from "effect"
+ * import { Predicate } from "@corescript/std"
  *
  * const data: unknown = { then: () => {} }
  *
@@ -1429,7 +1429,7 @@ export function isPromiseLike(input: unknown): input is PromiseLike<unknown> {
  * **Example** (Guarding RegExp values)
  *
  * ```ts import.meta.vitest
- * import { Predicate } from "effect"
+ * import { Predicate } from "@corescript/std"
  *
  * const data: unknown = /abc/
  *
@@ -1461,7 +1461,7 @@ export function isRegExp(input: unknown): input is RegExp {
  * **Example** (Composing refinements)
  *
  * ```ts import.meta.vitest
- * import { Predicate } from "effect"
+ * import { Predicate } from "@corescript/std"
  *
  * const isNumber: Predicate.Refinement<unknown, number> = (u): u is number => typeof u === "number"
  * const isInteger: Predicate.Refinement<number, number> = (n): n is number => Number.isInteger(n)
@@ -1505,7 +1505,7 @@ export const compose: {
  * **Example** (Checking tuples)
  *
  * ```ts import.meta.vitest
- * import { Predicate } from "effect"
+ * import { Predicate } from "@corescript/std"
  *
  * const tupleCheck = Predicate.Tuple([(n: number) => n > 0, Predicate.isString])
  *
@@ -1563,7 +1563,7 @@ export function Tuple<const T extends ReadonlyArray<Predicate.Any>>(
  * **Example** (Checking structs)
  *
  * ```ts import.meta.vitest
- * import { Predicate } from "effect"
+ * import { Predicate } from "@corescript/std"
  *
  * const userCheck = Predicate.Struct({
  *   id: Predicate.isNumber,
@@ -1620,7 +1620,7 @@ export function Struct<R extends Record<PropertyKey, Predicate.Any>>(
  * **Example** (Negating a predicate)
  *
  * ```ts import.meta.vitest
- * import { Predicate } from "effect"
+ * import { Predicate } from "@corescript/std"
  *
  * const isNotString = Predicate.not(Predicate.isString)
  *
@@ -1654,7 +1654,7 @@ export function not<A>(self: Predicate<A>): Predicate<A> {
  * **Example** (Checking either condition)
  *
  * ```ts import.meta.vitest
- * import { Predicate } from "effect"
+ * import { Predicate } from "@corescript/std"
  *
  * const isStringOrNumber = Predicate.or(Predicate.isString, Predicate.isNumber)
  *
@@ -1701,7 +1701,7 @@ export const or: {
  * **Example** (Checking both conditions)
  *
  * ```ts import.meta.vitest
- * import { Predicate } from "effect"
+ * import { Predicate } from "@corescript/std"
  *
  * const hasAAndB = Predicate.and(
  *   Predicate.hasProperty("a"),
@@ -1755,7 +1755,7 @@ export const and: {
  * **Example** (Checking exclusive-or conditions)
  *
  * ```ts import.meta.vitest
- * import { Predicate } from "effect"
+ * import { Predicate } from "@corescript/std"
  *
  * const isEven = (n: number) => n % 2 === 0
  * const isPositive = (n: number) => n > 0
@@ -1794,7 +1794,7 @@ export const xor: {
  * **Example** (Defining equivalence)
  *
  * ```ts import.meta.vitest
- * import { Predicate } from "effect"
+ * import { Predicate } from "@corescript/std"
  *
  * const isEven = (n: number) => n % 2 === 0
  * const same = Predicate.eqv(isEven, isEven)
@@ -1833,7 +1833,7 @@ export const eqv: {
  * **Example** (Checking implication)
  *
  * ```ts import.meta.vitest
- * import { Predicate } from "effect"
+ * import { Predicate } from "@corescript/std"
  *
  * const isAdult = (age: number) => age >= 18
  * const canVote = (age: number) => age >= 18
@@ -1872,7 +1872,7 @@ export const implies: {
  * **Example** (Checking NOR conditions)
  *
  * ```ts import.meta.vitest
- * import { Predicate } from "effect"
+ * import { Predicate } from "@corescript/std"
  *
  * const neither = Predicate.nor(Predicate.isString, Predicate.isNumber)
  *
@@ -1909,7 +1909,7 @@ export const nor: {
  * **Example** (Checking NAND conditions)
  *
  * ```ts import.meta.vitest
- * import { Predicate } from "effect"
+ * import { Predicate } from "@corescript/std"
  *
  * const notBoth = Predicate.nand(Predicate.isString, Predicate.isNumber)
  *
@@ -1947,7 +1947,7 @@ export const nand: {
  * **Example** (Checking all predicates)
  *
  * ```ts import.meta.vitest
- * import { Predicate } from "effect"
+ * import { Predicate } from "@corescript/std"
  *
  * const allChecks = Predicate.every([Predicate.isNumber, (n: number) => n > 0])
  *
@@ -1986,7 +1986,7 @@ export function every<A>(collection: Iterable<Predicate<A>>): Predicate<A> {
  * **Example** (Checking any predicate)
  *
  * ```ts import.meta.vitest
- * import { Predicate } from "effect"
+ * import { Predicate } from "@corescript/std"
  *
  * const anyCheck = Predicate.some([Predicate.isString, Predicate.isNumber])
  *

@@ -252,8 +252,8 @@ const invalidPeer = (description: string, cause?: unknown) =>
  * **Example** (Agreeing on a secret with X25519)
  *
  * ```ts import.meta.vitest
- * import { Effect, Layer } from "effect"
- * import { KeyAgreement, SecureRandom } from "effect/crypto"
+ * import { Effect, Layer } from "@corescript/std"
+ * import { KeyAgreement, SecureRandom } from "@corescript/std/crypto"
  *
  * const program = Effect.gen(function*() {
  *   const keyAgreement = yield* KeyAgreement.KeyAgreement

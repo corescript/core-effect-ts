@@ -46,7 +46,7 @@ const MIN_SUBNORMAL_EXPONENT = -1074;
  * **Example** (Inspecting Rational storage)
  *
  * ```ts import.meta.vitest
- * import { Rational } from "effect"
+ * import { Rational } from "@corescript/std"
  *
  * const r = Rational.makeUnsafe(6n, -4n)
  *
@@ -137,7 +137,7 @@ const one = canonical(bigint1, bigint1);
  * **Example** (Checking Rational values)
  *
  * ```ts import.meta.vitest
- * import { Rational } from "effect"
+ * import { Rational } from "@corescript/std"
  *
  * Rational.isRational(Rational.fromBigInt(1n)) // => true
  * Rational.isRational("1/3") // => false
@@ -161,7 +161,7 @@ export const isRational = (u: unknown): u is Rational => hasProperty(u, TypeId);
  * **Example** (Creating rationals safely)
  *
  * ```ts import.meta.vitest
- * import { Option, Rational } from "effect"
+ * import { Option, Rational } from "@corescript/std"
  *
  * Rational.make(6n, -4n) // => Option.some(Rational.makeUnsafe(-3n, 2n))
  * Rational.make(1n, 0n) // => Option.none()
@@ -186,7 +186,7 @@ export const make = (numerator: bigint, denominator: bigint): Option.Option<Rati
  * **Example** (Creating rationals from bigint pairs)
  *
  * ```ts import.meta.vitest
- * import { Rational } from "effect"
+ * import { Rational } from "@corescript/std"
  *
  * Rational.format(Rational.makeUnsafe(2n, 6n)) // => "1/3"
  * ```
@@ -210,7 +210,7 @@ export const makeUnsafe = (numerator: bigint, denominator: bigint): Rational => 
  * **Example** (Creating rationals from bigint)
  *
  * ```ts import.meta.vitest
- * import { Rational } from "effect"
+ * import { Rational } from "@corescript/std"
  *
  * Rational.format(Rational.fromBigInt(-3n)) // => "-3/1"
  * ```
@@ -232,7 +232,7 @@ export const fromBigInt = (n: bigint): Rational => canonical(n, bigint1);
  * **Example** (Converting decimals exactly)
  *
  * ```ts import.meta.vitest
- * import { BigDecimal, Rational } from "effect"
+ * import { BigDecimal, Rational } from "@corescript/std"
  *
  * Rational.fromBigDecimal(BigDecimal.fromStringUnsafe("-12.50")) // => Rational.makeUnsafe(-25n, 2n)
  * ```
@@ -268,7 +268,7 @@ export const fromBigDecimal = (n: BigDecimal.BigDecimal): Rational => {
  * **Example** (Creating rationals from numbers)
  *
  * ```ts import.meta.vitest
- * import { Option, Rational } from "effect"
+ * import { Option, Rational } from "@corescript/std"
  *
  * Rational.fromNumber(0.75) // => Option.some(Rational.makeUnsafe(3n, 4n))
  * Rational.fromNumber(NaN) // => Option.none()
@@ -308,7 +308,7 @@ export const fromNumber = (n: number): Option.Option<Rational> => {
  * **Example** (Creating rationals from trusted numbers)
  *
  * ```ts import.meta.vitest
- * import { Rational } from "effect"
+ * import { Rational } from "@corescript/std"
  *
  * Rational.fromNumberUnsafe(0.5) // => Rational.makeUnsafe(1n, 2n)
  * ```
@@ -334,7 +334,7 @@ export const fromNumberUnsafe = (n: number): Rational =>
  * **Example** (Parsing fraction strings)
  *
  * ```ts import.meta.vitest
- * import { Option, Rational } from "effect"
+ * import { Option, Rational } from "@corescript/std"
  *
  * Rational.fromString("-4/-6") // => Option.some(Rational.makeUnsafe(2n, 3n))
  * Rational.fromString("3") // => Option.some(Rational.fromBigInt(3n))
@@ -367,7 +367,7 @@ export const fromString = (s: string): Option.Option<Rational> => {
  * **Example** (Parsing trusted fraction strings)
  *
  * ```ts import.meta.vitest
- * import { Rational } from "effect"
+ * import { Rational } from "@corescript/std"
  *
  * Rational.fromStringUnsafe("6/5") // => Rational.makeUnsafe(6n, 5n)
  * ```
@@ -387,7 +387,7 @@ export const fromStringUnsafe = (s: string): Rational =>
  * **Example** (Adding rationals)
  *
  * ```ts import.meta.vitest
- * import { Rational } from "effect"
+ * import { Rational } from "@corescript/std"
  *
  * Rational.sum(Rational.makeUnsafe(1n, 3n), Rational.makeUnsafe(1n, 6n)) // => Rational.makeUnsafe(1n, 2n)
  * ```
@@ -409,7 +409,7 @@ export const sum: {
  * **Example** (Summing rationals)
  *
  * ```ts import.meta.vitest
- * import { Rational } from "effect"
+ * import { Rational } from "@corescript/std"
  *
  * const third = Rational.makeUnsafe(1n, 3n)
  *
@@ -434,7 +434,7 @@ export const sumAll = (collection: Iterable<Rational>): Rational => {
  * **Example** (Subtracting rationals)
  *
  * ```ts import.meta.vitest
- * import { Rational } from "effect"
+ * import { Rational } from "@corescript/std"
  *
  * Rational.subtract(Rational.fromBigInt(1n), Rational.makeUnsafe(1n, 3n)) // => Rational.makeUnsafe(2n, 3n)
  * ```
@@ -456,7 +456,7 @@ export const subtract: {
  * **Example** (Multiplying rationals)
  *
  * ```ts import.meta.vitest
- * import { Rational } from "effect"
+ * import { Rational } from "@corescript/std"
  *
  * Rational.multiply(Rational.makeUnsafe(1n, 3n), Rational.fromBigInt(3n)) // => Rational.fromBigInt(1n)
  * ```
@@ -479,7 +479,7 @@ export const multiply: {
  * **Example** (Compounding ratios)
  *
  * ```ts import.meta.vitest
- * import { Rational } from "effect"
+ * import { Rational } from "@corescript/std"
  *
  * Rational.multiplyAll([Rational.makeUnsafe(3n, 2n), Rational.makeUnsafe(4n, 3n)]) // => Rational.fromBigInt(2n)
  * ```
@@ -505,7 +505,7 @@ export const multiplyAll = (collection: Iterable<Rational>): Rational => {
  * **Example** (Dividing rationals safely)
  *
  * ```ts import.meta.vitest
- * import { Option, Rational } from "effect"
+ * import { Option, Rational } from "@corescript/std"
  *
  * const third = Rational.makeUnsafe(1n, 3n)
  *
@@ -552,7 +552,7 @@ export const divide: {
  * **Example** (Dividing rationals)
  *
  * ```ts import.meta.vitest
- * import { Rational } from "effect"
+ * import { Rational } from "@corescript/std"
  *
  * Rational.divideUnsafe(Rational.makeUnsafe(-2n, 3n), Rational.makeUnsafe(4n, 9n)) // => Rational.makeUnsafe(-3n, 2n)
  * ```
@@ -589,7 +589,7 @@ const divisionByZero = () => new RangeError("Division by zero");
  * **Example** (Raising to integer powers)
  *
  * ```ts import.meta.vitest
- * import { Option, Rational } from "effect"
+ * import { Option, Rational } from "@corescript/std"
  *
  * Rational.pow(Rational.makeUnsafe(1n, 3n), -1) // => Option.some(Rational.fromBigInt(3n))
  * Rational.pow(Rational.fromBigInt(0n), -1) // => Option.none()
@@ -641,7 +641,7 @@ export const pow: {
  * **Example** (Compounding a ratio)
  *
  * ```ts import.meta.vitest
- * import { Rational } from "effect"
+ * import { Rational } from "@corescript/std"
  *
  * // Twelve pure fifths overshoot seven octaves by the Pythagorean comma.
  * Rational.powUnsafe(Rational.makeUnsafe(3n, 2n), 12) // => Rational.makeUnsafe(531441n, 4096n)
@@ -686,7 +686,7 @@ const exactRoot = (n: bigint, degree: number): Option.Option<bigint> =>
  * **Example** (Taking exact roots)
  *
  * ```ts import.meta.vitest
- * import { Option, Rational } from "effect"
+ * import { Option, Rational } from "@corescript/std"
  *
  * Rational.nthRoot(Rational.makeUnsafe(8n, 27n), 3) // => Option.some(Rational.makeUnsafe(2n, 3n))
  * Rational.nthRoot(Rational.makeUnsafe(-8n, 27n), 3) // => Option.some(Rational.makeUnsafe(-2n, 3n))
@@ -723,7 +723,7 @@ export const nthRoot: {
  * **Example** (Undoing a compounded ratio)
  *
  * ```ts import.meta.vitest
- * import { Rational } from "effect"
+ * import { Rational } from "@corescript/std"
  *
  * Rational.nthRootUnsafe(Rational.makeUnsafe(531441n, 4096n), 12) // => Rational.makeUnsafe(3n, 2n)
  * ```
@@ -786,7 +786,7 @@ const compare = (self: Rational, that: Rational): Ordering => {
  * **Example** (Comparing rationals)
  *
  * ```ts import.meta.vitest
- * import { BigDecimal, Rational } from "effect"
+ * import { BigDecimal, Rational } from "@corescript/std"
  *
  * const third = Rational.makeUnsafe(1n, 3n)
  * const nearlyThird = Rational.fromBigDecimal(BigDecimal.fromStringUnsafe("0.3333333333"))
@@ -982,7 +982,7 @@ export const isInteger = (n: Rational): boolean => n.denominator === bigint1;
  * **Example** (Formatting rationals)
  *
  * ```ts import.meta.vitest
- * import { Rational } from "effect"
+ * import { Rational } from "@corescript/std"
  *
  * Rational.format(Rational.makeUnsafe(12n, 10n)) // => "6/5"
  * Rational.format(Rational.fromBigInt(0n)) // => "0/1"
@@ -1014,7 +1014,7 @@ const bitLength = (n: bigint): number => n.toString(2).length;
  * **Example** (Converting rationals to numbers)
  *
  * ```ts import.meta.vitest
- * import { Rational } from "effect"
+ * import { Rational } from "@corescript/std"
  *
  * Rational.toNumberUnsafe(Rational.makeUnsafe(1n, 3n)) // => 1 / 3
  * ```
@@ -1077,7 +1077,7 @@ export const toNumberUnsafe = (n: Rational): number => {
  * **Example** (Rounding rationals to decimals)
  *
  * ```ts import.meta.vitest
- * import { BigDecimal, Rational } from "effect"
+ * import { BigDecimal, Rational } from "@corescript/std"
  *
  * const twoThirds = Rational.makeUnsafe(2n, 3n)
  *

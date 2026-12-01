@@ -41,7 +41,7 @@ const TypeId = "~effect/Config";
  * **Example** (Checking Config values)
  *
  * ```ts import.meta.vitest
- * import { Config } from "effect"
+ * import { Config } from "@corescript/std"
  *
  * Config.isConfig(Config.String("HOST")) // => true
  * Config.isConfig("not a config") // => false
@@ -182,7 +182,7 @@ const evaluateAt = <T>(
  * **Example** (Uppercasing a string config)
  *
  * ```ts import.meta.vitest
- * import { Config, ConfigProvider, Effect } from "effect"
+ * import { Config, ConfigProvider, Effect } from "@corescript/std"
  *
  * const upper = Config.String("name").pipe(
  *   Config.map((s) => s.toUpperCase())
@@ -223,7 +223,7 @@ export const map: {
  * **Example** (fallback configs and branching)
  *
  * ```ts import.meta.vitest
- * import { Config, Option } from "effect"
+ * import { Config, Option } from "@corescript/std"
  *
  * const EnvVar = (name: string) =>
  *   Config.Literals([
@@ -295,7 +295,7 @@ export const flatMap: {
  * **Example** (Wrapping a value in an effectful transformation)
  *
  * ```ts import.meta.vitest
- * import { Config, ConfigProvider, Effect } from "effect"
+ * import { Config, ConfigProvider, Effect } from "@corescript/std"
  *
  * const trimmed = Config.String("name").pipe(
  *   Config.mapEffect((s) => Effect.succeed(s.trim()))
@@ -349,7 +349,7 @@ export const mapEffect: {
  * **Example** (Trying another port before using a default)
  *
  * ```ts import.meta.vitest
- * import { Config, ConfigProvider, Effect } from "effect"
+ * import { Config, ConfigProvider, Effect } from "@corescript/std"
  *
  * const port = Config.Int("PORT").pipe(
  *   Config.orElse(() => Config.Int("BACKUP_PORT")),
@@ -416,7 +416,7 @@ export const orElse: {
  * **Example** (Defaulting an incomplete config group)
  *
  * ```ts import.meta.vitest
- * import { Config, ConfigProvider, Effect } from "effect"
+ * import { Config, ConfigProvider, Effect } from "@corescript/std"
  *
  * const dbConfig = Config.all({
  *   host: Config.String("host"),
@@ -497,7 +497,7 @@ export function all<const Arg extends Iterable<Config<any>> | Record<PropertyKey
  * **Example** (Defaulting a missing port)
  *
  * ```ts import.meta.vitest
- * import { Config, ConfigProvider, Effect } from "effect"
+ * import { Config, ConfigProvider, Effect } from "@corescript/std"
  *
  * const port = Config.Number("port").pipe(Config.withDefault(3000))
  *
@@ -543,7 +543,7 @@ export const withDefault: {
  * **Example** (Reading optional config)
  *
  * ```ts import.meta.vitest
- * import { Config, ConfigProvider, Effect, Option } from "effect"
+ * import { Config, ConfigProvider, Effect, Option } from "@corescript/std"
  *
  * const maybePort = Config.option(Config.Number("port"))
  *
@@ -626,7 +626,7 @@ type IsPlainObject<A> = [A] extends [Record<string, any>]
  * **Example** (Unwrapping a record of configs)
  *
  * ```ts import.meta.vitest
- * import { Config, ConfigProvider, Effect } from "effect"
+ * import { Config, ConfigProvider, Effect } from "@corescript/std"
  *
  * interface Options {
  *   key: string
@@ -873,7 +873,7 @@ const toConfigCursorAST = memoize((root: SchemaAST.AST): SchemaAST.AST => {
  * **Example** (Reading a structured config)
  *
  * ```ts import.meta.vitest
- * import { Config, ConfigProvider, Effect, Schema } from "effect"
+ * import { Config, ConfigProvider, Effect, Schema } from "@corescript/std"
  *
  * const DbConfig = Config.schema(
  *   Schema.Struct({
@@ -988,7 +988,7 @@ export function fail(err: SourceError | Schema.SchemaError): Config<never> {
  * **Example** (Returning a constant fallback)
  *
  * ```ts import.meta.vitest
- * import { Config, ConfigProvider, Effect } from "effect"
+ * import { Config, ConfigProvider, Effect } from "@corescript/std"
  *
  * const host = Config.String("HOST").pipe(
  *   Config.orElse(() => Config.succeed("localhost"))
@@ -1019,7 +1019,7 @@ export function succeed<T>(value: T) {
  * **Example** (Reading a string config)
  *
  * ```ts import.meta.vitest
- * import { Config, ConfigProvider, Effect } from "effect"
+ * import { Config, ConfigProvider, Effect } from "@corescript/std"
  *
  * const host = Config.String("HOST")
  *
@@ -1141,7 +1141,7 @@ export function Int(name?: string) {
  * **Example** (Restricting to a literal)
  *
  * ```ts import.meta.vitest
- * import { Config, ConfigProvider, Effect } from "effect"
+ * import { Config, ConfigProvider, Effect } from "@corescript/std"
  *
  * const env = Config.Literal("production", "ENV")
  * const provider = ConfigProvider.fromUnknown({ ENV: "production" })
@@ -1171,7 +1171,7 @@ export function Literal<L extends SchemaAST.LiteralValue>(literal: L, name?: str
  * **Example** (Restricting to a set of literals)
  *
  * ```ts import.meta.vitest
- * import { Config, ConfigProvider, Effect } from "effect"
+ * import { Config, ConfigProvider, Effect } from "@corescript/std"
  *
  * const env = Config.Literals(["development", "production"], "ENV")
  * const provider = ConfigProvider.fromUnknown({ ENV: "development" })
@@ -1208,7 +1208,7 @@ export function Literals<const L extends ReadonlyArray<SchemaAST.LiteralValue>>(
  * **Example** (Reading a comma-separated array)
  *
  * ```ts import.meta.vitest
- * import { Config, ConfigProvider, Effect, Schema } from "effect"
+ * import { Config, ConfigProvider, Effect, Schema } from "@corescript/std"
  *
  * const config = Config.Array(Schema.String, "EXPORTERS")
  * const provider = ConfigProvider.fromEnv({ env: { EXPORTERS: "otlp,console" } })
@@ -1274,7 +1274,7 @@ export function Array<V extends Schema.ConstraintCodec<unknown, unknown>>(
  * **Example** (Reading a comma-separated record)
  *
  * ```ts import.meta.vitest
- * import { Config, ConfigProvider, Effect, Schema } from "effect"
+ * import { Config, ConfigProvider, Effect, Schema } from "@corescript/std"
  *
  * const config = Config.Record(Schema.String, Schema.String, "OTEL_RESOURCE_ATTRIBUTES")
  * const provider = ConfigProvider.fromEnv({
@@ -1340,7 +1340,7 @@ export function Record<
  * **Example** (Reading a boolean flag)
  *
  * ```ts import.meta.vitest
- * import { Config, ConfigProvider, Effect } from "effect"
+ * import { Config, ConfigProvider, Effect } from "@corescript/std"
  *
  * const program = Config.Boolean("FEATURE_FLAG")
  *
@@ -1381,7 +1381,7 @@ export function Boolean(name?: string) {
  * **Example** (Reading a duration)
  *
  * ```ts import.meta.vitest
- * import { Config, ConfigProvider, Duration, Effect } from "effect"
+ * import { Config, ConfigProvider, Duration, Effect } from "@corescript/std"
  *
  * const program = Config.Duration("DURATION").pipe(Effect.map(Duration.toMillis))
  *
@@ -1436,7 +1436,7 @@ export function ByteSize(name?: string) {
  * **Example** (Reading a port)
  *
  * ```ts import.meta.vitest
- * import { Config, ConfigProvider, Effect } from "effect"
+ * import { Config, ConfigProvider, Effect } from "@corescript/std"
  *
  * const program = Config.Port("PORT")
  *
@@ -1476,7 +1476,7 @@ export function Port(name?: string) {
  * **Example** (Reading a log level)
  *
  * ```ts import.meta.vitest
- * import { Config, ConfigProvider, Effect } from "effect"
+ * import { Config, ConfigProvider, Effect } from "@corescript/std"
  *
  * const program = Config.LogLevel("LOG_LEVEL")
  *
@@ -1515,7 +1515,7 @@ export function LogLevel(name?: string) {
  * **Example** (Reading a secret)
  *
  * ```ts import.meta.vitest
- * import { Config, ConfigProvider, Effect } from "effect"
+ * import { Config, ConfigProvider, Effect } from "@corescript/std"
  *
  * const program = Config.Redacted("API_KEY").pipe(Effect.map(String))
  *
@@ -1558,7 +1558,7 @@ export function Redacted(name?: string) {
  * **Example** (Reading a URL)
  *
  * ```ts import.meta.vitest
- * import { Config, ConfigProvider, Effect } from "effect"
+ * import { Config, ConfigProvider, Effect } from "@corescript/std"
  *
  * const program = Config.URL("URL").pipe(Effect.map((url) => url.href))
  *
@@ -1601,7 +1601,7 @@ export function URL(name?: string) {
  * **Example** (Reading a date)
  *
  * ```ts import.meta.vitest
- * import { Config, ConfigProvider, Effect } from "effect"
+ * import { Config, ConfigProvider, Effect } from "@corescript/std"
  *
  * const createdAt = Config.Date("CREATED_AT")
  *
@@ -1636,7 +1636,7 @@ export function Date(name?: string) {
  * **Example** (Nesting a struct config under `"database"`)
  *
  * ```ts import.meta.vitest
- * import { Config, ConfigProvider, Effect } from "effect"
+ * import { Config, ConfigProvider, Effect } from "@corescript/std"
  *
  * const dbConfig = Config.all({
  *   host: Config.String("host"),
@@ -1652,7 +1652,7 @@ export function Date(name?: string) {
  * **Example** (Reading env vars with a nested prefix)
  *
  * ```ts import.meta.vitest
- * import { Config, ConfigProvider, Effect } from "effect"
+ * import { Config, ConfigProvider, Effect } from "@corescript/std"
  *
  * const host = Config.String("host").pipe(Config.nested("database"))
  *

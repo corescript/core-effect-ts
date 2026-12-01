@@ -52,7 +52,7 @@ import * as _String from "./String.ts";
  * **Example** (Using multiple metric types)
  *
  * ```ts import.meta.vitest
- * import { Effect, Metric } from "effect"
+ * import { Effect, Metric } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   // Create different types of metrics
@@ -135,7 +135,7 @@ export interface Metric<in Input, out State> extends Pipeable {
  * **Example** (Using counter metrics)
  *
  * ```ts import.meta.vitest
- * import { Effect, Metric } from "effect"
+ * import { Effect, Metric } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   // Create different types of counters
@@ -201,7 +201,7 @@ export interface Counter<in Input extends number | bigint> extends Metric<
  * **Example** (Reading counter state)
  *
  * ```ts import.meta.vitest
- * import { Effect, Metric } from "effect"
+ * import { Effect, Metric } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   // Create different types of counters
@@ -271,7 +271,7 @@ export interface CounterState<in Input extends number | bigint> {
  * **Example** (Using frequency metrics)
  *
  * ```ts import.meta.vitest
- * import { Effect, Metric } from "effect"
+ * import { Effect, Metric } from "@corescript/std"
  *
  * // Function that accepts any Frequency metric
  * const analyzeFrequencyMetric = (freq: Metric.Frequency) =>
@@ -337,7 +337,7 @@ export interface Frequency extends Metric<string, FrequencyState> {}
  * **Example** (Reading frequency state)
  *
  * ```ts import.meta.vitest
- * import { Effect, Metric } from "effect"
+ * import { Effect, Metric } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   // Create frequency metrics for different categories
@@ -429,7 +429,7 @@ export interface FrequencyState {
  * **Example** (Using gauge metrics)
  *
  * ```ts import.meta.vitest
- * import { Effect, Metric } from "effect"
+ * import { Effect, Metric } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   // Create different types of gauges
@@ -484,7 +484,7 @@ export interface Gauge<in Input extends number | bigint> extends Metric<Input, G
  * **Example** (Reading gauge state)
  *
  * ```ts import.meta.vitest
- * import { Effect, Metric } from "effect"
+ * import { Effect, Metric } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   // Create different types of gauges
@@ -560,7 +560,7 @@ export interface GaugeState<in Input extends number | bigint> {
  * **Example** (Using histogram metrics)
  *
  * ```ts import.meta.vitest
- * import { Effect, Metric } from "effect"
+ * import { Effect, Metric } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   // Create histograms with different boundary strategies
@@ -642,7 +642,7 @@ export interface Histogram<Input> extends Metric<Input, HistogramState> {}
  * **Example** (Reading histogram state)
  *
  * ```ts import.meta.vitest
- * import { Effect, Metric } from "effect"
+ * import { Effect, Metric } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   // Create histogram with linear boundaries
@@ -742,7 +742,7 @@ export interface HistogramState {
  * **Example** (Using summary metrics)
  *
  * ```ts import.meta.vitest
- * import { Effect, Metric } from "effect"
+ * import { Effect, Metric } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   // Create summaries with different quantile configurations
@@ -836,7 +836,7 @@ export interface Summary<Input> extends Metric<Input, SummaryState> {}
  * **Example** (Reading summary state)
  *
  * ```ts import.meta.vitest
- * import { Effect, Metric } from "effect"
+ * import { Effect, Metric } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   // Create summary with specific quantiles
@@ -926,7 +926,7 @@ export interface SummaryState {
  * **Example** (Collecting application metrics)
  *
  * ```ts import.meta.vitest
- * import { Effect, Metric } from "effect"
+ * import { Effect, Metric } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   // Create different types of metrics
@@ -971,7 +971,7 @@ export declare namespace Metric {
      * **Example** (Inspecting metric types)
      *
      * ```ts import.meta.vitest
-     * import { Metric } from "effect"
+     * import { Metric } from "@corescript/std"
      *
      * const metrics: ReadonlyArray<Metric.Metric<any, any>> = [
      *   Metric.counter("requests_total"),
@@ -1002,7 +1002,7 @@ export declare namespace Metric {
      * **Example** (Providing attributes in different formats)
      *
      * ```ts import.meta.vitest
-     * import { Effect, Metric } from "effect"
+     * import { Effect, Metric } from "@corescript/std"
      *
      * const program = Effect.gen(function*() {
      *   // Different ways to specify attributes
@@ -1077,7 +1077,7 @@ export declare namespace Metric {
      * **Example** (Combining metric attribute sets)
      *
      * ```ts import.meta.vitest
-     * import { Effect, Metric } from "effect"
+     * import { Effect, Metric } from "@corescript/std"
      *
      * const program = Effect.gen(function*() {
      *   // Define attribute sets for different contexts
@@ -1154,7 +1154,7 @@ export declare namespace Metric {
      * **Example** (Extracting metric input types)
      *
      * ```ts import.meta.vitest
-     * import { Metric } from "effect"
+     * import { Metric } from "@corescript/std"
      *
      * // Create various metric types
      * const numberCounter = Metric.counter("requests")
@@ -1206,7 +1206,7 @@ export declare namespace Metric {
      * **Example** (Extracting metric state types)
      *
      * ```ts import.meta.vitest
-     * import { Effect, Metric } from "effect"
+     * import { Effect, Metric } from "@corescript/std"
      *
      * // Create various metric types
      * const requestCounter = Metric.counter("requests")
@@ -1268,7 +1268,7 @@ export declare namespace Metric {
      * **Example** (Using metric hooks)
      *
      * ```ts import.meta.vitest
-     * import { Effect, Metric } from "effect"
+     * import { Effect, Metric } from "@corescript/std"
      *
      * const program = Effect.gen(function*() {
      *   // Create a counter metric
@@ -1316,7 +1316,7 @@ export declare namespace Metric {
      * **Example** (Inspecting metric metadata)
      *
      * ```ts import.meta.vitest
-     * import { Effect, Metric } from "effect"
+     * import { Effect, Metric } from "@corescript/std"
      *
      * const program = Effect.gen(function*() {
      *   // Create metrics with different configurations
@@ -1383,7 +1383,7 @@ export declare namespace Metric {
      * **Example** (Inspecting metric snapshot protocols)
      *
      * ```ts import.meta.vitest
-     * import { Effect, Metric } from "effect"
+     * import { Effect, Metric } from "@corescript/std"
      *
      * const program = Effect.gen(function*() {
      *   // Create and update metrics
@@ -1455,7 +1455,7 @@ export declare namespace Metric {
      * **Example** (Analyzing metric snapshots)
      *
      * ```ts import.meta.vitest
-     * import { Effect, Metric } from "effect"
+     * import { Effect, Metric } from "@corescript/std"
      *
      * const program = Effect.gen(function*() {
      *   // Create different types of metrics
@@ -1531,7 +1531,7 @@ export declare namespace Metric {
  * **Example** (Accessing the current metric attributes key)
  *
  * ```ts import.meta.vitest
- * import { Effect, Metric } from "effect"
+ * import { Effect, Metric } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   // The key is used internally by the Effect runtime to manage metric attributes
@@ -1594,7 +1594,7 @@ export const CurrentMetricAttributesKey = "effect/Metric/CurrentMetricAttributes
  * **Example** (Providing current metric attributes)
  *
  * ```ts import.meta.vitest
- * import { Effect, Metric } from "effect"
+ * import { Effect, Metric } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   // Access current metric attributes
@@ -2110,7 +2110,7 @@ class MetricTransform<Input, out State, in Input2> extends Metric$<Input2, State
  * **Example** (Checking metric values)
  *
  * ```ts import.meta.vitest
- * import { Metric } from "effect"
+ * import { Metric } from "@corescript/std"
  *
  * Metric.isMetric(Metric.counter("requests")) // => true
  * Metric.isMetric({ name: "requests" }) // => false
@@ -2138,7 +2138,7 @@ export const isMetric = (u: unknown): u is Metric<never, unknown> =>
  * **Example** (Creating counter metrics)
  *
  * ```ts import.meta.vitest
- * import { Effect, Metric } from "effect"
+ * import { Effect, Metric } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   // Create a basic counter for tracking requests
@@ -2220,7 +2220,7 @@ export const counter: {
  * **Example** (Creating gauge metrics)
  *
  * ```ts import.meta.vitest
- * import { Effect, Metric } from "effect"
+ * import { Effect, Metric } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   // Create a gauge for tracking memory usage
@@ -2305,7 +2305,7 @@ export const gauge: {
  * **Example** (Creating frequency metrics)
  *
  * ```ts import.meta.vitest
- * import { Effect, Metric } from "effect"
+ * import { Effect, Metric } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   // Create a frequency metric for HTTP status codes
@@ -2395,7 +2395,7 @@ export const frequency = (
  * **Example** (Creating histogram metrics)
  *
  * ```ts import.meta.vitest
- * import { Effect, Metric } from "effect"
+ * import { Effect, Metric } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   // Create a histogram for API response times
@@ -2480,7 +2480,7 @@ export const histogram = (
  * **Example** (Creating summary metrics)
  *
  * ```ts import.meta.vitest
- * import { Duration, Effect, Metric } from "effect"
+ * import { Duration, Effect, Metric } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   // Create a summary for API response times
@@ -2573,7 +2573,7 @@ export const summary = (
  * **Example** (Creating summaries with explicit timestamps)
  *
  * ```ts import.meta.vitest
- * import { Metric } from "effect"
+ * import { Metric } from "@corescript/std"
  *
  * const responseTimesSummary = Metric.summaryWithTimestamp(
  *   "response_times_summary",
@@ -2617,7 +2617,7 @@ export const summaryWithTimestamp = (
  * **Example** (Recording durations with a timer)
  *
  * ```ts import.meta.vitest
- * import { Duration, Effect, Metric } from "effect"
+ * import { Duration, Effect, Metric } from "@corescript/std"
  *
  * // Create a timer metric to track API request durations
  * const apiRequestTimer = Metric.timer("api_request_duration", {
@@ -2679,7 +2679,7 @@ export const timer = (
  * **Example** (Reading metric state)
  *
  * ```ts import.meta.vitest
- * import { Effect, Metric } from "effect"
+ * import { Effect, Metric } from "@corescript/std"
  *
  * const requestCounter = Metric.counter("modify_requests")
  * const responseTime = Metric.histogram("response_time", {
@@ -2731,7 +2731,7 @@ export const value = <Input, State>(self: Metric<Input, State>): Effect<State> =
  * **Example** (Modifying metric values)
  *
  * ```ts import.meta.vitest
- * import { Effect, Metric } from "effect"
+ * import { Effect, Metric } from "@corescript/std"
  *
  * const temperatureGauge = Metric.gauge("temperature")
  * const requestCounter = Metric.counter("requests")
@@ -2786,7 +2786,7 @@ export const modify: {
  * **Example** (Updating metric values)
  *
  * ```ts import.meta.vitest
- * import { Effect, Metric } from "effect"
+ * import { Effect, Metric } from "@corescript/std"
  *
  * const cpuUsage = Metric.gauge("cpu_usage_percent")
  * const httpStatus = Metric.frequency("http_status_codes")
@@ -2871,7 +2871,7 @@ export interface Registration {
  * **Example** (Removing a series)
  *
  * ```ts import.meta.vitest
- * import { Effect, Metric } from "effect"
+ * import { Effect, Metric } from "@corescript/std"
  *
  * const connections = Metric.gauge("connections")
  *
@@ -2948,7 +2948,7 @@ export const removeUnsafe = <Input, State>(
  * **Example** (Reporting a queue size on snapshot)
  *
  * ```ts import.meta.vitest
- * import { Context, Metric } from "effect"
+ * import { Context, Metric } from "@corescript/std"
  *
  * const context = Context.make(Metric.MetricRegistry, new Map())
  * const queueSize = Metric.gauge("queue_size")
@@ -2987,7 +2987,7 @@ export const registerUnsafe = <Input, State>(
  * **Example** (Mapping metric inputs)
  *
  * ```ts import.meta.vitest
- * import { Effect, Metric } from "effect"
+ * import { Effect, Metric } from "@corescript/std"
  *
  * const durationHistogram = Metric.histogram("request_duration_ms", {
  *   description: "Request duration in milliseconds",
@@ -3045,7 +3045,7 @@ export const mapInput: {
  * **Example** (Ignoring inputs with a constant value)
  *
  * ```ts import.meta.vitest
- * import { Effect, Metric } from "effect"
+ * import { Effect, Metric } from "@corescript/std"
  *
  * // Create a counter that normally expects a number increment
  * const requestCounter = Metric.counter("total_requests", {
@@ -3093,7 +3093,7 @@ export const withConstantInput: {
  * **Example** (Applying metric attributes)
  *
  * ```ts import.meta.vitest
- * import { Effect, Metric } from "effect"
+ * import { Effect, Metric } from "@corescript/std"
  *
  * const requestCounter = Metric.counter("http_requests_total", {
  *   description: "Total HTTP requests"
@@ -3175,7 +3175,7 @@ export const withAttributes: {
  * **Example** (Capturing metric snapshots)
  *
  * ```ts import.meta.vitest
- * import { Effect, Metric } from "effect"
+ * import { Effect, Metric } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   // Create and update some metrics
@@ -3227,7 +3227,7 @@ export const snapshot: Effect<ReadonlyArray<Metric.Snapshot>> = InternalEffect.m
  * **Example** (Dumping metrics as text)
  *
  * ```ts import.meta.vitest
- * import { Effect, Metric } from "effect"
+ * import { Effect, Metric } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   // Create and update some metrics for demonstration
@@ -3335,7 +3335,7 @@ export const dump: Effect<string> = InternalEffect.flatMap(InternalEffect.contex
  * **Example** (Capturing snapshots from a context)
  *
  * ```ts import.meta.vitest
- * import { Effect, Metric } from "effect"
+ * import { Effect, Metric } from "@corescript/std"
  *
  * const requestCounter = Metric.counter("http_requests")
  * const program = Effect.gen(function*() {
@@ -3438,7 +3438,7 @@ const attributesToString = (attributes: Metric.AttributeSet): string => {
  * **Example** (Creating boundaries from values)
  *
  * ```ts import.meta.vitest
- * import { Metric } from "effect"
+ * import { Metric } from "@corescript/std"
  *
  * Metric.boundariesFromIterable([-5, 0, 10, 10, 25, 50]) // => [10, 25, 50, Infinity]
  * ```
@@ -3467,7 +3467,7 @@ export const boundariesFromIterable = (iterable: Iterable<number>): ReadonlyArra
  * **Example** (Creating linear boundaries)
  *
  * ```ts import.meta.vitest
- * import { Metric } from "effect"
+ * import { Metric } from "@corescript/std"
  *
  * Metric.linearBoundaries({ start: 10, width: 20, count: 5 }) // => [10, 30, 50, 70, Infinity]
  * ```
@@ -3494,7 +3494,7 @@ export const linearBoundaries = (options: {
  * **Example** (Creating exponential boundaries)
  *
  * ```ts import.meta.vitest
- * import { Metric } from "effect"
+ * import { Metric } from "@corescript/std"
  *
  * Metric.exponentialBoundaries({ start: 1, factor: 2, count: 5 }) // => [1, 2, 4, 8, Infinity]
  * ```
@@ -3536,7 +3536,7 @@ const fiberFailures = counter("child_fiber_failures", {
  * **Example** (Accessing the fiber runtime metrics key)
  *
  * ```ts import.meta.vitest
- * import { Metric } from "effect"
+ * import { Metric } from "@corescript/std"
  *
  * Metric.FiberRuntimeMetricsKey // => "effect/Metric/FiberRuntimeMetrics"
  * ```
@@ -3554,7 +3554,7 @@ export const FiberRuntimeMetricsKey: "effect/Metric/FiberRuntimeMetrics" =
  * **Example** (Providing a custom fiber metrics service)
  *
  * ```ts import.meta.vitest
- * import { Context, Exit, Metric } from "effect"
+ * import { Context, Exit, Metric } from "@corescript/std"
  *
  * const events: Array<string> = []
  * const customMetricsService: Metric.FiberRuntimeMetricsService = {
@@ -3601,7 +3601,7 @@ export interface FiberRuntimeMetricsService {
  * **Example** (Accessing the fiber runtime metrics service)
  *
  * ```ts import.meta.vitest
- * import { Effect, Metric } from "effect"
+ * import { Effect, Metric } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const metricsService = yield* Metric.FiberRuntimeMetrics
@@ -3629,7 +3629,7 @@ export const FiberRuntimeMetrics = Context.Reference<FiberRuntimeMetricsService 
  * **Example** (Accessing the default fiber metrics implementation)
  *
  * ```ts import.meta.vitest
- * import { Metric } from "effect"
+ * import { Metric } from "@corescript/std"
  *
  * [
  *   typeof Metric.FiberRuntimeMetricsImpl.recordFiberStart,
@@ -3668,7 +3668,7 @@ export const FiberRuntimeMetricsImpl: FiberRuntimeMetricsService = {
  * **Example** (Enabling runtime metrics with a layer)
  *
  * ```ts import.meta.vitest
- * import { Effect, Metric } from "effect"
+ * import { Effect, Metric } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const service = yield* Metric.FiberRuntimeMetrics
@@ -3691,7 +3691,7 @@ export const enableRuntimeMetricsLayer =
  * **Example** (Disabling runtime metrics with a layer)
  *
  * ```ts import.meta.vitest
- * import { Effect, Metric } from "effect"
+ * import { Effect, Metric } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   // Disable runtime metrics collection
@@ -3737,7 +3737,7 @@ export const disableRuntimeMetricsLayer = Layer.succeed(FiberRuntimeMetrics)(und
  * **Example** (Enabling runtime metrics for an effect)
  *
  * ```ts import.meta.vitest
- * import { Effect, Metric } from "effect"
+ * import { Effect, Metric } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const service = yield* Metric.FiberRuntimeMetrics
@@ -3765,7 +3765,7 @@ export const enableRuntimeMetrics: <A, E, R>(self: Effect<A, E, R>) => Effect<A,
  * **Example** (Disabling runtime metrics for an effect)
  *
  * ```ts import.meta.vitest
- * import { Effect, Metric } from "effect"
+ * import { Effect, Metric } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const service = yield* Metric.FiberRuntimeMetrics

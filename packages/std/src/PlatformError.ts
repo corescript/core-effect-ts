@@ -198,7 +198,7 @@ export class PlatformError extends Data.TaggedError("PlatformError")<{
  * **Example** (Checking a caught value)
  *
  * ```ts import.meta.vitest
- * import { PlatformError } from "effect"
+ * import { PlatformError } from "@corescript/std"
  *
  * const error = PlatformError.badArgument({
  *   module: "FileSystem",

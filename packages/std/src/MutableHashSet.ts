@@ -39,7 +39,7 @@ const TypeId = "~effect/MutableHashSet";
  * **Example** (Using a mutable hash set)
  *
  * ```ts import.meta.vitest
- * import { MutableHashSet } from "effect"
+ * import { MutableHashSet } from "@corescript/std"
  *
  * // Create a mutable hash set
  * const set: MutableHashSet.MutableHashSet<string> = MutableHashSet.make(
@@ -138,7 +138,7 @@ const fromHashMap = <V>(keyMap: MutableHashMap.MutableHashMap<V, boolean>): Muta
  * **Example** (Creating an empty set)
  *
  * ```ts import.meta.vitest
- * import { MutableHashSet } from "effect"
+ * import { MutableHashSet } from "@corescript/std"
  *
  * const set = MutableHashSet.empty<string>()
  *
@@ -172,7 +172,7 @@ export const empty = <K = never>(): MutableHashSet<K> => fromHashMap(MutableHash
  * **Example** (Creating a set from an iterable)
  *
  * ```ts import.meta.vitest
- * import { MutableHashSet } from "effect"
+ * import { MutableHashSet } from "@corescript/std"
  *
  * const values = ["apple", "banana", "apple", "cherry", "banana"]
  * const set = MutableHashSet.fromIterable(values)
@@ -205,7 +205,7 @@ export const fromIterable = <K = never>(keys: Iterable<K>): MutableHashSet<K> =>
  * **Example** (Creating a set from values)
  *
  * ```ts import.meta.vitest
- * import { MutableHashSet } from "effect"
+ * import { MutableHashSet } from "@corescript/std"
  *
  * const set = MutableHashSet.make("apple", "banana", "apple", "cherry")
  *
@@ -240,7 +240,7 @@ export const make = <Keys extends ReadonlyArray<unknown>>(
  * **Example** (Adding values)
  *
  * ```ts import.meta.vitest
- * import { MutableHashSet } from "effect"
+ * import { MutableHashSet } from "@corescript/std"
  *
  * const set = MutableHashSet.empty<string>()
  *
@@ -288,7 +288,7 @@ export const add: {
  * **Example** (Checking for a value)
  *
  * ```ts import.meta.vitest
- * import { MutableHashSet } from "effect"
+ * import { MutableHashSet } from "@corescript/std"
  *
  * const set = MutableHashSet.make("apple", "banana", "cherry")
  *
@@ -330,7 +330,7 @@ export const has: {
  * **Example** (Removing a value)
  *
  * ```ts import.meta.vitest
- * import { MutableHashSet } from "effect"
+ * import { MutableHashSet } from "@corescript/std"
  *
  * const set = MutableHashSet.make("apple", "banana", "cherry")
  *
@@ -373,7 +373,7 @@ export const remove: {
  * **Example** (Checking set size)
  *
  * ```ts import.meta.vitest
- * import { MutableHashSet } from "effect"
+ * import { MutableHashSet } from "@corescript/std"
  *
  * const set = MutableHashSet.empty<string>()
  * MutableHashSet.size(set) // => 0
@@ -407,7 +407,7 @@ export const size = <V>(self: MutableHashSet<V>): number => MutableHashMap.size(
  * **Example** (Clearing all values)
  *
  * ```ts import.meta.vitest
- * import { MutableHashSet } from "effect"
+ * import { MutableHashSet } from "@corescript/std"
  *
  * const set = MutableHashSet.make("apple", "banana", "cherry")
  *

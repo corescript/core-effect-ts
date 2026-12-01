@@ -30,7 +30,7 @@ import * as Reducer_ from "./Reducer.ts";
  * **Example** (Defining comparison results)
  *
  * ```ts import.meta.vitest
- * import type { Ordering } from "effect"
+ * import type { Ordering } from "@corescript/std"
  *
  * // Custom comparison function
  * const compareNumbers = (a: number, b: number): Ordering.Ordering => {
@@ -67,7 +67,7 @@ export type Ordering = -1 | 0 | 1;
  * **Example** (Reversing comparison order)
  *
  * ```ts import.meta.vitest
- * import { Ordering } from "effect"
+ * import { Ordering } from "@corescript/std"
  *
  * // Basic reversal
  * Ordering.reverse(1) // => -1
@@ -108,7 +108,7 @@ export const reverse = (o: Ordering): Ordering => (o === -1 ? 1 : o === 1 ? -1 :
  * **Example** (Pattern matching on orderings)
  *
  * ```ts import.meta.vitest
- * import { Function, Ordering } from "effect"
+ * import { Function, Ordering } from "@corescript/std"
  *
  * const toMessage = Ordering.match({
  *   onLessThan: Function.constant("less than"),

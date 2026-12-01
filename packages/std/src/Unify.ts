@@ -192,7 +192,7 @@ type FilterOut<A> = A extends any ? (typeSymbol extends keyof A ? never : A) : n
  * **Example** (Unifying protocol types)
  *
  * ```ts import.meta.vitest
- * import type { Unify } from "effect"
+ * import type { Unify } from "@corescript/std"
  *
  * // Example of types that can be unified
  * type UnifiableA = {
@@ -243,7 +243,7 @@ export type Unify<A> =
  * **Example** (Unifying values and function results)
  *
  * ```ts import.meta.vitest
- * import { Unify } from "effect"
+ * import { Unify } from "@corescript/std"
  *
  * // Unify a simple value
  * const unifiedValue = Unify.unify("hello") // => "hello"

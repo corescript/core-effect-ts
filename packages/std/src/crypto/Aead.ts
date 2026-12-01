@@ -217,8 +217,8 @@ export const isKey = (u: unknown): u is Key => Predicate.hasProperty(u, TypeId);
  * **Example** (Encrypting with XChaCha20-Poly1305)
  *
  * ```ts import.meta.vitest
- * import { Effect, Layer } from "effect"
- * import { Aead, SecureRandom } from "effect/crypto"
+ * import { Effect, Layer } from "@corescript/std"
+ * import { Aead, SecureRandom } from "@corescript/std/crypto"
  *
  * const program = Effect.gen(function*() {
  *   const aead = yield* Aead.Aead
@@ -372,8 +372,8 @@ const runImplementation = (
  * **Example** (Running ChaCha20-Poly1305 natively)
  *
  * ```ts
- * import { Layer } from "effect"
- * import { Aead, SecureRandom } from "effect/crypto"
+ * import { Layer } from "@corescript/std"
+ * import { Aead, SecureRandom } from "@corescript/std/crypto"
  *
  * declare const nativeChacha: Aead.Implementation
  *

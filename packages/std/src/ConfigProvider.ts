@@ -90,7 +90,7 @@ export type Node =
  * **Example** (Creating a value node)
  *
  * ```ts import.meta.vitest
- * import { ConfigProvider } from "effect"
+ * import { ConfigProvider } from "@corescript/std"
  *
  * ConfigProvider.makeValue("3000") // => { _tag: "Value", value: "3000" }
  * ```
@@ -124,7 +124,7 @@ export function makeValue(value: string): Node {
  * **Example** (Creating a record node)
  *
  * ```ts import.meta.vitest
- * import { ConfigProvider } from "effect"
+ * import { ConfigProvider } from "@corescript/std"
  *
  * const node = ConfigProvider.makeRecord(new Set(["host", "port"]))
  * node._tag // => "Record"
@@ -162,7 +162,7 @@ export function makeRecord(keys: ReadonlySet<string>, value?: string): Node {
  * **Example** (Creating an array node)
  *
  * ```ts import.meta.vitest
- * import { ConfigProvider } from "effect"
+ * import { ConfigProvider } from "@corescript/std"
  *
  * ConfigProvider.makeArray(3) // => { _tag: "Array", length: 3, value: undefined }
  * ```
@@ -194,7 +194,7 @@ export function makeArray(length: number, value?: string): Node {
  * **Example** (Failing with a SourceError)
  *
  * ```ts import.meta.vitest
- * import { ConfigProvider, Effect } from "effect"
+ * import { ConfigProvider, Effect } from "@corescript/std"
  *
  * const provider = ConfigProvider.make((_path) =>
  *   Effect.fail(
@@ -230,7 +230,7 @@ export class SourceError extends Data.TaggedError("SourceError")<{
  * **Example** (A typical config path)
  *
  * ```ts import.meta.vitest
- * import type { ConfigProvider } from "effect"
+ * import type { ConfigProvider } from "@corescript/std"
  *
  * const path: ConfigProvider.Path = ["database", "replicas", 0, "host"]
  * path.join(".") // => "database.replicas.0.host"
@@ -328,7 +328,7 @@ export interface ConfigProvider extends Pipeable {
  * **Example** (Providing a custom provider)
  *
  * ```ts import.meta.vitest
- * import { ConfigProvider, Effect } from "effect"
+ * import { ConfigProvider, Effect } from "@corescript/std"
  *
  * const provider = ConfigProvider.fromUnknown({ port: 8080 })
  *
@@ -417,7 +417,7 @@ function makeOrElse(first: ConfigProvider, second: ConfigProvider): ConfigProvid
  * **Example** (Creating a simple in-memory provider)
  *
  * ```ts import.meta.vitest
- * import { ConfigProvider, Effect } from "effect"
+ * import { ConfigProvider, Effect } from "@corescript/std"
  *
  * const data: Record<string, string> = {
  *   host: "localhost",
@@ -471,7 +471,7 @@ export function make(
  * **Example** (Falling back to a default provider)
  *
  * ```ts import.meta.vitest
- * import { ConfigProvider, Effect } from "effect"
+ * import { ConfigProvider, Effect } from "@corescript/std"
  *
  * const envProvider = ConfigProvider.fromEnv({
  *   env: { HOST: "prod.example.com" }
@@ -519,7 +519,7 @@ export const orElse: {
  * **Example** (Uppercasing path segments)
  *
  * ```ts import.meta.vitest
- * import { ConfigProvider, Effect } from "effect"
+ * import { ConfigProvider, Effect } from "@corescript/std"
  *
  * const provider = ConfigProvider.fromEnv({
  *   env: { APP_HOST: "localhost" }
@@ -564,7 +564,7 @@ export const mapInput: {
  * **Example** (Resolving camelCase keys to env vars)
  *
  * ```ts import.meta.vitest
- * import { ConfigProvider, Effect } from "effect"
+ * import { ConfigProvider, Effect } from "@corescript/std"
  *
  * const provider = ConfigProvider.fromEnv({
  *   env: { DATABASE_HOST: "localhost" }
@@ -610,7 +610,7 @@ export const constantCase: (self: ConfigProvider) => ConfigProvider = mapInput(p
  * **Example** (Nesting under a prefix)
  *
  * ```ts import.meta.vitest
- * import { ConfigProvider, Effect } from "effect"
+ * import { ConfigProvider, Effect } from "@corescript/std"
  *
  * const provider = ConfigProvider.fromEnv({
  *   env: { APP_HOST: "localhost", APP_PORT: "3000" }
@@ -652,7 +652,7 @@ export const nested: {
  * **Example** (Reading config from a JSON object)
  *
  * ```ts import.meta.vitest
- * import { Config, ConfigProvider, Effect, Layer } from "effect"
+ * import { Config, ConfigProvider, Effect, Layer } from "@corescript/std"
  *
  * const TestLayer = ConfigProvider.layer(
  *   ConfigProvider.fromUnknown({ port: 8080 })
@@ -698,7 +698,7 @@ export const layer = <E = never, R = never>(
  * **Example** (Adding default values)
  *
  * ```ts import.meta.vitest
- * import { Config, ConfigProvider, Effect, Layer } from "effect"
+ * import { Config, ConfigProvider, Effect, Layer } from "@corescript/std"
  *
  * const defaults = ConfigProvider.fromUnknown({
  *   HOST: "localhost",
@@ -770,7 +770,7 @@ export const layerAdd = <E = never, R = never>(
  * **Example** (Providing config from a plain object)
  *
  * ```ts import.meta.vitest
- * import { Config, ConfigProvider, Effect } from "effect"
+ * import { Config, ConfigProvider, Effect } from "@corescript/std"
  *
  * const provider = ConfigProvider.fromUnknown({
  *   database: {
@@ -934,7 +934,7 @@ export function fromEnvRecord(
  * **Example** (Reading from a custom env record)
  *
  * ```ts import.meta.vitest
- * import { Config, ConfigProvider, Effect } from "effect"
+ * import { Config, ConfigProvider, Effect } from "@corescript/std"
  *
  * const provider = ConfigProvider.fromEnv({
  *   env: {
@@ -1074,7 +1074,7 @@ function trieNodeAt(root: EnvTrieNode, path: Path): EnvTrieNode | undefined {
  * **Example** (Parsing .env contents)
  *
  * ```ts import.meta.vitest
- * import { ConfigProvider, Effect } from "effect"
+ * import { ConfigProvider, Effect } from "@corescript/std"
  *
  * const contents = `
  * HOST=localhost
@@ -1233,7 +1233,7 @@ function interpolate(
  * **Example** (Loading a .env file)
  *
  * ```ts import.meta.vitest
- * import { ConfigProvider, Effect, FileSystem } from "effect"
+ * import { ConfigProvider, Effect, FileSystem } from "@corescript/std"
  *
  * const fileSystem = FileSystem.makeNoop({
  *   readFileString: () => Effect.succeed("HOST=localhost")
@@ -1297,7 +1297,7 @@ export const fromDotEnv: (options?: {
  * **Example** (Reading config from a directory)
  *
  * ```ts import.meta.vitest
- * import { ConfigProvider, Effect, FileSystem, Path } from "effect"
+ * import { ConfigProvider, Effect, FileSystem, Path } from "@corescript/std"
  *
  * const fileSystem = FileSystem.makeNoop({
  *   readFileString: (path) =>

@@ -39,7 +39,7 @@ import * as Reducer from "./Reducer.ts";
  * **Example** (Constructing bigints)
  *
  * ```ts import.meta.vitest
- * import { BigInt } from "effect"
+ * import { BigInt } from "@corescript/std"
  *
  * BigInt.BigInt(123) // => 123n
  * BigInt.BigInt("456") // => 456n
@@ -66,7 +66,7 @@ const MANTISSA_BITS = 53;
  * **Example** (Checking for bigints)
  *
  * ```ts import.meta.vitest
- * import { BigInt } from "effect"
+ * import { BigInt } from "@corescript/std"
  *
  * BigInt.isBigInt(1n) // => true
  * BigInt.isBigInt(1) // => false
@@ -89,7 +89,7 @@ export const isBigInt: (u: unknown) => u is bigint = predicate.isBigInt;
  * **Example** (Adding bigints)
  *
  * ```ts import.meta.vitest
- * import { BigInt } from "effect"
+ * import { BigInt } from "@corescript/std"
  *
  * BigInt.sum(2n, 3n) // => 5n
  * ```
@@ -115,7 +115,7 @@ export const sum: {
  * **Example** (Multiplying bigints)
  *
  * ```ts import.meta.vitest
- * import { BigInt } from "effect"
+ * import { BigInt } from "@corescript/std"
  *
  * BigInt.multiply(2n, 3n) // => 6n
  * ```
@@ -141,7 +141,7 @@ export const multiply: {
  * **Example** (Subtracting bigints)
  *
  * ```ts import.meta.vitest
- * import { BigInt } from "effect"
+ * import { BigInt } from "@corescript/std"
  *
  * BigInt.subtract(2n, 3n) // => -1n
  * ```
@@ -171,7 +171,7 @@ export const subtract: {
  * **Example** (Dividing bigints safely)
  *
  * ```ts import.meta.vitest
- * import { BigInt, Option } from "effect"
+ * import { BigInt, Option } from "@corescript/std"
  *
  * BigInt.divide(6n, 3n) // => Option.some(2n)
  * BigInt.divide(6n, 0n) // => Option.none()
@@ -211,7 +211,7 @@ export const divide: {
  * **Example** (Dividing bigints unsafely)
  *
  * ```ts import.meta.vitest
- * import { BigInt } from "effect"
+ * import { BigInt } from "@corescript/std"
  *
  * BigInt.divideUnsafe(6n, 3n) // => 2n
  * BigInt.divideUnsafe(6n, 4n) // => 1n
@@ -238,7 +238,7 @@ export const divideUnsafe: {
  * **Example** (Incrementing a bigint)
  *
  * ```ts import.meta.vitest
- * import { BigInt } from "effect"
+ * import { BigInt } from "@corescript/std"
  *
  * BigInt.increment(2n) // => 3n
  * ```
@@ -259,7 +259,7 @@ export const increment = (n: bigint): bigint => n + bigint1;
  * **Example** (Decrementing a bigint)
  *
  * ```ts import.meta.vitest
- * import { BigInt } from "effect"
+ * import { BigInt } from "@corescript/std"
  *
  * BigInt.decrement(3n) // => 2n
  * ```
@@ -281,7 +281,7 @@ export const decrement = (n: bigint): bigint => n - bigint1;
  * **Example** (Comparing bigints with Order)
  *
  * ```ts import.meta.vitest
- * import { BigInt } from "effect"
+ * import { BigInt } from "@corescript/std"
  *
  * const a = 123n
  * const b = 456n
@@ -309,7 +309,7 @@ export const Order: order.Order<bigint> = order.BigInt;
  * **Example** (Comparing bigints for equivalence)
  *
  * ```ts import.meta.vitest
- * import { BigInt } from "effect"
+ * import { BigInt } from "@corescript/std"
  *
  * BigInt.Equivalence(1n, 1n) // => true
  * BigInt.Equivalence(1n, 2n) // => false
@@ -331,7 +331,7 @@ export const Equivalence: Equ.Equivalence<bigint> = Equ.BigInt;
  * **Example** (Checking less-than comparisons)
  *
  * ```ts import.meta.vitest
- * import { BigInt } from "effect"
+ * import { BigInt } from "@corescript/std"
  *
  * BigInt.isLessThan(2n, 3n) // => true
  * BigInt.isLessThan(3n, 3n) // => false
@@ -357,7 +357,7 @@ export const isLessThan: {
  * **Example** (Checking less-than-or-equal comparisons)
  *
  * ```ts import.meta.vitest
- * import { BigInt } from "effect"
+ * import { BigInt } from "@corescript/std"
  *
  * BigInt.isLessThanOrEqualTo(2n, 3n) // => true
  * BigInt.isLessThanOrEqualTo(3n, 3n) // => true
@@ -383,7 +383,7 @@ export const isLessThanOrEqualTo: {
  * **Example** (Checking greater-than comparisons)
  *
  * ```ts import.meta.vitest
- * import { BigInt } from "effect"
+ * import { BigInt } from "@corescript/std"
  *
  * BigInt.isGreaterThan(2n, 3n) // => false
  * BigInt.isGreaterThan(3n, 3n) // => false
@@ -409,7 +409,7 @@ export const isGreaterThan: {
  * **Example** (Checking greater-than-or-equal comparisons)
  *
  * ```ts import.meta.vitest
- * import { BigInt } from "effect"
+ * import { BigInt } from "@corescript/std"
  *
  * BigInt.isGreaterThanOrEqualTo(2n, 3n) // => false
  * BigInt.isGreaterThanOrEqualTo(3n, 3n) // => true
@@ -435,7 +435,7 @@ export const isGreaterThanOrEqualTo: {
  * **Example** (Checking whether a bigint is within bounds)
  *
  * ```ts import.meta.vitest
- * import { BigInt } from "effect"
+ * import { BigInt } from "@corescript/std"
  *
  * const between = BigInt.between({ minimum: 0n, maximum: 5n })
  *
@@ -477,7 +477,7 @@ export const between: {
  * **Example** (Clamping a bigint to bounds)
  *
  * ```ts import.meta.vitest
- * import { BigInt } from "effect"
+ * import { BigInt } from "@corescript/std"
  *
  * const clamp = BigInt.clamp({ minimum: 1n, maximum: 5n })
  *
@@ -513,7 +513,7 @@ export const clamp: {
  * **Example** (Finding the minimum bigint)
  *
  * ```ts import.meta.vitest
- * import { BigInt } from "effect"
+ * import { BigInt } from "@corescript/std"
  *
  * BigInt.min(2n, 3n) // => 2n
  * ```
@@ -539,7 +539,7 @@ export const min: {
  * **Example** (Finding the maximum bigint)
  *
  * ```ts import.meta.vitest
- * import { BigInt } from "effect"
+ * import { BigInt } from "@corescript/std"
  *
  * BigInt.max(2n, 3n) // => 3n
  * ```
@@ -565,7 +565,7 @@ export const max: {
  * **Example** (Determining bigint signs)
  *
  * ```ts import.meta.vitest
- * import { BigInt } from "effect"
+ * import { BigInt } from "@corescript/std"
  *
  * BigInt.sign(-5n) // => -1
  * BigInt.sign(0n) // => 0
@@ -588,7 +588,7 @@ export const sign = (n: bigint): Ordering => order.BigInt(n, bigint0);
  * **Example** (Calculating absolute values)
  *
  * ```ts import.meta.vitest
- * import { BigInt } from "effect"
+ * import { BigInt } from "@corescript/std"
  *
  * BigInt.abs(-5n) // => 5n
  * BigInt.abs(0n) // => 0n
@@ -611,7 +611,7 @@ export const abs = (n: bigint): bigint => (n < bigint0 ? -n : n);
  * **Example** (Calculating greatest common divisors)
  *
  * ```ts import.meta.vitest
- * import { BigInt } from "effect"
+ * import { BigInt } from "@corescript/std"
  *
  * BigInt.gcd(2n, 3n) // => 1n
  * BigInt.gcd(2n, 4n) // => 2n
@@ -646,7 +646,7 @@ export const gcd: {
  * **Example** (Calculating least common multiples)
  *
  * ```ts import.meta.vitest
- * import { BigInt } from "effect"
+ * import { BigInt } from "@corescript/std"
  *
  * BigInt.lcm(2n, 3n) // => 6n
  * BigInt.lcm(2n, 4n) // => 4n
@@ -687,7 +687,7 @@ export const lcm: {
  * **Example** (Calculating square roots unsafely)
  *
  * ```ts import.meta.vitest
- * import { BigInt } from "effect"
+ * import { BigInt } from "@corescript/std"
  *
  * BigInt.sqrtUnsafe(4n) // => 2n
  * BigInt.sqrtUnsafe(9n) // => 3n
@@ -725,7 +725,7 @@ export const sqrtUnsafe = (n: bigint): bigint => {
  * **Example** (Calculating square roots safely)
  *
  * ```ts import.meta.vitest
- * import { BigInt, Option } from "effect"
+ * import { BigInt, Option } from "@corescript/std"
  *
  * BigInt.sqrt(4n) // => Option.some(2n)
  * BigInt.sqrt(9n) // => Option.some(3n)
@@ -790,7 +790,7 @@ const rootFloor = (self: bigint, degree: number): bigint => {
  * **Example** (Calculating n-th roots safely)
  *
  * ```ts import.meta.vitest
- * import { BigInt, Option } from "effect"
+ * import { BigInt, Option } from "@corescript/std"
  *
  * BigInt.nthRoot(27n, 3) // => Option.some(3n)
  * BigInt.nthRoot(30n, 3) // => Option.some(3n)
@@ -834,7 +834,7 @@ export const nthRoot: {
  * **Example** (Calculating n-th roots unsafely)
  *
  * ```ts import.meta.vitest
- * import { BigInt } from "effect"
+ * import { BigInt } from "@corescript/std"
  *
  * BigInt.nthRootUnsafe(1024n, 10) // => 2n
  * BigInt.nthRootUnsafe(1023n, 10) // => 1n
@@ -868,7 +868,7 @@ export const nthRootUnsafe: {
  * **Example** (Summing iterable bigints)
  *
  * ```ts import.meta.vitest
- * import { BigInt } from "effect"
+ * import { BigInt } from "@corescript/std"
  *
  * BigInt.sumAll([2n, 3n, 4n]) // => 9n
  * ```
@@ -898,7 +898,7 @@ export const sumAll = (collection: Iterable<bigint>): bigint => {
  * **Example** (Multiplying iterable bigints)
  *
  * ```ts import.meta.vitest
- * import { BigInt } from "effect"
+ * import { BigInt } from "@corescript/std"
  *
  * BigInt.multiplyAll([2n, 3n, 4n]) // => 24n
  * ```
@@ -937,7 +937,7 @@ export const multiplyAll = (collection: Iterable<bigint>): bigint => {
  * **Example** (Converting bigints to numbers)
  *
  * ```ts import.meta.vitest
- * import { BigInt as BI, Option } from "effect"
+ * import { BigInt as BI, Option } from "@corescript/std"
  *
  * BI.toNumber(42n) // => Option.some(42)
  * BI.toNumber(9007199254740992n) // => Option.none()
@@ -972,7 +972,7 @@ export const toNumber = (b: bigint): Option.Option<number> => {
  * **Example** (Parsing strings as bigints)
  *
  * ```ts import.meta.vitest
- * import { BigInt, Option } from "effect"
+ * import { BigInt, Option } from "@corescript/std"
  *
  * BigInt.fromString("42") // => Option.some(42n)
  * BigInt.fromString(" ") // => Option.none()
@@ -1009,7 +1009,7 @@ export const fromString = (s: string): Option.Option<bigint> => {
  * **Example** (Converting numbers to bigints)
  *
  * ```ts import.meta.vitest
- * import { BigInt, Option } from "effect"
+ * import { BigInt, Option } from "@corescript/std"
  *
  * BigInt.fromNumber(42) // => Option.some(42n)
  * BigInt.fromNumber(Number.MAX_SAFE_INTEGER + 1) // => Option.none()
@@ -1050,7 +1050,7 @@ export function fromNumber(n: number): Option.Option<bigint> {
  * **Example** (Calculating remainders)
  *
  * ```ts import.meta.vitest
- * import { BigInt } from "effect"
+ * import { BigInt } from "@corescript/std"
  *
  * BigInt.remainder(10n, 3n) // => 1n
  * BigInt.remainder(15n, 4n) // => 3n

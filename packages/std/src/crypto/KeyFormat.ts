@@ -643,8 +643,8 @@ const decodeAsymmetric = <K>(
  * **Example** (Reading a PEM public key)
  *
  * ```ts
- * import { Effect } from "effect"
- * import { KeyFormat, Signature } from "effect/crypto"
+ * import { Effect } from "@corescript/std"
+ * import { KeyFormat, Signature } from "@corescript/std/crypto"
  *
  * declare const text: string
  *
@@ -793,8 +793,8 @@ const encodeAsymmetric = (
  * **Example** (Writing a public key as JWK)
  *
  * ```ts import.meta.vitest
- * import { Effect, Layer } from "effect"
- * import { KeyFormat, SecureRandom, Signature } from "effect/crypto"
+ * import { Effect, Layer } from "@corescript/std"
+ * import { KeyFormat, SecureRandom, Signature } from "@corescript/std/crypto"
  *
  * const program = Effect.gen(function*() {
  *   const signature = yield* Signature.Signature

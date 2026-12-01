@@ -38,7 +38,7 @@ const TypeId = "~effect/SchemaIssue/Issue";
  * **Example** (Type-guarding an unknown error)
  *
  * ```ts import.meta.vitest
- * import { SchemaIssue } from "effect"
+ * import { SchemaIssue } from "@corescript/std"
  *
  * const issue = new SchemaIssue.MissingKey(undefined)
  * SchemaIssue.isIssue(issue) // => true
@@ -71,7 +71,7 @@ export function isIssue(u: unknown): u is Issue {
  * **Example** (Reading a reported input)
  *
  * ```ts import.meta.vitest
- * import { Result, Schema, SchemaIssue } from "effect"
+ * import { Result, Schema, SchemaIssue } from "@corescript/std"
  *
  * const result = Schema.decodeUnknownResult(Schema.String)(1, { reportInput: true })
  * if (Result.isFailure(result) && SchemaIssue.hasInput(result.failure.issue)) {
@@ -187,7 +187,7 @@ class IssueNodeImpl implements IssueNode {
  * **Example** (Matching a Filter issue)
  *
  * ```ts import.meta.vitest
- * import { SchemaAST, SchemaIssue } from "effect"
+ * import { SchemaAST, SchemaIssue } from "@corescript/std"
  *
  * const formatIssue = SchemaIssue.makeFormatterDefault()
  *
@@ -652,7 +652,7 @@ export const Composite: new (
  * **Example** (Formatting a type mismatch)
  *
  * ```ts import.meta.vitest
- * import { Schema, SchemaIssue } from "effect"
+ * import { Schema, SchemaIssue } from "@corescript/std"
  *
  * const formatIssue = SchemaIssue.makeFormatterDefault()
  * const issue = new SchemaIssue.InvalidType(Schema.String.ast)
@@ -732,7 +732,7 @@ export const InvalidType: new (
  * **Example** (Returning InvalidValue from a custom filter)
  *
  * ```ts import.meta.vitest
- * import { SchemaIssue } from "effect"
+ * import { SchemaIssue } from "@corescript/std"
  *
  * const formatIssue = SchemaIssue.makeFormatterDefault()
  * const issue = new SchemaIssue.InvalidValue({ message: "must not be empty" })
@@ -825,7 +825,7 @@ export function makeCompositeAtKey(
  * **Example** (Creating a Forbidden issue)
  *
  * ```ts import.meta.vitest
- * import { SchemaIssue } from "effect"
+ * import { SchemaIssue } from "@corescript/std"
  *
  * const formatIssue = SchemaIssue.makeFormatterDefault()
  * const issue = new SchemaIssue.Forbidden(
@@ -1169,7 +1169,7 @@ export type LeafHook = (issue: Leaf) => string;
  * **Example** (Formatting Standard Schema issues with defaultLeafHook)
  *
  * ```ts import.meta.vitest
- * import { SchemaIssue } from "effect"
+ * import { SchemaIssue } from "@corescript/std"
  *
  * const formatter = SchemaIssue.makeFormatterStandardSchemaV1({
  *   leafHook: SchemaIssue.defaultLeafHook
@@ -1291,7 +1291,7 @@ export const defaultCheckHook: CheckHook = (issue): string | undefined =>
  * **Example** (Creating a Standard Schema V1 formatter)
  *
  * ```ts import.meta.vitest
- * import { SchemaIssue } from "effect"
+ * import { SchemaIssue } from "@corescript/std"
  *
  * const formatter = SchemaIssue.makeFormatterStandardSchemaV1()
  * formatter(new SchemaIssue.MissingKey(undefined)).issues[0].message // => "Missing key"
@@ -1435,7 +1435,7 @@ function formatCheck<T>(check: SchemaAST.Check<T>): string {
  * **Example** (Formatting an issue as a string)
  *
  * ```ts import.meta.vitest
- * import { SchemaIssue } from "effect"
+ * import { SchemaIssue } from "@corescript/std"
  *
  * const formatter = SchemaIssue.makeFormatterDefault()
  * formatter(new SchemaIssue.MissingKey(undefined)) // => "Missing key"

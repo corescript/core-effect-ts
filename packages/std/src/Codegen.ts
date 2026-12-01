@@ -548,7 +548,7 @@ export class Module {
      * **Example** (Sharing names with generated schema declarations)
      *
      * ```ts import.meta.vitest
-     * import { Codegen, Schema, SchemaRepresentation } from "effect"
+     * import { Codegen, Schema, SchemaRepresentation } from "@corescript/std"
      *
      * const module = new Codegen.Module()
      * const document = SchemaRepresentation.toRepresentation(Schema.String.ast)

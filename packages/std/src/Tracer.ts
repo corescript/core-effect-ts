@@ -70,8 +70,8 @@ export interface EffectPrimitive<X> {
  * **Example** (Creating span statuses)
  *
  * ```ts import.meta.vitest
- * import { Exit } from "effect"
- * import type { Tracer } from "effect"
+ * import { Exit } from "@corescript/std"
+ * import type { Tracer } from "@corescript/std"
  *
  * const startTime = 1_000_000_000n
  * const endTime = 1_500_000_000n
@@ -115,7 +115,7 @@ export type SpanStatus =
  * **Example** (Accepting any span)
  *
  * ```ts import.meta.vitest
- * import { Effect, Tracer } from "effect"
+ * import { Effect, Tracer } from "@corescript/std"
  *
  * // Function that accepts any span type
  * const getSpanIds = (span: Tracer.AnySpan) => Effect.succeed([span.spanId, span.traceId])
@@ -146,7 +146,7 @@ export type AnySpan = Span | ExternalSpan;
  * **Example** (Reading the parent span key)
  *
  * ```ts import.meta.vitest
- * import { Tracer } from "effect"
+ * import { Tracer } from "@corescript/std"
  *
  * // The key used to identify parent spans in the context
  * Tracer.ParentSpanKey // => "effect/Tracer/ParentSpan"
@@ -165,7 +165,7 @@ export const ParentSpanKey = "effect/Tracer/ParentSpan";
  * **Example** (Accessing the parent span)
  *
  * ```ts import.meta.vitest
- * import { Effect, Tracer } from "effect"
+ * import { Effect, Tracer } from "@corescript/std"
  *
  * // Access the parent span from the context
  * const program = Effect.gen(function*() {
@@ -199,8 +199,8 @@ export class ParentSpan extends Context.Service<ParentSpan, AnySpan>()(ParentSpa
  * **Example** (Creating an external span value)
  *
  * ```ts import.meta.vitest
- * import { Context } from "effect"
- * import type { Tracer } from "effect"
+ * import { Context } from "@corescript/std"
+ * import type { Tracer } from "@corescript/std"
  *
  * // Create an external span from another tracing system
  * const externalSpan: Tracer.ExternalSpan = {
@@ -234,7 +234,7 @@ export interface ExternalSpan {
  * **Example** (Configuring span options)
  *
  * ```ts import.meta.vitest
- * import { Effect, Tracer } from "effect"
+ * import { Effect, Tracer } from "@corescript/std"
  *
  * // Create an effect with span options
  * const options: Tracer.SpanOptions = {
@@ -307,7 +307,7 @@ export interface TraceOptions {
  * **Example** (Configuring span kinds)
  *
  * ```ts import.meta.vitest
- * import { Effect, Tracer } from "effect"
+ * import { Effect, Tracer } from "@corescript/std"
  *
  * // Different span kinds for different operations
  * const program = Effect.succeed("handled").pipe(
@@ -352,8 +352,8 @@ export type SpanKind = "internal" | "server" | "client" | "producer" | "consumer
  * **Example** (Working with spans)
  *
  * ```ts import.meta.vitest
- * import { Context, Exit, Option } from "effect"
- * import type { Tracer } from "effect"
+ * import { Context, Exit, Option } from "@corescript/std"
+ * import type { Tracer } from "@corescript/std"
  *
  * const attributes = new Map<string, unknown>()
  * const links: Array<Tracer.SpanLink> = []
@@ -430,7 +430,7 @@ export interface Span {
  * **Example** (Linking spans)
  *
  * ```ts import.meta.vitest
- * import { Effect, Tracer } from "effect"
+ * import { Effect, Tracer } from "@corescript/std"
  *
  * // Create a span link to connect spans
  * const externalSpan = Tracer.externalSpan({
@@ -500,7 +500,7 @@ export const make = (options: Tracer): Tracer => options;
  * **Example** (Creating an external span)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option, Tracer } from "effect"
+ * import { Effect, Option, Tracer } from "@corescript/std"
  *
  * // Create an external span from another tracing system
  * const span = Tracer.externalSpan({
@@ -563,7 +563,7 @@ export const externalSpan = (options: {
  * **Example** (Disabling span propagation)
  *
  * ```ts import.meta.vitest
- * import { Effect, Tracer } from "effect"
+ * import { Effect, Tracer } from "@corescript/std"
  *
  * // Disable span propagation for a specific effect
  * const program = Tracer.DisablePropagation.pipe(
@@ -655,7 +655,7 @@ export const TracerKey = "effect/Tracer";
  * **Example** (Accessing the current tracer)
  *
  * ```ts import.meta.vitest
- * import { Effect, Tracer } from "effect"
+ * import { Effect, Tracer } from "@corescript/std"
  *
  * // Access the current tracer from the context
  * const program = Effect.gen(function*() {

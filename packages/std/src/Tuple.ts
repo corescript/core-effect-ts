@@ -35,7 +35,7 @@ import * as Reducer from "./Reducer.ts";
  * **Example** (Creating a tuple)
  *
  * ```ts import.meta.vitest
- * import { Tuple } from "effect"
+ * import { Tuple } from "@corescript/std"
  *
  * Tuple.make(10, 20, "red") // => [10, 20, "red"]
  * ```
@@ -66,7 +66,7 @@ type Indices<T extends ReadonlyArray<unknown>> = Exclude<Partial<T>["length"], T
  * **Example** (Extracting an element by index)
  *
  * ```ts import.meta.vitest
- * import { pipe, Tuple } from "effect"
+ * import { pipe, Tuple } from "@corescript/std"
  *
  * pipe(Tuple.make(1, true, "hello"), Tuple.get(2)) // => "hello"
  * ```
@@ -123,7 +123,7 @@ type PickTuple<T extends ReadonlyArray<unknown>, I extends ReadonlyArray<Indices
  * **Example** (Selecting elements by index)
  *
  * ```ts import.meta.vitest
- * import { Tuple } from "effect"
+ * import { Tuple } from "@corescript/std"
  *
  * Tuple.pick(["a", "b", "c", "d"], [0, 2, 3]) // => ["a", "c", "d"]
  * ```
@@ -162,7 +162,7 @@ type OmitTuple<T extends ReadonlyArray<unknown>, K> = _BuildTuple<T, Exclude<Ind
  * **Example** (Removing elements by index)
  *
  * ```ts import.meta.vitest
- * import { Tuple } from "effect"
+ * import { Tuple } from "@corescript/std"
  *
  * Tuple.omit(["a", "b", "c", "d"], [1, 3]) // => ["a", "c"]
  * ```
@@ -200,7 +200,7 @@ export const omit: {
  * **Example** (Appending an element)
  *
  * ```ts import.meta.vitest
- * import { pipe, Tuple } from "effect"
+ * import { pipe, Tuple } from "@corescript/std"
  *
  * pipe(Tuple.make(1, 2), Tuple.appendElement("end")) // => [1, 2, "end"]
  * ```
@@ -233,7 +233,7 @@ export const appendElement: {
  * **Example** (Concatenating tuples)
  *
  * ```ts import.meta.vitest
- * import { pipe, Tuple } from "effect"
+ * import { pipe, Tuple } from "@corescript/std"
  *
  * pipe(Tuple.make(1, 2), Tuple.appendElements(["a", "b"] as const)) // => [1, 2, "a", "b"]
  * ```
@@ -282,7 +282,7 @@ type Evolved<T, E> = { [I in keyof T]: I extends keyof E ? EvolveElement<T[I], E
  * **Example** (Transforming selected elements)
  *
  * ```ts import.meta.vitest
- * import { pipe, Tuple } from "effect"
+ * import { pipe, Tuple } from "@corescript/std"
  *
  * pipe(
  *   Tuple.make("hello", 42, true),
@@ -334,7 +334,7 @@ export const evolve: {
  * **Example** (Swapping elements)
  *
  * ```ts import.meta.vitest
- * import { pipe, Tuple } from "effect"
+ * import { pipe, Tuple } from "@corescript/std"
  *
  * pipe(
  *   Tuple.make("a", "b", "c"),
@@ -395,7 +395,7 @@ export const renameIndices: {
  * **Example** (Wrapping every element in an array)
  *
  * ```ts import.meta.vitest
- * import { pipe, Struct, Tuple } from "effect"
+ * import { pipe, Struct, Tuple } from "@corescript/std"
  *
  * interface AsArray extends Struct.Lambda {
  *   <A>(self: A): Array<A>
@@ -437,7 +437,7 @@ export const map: {
  * **Example** (Wrapping only selected elements in arrays)
  *
  * ```ts import.meta.vitest
- * import { pipe, Struct, Tuple } from "effect"
+ * import { pipe, Struct, Tuple } from "@corescript/std"
  *
  * interface AsArray extends Struct.Lambda {
  *   <A>(self: A): Array<A>
@@ -499,7 +499,7 @@ export const mapPick: {
  * **Example** (Wrapping all elements except one in arrays)
  *
  * ```ts import.meta.vitest
- * import { pipe, Struct, Tuple } from "effect"
+ * import { pipe, Struct, Tuple } from "@corescript/std"
  *
  * interface AsArray extends Struct.Lambda {
  *   <A>(self: A): Array<A>
@@ -565,7 +565,7 @@ export const mapOmit: {
  * **Example** (Comparing tuples for equivalence)
  *
  * ```ts import.meta.vitest
- * import { Equivalence, Tuple } from "effect"
+ * import { Equivalence, Tuple } from "@corescript/std"
  *
  * const eq = Tuple.makeEquivalence([
  *   Equivalence.strictEqual<string>(),
@@ -600,7 +600,7 @@ export const makeEquivalence = Equivalence.Tuple;
  * **Example** (Ordering tuples)
  *
  * ```ts import.meta.vitest
- * import { Number, String, Tuple } from "effect"
+ * import { Number, String, Tuple } from "@corescript/std"
  *
  * const ord = Tuple.makeOrder([String.Order, Number.Order])
  *
@@ -637,7 +637,7 @@ export {
      * **Example** (Checking exact length)
      *
      * ```ts import.meta.vitest
-     * import { Tuple } from "effect"
+     * import { Tuple } from "@corescript/std"
      *
      * const arr: Array<number> = [1, 2, 3]
      * if (Tuple.isTupleOf(arr, 3)) {
@@ -672,7 +672,7 @@ export {
      * **Example** (Checking minimum length)
      *
      * ```ts import.meta.vitest
-     * import { Tuple } from "effect"
+     * import { Tuple } from "@corescript/std"
      *
      * const arr: Array<number> = [1, 2, 3, 4]
      * if (Tuple.isTupleOfAtLeast(arr, 3)) {
@@ -701,7 +701,7 @@ export {
  * **Example** (Combining tuple elements)
  *
  * ```ts import.meta.vitest
- * import { Number, String, Tuple } from "effect"
+ * import { Number, String, Tuple } from "@corescript/std"
  *
  * const C = Tuple.makeCombiner<readonly [number, string]>([
  *   Number.ReducerSum,
@@ -742,7 +742,7 @@ export function makeCombiner<A extends ReadonlyArray<unknown>>(combiners: {
  * **Example** (Reducing a collection of tuples)
  *
  * ```ts import.meta.vitest
- * import { Number, String, Tuple } from "effect"
+ * import { Number, String, Tuple } from "@corescript/std"
  *
  * const R = Tuple.makeReducer<readonly [number, string]>([
  *   Number.ReducerSum,

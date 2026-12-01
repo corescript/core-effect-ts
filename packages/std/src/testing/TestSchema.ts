@@ -75,8 +75,8 @@ const assertResult = Effect.fnUntraced(function* <A, R>(
  * **Example** (Decoding and encoding a struct)
  *
  * ```ts import.meta.vitest
- * import { Schema } from "effect"
- * import { TestSchema } from "effect/testing"
+ * import { Schema } from "@corescript/std"
+ * import { TestSchema } from "@corescript/std/testing"
  *
  * const schema = Schema.Struct({ name: Schema.String })
  * const asserts = new TestSchema.Asserts(schema)
@@ -110,8 +110,8 @@ export class Asserts<S extends Schema.Constraint> {
      * **Example** (Comparing struct fields)
      *
      * ```ts import.meta.vitest
-     * import { Schema } from "effect"
-     * import { TestSchema } from "effect/testing"
+     * import { Schema } from "@corescript/std"
+     * import { TestSchema } from "@corescript/std/testing"
      *
      * const fieldsA = { name: Schema.String }
      * const fieldsB = { name: Schema.String }
@@ -201,8 +201,8 @@ export class Asserts<S extends Schema.Constraint> {
      * **Example** (Testing make)
      *
      * ```ts import.meta.vitest
-     * import { Schema } from "effect"
-     * import { TestSchema } from "effect/testing"
+     * import { Schema } from "@corescript/std"
+     * import { TestSchema } from "@corescript/std/testing"
      *
      * const schema = Schema.String
      * const asserts = new TestSchema.Asserts(schema)
@@ -284,8 +284,8 @@ export class Asserts<S extends Schema.Constraint> {
      * **Example** (Verifying round trips)
      *
      * ```ts import.meta.vitest
-     * import { Schema } from "effect"
-     * import { TestSchema } from "effect/testing"
+     * import { Schema } from "@corescript/std"
+     * import { TestSchema } from "@corescript/std/testing"
      *
      * const asserts = new TestSchema.Asserts(Schema.String)
      * await asserts.verifyRoundTrip({ seed: 1, runs: 20 }) // => undefined
@@ -320,8 +320,8 @@ export class Asserts<S extends Schema.Constraint> {
      * **Example** (Composing round-trip assertions)
      *
      * ```ts import.meta.vitest
-     * import { Effect, Schema } from "effect"
-     * import { TestSchema } from "effect/testing"
+     * import { Effect, Schema } from "@corescript/std"
+     * import { TestSchema } from "@corescript/std/testing"
      *
      * const asserts = new TestSchema.Asserts(Schema.NumberFromString)
      * const test = Effect.gen(function*() {
@@ -373,8 +373,8 @@ export class Asserts<S extends Schema.Constraint> {
      * **Example** (Decoding assertions)
      *
      * ```ts import.meta.vitest
-     * import { Schema } from "effect"
-     * import { TestSchema } from "effect/testing"
+     * import { Schema } from "@corescript/std"
+     * import { TestSchema } from "@corescript/std/testing"
      *
      * const asserts = new TestSchema.Asserts(Schema.NumberFromString)
      * const decoding = asserts.decoding()
@@ -403,8 +403,8 @@ export class Asserts<S extends Schema.Constraint> {
      * **Example** (Encoding assertions)
      *
      * ```ts import.meta.vitest
-     * import { Schema } from "effect"
-     * import { TestSchema } from "effect/testing"
+     * import { Schema } from "@corescript/std"
+     * import { TestSchema } from "@corescript/std/testing"
      *
      * const asserts = new TestSchema.Asserts(Schema.NumberFromString)
      * const encoding = asserts.encoding()
@@ -434,8 +434,8 @@ export class Asserts<S extends Schema.Constraint> {
      * **Example** (Verifying arbitrary generation)
      *
      * ```ts import.meta.vitest
-     * import { Schema } from "effect"
-     * import { TestSchema } from "effect/testing"
+     * import { Schema } from "@corescript/std"
+     * import { TestSchema } from "@corescript/std/testing"
      *
      * const asserts = new TestSchema.Asserts(Schema.String)
      * asserts.arbitrary().verifyGeneration({ seed: 1, runs: 20 }) // => undefined
@@ -482,8 +482,8 @@ export class Asserts<S extends Schema.Constraint> {
  * **Example** (Decoding with service provision)
  *
  * ```ts import.meta.vitest
- * import { Schema } from "effect"
- * import { TestSchema } from "effect/testing"
+ * import { Schema } from "@corescript/std"
+ * import { TestSchema } from "@corescript/std/testing"
  *
  * const asserts = new TestSchema.Asserts(Schema.String)
  * const decoding = asserts.decoding()
@@ -549,8 +549,8 @@ export class Decoding<S extends Schema.Constraint> {
      * **Example** (Testing identity and transformed decoding)
      *
      * ```ts import.meta.vitest
-     * import { Schema } from "effect"
-     * import { TestSchema } from "effect/testing"
+     * import { Schema } from "@corescript/std"
+     * import { TestSchema } from "@corescript/std/testing"
      *
      * const decoding = new TestSchema.Asserts(Schema.NumberFromString).decoding()
      * await decoding.succeed("1", 1) // => undefined
@@ -619,8 +619,8 @@ export class Decoding<S extends Schema.Constraint> {
      * **Example** (Asserting a decoding failure)
      *
      * ```ts import.meta.vitest
-     * import { Schema } from "effect"
-     * import { TestSchema } from "effect/testing"
+     * import { Schema } from "@corescript/std"
+     * import { TestSchema } from "@corescript/std/testing"
      *
      * const decoding = new TestSchema.Asserts(Schema.String).decoding()
      * await decoding.fail(42, "Expected string") // => undefined
@@ -699,8 +699,8 @@ export class Decoding<S extends Schema.Constraint> {
  * **Example** (Encoding assertions)
  *
  * ```ts import.meta.vitest
- * import { Schema } from "effect"
- * import { TestSchema } from "effect/testing"
+ * import { Schema } from "@corescript/std"
+ * import { TestSchema } from "@corescript/std/testing"
  *
  * const encoding = new TestSchema.Asserts(Schema.NumberFromString).encoding()
  * await encoding.succeed(42, "42") // => undefined
@@ -766,8 +766,8 @@ export class Encoding<S extends Schema.Constraint> {
      * **Example** (Testing identity and transformed encoding)
      *
      * ```ts import.meta.vitest
-     * import { Schema } from "effect"
-     * import { TestSchema } from "effect/testing"
+     * import { Schema } from "@corescript/std"
+     * import { TestSchema } from "@corescript/std/testing"
      *
      * const encoding = new TestSchema.Asserts(Schema.NumberFromString).encoding()
      * await encoding.succeed(1, "1") // => undefined
@@ -836,8 +836,8 @@ export class Encoding<S extends Schema.Constraint> {
      * **Example** (Asserting an encoding failure)
      *
      * ```ts import.meta.vitest
-     * import { Schema } from "effect"
-     * import { TestSchema } from "effect/testing"
+     * import { Schema } from "@corescript/std"
+     * import { TestSchema } from "@corescript/std/testing"
      *
      * const encoding = new TestSchema.Asserts(Schema.NumberFromString).encoding()
      * await encoding.fail("not-a-number", "Expected number") // => undefined

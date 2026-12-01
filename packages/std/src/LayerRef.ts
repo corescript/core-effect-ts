@@ -96,7 +96,7 @@ export interface LayerRef<in out I, in out E = never> {
  * **Example** (Sharing one layer-built service)
  *
  * ```ts import.meta.vitest
- * import { Context, Effect, Layer, LayerRef } from "effect"
+ * import { Context, Effect, Layer, LayerRef } from "@corescript/std"
  *
  * class Database extends Context.Service<Database, {
  *   readonly query: Effect.Effect<string>
@@ -283,7 +283,7 @@ export interface TagClass<
  * **Example** (Defining a refreshable service)
  *
  * ```ts import.meta.vitest
- * import { Context, Effect, Layer, LayerRef } from "effect"
+ * import { Context, Effect, Layer, LayerRef } from "@corescript/std"
  *
  * class Database extends Context.Service<Database, {
  *   readonly query: Effect.Effect<string>

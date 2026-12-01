@@ -130,8 +130,8 @@ const blockSizes: Record<Digest.Algorithm["name"], number> = {
  * **Example** (Signing and verifying a message)
  *
  * ```ts import.meta.vitest
- * import { Effect, Layer } from "effect"
- * import { Mac, SecureRandom } from "effect/crypto"
+ * import { Effect, Layer } from "@corescript/std"
+ * import { Mac, SecureRandom } from "@corescript/std/crypto"
  *
  * const program = Effect.gen(function*() {
  *   const mac = yield* Mac.Mac
@@ -210,8 +210,8 @@ const importParams = (algorithm: Algorithm): HmacImportParams => ({
  * **Example** (Signing with a native HMAC)
  *
  * ```ts
- * import { Layer } from "effect"
- * import { Mac, SecureRandom } from "effect/crypto"
+ * import { Layer } from "@corescript/std"
+ * import { Mac, SecureRandom } from "@corescript/std/crypto"
  *
  * declare const nativeHmac: (hash: string, key: Uint8Array, data: Uint8Array) => Uint8Array
  *
@@ -393,7 +393,7 @@ export const toBytes = (key: Key): Effect.Effect<Uint8Array, CryptoError.CryptoE
  * **Example** (Comparing fixed-length secrets)
  *
  * ```ts import.meta.vitest
- * import { Mac } from "effect/crypto"
+ * import { Mac } from "@corescript/std/crypto"
  *
  * const expected = new Uint8Array([1, 2, 3])
  * const received = new Uint8Array([1, 2, 3])

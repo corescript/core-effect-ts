@@ -38,7 +38,7 @@ import * as Result from "./Result.ts";
  * **Example** (Defining a positive number filter)
  *
  * ```ts import.meta.vitest
- * import { Filter, Result } from "effect"
+ * import { Filter, Result } from "@corescript/std"
  *
  * // A filter that only passes positive numbers
  * const positiveFilter: Filter.Filter<number> = (n) => n > 0 ? Result.succeed(n) : Result.fail(n)
@@ -67,7 +67,7 @@ export interface Filter<in Input, out Pass = Input, out Fail = Input> {
  * **Example** (Defining an effectful user filter)
  *
  * ```ts import.meta.vitest
- * import { Effect, Filter, Result } from "effect"
+ * import { Effect, Filter, Result } from "@corescript/std"
  *
  * // An effectful filter that validates user data
  * type User = { id: string; isActive: boolean }
@@ -112,7 +112,7 @@ export interface FilterEffect<in Input, out Pass, out Fail, out E = never, out R
  * **Example** (Creating custom filters)
  *
  * ```ts import.meta.vitest
- * import { Filter, Result } from "effect"
+ * import { Filter, Result } from "@corescript/std"
  *
  * // Create a filter for positive numbers
  * const positiveFilter = Filter.make((n: number) => n > 0 ? Result.succeed(n) : Result.fail(n))
@@ -145,7 +145,7 @@ export const make = <Input, Pass, Fail>(
  * **Example** (Creating effectful filters)
  *
  * ```ts import.meta.vitest
- * import { Effect, Filter, Result } from "effect"
+ * import { Effect, Filter, Result } from "@corescript/std"
  *
  * // Create an effectful filter that validates async
  * const asyncValidate = Filter.makeEffect((id: string) =>
@@ -176,7 +176,7 @@ export const makeEffect = <Input, Pass, Fail, E, R>(
  * specified. Otherwise the mapper receives `unknown`.
  *
  * ```ts import.meta.vitest
- * import { Filter, pipe, Predicate, Record } from "effect"
+ * import { Filter, pipe, Predicate, Record } from "@corescript/std"
  *
  * const doubleDefined = pipe(
  *   Filter.fromPredicate(Predicate.isNotUndefined<number | undefined>),
@@ -270,7 +270,7 @@ export {
  * **Example** (Creating filters from predicates)
  *
  * ```ts import.meta.vitest
- * import { Filter, Result } from "effect"
+ * import { Filter, Result } from "@corescript/std"
  *
  * // Create filter from predicate
  * const positiveNumbers = Filter.fromPredicate((n: number) => n > 0)
@@ -342,7 +342,7 @@ export const toPredicate =
  * **Example** (Filtering strings)
  *
  * ```ts import.meta.vitest
- * import { Filter, Result } from "effect"
+ * import { Filter, Result } from "@corescript/std"
  *
  * Filter.string("hello") // => Result.succeed("hello")
  * Filter.string(42) // => Result.fail(42)
@@ -443,7 +443,7 @@ export const instanceOf =
  * **Example** (Filtering numbers)
  *
  * ```ts import.meta.vitest
- * import { Filter, Result } from "effect"
+ * import { Filter, Result } from "@corescript/std"
  *
  * Filter.number(42) // => Result.succeed(42)
  * Filter.number("42") // => Result.fail("42")
@@ -753,7 +753,7 @@ export const zipWith: {
  * **Example** (Zipping filters)
  *
  * ```ts import.meta.vitest
- * import { Filter, Result } from "effect"
+ * import { Filter, Result } from "@corescript/std"
  *
  * const positiveNumbers = Filter.fromPredicate((n: number) => n > 0)
  * const evenNumbers = Filter.fromPredicate((n: number) => n % 2 === 0)
@@ -791,7 +791,7 @@ export const zip: {
  * **Example** (Keeping the left filter result)
  *
  * ```ts import.meta.vitest
- * import { Filter, Result } from "effect"
+ * import { Filter, Result } from "@corescript/std"
  *
  * const positiveNumbers = Filter.fromPredicate((n: number) => n > 0)
  * const evenNumbers = Filter.fromPredicate((n: number) => n % 2 === 0)
@@ -829,7 +829,7 @@ export const andLeft: {
  * **Example** (Keeping the right filter result)
  *
  * ```ts import.meta.vitest
- * import { Filter, Result } from "effect"
+ * import { Filter, Result } from "@corescript/std"
  *
  * const positiveNumbers = Filter.fromPredicate((n: number) => n > 0)
  * const doubleNumbers = Filter.make((n: number) =>
@@ -869,7 +869,7 @@ export const andRight: {
  * **Example** (Composing filters)
  *
  * ```ts import.meta.vitest
- * import { Filter, Result } from "effect"
+ * import { Filter, Result } from "@corescript/std"
  *
  * const stringFilter = Filter.string
  * const nonEmptyUpper = Filter.make((s: string) =>

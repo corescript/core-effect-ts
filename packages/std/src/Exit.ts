@@ -40,7 +40,7 @@ const TypeId = core.ExitTypeId;
  * **Example** (Pattern matching on an Exit)
  *
  * ```ts import.meta.vitest
- * import { Exit } from "effect"
+ * import { Exit } from "@corescript/std"
  *
  * const success: Exit.Exit<number> = Exit.succeed(42)
  * const failure: Exit.Exit<number, string> = Exit.fail("error")
@@ -104,7 +104,7 @@ export declare namespace Exit {
  * **Example** (Accessing the success value)
  *
  * ```ts import.meta.vitest
- * import { Exit } from "effect"
+ * import { Exit } from "@corescript/std"
  *
  * const success = Exit.succeed(42)
  *
@@ -141,7 +141,7 @@ export interface Success<out A, out E = never> extends Exit.Proto<A, E> {
  * **Example** (Accessing the failure cause)
  *
  * ```ts import.meta.vitest
- * import { Cause, Exit } from "effect"
+ * import { Cause, Exit } from "@corescript/std"
  *
  * const failure = Exit.fail("something went wrong")
  *
@@ -178,7 +178,7 @@ export interface Failure<out A, out E> extends Exit.Proto<A, E> {
  * **Example** (Checking if a value is an Exit)
  *
  * ```ts import.meta.vitest
- * import { Exit } from "effect"
+ * import { Exit } from "@corescript/std"
  *
  * Exit.isExit(Exit.succeed(42)) // => true
  * Exit.isExit(Exit.fail("err")) // => true
@@ -209,7 +209,7 @@ export const isExit: (u: unknown) => u is Exit<unknown, unknown> = core.isExit;
  * **Example** (Creating a successful Exit)
  *
  * ```ts import.meta.vitest
- * import { Exit } from "effect"
+ * import { Exit } from "@corescript/std"
  *
  * Exit.succeed(42) // => Exit.succeed(42)
  * ```
@@ -240,7 +240,7 @@ export const succeed: <A>(a: A) => Exit<A> = core.exitSucceed;
  * **Example** (Creating a failed Exit from a Cause)
  *
  * ```ts import.meta.vitest
- * import { Cause, Exit } from "effect"
+ * import { Cause, Exit } from "@corescript/std"
  *
  * Exit.failCause(Cause.fail("Something went wrong")) // => Exit.fail("Something went wrong")
  * ```
@@ -270,7 +270,7 @@ export const failCause: <E>(cause: Cause.Cause<E>) => Exit<never, E> = core.exit
  * **Example** (Creating a failed Exit)
  *
  * ```ts import.meta.vitest
- * import { Exit } from "effect"
+ * import { Exit } from "@corescript/std"
  *
  * Exit.fail("Something went wrong") // => Exit.fail("Something went wrong")
  * ```
@@ -303,7 +303,7 @@ export const fail: <E>(e: E) => Exit<never, E> = core.exitFail;
  * **Example** (Creating a defect Exit)
  *
  * ```ts import.meta.vitest
- * import { Exit } from "effect"
+ * import { Exit } from "@corescript/std"
  *
  * Exit.die("Unexpected error") // => Exit.die("Unexpected error")
  * ```
@@ -332,7 +332,7 @@ export const die: (defect: unknown) => Exit<never> = core.exitDie;
  * **Example** (Creating an interruption Exit)
  *
  * ```ts import.meta.vitest
- * import { Exit } from "effect"
+ * import { Exit } from "@corescript/std"
  *
  * Exit.interrupt(123) // => Exit.interrupt(123)
  * ```
@@ -362,7 +362,7 @@ export {
      * **Example** (Referencing the void Exit)
      *
      * ```ts import.meta.vitest
-     * import { Exit } from "effect"
+     * import { Exit } from "@corescript/std"
      *
      * Exit.void // => Exit.succeed(undefined)
      * ```
@@ -388,7 +388,7 @@ export {
  * **Example** (Narrowing to success)
  *
  * ```ts import.meta.vitest
- * import { Exit } from "effect"
+ * import { Exit } from "@corescript/std"
  *
  * const exit = Exit.succeed(42)
  *
@@ -417,7 +417,7 @@ export const isSuccess: <A, E>(self: Exit<A, E>) => self is Success<A, E> = effe
  * **Example** (Narrowing to failure)
  *
  * ```ts import.meta.vitest
- * import { Cause, Exit } from "effect"
+ * import { Cause, Exit } from "@corescript/std"
  *
  * const exit = Exit.fail("error")
  *
@@ -450,7 +450,7 @@ export const isFailure: <A, E>(self: Exit<A, E>) => self is Failure<A, E> = effe
  * **Example** (Checking for typed errors)
  *
  * ```ts import.meta.vitest
- * import { Exit } from "effect"
+ * import { Exit } from "@corescript/std"
  *
  * Exit.hasFails(Exit.fail("err")) // => true
  * Exit.hasFails(Exit.die("bug")) // => false
@@ -481,7 +481,7 @@ export const hasFails: <A, E>(self: Exit<A, E>) => boolean = effect.exitHasFails
  * **Example** (Checking for defects)
  *
  * ```ts import.meta.vitest
- * import { Exit } from "effect"
+ * import { Exit } from "@corescript/std"
  *
  * Exit.hasDies(Exit.die("bug")) // => true
  * Exit.hasDies(Exit.fail("err")) // => false
@@ -512,7 +512,7 @@ export const hasDies: <A, E>(self: Exit<A, E>) => boolean = effect.exitHasDies;
  * **Example** (Checking for interruptions)
  *
  * ```ts import.meta.vitest
- * import { Exit } from "effect"
+ * import { Exit } from "@corescript/std"
  *
  * Exit.hasInterrupts(Exit.interrupt(1)) // => true
  * Exit.hasInterrupts(Exit.fail("err")) // => false
@@ -549,7 +549,7 @@ export const hasInterrupts: <A, E>(self: Exit<A, E>) => boolean = effect.exitHas
  * **Example** (Filtering for success)
  *
  * ```ts import.meta.vitest
- * import { Exit, Result } from "effect"
+ * import { Exit, Result } from "@corescript/std"
  *
  * Exit.filterSuccess(Exit.succeed(42)) // => Result.succeed(Exit.succeed(42))
  * ```
@@ -587,7 +587,7 @@ export const filterSuccess: <A, E>(
  * **Example** (Filtering for the value)
  *
  * ```ts import.meta.vitest
- * import { Exit, Result } from "effect"
+ * import { Exit, Result } from "@corescript/std"
  *
  * Exit.filterValue(Exit.succeed(42)) // => Result.succeed(42)
  * ```
@@ -623,7 +623,7 @@ export const filterValue: <A, E>(self: Exit<A, E>) => Result.Result<A, Failure<n
  * **Example** (Filtering for failure)
  *
  * ```ts import.meta.vitest
- * import { Exit, Result } from "effect"
+ * import { Exit, Result } from "@corescript/std"
  *
  * Exit.filterFailure(Exit.fail("err")) // => Result.succeed(Exit.fail("err"))
  * ```
@@ -660,7 +660,7 @@ export const filterFailure: <A, E>(
  * **Example** (Filtering for the cause)
  *
  * ```ts import.meta.vitest
- * import { Cause, Exit, Result } from "effect"
+ * import { Cause, Exit, Result } from "@corescript/std"
  *
  * Exit.filterCause(Exit.fail("err")) // => Result.succeed(Cause.fail("err"))
  * ```
@@ -696,7 +696,7 @@ export const filterCause: <A, E>(self: Exit<A, E>) => Result.Result<Cause.Cause<
  * **Example** (Finding the first typed error)
  *
  * ```ts import.meta.vitest
- * import { Exit, Result } from "effect"
+ * import { Exit, Result } from "@corescript/std"
  *
  * Exit.findError(Exit.fail("not found")) // => Result.succeed("not found")
  * Exit.findError(Exit.die("bug")) // => Result.fail(Exit.die("bug"))
@@ -733,7 +733,7 @@ export const findError: <A, E>(input: Exit<A, E>) => Result.Result<E, Exit<A, E>
  * **Example** (Finding the first defect)
  *
  * ```ts import.meta.vitest
- * import { Exit, Result } from "effect"
+ * import { Exit, Result } from "@corescript/std"
  *
  * Exit.findDefect(Exit.die("boom")) // => Result.succeed("boom")
  * Exit.findDefect(Exit.fail("err")) // => Result.fail(Exit.fail("err"))
@@ -765,7 +765,7 @@ export const findDefect: <A, E>(input: Exit<A, E>) => Result.Result<unknown, Exi
  * **Example** (Matching on an Exit)
  *
  * ```ts import.meta.vitest
- * import { Exit } from "effect"
+ * import { Exit } from "@corescript/std"
  *
  * Exit.match(Exit.succeed(42), {
  *   onSuccess: (value) => `Got: ${value}`,
@@ -809,7 +809,7 @@ export const match: {
  * **Example** (Mapping over a success)
  *
  * ```ts import.meta.vitest
- * import { Exit } from "effect"
+ * import { Exit } from "@corescript/std"
  *
  * Exit.map(Exit.succeed(21), (x) => x * 2) // => Exit.succeed(42)
  * ```
@@ -849,7 +849,7 @@ export const map: {
  * **Example** (Mapping over an error)
  *
  * ```ts import.meta.vitest
- * import { Exit } from "effect"
+ * import { Exit } from "@corescript/std"
  *
  * Exit.mapError(Exit.fail("bad input"), (error) => error.toUpperCase()) // => Exit.fail("BAD INPUT")
  * ```
@@ -890,7 +890,7 @@ export const mapError: {
  * **Example** (Mapping both channels)
  *
  * ```ts import.meta.vitest
- * import { Exit } from "effect"
+ * import { Exit } from "@corescript/std"
  *
  * Exit.mapBoth(Exit.succeed(42), {
  *   onSuccess: (x) => String(x),
@@ -933,7 +933,7 @@ export const mapBoth: {
  * **Example** (Discarding the success value)
  *
  * ```ts import.meta.vitest
- * import { Exit } from "effect"
+ * import { Exit } from "@corescript/std"
  *
  * Exit.asVoid(Exit.succeed(42)) // => Exit.succeed(undefined)
  * ```
@@ -965,7 +965,7 @@ export const asVoid: <A, E>(self: Exit<A, E>) => Exit<void, E> = effect.exitAsVo
  * **Example** (Combining exits)
  *
  * ```ts import.meta.vitest
- * import { Exit } from "effect"
+ * import { Exit } from "@corescript/std"
  *
  * Exit.asVoidAll([Exit.succeed(1), Exit.succeed(2), Exit.succeed(3)]) // => Exit.succeed(undefined)
  * Exit.asVoidAll([Exit.succeed(1), Exit.fail("err"), Exit.succeed(3)]) // => Exit.fail("err")
@@ -996,7 +996,7 @@ export const asVoidAll: <I extends Iterable<Exit<any, any>>>(
  * **Example** (Getting the success value)
  *
  * ```ts import.meta.vitest
- * import { Exit, Option } from "effect"
+ * import { Exit, Option } from "@corescript/std"
  *
  * Exit.getSuccess(Exit.succeed(42)) // => Option.some(42)
  * Exit.getSuccess(Exit.fail("err")) // => Option.none()
@@ -1026,7 +1026,7 @@ export const getSuccess: <A, E>(self: Exit<A, E>) => Option<A> = effect.exitGetS
  * **Example** (Getting the failure cause)
  *
  * ```ts import.meta.vitest
- * import { Cause, Exit, Option } from "effect"
+ * import { Cause, Exit, Option } from "@corescript/std"
  *
  * Exit.getCause(Exit.fail("err")) // => Option.some(Cause.fail("err"))
  * Exit.getCause(Exit.succeed(42)) // => Option.none()
@@ -1062,7 +1062,7 @@ export const getCause: <A, E>(self: Exit<A, E>) => Option<Cause.Cause<E>> = effe
  * **Example** (Getting the first error)
  *
  * ```ts import.meta.vitest
- * import { Exit, Option } from "effect"
+ * import { Exit, Option } from "@corescript/std"
  *
  * Exit.findErrorOption(Exit.fail("err")) // => Option.some("err")
  * Exit.findErrorOption(Exit.die("bug")) // => Option.none()

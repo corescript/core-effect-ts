@@ -39,7 +39,7 @@ const TypeId = "~effect/Newtype";
  * **Example** (Defining a newtype)
  *
  * ```ts import.meta.vitest
- * import { Newtype } from "effect"
+ * import { Newtype } from "@corescript/std"
  *
  * interface UserId extends Newtype.Newtype<"UserId", number> {}
  * interface OrderId extends Newtype.Newtype<"OrderId", number> {}
@@ -136,7 +136,7 @@ export declare namespace Newtype {
  * **Example** (Unwrapping a newtype)
  *
  * ```ts import.meta.vitest
- * import { Newtype } from "effect"
+ * import { Newtype } from "@corescript/std"
  *
  * interface Label extends Newtype.Newtype<"Label", string> {}
  *
@@ -171,7 +171,7 @@ export const value: <N extends Newtype.Any>(newtype: N) => Newtype.Carrier<N> = 
  * **Example** (Wrapping and unwrapping with an iso)
  *
  * ```ts import.meta.vitest
- * import { Newtype } from "effect"
+ * import { Newtype } from "@corescript/std"
  *
  * interface Label extends Newtype.Newtype<"Label", string> {}
  *
@@ -209,7 +209,7 @@ export function makeIso<N extends Newtype.Any>(): Optic.Iso<N, Newtype.Carrier<N
  * **Example** (Comparing newtypes)
  *
  * ```ts import.meta.vitest
- * import { Equivalence, Newtype } from "effect"
+ * import { Equivalence, Newtype } from "@corescript/std"
  *
  * interface Label extends Newtype.Newtype<"Label", string> {}
  *
@@ -245,7 +245,7 @@ export const makeEquivalence: <N extends Newtype.Any>(
  * **Example** (Ordering newtypes)
  *
  * ```ts import.meta.vitest
- * import { Newtype, Order } from "effect"
+ * import { Newtype, Order } from "@corescript/std"
  *
  * interface Score extends Newtype.Newtype<"Score", number> {}
  *
@@ -280,7 +280,7 @@ export const makeOrder: <N extends Newtype.Any>(
  * **Example** (Combining newtypes)
  *
  * ```ts import.meta.vitest
- * import { Combiner, Newtype } from "effect"
+ * import { Combiner, Newtype } from "@corescript/std"
  *
  * interface Amount extends Newtype.Newtype<"Amount", number> {}
  *
@@ -317,7 +317,7 @@ export const makeCombiner: <N extends Newtype.Any>(
  * **Example** (Reducing newtypes)
  *
  * ```ts import.meta.vitest
- * import { Newtype, Reducer } from "effect"
+ * import { Newtype, Reducer } from "@corescript/std"
  *
  * interface Score extends Newtype.Newtype<"Score", number> {}
  *

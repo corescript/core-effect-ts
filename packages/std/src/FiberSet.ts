@@ -37,7 +37,7 @@ const TypeId = "~effect/FiberSet";
  * **Example** (Managing fibers in a set)
  *
  * ```ts import.meta.vitest
- * import { Effect, FiberSet } from "effect"
+ * import { Effect, FiberSet } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const set = yield* FiberSet.make<string, string>()
@@ -79,7 +79,7 @@ export interface FiberSet<out A = unknown, out E = unknown>
  * **Example** (Checking if a value is a FiberSet)
  *
  * ```ts import.meta.vitest
- * import { Effect, FiberSet } from "effect"
+ * import { Effect, FiberSet } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const set = yield* FiberSet.make()
@@ -138,7 +138,7 @@ const makeUnsafe = <A, E>(
  * **Example** (Creating a scoped FiberSet)
  *
  * ```ts import.meta.vitest
- * import { Effect, FiberSet } from "effect"
+ * import { Effect, FiberSet } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const set = yield* FiberSet.make()
@@ -190,7 +190,7 @@ export const make = <A = unknown, E = unknown>(): Effect.Effect<
  * **Example** (Creating a scoped runtime)
  *
  * ```ts import.meta.vitest
- * import { Effect, Fiber, FiberSet } from "effect"
+ * import { Effect, Fiber, FiberSet } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const runFork = yield* FiberSet.makeRuntime()
@@ -240,7 +240,7 @@ export const makeRuntime = <R = never, A = unknown, E = unknown>(): Effect.Effec
  * **Example** (Creating a promise runtime)
  *
  * ```ts import.meta.vitest
- * import { Effect, FiberSet } from "effect"
+ * import { Effect, FiberSet } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const runPromise = yield* FiberSet.makeRuntimePromise()
@@ -294,7 +294,7 @@ const isInternalInterruption = Filter.toPredicate(
  * **Example** (Adding a fiber unsafely)
  *
  * ```ts import.meta.vitest
- * import { Effect, FiberSet } from "effect"
+ * import { Effect, FiberSet } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const set = yield* FiberSet.make()
@@ -379,7 +379,7 @@ export const addUnsafe: {
  * **Example** (Adding a fiber)
  *
  * ```ts import.meta.vitest
- * import { Effect, FiberSet } from "effect"
+ * import { Effect, FiberSet } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const set = yield* FiberSet.make()
@@ -437,7 +437,7 @@ export const add: {
  * **Example** (Clearing all fibers)
  *
  * ```ts import.meta.vitest
- * import { Effect, FiberSet } from "effect"
+ * import { Effect, FiberSet } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const set = yield* FiberSet.make()
@@ -506,7 +506,7 @@ const constInterruptedFiber = (function () {
  * **Example** (Forking effects into a set)
  *
  * ```ts import.meta.vitest
- * import { Effect, Fiber, FiberSet } from "effect"
+ * import { Effect, Fiber, FiberSet } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const set = yield* FiberSet.make()
@@ -590,7 +590,7 @@ const runImpl = <A, E, R, XE extends E, XA extends A>(
  * **Example** (Capturing a runtime)
  *
  * ```ts import.meta.vitest
- * import { Context, Effect, Fiber, FiberSet } from "effect"
+ * import { Context, Effect, Fiber, FiberSet } from "@corescript/std"
  *
  * class Users extends Context.Service<Users, {
  *   readonly getAll: Effect.Effect<Array<unknown>>
@@ -665,7 +665,7 @@ export const runtime: <A, E>(
  * **Example** (Running effects as promises)
  *
  * ```ts import.meta.vitest
- * import { Effect, FiberSet } from "effect"
+ * import { Effect, FiberSet } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const set = yield* FiberSet.make()
@@ -730,7 +730,7 @@ export const runtimePromise =
  * **Example** (Checking the set size)
  *
  * ```ts import.meta.vitest
- * import { Effect, FiberSet } from "effect"
+ * import { Effect, FiberSet } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const set = yield* FiberSet.make()
@@ -771,7 +771,7 @@ export const size = <A, E>(self: FiberSet<A, E>): Effect.Effect<number> =>
  * **Example** (Joining failing fibers)
  *
  * ```ts import.meta.vitest
- * import { Effect, Exit, FiberSet } from "effect"
+ * import { Effect, Exit, FiberSet } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const set = yield* FiberSet.make()
@@ -798,7 +798,7 @@ export const join = <A, E>(self: FiberSet<A, E>): Effect.Effect<void, E> =>
  * **Example** (Waiting for an empty set)
  *
  * ```ts import.meta.vitest
- * import { Effect, FiberSet } from "effect"
+ * import { Effect, FiberSet } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const set = yield* FiberSet.make()

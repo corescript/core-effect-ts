@@ -45,7 +45,7 @@ const TypeId = "~effect/RcMap";
  * **Example** (Inspecting a reference-counted map)
  *
  * ```ts import.meta.vitest
- * import { Effect, RcMap } from "effect"
+ * import { Effect, RcMap } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   // Create an RcMap that manages database connections
@@ -215,7 +215,7 @@ const makeUnsafe = <K, A, E>(options: {
  * **Example** (Creating a reference-counted map)
  *
  * ```ts import.meta.vitest
- * import { Effect, RcMap } from "effect"
+ * import { Effect, RcMap } from "@corescript/std"
  *
  * const events: Array<string> = []
  *
@@ -314,7 +314,7 @@ export const make: {
  * **Example** (Acquiring a resource)
  *
  * ```ts import.meta.vitest
- * import { Effect, RcMap } from "effect"
+ * import { Effect, RcMap } from "@corescript/std"
  *
  * const events: Array<string> = []
  *
@@ -421,7 +421,7 @@ export const get: {
  * **Example** (Retaining only cached resources)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option, RcMap } from "effect"
+ * import { Effect, Option, RcMap } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const map = yield* RcMap.make({
@@ -563,7 +563,7 @@ const release = <K, A, E>(self: RcMap<K, A, E>, key: K, entry: State.Entry<A, E>
  * **Example** (Listing keys)
  *
  * ```ts import.meta.vitest
- * import { Effect, RcMap } from "effect"
+ * import { Effect, RcMap } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const map = yield* RcMap.make({
@@ -608,7 +608,7 @@ export const keys = <K, A, E>(self: RcMap<K, A, E>): Effect.Effect<Iterable<K>> 
  * **Example** (Invalidating a resource)
  *
  * ```ts import.meta.vitest
- * import { Effect, RcMap } from "effect"
+ * import { Effect, RcMap } from "@corescript/std"
  *
  * const events: Array<string> = []
  *
@@ -706,7 +706,7 @@ export const has: {
  * **Example** (Extending resource idle time)
  *
  * ```ts import.meta.vitest
- * import { Effect, RcMap } from "effect"
+ * import { Effect, RcMap } from "@corescript/std"
  *
  * const events: Array<string> = []
  *

@@ -66,8 +66,8 @@ export const TypeId: TypeId = "~effect/reactivity/Reactivity";
  * **Example** (Declaring reactivity keys)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
- * import { Reactivity } from "effect/reactivity"
+ * import { Effect } from "@corescript/std"
+ * import { Reactivity } from "@corescript/std/reactivity"
  *
  * declare module "effect/reactivity/Reactivity" {
  *   interface Keys {

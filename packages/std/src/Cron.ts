@@ -63,7 +63,7 @@ const TypeId = "~effect/Cron";
  * **Example** (Running every occurrence of a repeated hour)
  *
  * ```ts import.meta.vitest
- * import { Cron } from "effect"
+ * import { Cron } from "@corescript/std"
  *
  * // Europe/Berlin repeats 02:00-02:59 on 2026-10-25, first at +02:00
  * // (00:30Z) and again at +01:00 (01:30Z)
@@ -100,7 +100,7 @@ export type DstOverlapPolicy = "earlier" | "later" | "both";
  * **Example** (Creating a cron schedule)
  *
  * ```ts import.meta.vitest
- * import { Cron, DateTime } from "effect"
+ * import { Cron, DateTime } from "@corescript/std"
  *
  * // Create a cron that runs at 9 AM on weekdays
  * const weekdayMorning = Cron.make({
@@ -243,7 +243,7 @@ const CronProto = {
  * **Example** (Checking cron values)
  *
  * ```ts import.meta.vitest
- * import { Cron } from "effect"
+ * import { Cron } from "@corescript/std"
  *
  * const cron = Cron.make({
  *   minutes: [0],
@@ -288,7 +288,7 @@ export const isCron = (u: unknown): u is Cron => hasProperty(u, TypeId);
  * **Example** (Creating schedules from constraints)
  *
  * ```ts import.meta.vitest
- * import { Cron, DateTime } from "effect"
+ * import { Cron, DateTime } from "@corescript/std"
  *
  * const utc = DateTime.zoneMakeNamedUnsafe("UTC")
  *
@@ -521,7 +521,7 @@ const CronParseErrorTypeId = "~effect/Cron/CronParseError";
  * **Example** (Handling cron parse failures)
  *
  * ```ts import.meta.vitest
- * import { Cron, Result } from "effect"
+ * import { Cron, Result } from "@corescript/std"
  *
  * const expected = Result.fail(new Cron.CronParseError({
  *   message: "Invalid number of segments in cron expression",
@@ -561,7 +561,7 @@ export class CronParseError extends Data.TaggedError("CronParseError")<{
  * **Example** (Checking cron parse errors)
  *
  * ```ts import.meta.vitest
- * import { Cron, Result } from "effect"
+ * import { Cron, Result } from "@corescript/std"
  *
  * Result.mapError(Cron.parse("invalid cron expression"), Cron.isCronParseError) // => Result.fail(true)
  * Cron.isCronParseError(new Error("regular error")) // => false
@@ -601,7 +601,7 @@ export const isCronParseError = (u: unknown): u is CronParseError =>
  * **Example** (Parsing cron expressions)
  *
  * ```ts import.meta.vitest
- * import { Cron, Result } from "effect"
+ * import { Cron, Result } from "@corescript/std"
  *
  * // At 04:00 on every day-of-month from 8 through 14.
  * const cron = Result.getOrThrow(Cron.parse("0 0 4 8-14 * *"))
@@ -690,7 +690,7 @@ export const parse = (
  * **Example** (Parsing cron expressions unsafely)
  *
  * ```ts import.meta.vitest
- * import { Cron } from "effect"
+ * import { Cron } from "@corescript/std"
  *
  * // At 04:00 on every day-of-month from 8 through 14
  * const cron = Cron.parseUnsafe("0 0 4 8-14 * *", "UTC")
@@ -733,7 +733,7 @@ export const parseUnsafe = (
  * **Example** (Formatting a cron expression)
  *
  * ```ts import.meta.vitest
- * import { Cron } from "effect"
+ * import { Cron } from "@corescript/std"
  *
  * const cron = Cron.parseUnsafe("23 0-20/2 * * 0", "UTC")
  *
@@ -811,7 +811,7 @@ const formatSegment = (values: ReadonlySet<number>): string => {
  * **Example** (Matching dates against a schedule)
  *
  * ```ts import.meta.vitest
- * import { Cron, Result } from "effect"
+ * import { Cron, Result } from "@corescript/std"
  *
  * const cron = Result.getOrThrow(Cron.parse("0 0 4 8-14 * *", "UTC"))
  *
@@ -895,7 +895,7 @@ const daysInMonth = (date: Date): number =>
  * **Example** (Finding the next occurrence)
  *
  * ```ts import.meta.vitest
- * import { Cron, Result } from "effect"
+ * import { Cron, Result } from "@corescript/std"
  *
  * const cron = Result.getOrThrow(Cron.parse("0 0 4 8-14 * *", "UTC"))
  *
@@ -1260,7 +1260,7 @@ const searchCron = (
  * **Example** (Iterating scheduled occurrences)
  *
  * ```ts import.meta.vitest
- * import { Cron, Result } from "effect"
+ * import { Cron, Result } from "@corescript/std"
  *
  * const cron = Result.getOrThrow(Cron.parse("0 0 9 * * 1-5", "UTC")) // 9 AM weekdays
  *
@@ -1311,7 +1311,7 @@ export const sequence = function* (
  * **Example** (Comparing schedules with equivalence)
  *
  * ```ts import.meta.vitest
- * import { Cron } from "effect"
+ * import { Cron } from "@corescript/std"
  *
  * const cron1 = Cron.make({
  *   minutes: [0, 30],
@@ -1373,7 +1373,7 @@ const restrictionsEquals = (self: ReadonlySet<number>, that: ReadonlySet<number>
  * **Example** (Checking schedule equality)
  *
  * ```ts import.meta.vitest
- * import { Cron } from "effect"
+ * import { Cron } from "@corescript/std"
  *
  * const cron1 = Cron.make({
  *   minutes: [0],

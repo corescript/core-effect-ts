@@ -58,7 +58,7 @@ export const TypeId = "~effect/Path";
  * **Example** (Using path operations)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option, Path } from "effect"
+ * import { Effect, Option, Path } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const path = yield* Path.Path
@@ -123,7 +123,7 @@ export interface Path {
  * **Example** (Working with parsed paths)
  *
  * ```ts import.meta.vitest
- * import { Effect, Path } from "effect"
+ * import { Effect, Path } from "@corescript/std"
  *
  * // Access types and utilities in the Path namespace
  * const program = Effect.gen(function*() {
@@ -168,7 +168,7 @@ export declare namespace Path {
      * **Example** (Parsing and formatting paths)
      *
      * ```ts import.meta.vitest
-     * import { Effect, Path } from "effect"
+     * import { Effect, Path } from "@corescript/std"
      *
      * const program = Effect.gen(function*() {
      *   const path = yield* Path.Path
@@ -212,7 +212,7 @@ export declare namespace Path {
  * **Example** (Providing a custom Path service)
  *
  * ```ts import.meta.vitest
- * import { Effect, Layer, Path } from "effect"
+ * import { Effect, Layer, Path } from "@corescript/std"
  *
  * // Create a custom path implementation
  * const customPath = Path.make({

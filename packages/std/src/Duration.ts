@@ -233,7 +233,7 @@ export type Input =
  * **Example** (Combining duration object fields)
  *
  * ```ts import.meta.vitest
- * import { Duration } from "effect"
+ * import { Duration } from "@corescript/std"
  *
  * Duration.fromInputUnsafe({ seconds: 30 }) // => Duration.seconds(30)
  * Duration.fromInputUnsafe({ days: 1 }) // => Duration.days(1)
@@ -273,7 +273,7 @@ const DURATION_REGEXP =
  * **Example** (Decoding duration inputs)
  *
  * ```ts import.meta.vitest
- * import { Duration } from "effect"
+ * import { Duration } from "@corescript/std"
  *
  * Duration.fromInputUnsafe(1000) // => Duration.millis(1000)
  * Duration.fromInputUnsafe("5 seconds") // => Duration.seconds(5)
@@ -417,7 +417,7 @@ const invalid = (input: unknown): never => {
  * **Example** (Safely decoding duration inputs)
  *
  * ```ts import.meta.vitest
- * import { Duration, Option } from "effect"
+ * import { Duration, Option } from "@corescript/std"
  *
  * Duration.fromInput(1000) // => Option.some(Duration.seconds(1))
  * Duration.fromInput("invalid" as any) // => Option.none()
@@ -509,7 +509,7 @@ const make = (input: number | bigint): Duration => {
  * **Example** (Checking for durations)
  *
  * ```ts import.meta.vitest
- * import { Duration } from "effect"
+ * import { Duration } from "@corescript/std"
  *
  * Duration.isDuration(Duration.seconds(1)) // => true
  * Duration.isDuration(1000) // => false
@@ -527,7 +527,7 @@ export const isDuration = (u: unknown): u is Duration => hasProperty(u, TypeId);
  * **Example** (Checking finite durations)
  *
  * ```ts import.meta.vitest
- * import { Duration } from "effect"
+ * import { Duration } from "@corescript/std"
  *
  * Duration.isFinite(Duration.seconds(5)) // => true
  * Duration.isFinite(Duration.infinity) // => false
@@ -546,7 +546,7 @@ export const isFinite = (self: Duration): boolean =>
  * **Example** (Checking for zero durations)
  *
  * ```ts import.meta.vitest
- * import { Duration } from "effect"
+ * import { Duration } from "@corescript/std"
  *
  * Duration.isZero(Duration.zero) // => true
  * Duration.isZero(Duration.seconds(1)) // => false
@@ -574,7 +574,7 @@ export const isZero = (self: Duration): boolean => {
  * **Example** (Checking for negative durations)
  *
  * ```ts import.meta.vitest
- * import { Duration } from "effect"
+ * import { Duration } from "@corescript/std"
  *
  * Duration.isNegative(Duration.seconds(-5)) // => true
  * Duration.isNegative(Duration.zero) // => false
@@ -604,7 +604,7 @@ export const isNegative = (self: Duration): boolean => {
  * **Example** (Checking for positive durations)
  *
  * ```ts import.meta.vitest
- * import { Duration } from "effect"
+ * import { Duration } from "@corescript/std"
  *
  * Duration.isPositive(Duration.seconds(5)) // => true
  * Duration.isPositive(Duration.zero) // => false
@@ -634,7 +634,7 @@ export const isPositive = (self: Duration): boolean => {
  * **Example** (Taking absolute duration values)
  *
  * ```ts import.meta.vitest
- * import { Duration } from "effect"
+ * import { Duration } from "@corescript/std"
  *
  * Duration.abs(Duration.seconds(-5)) // => Duration.seconds(5)
  * Duration.abs(Duration.negativeInfinity) // => Duration.infinity
@@ -662,7 +662,7 @@ export const abs = (self: Duration): Duration => {
  * **Example** (Negating durations)
  *
  * ```ts import.meta.vitest
- * import { Duration } from "effect"
+ * import { Duration } from "@corescript/std"
  *
  * Duration.negate(Duration.seconds(5)) // => Duration.seconds(-5)
  * Duration.negate(Duration.infinity) // => Duration.negativeInfinity
@@ -691,7 +691,7 @@ export const negate = (self: Duration): Duration => {
  * **Example** (Referencing the zero duration)
  *
  * ```ts import.meta.vitest
- * import { Duration } from "effect"
+ * import { Duration } from "@corescript/std"
  *
  * Duration.toMillis(Duration.zero) // => 0
  * ```
@@ -708,7 +708,7 @@ export const zero: Duration = make(0);
  * **Example** (Referencing infinite duration)
  *
  * ```ts import.meta.vitest
- * import { Duration } from "effect"
+ * import { Duration } from "@corescript/std"
  *
  * Duration.toMillis(Duration.infinity) // => Infinity
  * ```
@@ -725,7 +725,7 @@ export const infinity: Duration = make(Infinity);
  * **Example** (Referencing negative infinite duration)
  *
  * ```ts import.meta.vitest
- * import { Duration } from "effect"
+ * import { Duration } from "@corescript/std"
  *
  * Duration.toMillis(Duration.negativeInfinity) // => -Infinity
  * ```
@@ -742,7 +742,7 @@ export const negativeInfinity: Duration = make(-Infinity);
  * **Example** (Creating durations from nanoseconds)
  *
  * ```ts import.meta.vitest
- * import { Duration } from "effect"
+ * import { Duration } from "@corescript/std"
  *
  * Duration.nanos(500_000_000n) // => Duration.nanos(500_000_000n)
  * ```
@@ -759,7 +759,7 @@ export const nanos = (nanos: bigint): Duration => make(nanos);
  * **Example** (Creating durations from microseconds)
  *
  * ```ts import.meta.vitest
- * import { Duration } from "effect"
+ * import { Duration } from "@corescript/std"
  *
  * Duration.micros(500_000n) // => Duration.nanos(500_000_000n)
  * ```
@@ -776,7 +776,7 @@ export const micros = (micros: bigint): Duration => make(micros * bigint1e3);
  * **Example** (Creating durations from milliseconds)
  *
  * ```ts import.meta.vitest
- * import { Duration } from "effect"
+ * import { Duration } from "@corescript/std"
  *
  * Duration.toMillis(Duration.millis(1000)) // => 1000
  * ```
@@ -793,7 +793,7 @@ export const millis = (millis: number): Duration => make(millis);
  * **Example** (Creating durations from seconds)
  *
  * ```ts import.meta.vitest
- * import { Duration } from "effect"
+ * import { Duration } from "@corescript/std"
  *
  * Duration.toMillis(Duration.seconds(30)) // => 30_000
  * ```
@@ -810,7 +810,7 @@ export const seconds = (seconds: number): Duration => make(seconds * 1000);
  * **Example** (Creating durations from minutes)
  *
  * ```ts import.meta.vitest
- * import { Duration } from "effect"
+ * import { Duration } from "@corescript/std"
  *
  * Duration.toMillis(Duration.minutes(5)) // => 300_000
  * ```
@@ -827,7 +827,7 @@ export const minutes = (minutes: number): Duration => make(minutes * 60_000);
  * **Example** (Creating durations from hours)
  *
  * ```ts import.meta.vitest
- * import { Duration } from "effect"
+ * import { Duration } from "@corescript/std"
  *
  * Duration.toMillis(Duration.hours(2)) // => 7_200_000
  * ```
@@ -844,7 +844,7 @@ export const hours = (hours: number): Duration => make(hours * 3_600_000);
  * **Example** (Creating durations from days)
  *
  * ```ts import.meta.vitest
- * import { Duration } from "effect"
+ * import { Duration } from "@corescript/std"
  *
  * Duration.toMillis(Duration.days(1)) // => 86_400_000
  * ```
@@ -861,7 +861,7 @@ export const days = (days: number): Duration => make(days * 86_400_000);
  * **Example** (Creating durations from weeks)
  *
  * ```ts import.meta.vitest
- * import { Duration } from "effect"
+ * import { Duration } from "@corescript/std"
  *
  * Duration.toMillis(Duration.weeks(1)) // => 604_800_000
  * ```
@@ -878,7 +878,7 @@ export const weeks = (weeks: number): Duration => make(weeks * 604_800_000);
  * **Example** (Converting durations to microseconds)
  *
  * ```ts import.meta.vitest
- * import { Duration } from "effect"
+ * import { Duration } from "@corescript/std"
  *
  * Duration.toMicros(Duration.millis(5)) // => 5000
  * Duration.toMicros(Duration.nanos(123n)) // => 0.123
@@ -902,7 +902,7 @@ export const toMicros = (self: Input): number =>
  * **Example** (Converting durations to milliseconds)
  *
  * ```ts import.meta.vitest
- * import { Duration } from "effect"
+ * import { Duration } from "@corescript/std"
  *
  * Duration.toMillis(Duration.seconds(5)) // => 5000
  * Duration.toMillis(Duration.minutes(2)) // => 120_000
@@ -926,7 +926,7 @@ export const toMillis = (self: Input): number =>
  * **Example** (Converting durations to seconds)
  *
  * ```ts import.meta.vitest
- * import { Duration } from "effect"
+ * import { Duration } from "@corescript/std"
  *
  * Duration.toSeconds(Duration.millis(5000)) // => 5
  * Duration.toSeconds(Duration.minutes(2)) // => 120
@@ -950,7 +950,7 @@ export const toSeconds = (self: Input): number =>
  * **Example** (Converting durations to minutes)
  *
  * ```ts import.meta.vitest
- * import { Duration } from "effect"
+ * import { Duration } from "@corescript/std"
  *
  * Duration.toMinutes(Duration.seconds(120)) // => 2
  * Duration.toMinutes(Duration.hours(1)) // => 60
@@ -974,7 +974,7 @@ export const toMinutes = (self: Input): number =>
  * **Example** (Converting durations to hours)
  *
  * ```ts import.meta.vitest
- * import { Duration } from "effect"
+ * import { Duration } from "@corescript/std"
  *
  * Duration.toHours(Duration.minutes(120)) // => 2
  * Duration.toHours(Duration.days(1)) // => 24
@@ -998,7 +998,7 @@ export const toHours = (self: Input): number =>
  * **Example** (Converting durations to days)
  *
  * ```ts import.meta.vitest
- * import { Duration } from "effect"
+ * import { Duration } from "@corescript/std"
  *
  * Duration.toDays(Duration.hours(48)) // => 2
  * Duration.toDays(Duration.weeks(1)) // => 7
@@ -1022,7 +1022,7 @@ export const toDays = (self: Input): number =>
  * **Example** (Converting durations to weeks)
  *
  * ```ts import.meta.vitest
- * import { Duration } from "effect"
+ * import { Duration } from "@corescript/std"
  *
  * Duration.toWeeks(Duration.days(14)) // => 2
  * Duration.toWeeks(Duration.days(7)) // => 1
@@ -1060,7 +1060,7 @@ export const toWeeks = (self: Input): number =>
  * **Example** (Reading nanoseconds unsafely)
  *
  * ```ts import.meta.vitest
- * import { Duration } from "effect"
+ * import { Duration } from "@corescript/std"
  *
  * Duration.toNanosUnsafe(Duration.seconds(2)) // => 2_000_000_000n
  *
@@ -1095,7 +1095,7 @@ export const toNanosUnsafe = (input: Input): bigint => {
  * **Example** (Safely reading nanoseconds)
  *
  * ```ts import.meta.vitest
- * import { Duration, Option } from "effect"
+ * import { Duration, Option } from "@corescript/std"
  *
  * Duration.toNanos(Duration.seconds(1)) // => Option.some(1_000_000_000n)
  * Duration.toNanos(Duration.infinity) // => Option.none()
@@ -1113,7 +1113,7 @@ export const toNanos: (self: Input) => Option.Option<bigint> = Option.liftThrowa
  * **Example** (Converting durations to high-resolution time)
  *
  * ```ts import.meta.vitest
- * import { Duration } from "effect"
+ * import { Duration } from "@corescript/std"
  *
  * Duration.toHrTime(Duration.millis(1500)) // => [1, 500_000_000]
  * ```
@@ -1148,7 +1148,7 @@ export const toHrTime = (input: Input): [seconds: number, nanos: number] => {
  * **Example** (Pattern matching on duration representations)
  *
  * ```ts import.meta.vitest
- * import { Duration } from "effect"
+ * import { Duration } from "@corescript/std"
  *
  * Duration.match(Duration.seconds(5), {
  *   onMillis: (millis) => `${millis} milliseconds`,
@@ -1207,7 +1207,7 @@ export const match: {
  * **Example** (Pattern matching on duration pairs)
  *
  * ```ts import.meta.vitest
- * import { Duration } from "effect"
+ * import { Duration } from "@corescript/std"
  *
  * Duration.matchPair(Duration.seconds(3), Duration.seconds(2), {
  *   onMillis: (a, b) => a + b,
@@ -1276,7 +1276,7 @@ export const matchPair: {
  * **Example** (Sorting durations)
  *
  * ```ts import.meta.vitest
- * import { Duration } from "effect"
+ * import { Duration } from "@corescript/std"
  *
  * const durations = [
  *   Duration.seconds(3),
@@ -1326,7 +1326,7 @@ export const Order: order.Order<Duration> = order.make((self, that) =>
  * **Example** (Checking duration ranges)
  *
  * ```ts import.meta.vitest
- * import { Duration } from "effect"
+ * import { Duration } from "@corescript/std"
  *
  * Duration.between(Duration.seconds(3), {
  *   minimum: Duration.seconds(2),
@@ -1353,7 +1353,7 @@ export const between: {
  * **Example** (Comparing durations for equivalence)
  *
  * ```ts import.meta.vitest
- * import { Duration } from "effect"
+ * import { Duration } from "@corescript/std"
  *
  * Duration.Equivalence(Duration.seconds(5), Duration.millis(5000)) // => true
  * ```
@@ -1375,7 +1375,7 @@ export const Equivalence: Equ.Equivalence<Duration> = (self, that) =>
  * **Example** (Selecting the shorter duration)
  *
  * ```ts import.meta.vitest
- * import { Duration } from "effect"
+ * import { Duration } from "@corescript/std"
  *
  * Duration.min(Duration.seconds(5), Duration.seconds(3)) // => Duration.seconds(3)
  * ```
@@ -1395,7 +1395,7 @@ export const min: {
  * **Example** (Selecting the longer duration)
  *
  * ```ts import.meta.vitest
- * import { Duration } from "effect"
+ * import { Duration } from "@corescript/std"
  *
  * Duration.max(Duration.seconds(5), Duration.seconds(3)) // => Duration.seconds(5)
  * ```
@@ -1415,7 +1415,7 @@ export const max: {
  * **Example** (Clamping durations to a range)
  *
  * ```ts import.meta.vitest
- * import { Duration } from "effect"
+ * import { Duration } from "@corescript/std"
  *
  * Duration.clamp(Duration.seconds(10), {
  *   minimum: Duration.seconds(2),
@@ -1444,7 +1444,7 @@ export const clamp: {
  * **Example** (Safely dividing durations)
  *
  * ```ts import.meta.vitest
- * import { Duration, Option } from "effect"
+ * import { Duration, Option } from "@corescript/std"
  *
  * Duration.divide(Duration.seconds(10), 2) // => Option.some(Duration.seconds(5))
  * Duration.divide(Duration.seconds(10), 0) // => Option.none()
@@ -1494,7 +1494,7 @@ export const divide: {
  * **Example** (Dividing durations unsafely)
  *
  * ```ts import.meta.vitest
- * import { Duration } from "effect"
+ * import { Duration } from "@corescript/std"
  *
  * Duration.divideUnsafe(Duration.seconds(10), 2) // => Duration.seconds(5)
  * Duration.divideUnsafe(Duration.seconds(10), 0) // => Duration.infinity
@@ -1543,7 +1543,7 @@ export const divideUnsafe: {
  * **Example** (Multiplying durations)
  *
  * ```ts import.meta.vitest
- * import { Duration } from "effect"
+ * import { Duration } from "@corescript/std"
  *
  * Duration.times(Duration.seconds(5), 2) // => Duration.seconds(10)
  * ```
@@ -1596,7 +1596,7 @@ export const times: {
  * **Example** (Subtracting durations)
  *
  * ```ts import.meta.vitest
- * import { Duration } from "effect"
+ * import { Duration } from "@corescript/std"
  *
  * Duration.subtract(Duration.seconds(10), Duration.seconds(3)) // => Duration.seconds(7)
  * ```
@@ -1638,7 +1638,7 @@ export const subtract: {
  * **Example** (Adding durations)
  *
  * ```ts import.meta.vitest
- * import { Duration } from "effect"
+ * import { Duration } from "@corescript/std"
  *
  * Duration.sum(Duration.seconds(5), Duration.seconds(3)) // => Duration.seconds(8)
  * ```
@@ -1673,7 +1673,7 @@ export const sum: {
  * **Example** (Comparing durations with less than)
  *
  * ```ts import.meta.vitest
- * import { Duration } from "effect"
+ * import { Duration } from "@corescript/std"
  *
  * Duration.isLessThan(Duration.seconds(3), Duration.seconds(5)) // => true
  * ```
@@ -1693,7 +1693,7 @@ export const isLessThan: {
  * **Example** (Comparing durations with less than or equal)
  *
  * ```ts import.meta.vitest
- * import { Duration } from "effect"
+ * import { Duration } from "@corescript/std"
  *
  * Duration.isLessThanOrEqualTo(
  *   Duration.seconds(5),
@@ -1716,7 +1716,7 @@ export const isLessThanOrEqualTo: {
  * **Example** (Comparing durations with greater than)
  *
  * ```ts import.meta.vitest
- * import { Duration } from "effect"
+ * import { Duration } from "@corescript/std"
  *
  * Duration.isGreaterThan(Duration.seconds(5), Duration.seconds(3)) // => true
  * ```
@@ -1736,7 +1736,7 @@ export const isGreaterThan: {
  * **Example** (Comparing durations with greater than or equal)
  *
  * ```ts import.meta.vitest
- * import { Duration } from "effect"
+ * import { Duration } from "@corescript/std"
  *
  * Duration.isGreaterThanOrEqualTo(
  *   Duration.seconds(5),
@@ -1759,7 +1759,7 @@ export const isGreaterThanOrEqualTo: {
  * **Example** (Checking duration equality)
  *
  * ```ts import.meta.vitest
- * import { Duration } from "effect"
+ * import { Duration } from "@corescript/std"
  *
  * Duration.equals(Duration.seconds(5), Duration.millis(5000)) // => true
  * ```
@@ -1785,7 +1785,7 @@ export const equals: {
  * **Example** (Decomposing durations into parts)
  *
  * ```ts import.meta.vitest
- * import { Duration } from "effect"
+ * import { Duration } from "@corescript/std"
  *
  * // Create a complex duration by adding multiple parts
  * const duration = Duration.sum(
@@ -1862,7 +1862,7 @@ export const parts = (
  * **Example** (Formatting durations)
  *
  * ```ts import.meta.vitest
- * import { Duration } from "effect"
+ * import { Duration } from "@corescript/std"
  *
  * Duration.format(Duration.millis(1000)) // => "1s"
  * Duration.format(Duration.millis(1001)) // => "1s 1ms"
@@ -1928,7 +1928,7 @@ export const format = (self: Duration): string => {
  * **Example** (Formatting durations as ISO 8601)
  *
  * ```ts import.meta.vitest
- * import { Duration, Option } from "effect"
+ * import { Duration, Option } from "@corescript/std"
  *
  * Duration.formatIso(Duration.minutes(90)) // => Option.some("PT1H30M")
  * Duration.formatIso(Duration.millis(-1500)) // => Option.some("-PT1.5S")
@@ -1999,7 +1999,7 @@ const parseIsoComponent = (
  * **Example** (Parsing ISO 8601 durations)
  *
  * ```ts import.meta.vitest
- * import { Duration, Option } from "effect"
+ * import { Duration, Option } from "@corescript/std"
  *
  * Duration.fromIso("PT1H30M") // => Option.some(Duration.minutes(90))
  * Duration.fromIso("-PT1.5S") // => Option.some(Duration.millis(-1500))

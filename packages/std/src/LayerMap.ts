@@ -38,7 +38,7 @@ type IdleTimeToLiveInput<K> = Duration.Input | ((key: K) => Duration.Input);
  * **Example** (Managing keyed layers)
  *
  * ```ts import.meta.vitest
- * import { Context, Effect, Layer, LayerMap } from "effect"
+ * import { Context, Effect, Layer, LayerMap } from "@corescript/std"
  *
  * // Define a service key
  * const DatabaseService = Context.Service<{
@@ -121,7 +121,7 @@ export interface LayerMap<in out K, in out I, in out E = never> {
  * **Example** (Creating a layer map)
  *
  * ```ts import.meta.vitest
- * import { Context, Effect, Layer, LayerMap } from "effect"
+ * import { Context, Effect, Layer, LayerMap } from "@corescript/std"
  *
  * // Define a service key
  * const DatabaseService = Context.Service<{
@@ -230,7 +230,7 @@ export const make: <
  * **Example** (Creating a layer map from a record)
  *
  * ```ts import.meta.vitest
- * import { Context, Effect, Layer, LayerMap } from "effect"
+ * import { Context, Effect, Layer, LayerMap } from "@corescript/std"
  *
  * // Define a service key
  * const Database = Context.Service<{
@@ -388,7 +388,7 @@ export interface TagClass<
  * **Example** (Defining a layer map service)
  *
  * ```ts import.meta.vitest
- * import { Context, Effect, Layer, LayerMap } from "effect"
+ * import { Context, Effect, Layer, LayerMap } from "@corescript/std"
  *
  * // Define a service key
  * const Greeter = Context.Service<{

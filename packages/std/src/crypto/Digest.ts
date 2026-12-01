@@ -116,8 +116,8 @@ export const nameSuffix = (hash: Algorithm): string =>
  * **Example** (Hashing with SHA-256)
  *
  * ```ts import.meta.vitest
- * import { Effect } from "effect"
- * import { Digest } from "effect/crypto"
+ * import { Effect } from "@corescript/std"
+ * import { Digest } from "@corescript/std/crypto"
  *
  * const program = Effect.gen(function*() {
  *   const digest = yield* Digest.Digest

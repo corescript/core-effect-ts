@@ -35,7 +35,7 @@ import { constVoid, dual } from "./Function.ts";
  * **Example** (Customizing teardown behavior)
  *
  * ```ts import.meta.vitest
- * import { Effect, Exit, Runtime } from "effect"
+ * import { Effect, Exit, Runtime } from "@corescript/std"
  *
  * // Custom teardown that maps completion status to an exit code
  * const customTeardown: Runtime.Teardown = (exit, onExit) => {
@@ -88,7 +88,7 @@ export interface Teardown {
  * **Example** (Exiting with 0 after an intentional interruption)
  *
  * ```ts import.meta.vitest
- * import { Context, Effect, Fiber, Runtime } from "effect"
+ * import { Context, Effect, Fiber, Runtime } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const main = yield* Effect.forkChild(Effect.never)
@@ -141,7 +141,7 @@ export class InterruptExitCode extends Context.Service<InterruptExitCode, number
  * **Example** (Referencing default teardown)
  *
  * ```ts import.meta.vitest
- * import { Exit, Runtime } from "effect"
+ * import { Exit, Runtime } from "@corescript/std"
  *
  * const exitCodes: Array<number> = []
  * const collectExitCode = (exit: Exit.Exit<any, any>) =>
@@ -157,7 +157,7 @@ export class InterruptExitCode extends Context.Service<InterruptExitCode, number
  * **Example** (Distinguishing completion from external interruption)
  *
  * ```ts import.meta.vitest
- * import { Cause, Context, Exit, Runtime } from "effect"
+ * import { Cause, Context, Exit, Runtime } from "@corescript/std"
  *
  * const completed = Cause.annotate(Cause.interrupt(1), Context.make(Runtime.InterruptExitCode, 0))
  * const custom = Cause.annotate(Cause.interrupt(2), Context.make(Runtime.InterruptExitCode, 7))
@@ -231,7 +231,7 @@ export const defaultTeardown: Teardown = <E, A>(
  * **Example** (Creating platform runners)
  *
  * ```ts import.meta.vitest
- * import { Effect, Exit, Runtime } from "effect"
+ * import { Effect, Exit, Runtime } from "@corescript/std"
  *
  * const events: Array<string> = []
  * const completed = new Promise<readonly [Exit.Exit<unknown, unknown>, number]>((resolve) => {
@@ -358,7 +358,7 @@ export type errorExitCode = "~effect/Runtime/errorExitCode";
  * **Example** (Setting a process exit code)
  *
  * ```ts import.meta.vitest
- * import { Data, Runtime } from "effect"
+ * import { Data, Runtime } from "@corescript/std"
  *
  * class MyError extends Data.TaggedError("MyError") {
  *   readonly [Runtime.errorExitCode] = 42
@@ -451,7 +451,7 @@ export type errorReported = "~effect/Runtime/errorReported";
  * **Example** (Suppressing error reporting)
  *
  * ```ts import.meta.vitest
- * import { Data, Runtime } from "effect"
+ * import { Data, Runtime } from "@corescript/std"
  *
  * class MyError extends Data.TaggedError("MyError") {
  *   readonly [Runtime.errorReported] = false

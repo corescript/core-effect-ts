@@ -22,7 +22,7 @@ import { EncodingError } from "./EncodingError.ts";
  * **Example** (Encoding hex strings and bytes)
  *
  * ```ts import.meta.vitest
- * import { Hex } from "effect/encoding"
+ * import { Hex } from "@corescript/std/encoding"
  *
  * // Encode a string to hex
  * Hex.encode("hello") // => "68656c6c6f"
@@ -178,8 +178,8 @@ const random32 = (): string => {
  * **Example** (Decoding hex bytes)
  *
  * ```ts import.meta.vitest
- * import { Result } from "effect"
- * import { Hex } from "effect/encoding"
+ * import { Result } from "@corescript/std"
+ * import { Hex } from "@corescript/std/encoding"
  *
  * Hex.decode("48656c6c6f") // => Result.succeed(new Uint8Array([72, 101, 108, 108, 111]))
  * ```
@@ -260,8 +260,8 @@ const decodeFailure = (
  * **Example** (Decoding hex strings)
  *
  * ```ts import.meta.vitest
- * import { Result } from "effect"
- * import { Hex } from "effect/encoding"
+ * import { Result } from "@corescript/std"
+ * import { Hex } from "@corescript/std/encoding"
  *
  * Hex.decodeString("68656c6c6f") // => Result.succeed("hello")
  * ```

@@ -183,8 +183,8 @@ export const SpanPropagationEnabled = Context.Reference<boolean>(
  * **Example** (Using a stable statement span name)
  *
  * ```ts
- * import { Effect } from "effect"
- * import { Statement } from "effect/sql"
+ * import { Effect } from "@corescript/std"
+ * import { Statement } from "@corescript/std/sql"
  *
  * const withStableSpanName = <A, E, R>(effect: Effect.Effect<A, E, R>) =>
  *   Effect.provideService(effect, Statement.SpanNameGenerator, () => "sql.execute")

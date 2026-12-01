@@ -24,7 +24,7 @@ import * as predicate from "./Predicate.ts";
  * **Example** (Creating a regular expression)
  *
  * ```ts import.meta.vitest
- * import { RegExp } from "effect"
+ * import { RegExp } from "@corescript/std"
  *
  * const pattern = new RegExp.RegExp("hello", "i")
  * pattern // => /hello/i
@@ -48,7 +48,7 @@ export const RegExp = globalThis.RegExp;
  * **Example** (Checking for regular expressions)
  *
  * ```ts import.meta.vitest
- * import { RegExp } from "effect"
+ * import { RegExp } from "@corescript/std"
  *
  * RegExp.isRegExp(/a/) // => true
  * RegExp.isRegExp("a") // => false
@@ -70,7 +70,7 @@ export const isRegExp: (input: unknown) => input is RegExp = predicate.isRegExp;
  * **Example** (Escaping a pattern string)
  *
  * ```ts import.meta.vitest
- * import { RegExp } from "effect"
+ * import { RegExp } from "@corescript/std"
  *
  * RegExp.escape("a*b") // => "a\\*b"
  * ```

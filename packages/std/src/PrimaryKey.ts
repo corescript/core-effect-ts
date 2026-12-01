@@ -44,7 +44,7 @@ export const symbol = "~effect/PrimaryKey";
  * **Example** (Implementing a primary key)
  *
  * ```ts import.meta.vitest
- * import { PrimaryKey } from "effect"
+ * import { PrimaryKey } from "@corescript/std"
  *
  * class ProductId implements PrimaryKey.PrimaryKey {
  *   constructor(private category: string, private id: number) {}
@@ -101,7 +101,7 @@ export const isPrimaryKey = (u: unknown): u is PrimaryKey => hasProperty(u, symb
  * **Example** (Reading primary key values)
  *
  * ```ts import.meta.vitest
- * import { PrimaryKey } from "effect"
+ * import { PrimaryKey } from "@corescript/std"
  *
  * class OrderId implements PrimaryKey.PrimaryKey {
  *   constructor(private timestamp: number, private sequence: number) {}

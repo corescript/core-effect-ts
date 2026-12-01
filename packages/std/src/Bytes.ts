@@ -25,7 +25,7 @@ import * as order from "./Order.ts";
  * **Example** (Joining byte chunks)
  *
  * ```ts import.meta.vitest
- * import { Bytes } from "effect"
+ * import { Bytes } from "@corescript/std"
  *
  * const bytes = Bytes.concat([new Uint8Array([1, 2]), new Uint8Array([3])])
  * Array.from(bytes) // => [1, 2, 3]
@@ -60,7 +60,7 @@ export const concat = (chunks: ReadonlyArray<Uint8Array>): Uint8Array<ArrayBuffe
  * **Example** (Comparing byte sequences)
  *
  * ```ts import.meta.vitest
- * import { Bytes } from "effect"
+ * import { Bytes } from "@corescript/std"
  *
  * Bytes.Equivalence(new Uint8Array([1, 2]), new Uint8Array([1, 2])) // => true
  * Bytes.Equivalence(new Uint8Array([1, 2]), new Uint8Array([1])) // => false
@@ -89,7 +89,7 @@ export const Equivalence: Equ.Equivalence<Uint8Array> = Equ.make((self, that) =>
  * **Example** (Sorting byte sequences)
  *
  * ```ts import.meta.vitest
- * import { Bytes } from "effect"
+ * import { Bytes } from "@corescript/std"
  *
  * Bytes.Order(new Uint8Array([1, 2]), new Uint8Array([1, 3])) // => -1
  * Bytes.Order(new Uint8Array([2]), new Uint8Array([1, 9])) // => 1

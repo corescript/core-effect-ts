@@ -384,7 +384,7 @@ export const doneExitFromCause = <E>(
  * **Example** (Matching Pull outcomes)
  *
  * ```ts import.meta.vitest
- * import { Cause, Effect, Pull } from "effect"
+ * import { Cause, Effect, Pull } from "@corescript/std"
  *
  * const pull = Cause.done("stream ended")
  *

@@ -35,7 +35,7 @@ const TypeId = "~effect/Cache";
  * **Example** (Creating a basic cache)
  *
  * ```ts import.meta.vitest
- * import { Cache, Effect } from "effect"
+ * import { Cache, Effect } from "@corescript/std"
  *
  * // Basic cache with string keys and number values
  * const program = Effect.gen(function*() {
@@ -59,7 +59,7 @@ const TypeId = "~effect/Cache";
  * **Example** (Handling lookup failures)
  *
  * ```ts import.meta.vitest
- * import { Cache, Effect, Exit } from "effect"
+ * import { Cache, Effect, Exit } from "@corescript/std"
  *
  * // Cache with error handling
  * const program = Effect.gen(function*() {
@@ -85,7 +85,7 @@ const TypeId = "~effect/Cache";
  * **Example** (Using complex keys with TTL)
  *
  * ```ts import.meta.vitest
- * import { Cache, Data, Duration, Effect } from "effect"
+ * import { Cache, Data, Duration, Effect } from "@corescript/std"
  *
  * // Cache with complex key types and TTL
  * class UserId extends Data.Class<{ id: number }> {}
@@ -166,7 +166,7 @@ export interface Entry<A, E> {
  * **Example** (Configuring dynamic time to live)
  *
  * ```ts import.meta.vitest
- * import { Cache, Effect, Exit } from "effect"
+ * import { Cache, Effect, Exit } from "@corescript/std"
  *
  * // Cache with TTL based on computed value
  * const program = Effect.gen(function*() {
@@ -238,7 +238,7 @@ export const makeWith = <
  * **Example** (Creating a basic cache)
  *
  * ```ts import.meta.vitest
- * import { Cache, Effect } from "effect"
+ * import { Cache, Effect } from "@corescript/std"
  *
  * // Basic cache with string keys
  * const program = Effect.gen(function*() {
@@ -259,7 +259,7 @@ export const makeWith = <
  * **Example** (Creating a cache with TTL)
  *
  * ```ts import.meta.vitest
- * import { Cache, Effect } from "effect"
+ * import { Cache, Effect } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const users = new Map([
@@ -346,7 +346,7 @@ const defaultTimeToLive = <A, E>(_: Exit.Exit<A, E>, _key: unknown): Duration.Du
  * **Example** (Getting cached values)
  *
  * ```ts import.meta.vitest
- * import { Cache, Effect } from "effect"
+ * import { Cache, Effect } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const cache = yield* Cache.make({
@@ -370,7 +370,7 @@ const defaultTimeToLive = <A, E>(_: Exit.Exit<A, E>, _key: unknown): Duration.Du
  * **Example** (Handling lookup failures)
  *
  * ```ts import.meta.vitest
- * import { Cache, Effect, Exit } from "effect"
+ * import { Cache, Effect, Exit } from "@corescript/std"
  *
  * // Error handling when lookup fails
  * const program = Effect.gen(function*() {
@@ -397,7 +397,7 @@ const defaultTimeToLive = <A, E>(_: Exit.Exit<A, E>, _key: unknown): Duration.Du
  * **Example** (Sharing concurrent lookups)
  *
  * ```ts import.meta.vitest
- * import { Cache, Effect } from "effect"
+ * import { Cache, Effect } from "@corescript/std"
  *
  * // Concurrent access - multiple gets of same key only invoke lookup once
  * const program = Effect.gen(function*() {
@@ -546,7 +546,7 @@ const checkCapacity = <K, A, E, R>(self: Cache<K, A, E, R>) => {
  * **Example** (Reading cached values without lookup)
  *
  * ```ts import.meta.vitest
- * import { Cache, Effect, Option } from "effect"
+ * import { Cache, Effect, Option } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const cache = yield* Cache.make({
@@ -572,8 +572,8 @@ const checkCapacity = <K, A, E, R>(self: Cache<K, A, E, R>) => {
  * **Example** (Skipping expired entries)
  *
  * ```ts import.meta.vitest
- * import { Cache, Effect, Option } from "effect"
- * import { TestClock } from "effect/testing"
+ * import { Cache, Effect, Option } from "@corescript/std"
+ * import { TestClock } from "@corescript/std/testing"
  *
  * // Expired entries return None
  * const program = Effect.gen(function*() {
@@ -604,7 +604,7 @@ const checkCapacity = <K, A, E, R>(self: Cache<K, A, E, R>) => {
  * **Example** (Waiting for pending lookups)
  *
  * ```ts import.meta.vitest
- * import { Cache, Deferred, Effect, Fiber, Option } from "effect"
+ * import { Cache, Deferred, Effect, Fiber, Option } from "@corescript/std"
  *
  * // Waits for ongoing computation to complete
  * const program = Effect.gen(function*() {
@@ -704,7 +704,7 @@ export const getSuccess: {
  * **Example** (Setting values directly)
  *
  * ```ts import.meta.vitest
- * import { Cache, Effect } from "effect"
+ * import { Cache, Effect } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const cache = yield* Cache.make({
@@ -724,7 +724,7 @@ export const getSuccess: {
  * **Example** (Overwriting cached values)
  *
  * ```ts import.meta.vitest
- * import { Cache, Effect } from "effect"
+ * import { Cache, Effect } from "@corescript/std"
  *
  * // Overwriting existing cached values
  * const program = Effect.gen(function*() {
@@ -750,8 +750,8 @@ export const getSuccess: {
  * **Example** (Applying TTL to set values)
  *
  * ```ts import.meta.vitest
- * import { Cache, Effect } from "effect"
- * import { TestClock } from "effect/testing"
+ * import { Cache, Effect } from "@corescript/std"
+ * import { TestClock } from "@corescript/std/testing"
  *
  * // TTL behavior with set operations
  * const program = Effect.gen(function*() {
@@ -778,7 +778,7 @@ export const getSuccess: {
  * **Example** (Enforcing capacity when setting values)
  *
  * ```ts import.meta.vitest
- * import { Cache, Effect } from "effect"
+ * import { Cache, Effect } from "@corescript/std"
  *
  * // Capacity enforcement with set operations
  * const program = Effect.gen(function*() {
@@ -840,7 +840,7 @@ export const set: {
  * **Example** (Checking for cached keys)
  *
  * ```ts import.meta.vitest
- * import { Cache, Effect } from "effect"
+ * import { Cache, Effect } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const cache = yield* Cache.make({
@@ -864,8 +864,8 @@ export const set: {
  * **Example** (Checking TTL expiration)
  *
  * ```ts import.meta.vitest
- * import { Cache, Effect } from "effect"
- * import { TestClock } from "effect/testing"
+ * import { Cache, Effect } from "@corescript/std"
+ * import { TestClock } from "@corescript/std/testing"
  *
  * // TTL expiration behavior
  * const program = Effect.gen(function*() {
@@ -896,7 +896,7 @@ export const set: {
  * **Example** (Checking multiple keys)
  *
  * ```ts import.meta.vitest
- * import { Cache, Effect } from "effect"
+ * import { Cache, Effect } from "@corescript/std"
  *
  * // Checking multiple keys efficiently
  * const program = Effect.gen(function*() {
@@ -943,7 +943,7 @@ export const has: {
  * **Example** (Invalidating cached entries)
  *
  * ```ts import.meta.vitest
- * import { Cache, Effect } from "effect"
+ * import { Cache, Effect } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const cache = yield* Cache.make({
@@ -1003,7 +1003,7 @@ export const invalidate: {
  * **Example** (Invalidating entries conditionally)
  *
  * ```ts import.meta.vitest
- * import { Cache, Effect } from "effect"
+ * import { Cache, Effect } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const cache = yield* Cache.make({
@@ -1104,7 +1104,7 @@ export const invalidateWhen: {
  * **Example** (Refreshing cached values)
  *
  * ```ts import.meta.vitest
- * import { Cache, Effect } from "effect"
+ * import { Cache, Effect } from "@corescript/std"
  *
  * // Force refresh of existing cached values
  * const program = Effect.gen(function*() {
@@ -1135,8 +1135,8 @@ export const invalidateWhen: {
  * **Example** (Resetting TTL on refresh)
  *
  * ```ts import.meta.vitest
- * import { Cache, Effect } from "effect"
- * import { TestClock } from "effect/testing"
+ * import { Cache, Effect } from "@corescript/std"
+ * import { TestClock } from "@corescript/std/testing"
  *
  * // Refresh resets TTL (Time To Live)
  * const program = Effect.gen(function*() {
@@ -1168,7 +1168,7 @@ export const invalidateWhen: {
  * **Example** (Refreshing missing keys)
  *
  * ```ts import.meta.vitest
- * import { Cache, Effect } from "effect"
+ * import { Cache, Effect } from "@corescript/std"
  *
  * // Refresh non-existent keys
  * const program = Effect.gen(function*() {
@@ -1237,7 +1237,7 @@ export const refresh: {
  * **Example** (Invalidating all entries)
  *
  * ```ts import.meta.vitest
- * import { Cache, Effect } from "effect"
+ * import { Cache, Effect } from "@corescript/std"
  *
  * // Clear all cached entries at once
  * const program = Effect.gen(function*() {
@@ -1297,7 +1297,7 @@ export const invalidateAll = <Key, A, E, R>(self: Cache<Key, A, E, R>): Effect.E
  * **Example** (Reading cache size)
  *
  * ```ts import.meta.vitest
- * import { Cache, Effect } from "effect"
+ * import { Cache, Effect } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const cache = yield* Cache.make({
@@ -1336,7 +1336,7 @@ export const size = <Key, A, E, R>(self: Cache<Key, A, E, R>): Effect.Effect<num
  * **Example** (Reading active keys)
  *
  * ```ts import.meta.vitest
- * import { Cache, Effect } from "effect"
+ * import { Cache, Effect } from "@corescript/std"
  *
  * // Basic key enumeration
  * const program = Effect.gen(function*() {
@@ -1384,7 +1384,7 @@ export const keys = <Key, A, E, R>(self: Cache<Key, A, E, R>): Effect.Effect<Ite
  * **Example** (Reading all cached values)
  *
  * ```ts import.meta.vitest
- * import { Cache, Effect } from "effect"
+ * import { Cache, Effect } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const cache = yield* Cache.make({

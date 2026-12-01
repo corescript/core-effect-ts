@@ -39,7 +39,7 @@ import type * as Combiner from "./Combiner.ts";
  * **Example** (String concatenation reducer)
  *
  * ```ts import.meta.vitest
- * import { Reducer } from "effect"
+ * import { Reducer } from "@corescript/std"
  *
  * const Concat = Reducer.make<string>((a, b) => a + b, "")
  *
@@ -91,7 +91,7 @@ export interface Reducer<A> extends Combiner.Combiner<A> {
  * **Example** (Multiplying with short-circuit)
  *
  * ```ts import.meta.vitest
- * import { Reducer } from "effect"
+ * import { Reducer } from "@corescript/std"
  *
  * const Product = Reducer.make<number>(
  *   (a, b) => a * b,
@@ -156,7 +156,7 @@ export function make<A>(
  * **Example** (Reversing string concatenation)
  *
  * ```ts import.meta.vitest
- * import { Reducer, String } from "effect"
+ * import { Reducer, String } from "@corescript/std"
  *
  * const Prepend = Reducer.flip(String.ReducerConcat)
  *

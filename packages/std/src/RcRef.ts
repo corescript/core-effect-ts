@@ -36,7 +36,7 @@ const TypeId = "~effect/RcRef";
  * **Example** (Sharing a lazily acquired resource)
  *
  * ```ts import.meta.vitest
- * import { Effect, RcRef } from "effect"
+ * import { Effect, RcRef } from "@corescript/std"
  *
  * const events: Array<string> = []
  *
@@ -77,7 +77,7 @@ export interface RcRef<out A, out E = never> extends Pipeable {
  * **Example** (Referencing namespace types)
  *
  * ```ts import.meta.vitest
- * import type { RcRef } from "effect"
+ * import type { RcRef } from "@corescript/std"
  *
  * // Use RcRef namespace types
  * type MyRcRef = RcRef.RcRef<string, Error>
@@ -131,7 +131,7 @@ export declare namespace RcRef {
  * **Example** (Creating a reference-counted resource)
  *
  * ```ts import.meta.vitest
- * import { Effect, RcRef } from "effect"
+ * import { Effect, RcRef } from "@corescript/std"
  *
  * const events: Array<string> = []
  *
@@ -194,7 +194,7 @@ export const make: <A, E, R>(options: {
  * **Example** (Sharing one acquired value)
  *
  * ```ts import.meta.vitest
- * import { Effect, RcRef } from "effect"
+ * import { Effect, RcRef } from "@corescript/std"
  *
  * const events: Array<string> = []
  *

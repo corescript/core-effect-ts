@@ -432,8 +432,8 @@ const RecordPrototype = {
  * **Example** (Creating a service record)
  *
  * ```ts import.meta.vitest
- * import { Result } from "effect"
- * import { Dns, Host } from "effect/net"
+ * import { Result } from "@corescript/std"
+ * import { Dns, Host } from "@corescript/std/net"
  *
  * const record = Result.getOrThrow(Dns.makeRecord("SRV", {
  *   target: Host.domainNameFromStringUnsafe("db.internal"),
@@ -589,7 +589,7 @@ export const formatRecord = (self: DnsRecord): string => {
  * **Example** (Building reverse-lookup names)
  *
  * ```ts import.meta.vitest
- * import { Dns, NetAddress } from "effect/net"
+ * import { Dns, NetAddress } from "@corescript/std/net"
  *
  * Dns.reverseName(NetAddress.ipFromStringUnsafe("192.0.2.1")) // => "1.2.0.192.in-addr.arpa"
  * ```
@@ -625,8 +625,8 @@ export const reverseName = (address: NetAddress.IpAddress): Host.DomainName => {
  * **Example** (Parsing name server addresses)
  *
  * ```ts import.meta.vitest
- * import { Result } from "effect"
- * import { Dns, NetAddress } from "effect/net"
+ * import { Result } from "@corescript/std"
+ * import { Dns, NetAddress } from "@corescript/std/net"
  *
  * const format = (input: string) => Result.map(Dns.nameServerFromString(input), NetAddress.formatInet)
  *
@@ -1025,8 +1025,8 @@ const zoneKey = (name: string): string =>
  * **Example** (Looking up a name with a static resolver)
  *
  * ```ts import.meta.vitest
- * import { Effect, Result } from "effect"
- * import { Dns, NetAddress } from "effect/net"
+ * import { Effect, Result } from "@corescript/std"
+ * import { Dns, NetAddress } from "@corescript/std/net"
  *
  * const dns = Result.getOrThrow(Dns.makeStatic({
  *   hosts: { "db.internal": ["10.0.0.5"] }

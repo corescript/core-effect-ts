@@ -43,7 +43,7 @@ const TypeId = "~effect/BigDecimal";
  * **Example** (Inspecting BigDecimal storage)
  *
  * ```ts import.meta.vitest
- * import { BigDecimal } from "effect"
+ * import { BigDecimal } from "@corescript/std"
  *
  * const d = BigDecimal.fromStringUnsafe("123.45")
  *
@@ -100,7 +100,7 @@ const BigDecimalProto: Omit<BigDecimal, "value" | "scale" | "normalized"> = {
  * **Example** (Checking BigDecimal values)
  *
  * ```ts import.meta.vitest
- * import { BigDecimal } from "effect"
+ * import { BigDecimal } from "@corescript/std"
  *
  * const decimal = BigDecimal.fromNumber(123.45)
  * BigDecimal.isBigDecimal(decimal) // => false
@@ -130,7 +130,7 @@ export const isBigDecimal = (u: unknown): u is BigDecimal => hasProperty(u, Type
  * **Example** (Creating decimals from bigint and scale)
  *
  * ```ts import.meta.vitest
- * import { BigDecimal } from "effect"
+ * import { BigDecimal } from "@corescript/std"
  *
  * // Create 123.45 (12345 with scale 2)
  * const decimal = BigDecimal.make(12345n, 2)
@@ -197,7 +197,7 @@ const one = makeNormalizedUnsafe(bigint1, 0);
  * **Example** (Normalizing trailing zeros)
  *
  * ```ts import.meta.vitest
- * import { BigDecimal } from "effect"
+ * import { BigDecimal } from "@corescript/std"
  *
  * const decimal = BigDecimal.normalize(BigDecimal.fromStringUnsafe("123.00000"))
  * const decimalStorage = [decimal.value, decimal.scale] // => [123n, 0]
@@ -264,7 +264,7 @@ const powerOfTen = (exponent: number): bigint => {
  * **Example** (Scaling decimal precision)
  *
  * ```ts import.meta.vitest
- * import { BigDecimal } from "effect"
+ * import { BigDecimal } from "@corescript/std"
  *
  * const decimal = BigDecimal.fromNumberUnsafe(123.45)
  *
@@ -313,7 +313,7 @@ export const scale: {
  * **Example** (Adding decimals)
  *
  * ```ts import.meta.vitest
- * import { BigDecimal } from "effect"
+ * import { BigDecimal } from "@corescript/std"
  *
  * const result = BigDecimal.sum(
  *   BigDecimal.fromStringUnsafe("2"),
@@ -365,7 +365,7 @@ export const sum: {
  * **Example** (Adding multiple decimals)
  *
  * ```ts import.meta.vitest
- * import { BigDecimal } from "effect"
+ * import { BigDecimal } from "@corescript/std"
  *
  * const result = BigDecimal.sumAll([
  *   BigDecimal.fromStringUnsafe("2"),
@@ -398,7 +398,7 @@ export const sumAll = (collection: Iterable<BigDecimal>): BigDecimal => {
  * **Example** (Multiplying decimals)
  *
  * ```ts import.meta.vitest
- * import { BigDecimal } from "effect"
+ * import { BigDecimal } from "@corescript/std"
  *
  * const result = BigDecimal.multiply(
  *   BigDecimal.fromStringUnsafe("2"),
@@ -433,7 +433,7 @@ export const multiply: {
  * **Example** (Multiplying multiple decimals)
  *
  * ```ts import.meta.vitest
- * import { BigDecimal } from "effect"
+ * import { BigDecimal } from "@corescript/std"
  *
  * const result = BigDecimal.multiplyAll([
  *   BigDecimal.fromStringUnsafe("2"),
@@ -473,7 +473,7 @@ export const multiplyAll = (collection: Iterable<BigDecimal>): BigDecimal => {
  * **Example** (Subtracting decimals)
  *
  * ```ts import.meta.vitest
- * import { BigDecimal } from "effect"
+ * import { BigDecimal } from "@corescript/std"
  *
  * const result = BigDecimal.subtract(
  *   BigDecimal.fromStringUnsafe("2"),
@@ -593,7 +593,7 @@ export const roundTerminal = (n: bigint): bigint => {
  * **Example** (Dividing decimals safely)
  *
  * ```ts import.meta.vitest
- * import { BigDecimal, Option } from "effect"
+ * import { BigDecimal, Option } from "@corescript/std"
  *
  * const six = BigDecimal.fromBigInt(6n)
  *
@@ -649,7 +649,7 @@ export const divide: {
  * **Example** (Dividing decimals unsafely)
  *
  * ```ts import.meta.vitest
- * import { BigDecimal } from "effect"
+ * import { BigDecimal } from "@corescript/std"
  *
  * BigDecimal.divideUnsafe(BigDecimal.fromStringUnsafe("6"), BigDecimal.fromStringUnsafe("3")) // => BigDecimal.fromBigInt(2n)
  * BigDecimal.divideUnsafe(BigDecimal.fromStringUnsafe("6"), BigDecimal.fromStringUnsafe("4")) // => BigDecimal.fromStringUnsafe("1.5")
@@ -729,7 +729,7 @@ const compare = (self: BigDecimal, that: BigDecimal): Ordering => {
  * **Example** (Comparing decimals)
  *
  * ```ts import.meta.vitest
- * import { BigDecimal } from "effect"
+ * import { BigDecimal } from "@corescript/std"
  *
  * const a = BigDecimal.fromNumberUnsafe(1.5)
  * const b = BigDecimal.fromNumberUnsafe(2.3)
@@ -756,7 +756,7 @@ export const Order: order.Order<BigDecimal> = order.make(compare);
  * **Example** (Checking less-than comparisons)
  *
  * ```ts import.meta.vitest
- * import { BigDecimal } from "effect"
+ * import { BigDecimal } from "@corescript/std"
  *
  * const two = BigDecimal.fromStringUnsafe("2")
  * const three = BigDecimal.fromStringUnsafe("3")
@@ -786,7 +786,7 @@ export const isLessThan: {
  * **Example** (Checking less-than-or-equal comparisons)
  *
  * ```ts import.meta.vitest
- * import { BigDecimal } from "effect"
+ * import { BigDecimal } from "@corescript/std"
  *
  * const two = BigDecimal.fromStringUnsafe("2")
  * const three = BigDecimal.fromStringUnsafe("3")
@@ -816,7 +816,7 @@ export const isLessThanOrEqualTo: {
  * **Example** (Checking greater-than comparisons)
  *
  * ```ts import.meta.vitest
- * import { BigDecimal } from "effect"
+ * import { BigDecimal } from "@corescript/std"
  *
  * const two = BigDecimal.fromStringUnsafe("2")
  * const three = BigDecimal.fromStringUnsafe("3")
@@ -846,7 +846,7 @@ export const isGreaterThan: {
  * **Example** (Checking greater-than-or-equal comparisons)
  *
  * ```ts import.meta.vitest
- * import { BigDecimal } from "effect"
+ * import { BigDecimal } from "@corescript/std"
  *
  * const two = BigDecimal.fromStringUnsafe("2")
  * const three = BigDecimal.fromStringUnsafe("3")
@@ -876,7 +876,7 @@ export const isGreaterThanOrEqualTo: {
  * **Example** (Checking decimal ranges)
  *
  * ```ts import.meta.vitest
- * import { BigDecimal } from "effect"
+ * import { BigDecimal } from "@corescript/std"
  *
  * const between = BigDecimal.between({
  *   minimum: BigDecimal.fromStringUnsafe("1"),
@@ -921,7 +921,7 @@ export const between: {
  * **Example** (Clamping decimals to a range)
  *
  * ```ts import.meta.vitest
- * import { BigDecimal } from "effect"
+ * import { BigDecimal } from "@corescript/std"
  *
  * const clamp = BigDecimal.clamp({
  *   minimum: BigDecimal.fromStringUnsafe("1"),
@@ -960,7 +960,7 @@ export const clamp: {
  * **Example** (Selecting the smaller decimal)
  *
  * ```ts import.meta.vitest
- * import { BigDecimal } from "effect"
+ * import { BigDecimal } from "@corescript/std"
  *
  * const result = BigDecimal.min(
  *   BigDecimal.fromStringUnsafe("2"),
@@ -989,7 +989,7 @@ export const min: {
  * **Example** (Selecting the larger decimal)
  *
  * ```ts import.meta.vitest
- * import { BigDecimal } from "effect"
+ * import { BigDecimal } from "@corescript/std"
  *
  * const result = BigDecimal.max(
  *   BigDecimal.fromStringUnsafe("2"),
@@ -1018,7 +1018,7 @@ export const max: {
  * **Example** (Reading decimal signs)
  *
  * ```ts import.meta.vitest
- * import { BigDecimal } from "effect"
+ * import { BigDecimal } from "@corescript/std"
  *
  * BigDecimal.sign(BigDecimal.fromStringUnsafe("-5")) // => -1
  * BigDecimal.sign(BigDecimal.fromStringUnsafe("0")) // => 0
@@ -1042,7 +1042,7 @@ export const sign = (n: BigDecimal): Ordering =>
  * **Example** (Calculating absolute values)
  *
  * ```ts import.meta.vitest
- * import { BigDecimal } from "effect"
+ * import { BigDecimal } from "@corescript/std"
  *
  * BigDecimal.abs(BigDecimal.fromStringUnsafe("-5")) // => BigDecimal.fromBigInt(5n)
  * BigDecimal.abs(BigDecimal.fromStringUnsafe("0")) // => BigDecimal.fromBigInt(0n)
@@ -1065,7 +1065,7 @@ export const abs = (n: BigDecimal): BigDecimal => (n.value < bigint0 ? make(-n.v
  * **Example** (Negating decimals)
  *
  * ```ts import.meta.vitest
- * import { BigDecimal } from "effect"
+ * import { BigDecimal } from "@corescript/std"
  *
  * BigDecimal.negate(BigDecimal.fromStringUnsafe("3")) // => BigDecimal.fromBigInt(-3n)
  * BigDecimal.negate(BigDecimal.fromStringUnsafe("-6")) // => BigDecimal.fromBigInt(6n)
@@ -1097,7 +1097,7 @@ export const negate = (n: BigDecimal): BigDecimal => make(-n.value, n.scale);
  * **Example** (Computing remainders safely)
  *
  * ```ts import.meta.vitest
- * import { BigDecimal, Option } from "effect"
+ * import { BigDecimal, Option } from "@corescript/std"
  *
  * const two = BigDecimal.fromStringUnsafe("2")
  * const three = BigDecimal.fromStringUnsafe("3")
@@ -1143,7 +1143,7 @@ export const remainder: {
  * **Example** (Computing remainders unsafely)
  *
  * ```ts import.meta.vitest
- * import { BigDecimal } from "effect"
+ * import { BigDecimal } from "@corescript/std"
  *
  * BigDecimal.remainderUnsafe(
  *   BigDecimal.fromStringUnsafe("3"),
@@ -1180,7 +1180,7 @@ export const remainderUnsafe: {
  * **Example** (Checking decimal equivalence)
  *
  * ```ts import.meta.vitest
- * import { BigDecimal } from "effect"
+ * import { BigDecimal } from "@corescript/std"
  *
  * const a = BigDecimal.fromStringUnsafe("1.50")
  * const b = BigDecimal.fromStringUnsafe("1.5")
@@ -1208,7 +1208,7 @@ export const Equivalence: Equ.Equivalence<BigDecimal> = Equ.make(
  * **Example** (Checking decimal equality)
  *
  * ```ts import.meta.vitest
- * import { BigDecimal } from "effect"
+ * import { BigDecimal } from "@corescript/std"
  *
  * const a = BigDecimal.fromStringUnsafe("1.5")
  * const b = BigDecimal.fromStringUnsafe("1.50")
@@ -1239,7 +1239,7 @@ export const equals: {
  * **Example** (Creating decimals from bigint)
  *
  * ```ts import.meta.vitest
- * import { BigDecimal } from "effect"
+ * import { BigDecimal } from "@corescript/std"
  *
  * const decimal = BigDecimal.fromBigInt(123n)
  * decimal // => BigDecimal.fromStringUnsafe("123")
@@ -1273,7 +1273,7 @@ export const fromBigInt = (n: bigint): BigDecimal => make(n, 0);
  * **Example** (Creating decimals from finite numbers)
  *
  * ```ts import.meta.vitest
- * import { BigDecimal } from "effect"
+ * import { BigDecimal } from "@corescript/std"
  *
  * BigDecimal.fromNumberUnsafe(123) // => BigDecimal.fromBigInt(123n)
  * BigDecimal.fromNumberUnsafe(123.456) // => BigDecimal.fromStringUnsafe("123.456")
@@ -1312,7 +1312,7 @@ export const fromNumberUnsafe = (n: number): BigDecimal => {
  * **Example** (Creating decimals from numbers safely)
  *
  * ```ts import.meta.vitest
- * import { BigDecimal, Option } from "effect"
+ * import { BigDecimal, Option } from "@corescript/std"
  *
  * BigDecimal.fromNumber(123.456) // => Option.some(BigDecimal.fromStringUnsafe("123.456"))
  * BigDecimal.fromNumber(Infinity) // => Option.none()
@@ -1356,7 +1356,7 @@ export const fromNumber = (n: number): Option.Option<BigDecimal> => {
  * **Example** (Parsing decimal strings safely)
  *
  * ```ts import.meta.vitest
- * import { BigDecimal, Option } from "effect"
+ * import { BigDecimal, Option } from "@corescript/std"
  *
  * BigDecimal.fromString("123.456") // => Option.some(BigDecimal.make(123456n, 3))
  * BigDecimal.fromString("123.abc") // => Option.none()
@@ -1437,7 +1437,7 @@ export const fromString = (s: string): Option.Option<BigDecimal> => {
  * **Example** (Parsing decimal strings unsafely)
  *
  * ```ts import.meta.vitest
- * import { BigDecimal } from "effect"
+ * import { BigDecimal } from "@corescript/std"
  *
  * BigDecimal.fromStringUnsafe("123") // => BigDecimal.fromBigInt(123n)
  * BigDecimal.fromStringUnsafe("123.456") // => BigDecimal.make(123456n, 3)
@@ -1469,7 +1469,7 @@ export const fromStringUnsafe = (s: string): BigDecimal => {
  * **Example** (Formatting decimals)
  *
  * ```ts import.meta.vitest
- * import { BigDecimal } from "effect"
+ * import { BigDecimal } from "@corescript/std"
  *
  * BigDecimal.format(BigDecimal.fromStringUnsafe("-5")) // => "-5"
  * BigDecimal.format(BigDecimal.fromStringUnsafe("123.456")) // => "123.456"
@@ -1510,7 +1510,7 @@ export const format = (n: BigDecimal): string => {
  * **Example** (Formatting decimals exponentially)
  *
  * ```ts import.meta.vitest
- * import { BigDecimal } from "effect"
+ * import { BigDecimal } from "@corescript/std"
  *
  * BigDecimal.toExponential(BigDecimal.make(123456n, -5)) // => "1.23456e+10"
  * ```
@@ -1552,7 +1552,7 @@ export const toExponential = (n: BigDecimal): string => {
  * **Example** (Converting decimals to numbers)
  *
  * ```ts import.meta.vitest
- * import { BigDecimal } from "effect"
+ * import { BigDecimal } from "@corescript/std"
  *
  * BigDecimal.toNumberUnsafe(BigDecimal.fromStringUnsafe("123.456")) // => 123.456
  * ```
@@ -1575,7 +1575,7 @@ export const toNumberUnsafe = (n: BigDecimal): number => Number(format(n));
  * **Example** (Checking integer decimals)
  *
  * ```ts import.meta.vitest
- * import { BigDecimal } from "effect"
+ * import { BigDecimal } from "@corescript/std"
  *
  * BigDecimal.isInteger(BigDecimal.fromStringUnsafe("0")) // => true
  * BigDecimal.isInteger(BigDecimal.fromStringUnsafe("1")) // => true
@@ -1598,7 +1598,7 @@ export const isInteger = (n: BigDecimal): boolean => normalize(n).scale <= 0;
  * **Example** (Checking zero decimals)
  *
  * ```ts import.meta.vitest
- * import { BigDecimal } from "effect"
+ * import { BigDecimal } from "@corescript/std"
  *
  * BigDecimal.isZero(BigDecimal.fromStringUnsafe("0")) // => true
  * BigDecimal.isZero(BigDecimal.fromStringUnsafe("1")) // => false
@@ -1620,7 +1620,7 @@ export const isZero = (n: BigDecimal): boolean => n.value === bigint0;
  * **Example** (Checking negative decimals)
  *
  * ```ts import.meta.vitest
- * import { BigDecimal } from "effect"
+ * import { BigDecimal } from "@corescript/std"
  *
  * BigDecimal.isNegative(BigDecimal.fromStringUnsafe("-1")) // => true
  * BigDecimal.isNegative(BigDecimal.fromStringUnsafe("0")) // => false
@@ -1643,7 +1643,7 @@ export const isNegative = (n: BigDecimal): boolean => n.value < bigint0;
  * **Example** (Checking positive decimals)
  *
  * ```ts import.meta.vitest
- * import { BigDecimal } from "effect"
+ * import { BigDecimal } from "@corescript/std"
  *
  * BigDecimal.isPositive(BigDecimal.fromStringUnsafe("-1")) // => false
  * BigDecimal.isPositive(BigDecimal.fromStringUnsafe("0")) // => false
@@ -1719,7 +1719,7 @@ export type RoundingMode =
  * **Example** (Rounding decimals)
  *
  * ```ts import.meta.vitest
- * import { BigDecimal } from "effect"
+ * import { BigDecimal } from "@corescript/std"
  *
  * const positive = BigDecimal.round(BigDecimal.fromStringUnsafe("145"), { mode: "from-zero", scale: -1 })
  * positive // => BigDecimal.fromBigInt(150n)
@@ -1818,7 +1818,7 @@ export const round: {
  * **Example** (Truncating decimals)
  *
  * ```ts import.meta.vitest
- * import { BigDecimal } from "effect"
+ * import { BigDecimal } from "@corescript/std"
  *
  * BigDecimal.truncate(BigDecimal.fromStringUnsafe("145"), -1) // => BigDecimal.fromBigInt(140n)
  * BigDecimal.truncate(BigDecimal.fromStringUnsafe("-14.5")) // => BigDecimal.fromBigInt(-14n)
@@ -1869,7 +1869,7 @@ export const truncate: {
  * **Example** (Rounding decimals up)
  *
  * ```ts import.meta.vitest
- * import { BigDecimal } from "effect"
+ * import { BigDecimal } from "@corescript/std"
  *
  * BigDecimal.ceil(BigDecimal.fromStringUnsafe("145"), -1) // => BigDecimal.fromBigInt(150n)
  * BigDecimal.ceil(BigDecimal.fromStringUnsafe("-14.5")) // => BigDecimal.fromBigInt(-14n)
@@ -1926,7 +1926,7 @@ export const digitAt: {
  * **Example** (Rounding decimals down)
  *
  * ```ts import.meta.vitest
- * import { BigDecimal } from "effect"
+ * import { BigDecimal } from "@corescript/std"
  *
  * BigDecimal.floor(BigDecimal.fromStringUnsafe("145"), -1) // => BigDecimal.fromBigInt(140n)
  * BigDecimal.floor(BigDecimal.fromStringUnsafe("-14.5")) // => BigDecimal.fromBigInt(-15n)

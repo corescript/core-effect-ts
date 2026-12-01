@@ -28,7 +28,7 @@ import * as effect from "./internal/effect.ts";
  * **Example** (Reading current time)
  *
  * ```ts import.meta.vitest
- * import { Clock, Effect } from "effect"
+ * import { Clock, Effect } from "@corescript/std"
  *
  * const testClock: Clock.Clock = {
  *   currentTimeMillisUnsafe: () => 1_000,
@@ -165,7 +165,7 @@ export interface Clock {
  * **Example** (Accessing the Clock service)
  *
  * ```ts import.meta.vitest
- * import { Clock, Effect } from "effect"
+ * import { Clock, Effect } from "@corescript/std"
  *
  * const testClock: Clock.Clock = {
  *   currentTimeMillisUnsafe: () => 1_000,
@@ -206,7 +206,7 @@ export const Clock: Context.Reference<Clock> = effect.ClockRef;
  * **Example** (Accessing the current Clock service)
  *
  * ```ts import.meta.vitest
- * import { Clock, Effect } from "effect"
+ * import { Clock, Effect } from "@corescript/std"
  *
  * const testClock: Clock.Clock = {
  *   currentTimeMillisUnsafe: () => 1_000,
@@ -249,7 +249,7 @@ export const clockWith: <A, E, R>(f: (clock: Clock) => Effect<A, E, R>) => Effec
  * **Example** (Reading milliseconds)
  *
  * ```ts import.meta.vitest
- * import { Clock, Effect } from "effect"
+ * import { Clock, Effect } from "@corescript/std"
  *
  * const testClock: Clock.Clock = {
  *   currentTimeMillisUnsafe: () => 1_000,
@@ -292,7 +292,7 @@ export const currentTimeMillis: Effect<number> = effect.currentTimeMillis;
  * **Example** (Reading nanoseconds)
  *
  * ```ts import.meta.vitest
- * import { Clock, Effect } from "effect"
+ * import { Clock, Effect } from "@corescript/std"
  *
  * const testClock: Clock.Clock = {
  *   currentTimeMillisUnsafe: () => 1_000,

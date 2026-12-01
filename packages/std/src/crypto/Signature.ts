@@ -481,8 +481,8 @@ const checkSaltLength = (algorithm: Algorithm, cryptoKey: CryptoKey): void => {
  * **Example** (Signing and verifying with Ed25519)
  *
  * ```ts import.meta.vitest
- * import { Effect, Layer } from "effect"
- * import { SecureRandom, Signature } from "effect/crypto"
+ * import { Effect, Layer } from "@corescript/std"
+ * import { SecureRandom, Signature } from "@corescript/std/crypto"
  *
  * const program = Effect.gen(function*() {
  *   const signature = yield* Signature.Signature

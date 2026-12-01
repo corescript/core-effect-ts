@@ -304,7 +304,7 @@ const DisposingRuntimes = Context.Reference<ReadonlySet<ManagedRuntime<any, any>
  * **Example** (Creating a managed runtime)
  *
  * ```ts import.meta.vitest
- * import { Context, Effect, Layer, ManagedRuntime } from "effect"
+ * import { Context, Effect, Layer, ManagedRuntime } from "@corescript/std"
  *
  * const notifications: Array<string> = []
  *

@@ -29,7 +29,7 @@
  * **Example** (Escaping special characters)
  *
  * ```ts import.meta.vitest
- * import { JsonPointer } from "effect"
+ * import { JsonPointer } from "@corescript/std"
  *
  * JsonPointer.escapeToken("a/b") // => "a~1b"
  * JsonPointer.escapeToken("c~d") // => "c~0d"
@@ -66,7 +66,7 @@ export function escapeToken(token: string): string {
  * **Example** (Unescaping special characters)
  *
  * ```ts import.meta.vitest
- * import { JsonPointer } from "effect"
+ * import { JsonPointer } from "@corescript/std"
  *
  * JsonPointer.unescapeToken("a~1b") // => "a/b"
  * JsonPointer.unescapeToken("c~0d") // => "c~d"
@@ -124,7 +124,7 @@ export function decodeUriFragment(fragment: string): string | undefined {
  * **Example** (Parsing URI fragments)
  *
  * ```ts import.meta.vitest
- * import { JsonPointer } from "effect"
+ * import { JsonPointer } from "@corescript/std"
  *
  * JsonPointer.parseUriFragment("#/users/a~1b") // => ["users", "a/b"]
  * JsonPointer.parseUriFragment("#/caf%C3%A9") // => ["café"]
@@ -165,7 +165,7 @@ export function parseUriFragment(fragment: string): ReadonlyArray<string> | unde
  * **Example** (Formatting a URI fragment)
  *
  * ```ts import.meta.vitest
- * import { JsonPointer } from "effect"
+ * import { JsonPointer } from "@corescript/std"
  *
  * JsonPointer.formatUriFragment(["users", "a/b", "Rate%"]) // => "#/users/a~1b/Rate%25"
  * ```

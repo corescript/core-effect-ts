@@ -232,7 +232,7 @@ export type Input = PathFilter | string | Iterable<string | Rule>;
  * **Example** (Including a file inside an excluded directory)
  *
  * ```ts import.meta.vitest
- * import { PathFilter } from "effect"
+ * import { PathFilter } from "@corescript/std"
  *
  * const filter = PathFilter.make([
  *   PathFilter.exclude("dist", { subtree: "inherit" }),
@@ -290,7 +290,7 @@ export const empty: PathFilter = make([]);
  * **Example** (Converting patterns and rules)
  *
  * ```ts import.meta.vitest
- * import { PathFilter } from "effect"
+ * import { PathFilter } from "@corescript/std"
  *
  * const sources = PathFilter.fromInput(["src/**\/*.ts", "!**\/*.test.ts"])
  * const ignored = PathFilter.fromInput([PathFilter.exclude("dist")])
@@ -327,7 +327,7 @@ export const fromInput = (input: Input): PathFilter => {
  * **Example** (Selecting source files)
  *
  * ```ts import.meta.vitest
- * import { PathFilter } from "effect"
+ * import { PathFilter } from "@corescript/std"
  *
  * const sources = PathFilter.select(["src/**\/*.ts", "!**\/*.test.ts"])
  *
@@ -414,7 +414,7 @@ const toMatcher = (pattern: string | PathMatcher, dot: boolean | undefined): Pat
  * **Example** (Choosing what an excluded directory means for its contents)
  *
  * ```ts import.meta.vitest
- * import { PathFilter } from "effect"
+ * import { PathFilter } from "@corescript/std"
  *
  * const keep = PathFilter.include("logs/keep.log")
  * const barrier = PathFilter.make([PathFilter.exclude("logs"), keep])
@@ -502,7 +502,7 @@ export const include: {
  * **Example** (Layering a nested filter)
  *
  * ```ts import.meta.vitest
- * import { PathFilter } from "effect"
+ * import { PathFilter } from "@corescript/std"
  *
  * const root = PathFilter.make([PathFilter.exclude("**\/*.log")])
  * const nested = PathFilter.make([PathFilter.include("keep.log", { scope: "logs" })])
@@ -548,7 +548,7 @@ export const concat: {
  * **Example** (Selecting files that are not ignored)
  *
  * ```ts import.meta.vitest
- * import { IgnoreFile, PathFilter } from "effect"
+ * import { IgnoreFile, PathFilter } from "@corescript/std"
  *
  * const ignored = IgnoreFile.gitignore("*.log\n!keep.log\n")
  * const filter = PathFilter.restrict("**\/*.ts", ignored)
@@ -615,7 +615,7 @@ const segmentsOf = (path: string): Array<string> => {
  * **Example** (Finding the deciding rule)
  *
  * ```ts import.meta.vitest
- * import { PathFilter } from "effect"
+ * import { PathFilter } from "@corescript/std"
  *
  * const logs = PathFilter.exclude("**\/*.log")
  * const keep = PathFilter.include("logs/keep.log")
@@ -691,7 +691,7 @@ const toMatch = (filter: PathFilter, decision: number): Match => {
  * **Example** (Testing directories)
  *
  * ```ts import.meta.vitest
- * import { PathFilter, pipe } from "effect"
+ * import { PathFilter, pipe } from "@corescript/std"
  *
  * const filter = PathFilter.make([PathFilter.exclude("build", { directoryOnly: true })])
  *

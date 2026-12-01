@@ -386,7 +386,7 @@ export declare namespace TimeZone {
  * **Example** (Resolving ambiguous local times)
  *
  * ```ts import.meta.vitest
- * import { DateTime, Option } from "effect"
+ * import { DateTime, Option } from "@corescript/std"
  *
  * // Fall-back example: 01:30 on Nov 2, 2025 in New York happens twice
  * const ambiguousTime = { year: 2025, month: 11, day: 2, hour: 1, minute: 30 }
@@ -555,7 +555,7 @@ export const isZoned: (self: DateTime) => self is Zoned = Internal.isZoned;
  * **Example** (Comparing DateTime values for equivalence)
  *
  * ```ts import.meta.vitest
- * import { DateTime } from "effect"
+ * import { DateTime } from "@corescript/std"
  *
  * const utc = DateTime.makeUnsafe("2024-01-01T12:00:00Z")
  * const zoned = DateTime.makeZonedUnsafe("2024-01-01T12:00:00Z", {
@@ -582,7 +582,7 @@ export const Equivalence: Equ.Equivalence<DateTime> = Internal.Equivalence;
  * **Example** (Sorting DateTime values chronologically)
  *
  * ```ts import.meta.vitest
- * import { Array, DateTime } from "effect"
+ * import { Array, DateTime } from "@corescript/std"
  *
  * const dates = [
  *   DateTime.makeUnsafe("2024-03-01"),
@@ -611,7 +611,7 @@ export const Order: order.Order<DateTime> = Internal.Order;
  * **Example** (Clamping DateTime values)
  *
  * ```ts import.meta.vitest
- * import { DateTime } from "effect"
+ * import { DateTime } from "@corescript/std"
  *
  * const min = DateTime.makeUnsafe("2024-01-01")
  * const max = DateTime.makeUnsafe("2024-12-31")
@@ -649,7 +649,7 @@ export const clamp: {
  * **Example** (Creating DateTime values from Dates)
  *
  * ```ts import.meta.vitest
- * import { DateTime } from "effect"
+ * import { DateTime } from "@corescript/std"
  *
  * DateTime.fromDateUnsafe(new Date("2024-01-01T12:00:00Z")) // => DateTime.makeUnsafe("2024-01-01T12:00:00Z")
  * ```
@@ -679,7 +679,7 @@ export const fromDateUnsafe: (date: Date) => Utc = Internal.fromDateUnsafe;
  * **Example** (Creating DateTime values unsafely)
  *
  * ```ts import.meta.vitest
- * import { DateTime } from "effect"
+ * import { DateTime } from "@corescript/std"
  *
  * // from Date
  * DateTime.makeUnsafe(new Date("2024-01-01T12:00:00Z")) // => DateTime.makeUnsafe("2024-01-01T12:00:00Z")
@@ -704,7 +704,7 @@ export const makeUnsafe: <A extends DateTime.Input>(input: A) => DateTime.Preser
  * **Example** (Creating from epoch seconds)
  *
  * ```ts import.meta.vitest
- * import { DateTime } from "effect"
+ * import { DateTime } from "@corescript/std"
  *
  * DateTime.fromEpochSeconds(1704067200).toJSON() // => "2024-01-01T00:00:00.000Z"
  * ```
@@ -739,7 +739,7 @@ export const fromEpochSeconds: (seconds: number) => Utc = Internal.fromEpochSeco
  * **Example** (Creating zoned DateTime values unsafely)
  *
  * ```ts import.meta.vitest
- * import { DateTime } from "effect"
+ * import { DateTime } from "@corescript/std"
  *
  * const zoned = DateTime.makeZonedUnsafe("2024-06-15T14:30:00Z", {
  *   timeZone: "Europe/London"
@@ -785,7 +785,7 @@ export const makeZonedUnsafe: (
  * **Example** (Creating optional zoned DateTime values)
  *
  * ```ts import.meta.vitest
- * import { DateTime, Option } from "effect"
+ * import { DateTime, Option } from "@corescript/std"
  *
  * const result = DateTime.makeZoned("2024-06-15T14:30:00Z", {
  *   timeZone: "Europe/London"
@@ -825,7 +825,7 @@ export const makeZoned: (
  * **Example** (Creating optional DateTime values)
  *
  * ```ts import.meta.vitest
- * import { DateTime, Option } from "effect"
+ * import { DateTime, Option } from "@corescript/std"
  *
  * // from Date
  * DateTime.make(new Date("2024-01-01T12:00:00Z")) // => Option.some(DateTime.makeUnsafe("2024-01-01T12:00:00Z"))
@@ -859,7 +859,7 @@ export const make: <A extends DateTime.Input>(input: A) => Option.Option<DateTim
  * **Example** (Parsing zoned DateTime strings)
  *
  * ```ts import.meta.vitest
- * import { DateTime, Option } from "effect"
+ * import { DateTime, Option } from "@corescript/std"
  *
  * DateTime.makeZonedFromString(
  *   "2024-01-01T12:00:00+02:00[Europe/Berlin]"
@@ -882,8 +882,8 @@ export const makeZonedFromString: (input: string) => Option.Option<Zoned> =
  * **Example** (Getting the current DateTime)
  *
  * ```ts import.meta.vitest
- * import { DateTime, Effect } from "effect"
- * import { TestClock } from "effect/testing"
+ * import { DateTime, Effect } from "@corescript/std"
+ * import { TestClock } from "@corescript/std/testing"
  *
  * await Effect.runPromise(Effect.map(DateTime.now, DateTime.isDateTime)) // => true
  * ```
@@ -901,8 +901,8 @@ export const now: Effect.Effect<Utc> = Internal.now;
  * **Example** (Getting the current Date)
  *
  * ```ts import.meta.vitest
- * import { DateTime, Effect } from "effect"
- * import { TestClock } from "effect/testing"
+ * import { DateTime, Effect } from "@corescript/std"
+ * import { TestClock } from "@corescript/std/testing"
  *
  * await Effect.runPromise(Effect.map(DateTime.nowAsDate, (now) => now instanceof Date)) // => true
  * ```
@@ -929,7 +929,7 @@ export const nowAsDate: Effect.Effect<Date> = Internal.nowAsDate;
  * **Example** (Getting the current DateTime unsafely)
  *
  * ```ts import.meta.vitest
- * import { DateTime } from "effect"
+ * import { DateTime } from "@corescript/std"
  *
  * Number.isFinite(DateTime.toEpochMillis(DateTime.nowUnsafe())) // => true
  * ```
@@ -959,7 +959,7 @@ export const nowUnsafe: LazyArg<Utc> = Internal.nowUnsafe;
  * **Example** (Converting DateTime values to UTC)
  *
  * ```ts import.meta.vitest
- * import { DateTime } from "effect"
+ * import { DateTime } from "@corescript/std"
  *
  * const now = DateTime.makeZonedUnsafe({ year: 2024 }, {
  *   timeZone: "Europe/London"
@@ -982,7 +982,7 @@ export const toUtc: (self: DateTime) => Utc = Internal.toUtc;
  * **Example** (Setting time zones)
  *
  * ```ts import.meta.vitest
- * import { DateTime } from "effect"
+ * import { DateTime } from "@corescript/std"
  *
  * const zone = DateTime.zoneMakeNamedUnsafe("Europe/London")
  * const zoned: DateTime.Zoned = DateTime.setZone(DateTime.makeUnsafe("2024-01-01"), zone)
@@ -1022,7 +1022,7 @@ export const setZone: {
  * **Example** (Setting fixed-offset time zones)
  *
  * ```ts import.meta.vitest
- * import { DateTime } from "effect"
+ * import { DateTime } from "@corescript/std"
  *
  * const dateTime = DateTime.makeUnsafe("2024-01-01")
  * const zoned: DateTime.Zoned = DateTime.setZoneOffset(dateTime, 3 * 60 * 60 * 1000)
@@ -1069,7 +1069,7 @@ export const setZoneOffset: {
  * **Example** (Creating named time zones unsafely)
  *
  * ```ts import.meta.vitest
- * import { DateTime } from "effect"
+ * import { DateTime } from "@corescript/std"
  *
  * DateTime.zoneToString(DateTime.zoneMakeNamedUnsafe("Europe/London")) // => "Europe/London"
  * DateTime.zoneToString(DateTime.zoneMakeNamedUnsafe("Asia/Tokyo")) // => "Asia/Tokyo"
@@ -1095,7 +1095,7 @@ export const zoneMakeNamedUnsafe: (zoneId: string) => TimeZone.Named = Internal.
  * **Example** (Creating fixed-offset time zones)
  *
  * ```ts import.meta.vitest
- * import { DateTime } from "effect"
+ * import { DateTime } from "@corescript/std"
  *
  * // Create a time zone with +3 hours offset
  * const zone = DateTime.zoneMakeOffset(3 * 60 * 60 * 1000)
@@ -1124,7 +1124,7 @@ export const zoneMakeOffset: (offset: number) => TimeZone.Offset = Internal.zone
  * **Example** (Creating optional named time zones)
  *
  * ```ts import.meta.vitest
- * import { DateTime, Option } from "effect"
+ * import { DateTime, Option } from "@corescript/std"
  *
  * DateTime.zoneMakeNamed("Europe/London").pipe(Option.map(DateTime.zoneToString)) // => Option.some("Europe/London")
  * DateTime.zoneMakeNamed("Invalid/Zone") // => Option.none()
@@ -1153,7 +1153,7 @@ export const zoneMakeNamed: (zoneId: string) => Option.Option<TimeZone.Named> =
  * **Example** (Creating named time zones effectfully)
  *
  * ```ts import.meta.vitest
- * import { DateTime, Effect } from "effect"
+ * import { DateTime, Effect } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const zone = yield* DateTime.zoneMakeNamedEffect("Europe/London")
@@ -1183,7 +1183,7 @@ export const zoneMakeNamedEffect: (
  * **Example** (Creating local time zones)
  *
  * ```ts import.meta.vitest
- * import { DateTime } from "effect"
+ * import { DateTime } from "@corescript/std"
  *
  * DateTime.isTimeZoneNamed(DateTime.zoneMakeLocal()) // => true
  * ```
@@ -1204,7 +1204,7 @@ export const zoneMakeLocal: () => TimeZone.Named = Internal.zoneMakeLocal;
  * **Example** (Parsing time zones)
  *
  * ```ts import.meta.vitest
- * import { DateTime, Option } from "effect"
+ * import { DateTime, Option } from "@corescript/std"
  *
  * DateTime.zoneFromString("Europe/London").pipe(Option.map(DateTime.zoneToString)) // => Option.some("Europe/London")
  * DateTime.zoneFromString("+03:00").pipe(Option.map(DateTime.zoneToString)) // => Option.some("+03:00")
@@ -1228,7 +1228,7 @@ export const zoneFromString: (zone: string) => Option.Option<TimeZone> = Interna
  * **Example** (Formatting time zones)
  *
  * ```ts import.meta.vitest
- * import { DateTime } from "effect"
+ * import { DateTime } from "@corescript/std"
  *
  * DateTime.zoneToString(DateTime.zoneMakeOffset(3 * 60 * 60 * 1000)) // => "+03:00"
  * DateTime.zoneToString(DateTime.zoneMakeNamedUnsafe("Europe/London")) // => "Europe/London"
@@ -1247,7 +1247,7 @@ export const zoneToString: (self: TimeZone) => string = Internal.zoneToString;
  * **Example** (Setting named time zones safely)
  *
  * ```ts import.meta.vitest
- * import { DateTime, Option } from "effect"
+ * import { DateTime, Option } from "@corescript/std"
  *
  * const dateTime = DateTime.makeUnsafe("2024-01-01")
  * const result = DateTime.setZoneNamed(dateTime, "Europe/London").pipe(Option.map(DateTime.formatIsoZoned))
@@ -1284,7 +1284,7 @@ export const setZoneNamed: {
  * **Example** (Setting named time zones unsafely)
  *
  * ```ts import.meta.vitest
- * import { DateTime } from "effect"
+ * import { DateTime } from "@corescript/std"
  *
  * const dateTime = DateTime.makeUnsafe("2024-01-01")
  * const zoned = DateTime.setZoneNamedUnsafe(dateTime, "Europe/London")
@@ -1331,7 +1331,7 @@ export const setZoneNamedUnsafe: {
  * **Example** (Measuring distance between DateTime values)
  *
  * ```ts import.meta.vitest
- * import { DateTime, Duration } from "effect"
+ * import { DateTime, Duration } from "@corescript/std"
  *
  * const start = DateTime.makeUnsafe("2024-01-01T00:00:00Z")
  * const end = DateTime.add(start, { minutes: 1 })
@@ -1354,7 +1354,7 @@ export const distance: {
  * **Example** (Selecting the earlier DateTime)
  *
  * ```ts import.meta.vitest
- * import { DateTime } from "effect"
+ * import { DateTime } from "@corescript/std"
  *
  * const date1 = DateTime.makeUnsafe("2024-01-01")
  * const date2 = DateTime.makeUnsafe("2024-02-01")
@@ -1377,7 +1377,7 @@ export const min: {
  * **Example** (Selecting the later DateTime)
  *
  * ```ts import.meta.vitest
- * import { DateTime } from "effect"
+ * import { DateTime } from "@corescript/std"
  *
  * const date1 = DateTime.makeUnsafe("2024-01-01")
  * const date2 = DateTime.makeUnsafe("2024-02-01")
@@ -1400,7 +1400,7 @@ export const max: {
  * **Example** (Checking whether a DateTime is later)
  *
  * ```ts import.meta.vitest
- * import { DateTime } from "effect"
+ * import { DateTime } from "@corescript/std"
  *
  * const date1 = DateTime.makeUnsafe("2024-02-01")
  * const date2 = DateTime.makeUnsafe("2024-01-01")
@@ -1424,7 +1424,7 @@ export const isGreaterThan: {
  * **Example** (Checking whether a DateTime is later or equal)
  *
  * ```ts import.meta.vitest
- * import { DateTime } from "effect"
+ * import { DateTime } from "@corescript/std"
  *
  * const date1 = DateTime.makeUnsafe("2024-01-01")
  * const date2 = DateTime.makeUnsafe("2024-01-01")
@@ -1450,7 +1450,7 @@ export const isGreaterThanOrEqualTo: {
  * **Example** (Checking whether a DateTime is earlier)
  *
  * ```ts import.meta.vitest
- * import { DateTime } from "effect"
+ * import { DateTime } from "@corescript/std"
  *
  * const date1 = DateTime.makeUnsafe("2024-01-01")
  * const date2 = DateTime.makeUnsafe("2024-02-01")
@@ -1474,7 +1474,7 @@ export const isLessThan: {
  * **Example** (Checking whether a DateTime is earlier or equal)
  *
  * ```ts import.meta.vitest
- * import { DateTime } from "effect"
+ * import { DateTime } from "@corescript/std"
  *
  * const date1 = DateTime.makeUnsafe("2024-01-01")
  * const date2 = DateTime.makeUnsafe("2024-01-01")
@@ -1500,7 +1500,7 @@ export const isLessThanOrEqualTo: {
  * **Example** (Checking whether a DateTime is within bounds)
  *
  * ```ts import.meta.vitest
- * import { DateTime } from "effect"
+ * import { DateTime } from "@corescript/std"
  *
  * const min = DateTime.makeUnsafe("2024-01-01")
  * const max = DateTime.makeUnsafe("2024-12-31")
@@ -1528,8 +1528,8 @@ export const between: {
  * **Example** (Checking future DateTime values effectfully)
  *
  * ```ts import.meta.vitest
- * import { DateTime, Effect } from "effect"
- * import { TestClock } from "effect/testing"
+ * import { DateTime, Effect } from "@corescript/std"
+ * import { TestClock } from "@corescript/std/testing"
  *
  * const futureDate = DateTime.makeUnsafe(1)
  * await Effect.runPromise(Effect.provide(DateTime.isFuture(futureDate), TestClock.layer())) // => true
@@ -1556,7 +1556,7 @@ export const isFuture: (self: DateTime) => Effect.Effect<boolean> = Internal.isF
  * **Example** (Checking future DateTime values unsafely)
  *
  * ```ts
- * import { DateTime } from "effect"
+ * import { DateTime } from "@corescript/std"
  *
  * const oneHourFromNow = DateTime.add(DateTime.nowUnsafe(), { hours: 1 })
  * DateTime.isFutureUnsafe(oneHourFromNow)
@@ -1578,8 +1578,8 @@ export const isFutureUnsafe: (self: DateTime) => boolean = Internal.isFutureUnsa
  * **Example** (Checking past DateTime values effectfully)
  *
  * ```ts import.meta.vitest
- * import { DateTime, Effect } from "effect"
- * import { TestClock } from "effect/testing"
+ * import { DateTime, Effect } from "@corescript/std"
+ * import { TestClock } from "@corescript/std/testing"
  *
  * const pastDate = DateTime.makeUnsafe(-1)
  * await Effect.runPromise(Effect.provide(DateTime.isPast(pastDate), TestClock.layer())) // => true
@@ -1606,7 +1606,7 @@ export const isPast: (self: DateTime) => Effect.Effect<boolean> = Internal.isPas
  * **Example** (Checking past DateTime values unsafely)
  *
  * ```ts
- * import { DateTime } from "effect"
+ * import { DateTime } from "@corescript/std"
  *
  * const oneHourAgo = DateTime.subtract(DateTime.nowUnsafe(), { hours: 1 })
  * DateTime.isPastUnsafe(oneHourAgo)
@@ -1632,7 +1632,7 @@ export const isPastUnsafe: (self: DateTime) => boolean = Internal.isPastUnsafe;
  * **Example** (Converting DateTime values to UTC Dates)
  *
  * ```ts import.meta.vitest
- * import { DateTime } from "effect"
+ * import { DateTime } from "@corescript/std"
  *
  * const dt = DateTime.makeZonedUnsafe("2024-01-01T12:00:00Z", {
  *   timeZone: "Europe/London"
@@ -1660,7 +1660,7 @@ export const toDateUtc: (self: DateTime) => Date = Internal.toDateUtc;
  * **Example** (Converting DateTime values to Dates)
  *
  * ```ts import.meta.vitest
- * import { DateTime } from "effect"
+ * import { DateTime } from "@corescript/std"
  *
  * const utc = DateTime.makeUnsafe("2024-07-01T12:00:00Z")
  * const zoned = DateTime.makeZonedUnsafe("2024-07-01T12:00:00Z", {
@@ -1689,7 +1689,7 @@ export const toDate: (self: DateTime) => Date = Internal.toDate;
  * **Example** (Reading zoned offsets)
  *
  * ```ts import.meta.vitest
- * import { DateTime } from "effect"
+ * import { DateTime } from "@corescript/std"
  *
  * const zoned = DateTime.makeZonedUnsafe("2024-01-01T12:00:00Z", {
  *   timeZone: "Europe/London"
@@ -1714,7 +1714,7 @@ export const zonedOffset: (self: Zoned) => number = Internal.zonedOffset;
  * **Example** (Formatting zoned offsets)
  *
  * ```ts import.meta.vitest
- * import { DateTime } from "effect"
+ * import { DateTime } from "@corescript/std"
  *
  * const zoned = DateTime.makeZonedUnsafe("2024-01-01T12:00:00Z", {
  *   timeZone: DateTime.zoneMakeOffset(3 * 60 * 60 * 1000) // +3 hours
@@ -1739,7 +1739,7 @@ export const zonedOffsetIso: (self: Zoned) => string = Internal.zonedOffsetIso;
  * **Example** (Reading epoch milliseconds)
  *
  * ```ts import.meta.vitest
- * import { DateTime } from "effect"
+ * import { DateTime } from "@corescript/std"
  *
  * const dt = DateTime.makeUnsafe("2024-01-01T00:00:00Z")
  * DateTime.toEpochMillis(dt) // => 1704067200000
@@ -1762,7 +1762,7 @@ export const toEpochMillis: (self: DateTime) => number = Internal.toEpochMillis;
  * **Example** (Reading epoch seconds)
  *
  * ```ts import.meta.vitest
- * import { DateTime } from "effect"
+ * import { DateTime } from "@corescript/std"
  *
  * const dt = DateTime.makeUnsafe("2024-01-01T00:00:00Z")
  * DateTime.toEpochSeconds(dt) // => 1704067200
@@ -1781,7 +1781,7 @@ export const toEpochSeconds: (self: DateTime) => number = Internal.toEpochSecond
  * **Example** (Removing time components)
  *
  * ```ts import.meta.vitest
- * import { DateTime } from "effect"
+ * import { DateTime } from "@corescript/std"
  *
  * // returns "2024-01-01T00:00:00Z"
  * DateTime.makeZonedUnsafe("2024-01-01T05:00:00Z", {
@@ -1813,7 +1813,7 @@ export const removeTime: (self: DateTime) => Utc = Internal.removeTime;
  * **Example** (Reading DateTime parts)
  *
  * ```ts import.meta.vitest
- * import { DateTime } from "effect"
+ * import { DateTime } from "@corescript/std"
  *
  * const dt = DateTime.makeUnsafe("2024-01-01T12:30:45.123Z")
  * const parts = DateTime.toParts(dt)
@@ -1837,7 +1837,7 @@ export const toParts: (self: DateTime) => DateTime.PartsWithWeekday = Internal.t
  * **Example** (Reading UTC DateTime parts)
  *
  * ```ts import.meta.vitest
- * import { DateTime } from "effect"
+ * import { DateTime } from "@corescript/std"
  *
  * const zoned = DateTime.makeZonedUnsafe("2024-01-01T12:30:45.123Z", {
  *   timeZone: "Europe/London"
@@ -1863,7 +1863,7 @@ export const toPartsUtc: (self: DateTime) => DateTime.PartsWithWeekday = Interna
  * **Example** (Reading UTC DateTime parts by key)
  *
  * ```ts import.meta.vitest
- * import { DateTime } from "effect"
+ * import { DateTime } from "@corescript/std"
  *
  * const dateTime = DateTime.makeUnsafe({ year: 2024 })
  * DateTime.getPartUtc(dateTime, "year") // => 2024
@@ -1888,7 +1888,7 @@ export const getPartUtc: {
  * **Example** (Reading DateTime parts by key)
  *
  * ```ts import.meta.vitest
- * import { DateTime } from "effect"
+ * import { DateTime } from "@corescript/std"
  *
  * const dateTime = DateTime.makeZonedUnsafe({ year: 2024 }, {
  *   timeZone: "Europe/London"
@@ -1915,7 +1915,7 @@ export const getPart: {
  * **Example** (Updating DateTime parts)
  *
  * ```ts import.meta.vitest
- * import { DateTime } from "effect"
+ * import { DateTime } from "@corescript/std"
  *
  * const dt = DateTime.makeZonedUnsafe("2024-01-01T12:00:00Z", { timeZone: "UTC" })
  * const updated = DateTime.setParts(dt, {
@@ -1946,7 +1946,7 @@ export const setParts: {
  * **Example** (Updating UTC DateTime parts)
  *
  * ```ts import.meta.vitest
- * import { DateTime } from "effect"
+ * import { DateTime } from "@corescript/std"
  *
  * const dt = DateTime.makeUnsafe("2024-01-01T12:00:00Z")
  * const updated = DateTime.setPartsUtc(dt, {
@@ -1983,7 +1983,7 @@ export const setPartsUtc: {
  * **Example** (Accessing the current time zone service)
  *
  * ```ts import.meta.vitest
- * import { DateTime, Effect } from "effect"
+ * import { DateTime, Effect } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   return DateTime.zoneToString(yield* DateTime.CurrentTimeZone)
@@ -2009,7 +2009,7 @@ export class CurrentTimeZone extends Context.Service<CurrentTimeZone, TimeZone>(
  * **Example** (Setting the current time zone)
  *
  * ```ts import.meta.vitest
- * import { DateTime, Effect } from "effect"
+ * import { DateTime, Effect } from "@corescript/std"
  *
  * await Effect.runPromise(Effect.gen(function*() {
  *   const zoned = yield* DateTime.setZoneCurrent(DateTime.makeUnsafe("2024-01-01"))
@@ -2030,7 +2030,7 @@ export const setZoneCurrent = (self: DateTime): Effect.Effect<Zoned, never, Curr
  * **Example** (Providing the current time zone)
  *
  * ```ts import.meta.vitest
- * import { DateTime, Effect } from "effect"
+ * import { DateTime, Effect } from "@corescript/std"
  *
  * const zone = DateTime.zoneMakeNamedUnsafe("Europe/London")
  *
@@ -2061,7 +2061,7 @@ export const withCurrentZone: {
  * **Example** (Providing the local time zone)
  *
  * ```ts import.meta.vitest
- * import { DateTime, Effect } from "effect"
+ * import { DateTime, Effect } from "@corescript/std"
  *
  * await Effect.runPromise(Effect.gen(function*() {
  *   return DateTime.isZoned(yield* DateTime.nowInCurrentZone)
@@ -2083,7 +2083,7 @@ export const withCurrentZoneLocal = <A, E, R>(
  * **Example** (Providing a fixed-offset time zone)
  *
  * ```ts import.meta.vitest
- * import { DateTime, Effect } from "effect"
+ * import { DateTime, Effect } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   return DateTime.zoneToString(yield* DateTime.CurrentTimeZone)
@@ -2126,7 +2126,7 @@ export const withCurrentZoneOffset: {
  * **Example** (Providing a named time zone)
  *
  * ```ts import.meta.vitest
- * import { DateTime, Effect } from "effect"
+ * import { DateTime, Effect } from "@corescript/std"
  *
  * await Effect.runPromise(Effect.gen(function*() {
  *   const zoned = yield* DateTime.setZoneCurrent(DateTime.makeUnsafe("2024-01-01"))
@@ -2163,7 +2163,7 @@ export const withCurrentZoneNamed: {
  * **Example** (Getting the current time in the current zone)
  *
  * ```ts import.meta.vitest
- * import { DateTime, Effect } from "effect"
+ * import { DateTime, Effect } from "@corescript/std"
  *
  * await Effect.runPromise(Effect.gen(function*() {
  *   return DateTime.zoneToString((yield* DateTime.nowInCurrentZone).zone)
@@ -2201,7 +2201,7 @@ export const nowInCurrentZone: Effect.Effect<Zoned, never, CurrentTimeZone> = Ef
  * **Example** (Mutating DateTime values with Dates)
  *
  * ```ts import.meta.vitest
- * import { DateTime } from "effect"
+ * import { DateTime } from "@corescript/std"
  *
  * const dt = DateTime.makeUnsafe("2024-01-01T12:00:00Z")
  *
@@ -2242,7 +2242,7 @@ export const mutate: {
  * **Example** (Mutating DateTime values with UTC Dates)
  *
  * ```ts import.meta.vitest
- * import { DateTime } from "effect"
+ * import { DateTime } from "@corescript/std"
  *
  * const dt = DateTime.makeZonedUnsafe("2024-01-01T12:00:00Z", {
  *   timeZone: "Europe/London"
@@ -2271,7 +2271,7 @@ export const mutateUtc: {
  * **Example** (Mapping epoch milliseconds)
  *
  * ```ts import.meta.vitest
- * import { DateTime } from "effect"
+ * import { DateTime } from "@corescript/std"
  *
  * // add 10 milliseconds
  * const result = DateTime.makeUnsafe(0).pipe(
@@ -2302,7 +2302,7 @@ export const mapEpochMillis: {
  * **Example** (Applying time zone adjusted Dates)
  *
  * ```ts import.meta.vitest
- * import { DateTime } from "effect"
+ * import { DateTime } from "@corescript/std"
  *
  * // get the time zone adjusted date in milliseconds
  * DateTime.makeZonedUnsafe(0, { timeZone: "Europe/London" }).pipe(
@@ -2331,7 +2331,7 @@ export const withDate: {
  * **Example** (Applying UTC Dates)
  *
  * ```ts import.meta.vitest
- * import { DateTime } from "effect"
+ * import { DateTime } from "@corescript/std"
  *
  * // get the date in milliseconds
  * DateTime.makeUnsafe(0).pipe(
@@ -2354,7 +2354,7 @@ export const withDateUtc: {
  * **Example** (Pattern matching DateTime variants)
  *
  * ```ts import.meta.vitest
- * import { DateTime } from "effect"
+ * import { DateTime } from "@corescript/std"
  *
  * const dt1 = DateTime.makeUnsafe("2024-01-01T12:00:00Z") // Utc
  * const dt2 = DateTime.makeZonedUnsafe("2024-06-15T14:30:00Z", {
@@ -2419,7 +2419,7 @@ export const match: {
  * **Example** (Adding durations)
  *
  * ```ts import.meta.vitest
- * import { DateTime } from "effect"
+ * import { DateTime } from "@corescript/std"
  *
  * // add 5 minutes
  * DateTime.makeUnsafe(0).pipe(
@@ -2445,7 +2445,7 @@ export const addDuration: {
  * **Example** (Subtracting durations)
  *
  * ```ts import.meta.vitest
- * import { DateTime } from "effect"
+ * import { DateTime } from "@corescript/std"
  *
  * // subtract 5 minutes
  * DateTime.makeUnsafe(0).pipe(
@@ -2473,7 +2473,7 @@ export const subtractDuration: {
  * **Example** (Adding date and time parts)
  *
  * ```ts import.meta.vitest
- * import { DateTime } from "effect"
+ * import { DateTime } from "@corescript/std"
  *
  * // add 5 minutes
  * DateTime.makeUnsafe(0).pipe(
@@ -2496,7 +2496,7 @@ export const add: {
  * **Example** (Subtracting date and time parts)
  *
  * ```ts import.meta.vitest
- * import { DateTime } from "effect"
+ * import { DateTime } from "@corescript/std"
  *
  * // subtract 5 minutes
  * DateTime.makeUnsafe(0).pipe(
@@ -2524,7 +2524,7 @@ export const subtract: {
  * **Example** (Rounding down DateTime values)
  *
  * ```ts import.meta.vitest
- * import { DateTime } from "effect"
+ * import { DateTime } from "@corescript/std"
  *
  * // returns "2024-01-01T00:00:00Z"
  * DateTime.makeUnsafe("2024-01-01T12:00:00Z").pipe(
@@ -2559,7 +2559,7 @@ export const startOf: {
  * **Example** (Rounding up DateTime values)
  *
  * ```ts import.meta.vitest
- * import { DateTime } from "effect"
+ * import { DateTime } from "@corescript/std"
  *
  * // returns "2024-01-01T23:59:59.999Z"
  * DateTime.makeUnsafe("2024-01-01T12:00:00Z").pipe(
@@ -2594,7 +2594,7 @@ export const endOf: {
  * **Example** (Rounding DateTime values to nearest units)
  *
  * ```ts import.meta.vitest
- * import { DateTime } from "effect"
+ * import { DateTime } from "@corescript/std"
  *
  * // returns "2024-01-02T00:00:00Z"
  * DateTime.makeUnsafe("2024-01-01T12:01:00Z").pipe(
@@ -2637,7 +2637,7 @@ export const nearest: {
  * **Example** (Formatting DateTime values with Intl options)
  *
  * ```ts import.meta.vitest
- * import { DateTime } from "effect"
+ * import { DateTime } from "@corescript/std"
  *
  * const dt = DateTime.makeZonedUnsafe("2024-06-15T14:30:00Z", {
  *   timeZone: "Europe/London"
@@ -2679,7 +2679,7 @@ export const format: {
  * **Example** (Formatting DateTime values locally)
  *
  * ```ts import.meta.vitest
- * import { DateTime } from "effect"
+ * import { DateTime } from "@corescript/std"
  *
  * const dt = DateTime.makeUnsafe("2024-06-15T14:30:00Z")
  *
@@ -2725,7 +2725,7 @@ export const formatLocal: {
  * **Example** (Formatting DateTime values in UTC)
  *
  * ```ts import.meta.vitest
- * import { DateTime } from "effect"
+ * import { DateTime } from "@corescript/std"
  *
  * const dt = DateTime.makeZonedUnsafe("2024-06-15T14:30:00Z", {
  *   timeZone: "Europe/London"
@@ -2780,7 +2780,7 @@ export const formatUtc: {
  * **Example** (Formatting DateTime values with custom formatters)
  *
  * ```ts import.meta.vitest
- * import { DateTime } from "effect"
+ * import { DateTime } from "@corescript/std"
  *
  * const dt = DateTime.makeUnsafe("2024-06-15T14:30:00Z")
  *
@@ -2819,7 +2819,7 @@ export const formatIntl: {
  * **Example** (Formatting DateTime values as ISO strings)
  *
  * ```ts import.meta.vitest
- * import { DateTime } from "effect"
+ * import { DateTime } from "@corescript/std"
  *
  * DateTime.formatIso(DateTime.makeUnsafe("2024-01-01T12:30:45.123Z")) // => "2024-01-01T12:30:45.123Z"
  *
@@ -2845,7 +2845,7 @@ export const formatIso: (self: DateTime) => string = Internal.formatIso;
  * **Example** (Formatting DateTime values as ISO dates)
  *
  * ```ts import.meta.vitest
- * import { DateTime } from "effect"
+ * import { DateTime } from "@corescript/std"
  *
  * const dt = DateTime.makeUnsafe("2024-01-01T23:30:00Z")
  * DateTime.formatIsoDate(dt) // => "2024-01-01"
@@ -2872,7 +2872,7 @@ export const formatIsoDate: (self: DateTime) => string = Internal.formatIsoDate;
  * **Example** (Formatting DateTime values as UTC ISO dates)
  *
  * ```ts import.meta.vitest
- * import { DateTime } from "effect"
+ * import { DateTime } from "@corescript/std"
  *
  * const dt = DateTime.makeUnsafe("2024-01-01T23:30:00Z")
  * DateTime.formatIsoDateUtc(dt) // => "2024-01-01"
@@ -2900,7 +2900,7 @@ export const formatIsoDateUtc: (self: DateTime) => string = Internal.formatIsoDa
  * **Example** (Formatting DateTime values with offsets)
  *
  * ```ts import.meta.vitest
- * import { DateTime } from "effect"
+ * import { DateTime } from "@corescript/std"
  *
  * const utc = DateTime.makeUnsafe("2024-01-01T12:00:00Z")
  * DateTime.formatIsoOffset(utc) // => "2024-01-01T12:00:00.000Z"
@@ -2929,7 +2929,7 @@ export const formatIsoOffset: (self: DateTime) => string = Internal.formatIsoOff
  * **Example** (Formatting zoned DateTime values)
  *
  * ```ts import.meta.vitest
- * import { DateTime } from "effect"
+ * import { DateTime } from "@corescript/std"
  *
  * const zoned = DateTime.makeZonedUnsafe("2024-06-15T14:30:45.123Z", {
  *   timeZone: "Europe/London"
@@ -2960,7 +2960,7 @@ export const formatIsoZoned: (self: Zoned) => string = Internal.formatIsoZoned;
  * **Example** (Providing current time zone layers)
  *
  * ```ts import.meta.vitest
- * import { DateTime, Effect } from "effect"
+ * import { DateTime, Effect } from "@corescript/std"
  *
  * const zone = DateTime.zoneMakeNamedUnsafe("Europe/London")
  * const layer = DateTime.layerCurrentZone(zone)
@@ -2991,7 +2991,7 @@ export const layerCurrentZone: (resource: NoInfer<TimeZone>) => Layer.Layer<Curr
  * **Example** (Providing fixed-offset time zone layers)
  *
  * ```ts import.meta.vitest
- * import { DateTime, Effect } from "effect"
+ * import { DateTime, Effect } from "@corescript/std"
  *
  * // Create a layer for UTC+3
  * const layer = DateTime.layerCurrentZoneOffset(3 * 60 * 60 * 1000)
@@ -3022,7 +3022,7 @@ export const layerCurrentZoneOffset = (offset: number): Layer.Layer<CurrentTimeZ
  * **Example** (Providing named time zone layers)
  *
  * ```ts import.meta.vitest
- * import { DateTime, Effect } from "effect"
+ * import { DateTime, Effect } from "@corescript/std"
  *
  * const layer = DateTime.layerCurrentZoneNamed("Europe/London")
  *
@@ -3056,7 +3056,7 @@ export const layerCurrentZoneNamed: (
  * **Example** (Providing local time zone layers)
  *
  * ```ts import.meta.vitest
- * import { DateTime, Effect } from "effect"
+ * import { DateTime, Effect } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const now = yield* DateTime.nowInCurrentZone

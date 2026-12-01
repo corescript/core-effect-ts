@@ -1777,7 +1777,7 @@ export type LiteralValue = string | number | boolean | bigint;
  * **Example** (Creating a literal AST)
  *
  * ```ts import.meta.vitest
- * import { SchemaAST } from "effect"
+ * import { SchemaAST } from "@corescript/std"
  *
  * const ast = new SchemaAST.Literal("active")
  * ast.literal // => "active"
@@ -2330,7 +2330,7 @@ export const bigInt = new BigInt();
  * **Example** (Inspecting a tuple AST)
  *
  * ```ts import.meta.vitest
- * import { Schema, SchemaAST } from "effect"
+ * import { Schema, SchemaAST } from "@corescript/std"
  *
  * const schema = Schema.Tuple([Schema.String, Schema.Number])
  * const ast = schema.ast
@@ -2873,7 +2873,7 @@ export const IndexSignature: new (parameter: AST, type: AST) => IndexSignature =
  * **Example** (Inspecting a struct AST)
  *
  * ```ts import.meta.vitest
- * import { Schema, SchemaAST } from "effect"
+ * import { Schema, SchemaAST } from "@corescript/std"
  *
  * const schema = Schema.Struct({ name: Schema.String })
  * const ast = schema.ast
@@ -3805,7 +3805,7 @@ export function getCandidateIndex(types: ReadonlyArray<AST>): CandidateIndex {
  * **Example** (Inspecting a union AST)
  *
  * ```ts import.meta.vitest
- * import { Schema, SchemaAST } from "effect"
+ * import { Schema, SchemaAST } from "@corescript/std"
  *
  * const schema = Schema.Union([Schema.String, Schema.Number])
  * const ast = schema.ast
@@ -4113,7 +4113,7 @@ function formatIsOptional(isOptional: boolean | undefined): string {
  * **Example** (Defining recursive schema ASTs)
  *
  * ```ts import.meta.vitest
- * import { Schema, SchemaAST } from "effect"
+ * import { Schema, SchemaAST } from "@corescript/std"
  *
  * interface Category {
  *   readonly name: string
@@ -4445,7 +4445,7 @@ const numberToJson = new Link(
  * **Example** (Validating an email pattern)
  *
  * ```ts import.meta.vitest
- * import { SchemaAST } from "effect"
+ * import { SchemaAST } from "@corescript/std"
  *
  * const emailFilter = SchemaAST.isPattern(/^[^@]+@[^@]+$/)
  * emailFilter.run("alice@example.com", SchemaAST.string, {}) // => undefined
@@ -4918,7 +4918,7 @@ const flippedThunks = new WeakMap<Suspend["thunk"], FlippedSuspension>();
  * **Example** (Getting the type AST)
  *
  * ```ts import.meta.vitest
- * import { Schema, SchemaAST } from "effect"
+ * import { Schema, SchemaAST } from "@corescript/std"
  *
  * const schema = Schema.NumberFromString
  * const typeAst = SchemaAST.toType(schema.ast)
@@ -4996,7 +4996,7 @@ function projectType<A extends AST>(ast: A): A {
  * **Example** (Getting the encoded AST)
  *
  * ```ts import.meta.vitest
- * import { Schema, SchemaAST } from "effect"
+ * import { Schema, SchemaAST } from "@corescript/std"
  *
  * const schema = Schema.NumberFromString
  * const encodedAst = SchemaAST.toEncoded(schema.ast)
@@ -5387,7 +5387,7 @@ export function getConstructorDescriptor(ast: AST): ConstructorDescriptor | unde
  * **Example** (Reading annotations)
  *
  * ```ts import.meta.vitest
- * import { Schema, SchemaAST } from "effect"
+ * import { Schema, SchemaAST } from "@corescript/std"
  *
  * const schema = Schema.String.annotate({ title: "Name" })
  * const annotations = SchemaAST.resolve(schema.ast)

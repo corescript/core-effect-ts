@@ -111,7 +111,7 @@ export type ValueFlavor = "value";
  * **Example** (Matching string and number values)
  *
  * ```ts import.meta.vitest
- * import { Match } from "effect"
+ * import { Match } from "@corescript/std"
  *
  * // Simulated dynamic input that can be a string or a number
  * const input: string | number = "some input"
@@ -159,7 +159,7 @@ export type Matcher<
  * **Example** (Creating a type matcher)
  *
  * ```ts import.meta.vitest
- * import { Match } from "effect"
+ * import { Match } from "@corescript/std"
  *
  * // Create a TypeMatcher for string | number
  * const matcher = Match.type<string | number>().pipe(
@@ -211,7 +211,7 @@ export interface TypeMatcher<
  * **Example** (Creating a value matcher)
  *
  * ```ts import.meta.vitest
- * import { Match } from "effect"
+ * import { Match } from "@corescript/std"
  *
  * const input = { type: "user", name: "Alice", age: 30 }
  *
@@ -286,7 +286,7 @@ export type Case = When | Not;
  * **Example** (Creating positive match cases)
  *
  * ```ts import.meta.vitest
- * import { Match } from "effect"
+ * import { Match } from "@corescript/std"
  *
  * // When creates cases that match specific patterns
  * const stringMatcher = Match.type<string | number>().pipe(
@@ -321,7 +321,7 @@ export interface When {
  * **Example** (Creating negative match cases)
  *
  * ```ts import.meta.vitest
- * import { Match } from "effect"
+ * import { Match } from "@corescript/std"
  *
  * // Not creates cases that exclude specific patterns
  * const matcher = Match.type<string>().pipe(
@@ -361,7 +361,7 @@ export interface Not {
  * **Example** (Matching Numbers and Strings)
  *
  * ```ts import.meta.vitest
- * import { Match } from "effect"
+ * import { Match } from "@corescript/std"
  *
  * // Create a matcher for values that are either strings or numbers
  * //
@@ -400,7 +400,7 @@ export const type: <I>() => Matcher<I, Types.Without<never>, I, never, never> = 
  * **Example** (Creating a reusable matcher)
  *
  * ```ts import.meta.vitest
- * import { Match } from "effect"
+ * import { Match } from "@corescript/std"
  *
  * const format = Match.fn((prefix: string, value: "a" | "b") => value).pipe(
  *   Match.when("a", (_value, prefix) => `${prefix}: A`),
@@ -439,7 +439,7 @@ export const fn: <Args extends Array<any>, I>(
  * **Example** (Matching an Object by Property)
  *
  * ```ts import.meta.vitest
- * import { Match } from "effect"
+ * import { Match } from "@corescript/std"
  *
  * const input = { name: "John", age: 30 }
  *
@@ -478,7 +478,7 @@ export const value: <const I>(i: I) => Matcher<I, Types.Without<never>, I, never
  * **Example** (Matching value tags)
  *
  * ```ts import.meta.vitest
- * import { Match } from "effect"
+ * import { Match } from "@corescript/std"
  *
  * type Status = { readonly _tag: "Success"; readonly data: string }
  *
@@ -528,7 +528,7 @@ export const valueTags: {
  * **Example** (Matching type tags)
  *
  * ```ts import.meta.vitest
- * import { Match } from "effect"
+ * import { Match } from "@corescript/std"
  *
  * type Result =
  *   | { readonly _tag: "Success"; readonly data: string }
@@ -596,7 +596,7 @@ export const typeTags: {
  * **Example** (Validating return type consistency)
  *
  * ```ts import.meta.vitest
- * import { Match } from "effect"
+ * import { Match } from "@corescript/std"
  *
  * const match = Match.type<{ a: number } | { b: string }>().pipe(
  *   // Ensure all branches return a string
@@ -667,7 +667,7 @@ type ExactPatterns<R, P> = {
  * **Example** (Matching with values and predicates)
  *
  * ```ts import.meta.vitest
- * import { Match } from "effect"
+ * import { Match } from "@corescript/std"
  *
  * // Create a matcher for objects with an "age" property
  * const match = Match.type<{ age: number }>().pipe(
@@ -738,7 +738,7 @@ export const when: <
  * **Example** (Matching one of several patterns)
  *
  * ```ts import.meta.vitest
- * import { Match } from "effect"
+ * import { Match } from "@corescript/std"
  *
  * type ErrorType =
  *   | { readonly _tag: "NetworkError"; readonly message: string }
@@ -812,7 +812,7 @@ export const whenOr: <
  * **Example** (Matching all provided patterns)
  *
  * ```ts import.meta.vitest
- * import { Match } from "effect"
+ * import { Match } from "@corescript/std"
  *
  * type User = { readonly age: number; readonly role: "admin" | "user" }
  *
@@ -885,7 +885,7 @@ export const whenAnd: <
  * **Example** (Matching on a parsed value)
  *
  * ```ts import.meta.vitest
- * import { Filter, Match, Option } from "effect"
+ * import { Filter, Match, Option } from "@corescript/std"
  *
  * const domainLabel = Filter.fromPredicateOption((query: string) => {
  *   const label = query.trim().toLowerCase()
@@ -941,7 +941,7 @@ export const whenFilter: <
  * **Example** (Matching on a discriminator field)
  *
  * ```ts import.meta.vitest
- * import { Match, pipe } from "effect"
+ * import { Match, pipe } from "@corescript/std"
  *
  * const match = pipe(
  *   Match.type<
@@ -1004,7 +1004,7 @@ export const discriminator: <D extends string>(
  * **Example** (Matching discriminator prefixes)
  *
  * ```ts import.meta.vitest
- * import { Match, pipe } from "effect"
+ * import { Match, pipe } from "@corescript/std"
  *
  * const match = pipe(
  *   Match.type<{ type: "A" } | { type: "B" } | { type: "A.A" } | {}>(),
@@ -1068,7 +1068,7 @@ export const discriminatorStartsWith: <D extends string>(
  * **Example** (Mapping discriminator handlers)
  *
  * ```ts import.meta.vitest
- * import { Match, pipe } from "effect"
+ * import { Match, pipe } from "@corescript/std"
  *
  * const match = pipe(
  *   Match.type<
@@ -1137,7 +1137,7 @@ export const discriminators: <D extends string>(
  * **Example** (Handling all discriminator cases)
  *
  * ```ts import.meta.vitest
- * import { Match, pipe } from "effect"
+ * import { Match, pipe } from "@corescript/std"
  *
  * const match = pipe(
  *   Match.type<
@@ -1196,7 +1196,7 @@ export const discriminatorsExhaustive: <D extends string>(
  * **Example** (Matching a discriminated union by tag)
  *
  * ```ts import.meta.vitest
- * import { Match } from "effect"
+ * import { Match } from "@corescript/std"
  *
  * type Event =
  *   | { readonly _tag: "fetch" }
@@ -1256,7 +1256,7 @@ export const tag: <
  * **Example** (Matching tag prefixes)
  *
  * ```ts import.meta.vitest
- * import { Match, pipe } from "effect"
+ * import { Match, pipe } from "@corescript/std"
  *
  * const match = pipe(
  *   Match.type<{ _tag: "A" } | { _tag: "B" } | { _tag: "A.A" } | {}>(),
@@ -1309,7 +1309,7 @@ export const tagStartsWith: <
  * **Example** (Mapping tag handlers)
  *
  * ```ts import.meta.vitest
- * import { Match, pipe } from "effect"
+ * import { Match, pipe } from "@corescript/std"
  *
  * const match = pipe(
  *   Match.type<
@@ -1368,7 +1368,7 @@ export const tags: <
  * **Example** (Handling all tag cases)
  *
  * ```ts import.meta.vitest
- * import { Match, pipe } from "effect"
+ * import { Match, pipe } from "@corescript/std"
  *
  * const match = pipe(
  *   Match.type<
@@ -1423,7 +1423,7 @@ export const tagsExhaustive: <
  * **Example** (Mapping literal handlers)
  *
  * ```ts import.meta.vitest
- * import { Match } from "effect"
+ * import { Match } from "@corescript/std"
  *
  * type Status = "draft" | "review" | "published"
  *
@@ -1477,7 +1477,7 @@ export const literals: <
  * **Example** (Handling all literal cases)
  *
  * ```ts import.meta.vitest
- * import { Match } from "effect"
+ * import { Match } from "@corescript/std"
  *
  * type Status = "draft" | "review" | "published"
  *
@@ -1534,7 +1534,7 @@ export const literalsExhaustive: <
  * **Example** (Ignoring a specific value)
  *
  * ```ts import.meta.vitest
- * import { Match } from "effect"
+ * import { Match } from "@corescript/std"
  *
  * // Create a matcher for string or number values
  * const match = Match.type<string | number>().pipe(
@@ -1591,7 +1591,7 @@ export const not: <
  * **Example** (Matching non-empty strings)
  *
  * ```ts import.meta.vitest
- * import { Match } from "effect"
+ * import { Match } from "@corescript/std"
  *
  * const processInput = Match.type<string>()
  *   .pipe(
@@ -1629,7 +1629,7 @@ export const nonEmptyString: SafeRefinement<string, never> = internal.nonEmptySt
  * **Example** (Matching literal values)
  *
  * ```ts import.meta.vitest
- * import { Match } from "effect"
+ * import { Match } from "@corescript/std"
  *
  * const handleStatus = Match.type<string | number>()
  *   .pipe(
@@ -1669,7 +1669,7 @@ export const is: <Literals extends ReadonlyArray<string | number | bigint | bool
  * **Example** (Matching string values)
  *
  * ```ts import.meta.vitest
- * import { Match } from "effect"
+ * import { Match } from "@corescript/std"
  *
  * const processValue = Match.type<string | number | boolean>().pipe(
  *   Match.when(Match.string, (str) => `String: ${str.toUpperCase()}`),
@@ -1705,7 +1705,7 @@ export const string: Predicate.Refinement<unknown, string> = Predicate.isString;
  * **Example** (Matching number values)
  *
  * ```ts import.meta.vitest
- * import { Match } from "effect"
+ * import { Match } from "@corescript/std"
  *
  * const categorizeNumber = Match.type<unknown>().pipe(
  *   Match.when(Match.number, (num) => {
@@ -1752,7 +1752,7 @@ export const number: Predicate.Refinement<unknown, number> = Predicate.isNumber;
  * **Example** (Matching any remaining value)
  *
  * ```ts import.meta.vitest
- * import { Match } from "effect"
+ * import { Match } from "@corescript/std"
  *
  * const describeValue = Match.type<unknown>()
  *   .pipe(
@@ -1796,7 +1796,7 @@ export const any: SafeRefinement<unknown, any> = internal.any;
  * **Example** (Matching defined values)
  *
  * ```ts import.meta.vitest
- * import { Match } from "effect"
+ * import { Match } from "@corescript/std"
  *
  * const processValue = Match.type<string | number | null | undefined>()
  *   .pipe(
@@ -1840,7 +1840,7 @@ export const defined: <A>(u: A) => u is A & {} = internal.defined;
  * **Example** (Matching boolean values)
  *
  * ```ts import.meta.vitest
- * import { Match } from "effect"
+ * import { Match } from "@corescript/std"
  *
  * const describeTruthiness = Match.type<unknown>().pipe(
  *   Match.when(
@@ -1930,7 +1930,7 @@ export {
  * **Example** (Matching bigint values)
  *
  * ```ts import.meta.vitest
- * import { Match } from "effect"
+ * import { Match } from "@corescript/std"
  *
  * const processLargeNumber = Match.type<unknown>().pipe(
  *   Match.when(Match.bigint, (big) => {
@@ -1969,7 +1969,7 @@ export const bigint: Predicate.Refinement<unknown, bigint> = Predicate.isBigInt;
  * **Example** (Matching symbol values)
  *
  * ```ts import.meta.vitest
- * import { Match } from "effect"
+ * import { Match } from "@corescript/std"
  *
  * const mySymbol = Symbol("my-symbol")
  * const globalSymbol = Symbol.for("global-symbol")
@@ -2012,7 +2012,7 @@ export const symbol: Predicate.Refinement<unknown, symbol> = Predicate.isSymbol;
  * **Example** (Matching Date instances)
  *
  * ```ts import.meta.vitest
- * import { Match } from "effect"
+ * import { Match } from "@corescript/std"
  *
  * const processDateValue = Match.type<unknown>().pipe(
  *   Match.when(Match.date, (date) => {
@@ -2056,7 +2056,7 @@ export const date: Predicate.Refinement<unknown, Date> = Predicate.isDate;
  * **Example** (Matching record objects)
  *
  * ```ts import.meta.vitest
- * import { Match } from "effect"
+ * import { Match } from "@corescript/std"
  *
  * const analyzeValue = Match.type<unknown>().pipe(
  *   Match.when(Match.record, (obj) => {
@@ -2102,7 +2102,7 @@ export const record: Predicate.Refinement<unknown, { [x: PropertyKey]: unknown }
  * **Example** (Matching class instances)
  *
  * ```ts import.meta.vitest
- * import { Match } from "effect"
+ * import { Match } from "@corescript/std"
  *
  * class CustomError extends Error {
  *   constructor(message: string, public code: number) {
@@ -2164,7 +2164,7 @@ export const instanceOf: <A extends abstract new (...args: any) => any>(
  * **Example** (Matching class instances unsafely)
  *
  * ```ts import.meta.vitest
- * import { Match } from "effect"
+ * import { Match } from "@corescript/std"
  *
  * class CustomError extends Error {
  *   constructor(message: string, public code: number) {
@@ -2211,7 +2211,7 @@ export const instanceOfUnsafe: <A extends abstract new (...args: any) => any>(
  * **Example** (Providing a default value when no patterns match)
  *
  * ```ts import.meta.vitest
- * import { Match } from "effect"
+ * import { Match } from "@corescript/std"
  *
  * // Create a matcher for string or number values
  * const match = Match.type<string | number>().pipe(
@@ -2266,7 +2266,7 @@ export const orElse: <RA, Ret, Args extends Array<any>, F extends (_: RA, ...arg
  * **Example** (Throwing on unmatched input)
  *
  * ```ts import.meta.vitest
- * import { Match } from "effect"
+ * import { Match } from "@corescript/std"
  *
  * const strictMatcher = Match.type<"a" | "b">().pipe(
  *   Match.when("a", () => "Found A"),
@@ -2315,7 +2315,7 @@ export const orElseAbsurd: <I, R, RA, A, Pr, Ret, Args extends Array<any>>(
  * **Example** (Extracting a user role with `Match.result`)
  *
  * ```ts import.meta.vitest
- * import { Match } from "effect"
+ * import { Match } from "@corescript/std"
  *
  * type User = { readonly role: "admin" | "editor" | "viewer" }
  *
@@ -2364,7 +2364,7 @@ export const result: <I, F, R, A, Pr, Ret, Args extends Array<any>>(
  * **Example** (Extracting a user role with `Match.option`)
  *
  * ```ts import.meta.vitest
- * import { Match } from "effect"
+ * import { Match } from "@corescript/std"
  *
  * type User = { readonly role: "admin" | "editor" | "viewer" }
  *
@@ -2411,7 +2411,7 @@ export const option: <I, F, R, A, Pr, Ret, Args extends Array<any>>(
  * **Example** (Ensuring all cases are covered)
  *
  * ```ts import.meta.vitest
- * import { Match } from "effect"
+ * import { Match } from "@corescript/std"
  *
  * // Create a matcher for string or number values
  * const match = Match.type<string | number>().pipe(
@@ -2450,7 +2450,7 @@ const SafeRefinementId = "~effect/Match/SafeRefinement";
  * **Example** (Using safe refinements)
  *
  * ```ts import.meta.vitest
- * import { Match } from "effect"
+ * import { Match } from "@corescript/std"
  *
  * // Built-in safe refinements
  * const processValue = Match.type<unknown>().pipe(
@@ -2503,7 +2503,7 @@ export declare namespace Types {
      * **Example** (Computing matched types)
      *
      * ```ts import.meta.vitest
-     * import type { Match } from "effect"
+     * import type { Match } from "@corescript/std"
      *
      * // WhenMatch computes the narrowed type after pattern matching
      * type StringMatch = Match.Types.WhenMatch<string | number, typeof Match.string>
@@ -2552,7 +2552,7 @@ export declare namespace Types {
      * **Example** (Computing unmatched types)
      *
      * ```ts import.meta.vitest
-     * import type { Match } from "effect"
+     * import type { Match } from "@corescript/std"
      *
      * // NotMatch computes what remains after exclusion
      * type NotString = Match.Types.NotMatch<
@@ -2584,7 +2584,7 @@ export declare namespace Types {
      * **Example** (Resolving match patterns)
      *
      * ```ts import.meta.vitest
-     * import type { Match } from "effect"
+     * import type { Match } from "@corescript/std"
      *
      * // PForMatch resolves patterns to their matched types
      * type StringPattern = Match.Types.PForMatch<typeof Match.string>
@@ -2611,7 +2611,7 @@ export declare namespace Types {
      * **Example** (Computing excluded patterns)
      *
      * ```ts import.meta.vitest
-     * import type { Match } from "effect"
+     * import type { Match } from "@corescript/std"
      *
      * // PForExclude computes what to exclude from type operations
      * type ExcludeString = Match.Types.PForExclude<typeof Match.string>
@@ -2701,7 +2701,7 @@ export declare namespace Types {
      * **Example** (Describing complex object patterns)
      *
      * ```ts import.meta.vitest
-     * import { Match } from "effect"
+     * import { Match } from "@corescript/std"
      *
      * // PatternBase enables complex object patterns
      * type UserPattern = Match.Types.PatternBase<{
@@ -2759,7 +2759,7 @@ export declare namespace Types {
      * **Example** (Tracking excluded types)
      *
      * ```ts import.meta.vitest
-     * import { Match } from "effect"
+     * import { Match } from "@corescript/std"
      *
      * // Without is used internally when you write:
      * const match = Match.type<string | number | boolean>().pipe(
@@ -2790,7 +2790,7 @@ export declare namespace Types {
      * **Example** (Tracking included types)
      *
      * ```ts import.meta.vitest
-     * import { Match } from "effect"
+     * import { Match } from "@corescript/std"
      *
      * // Only is used internally when you write:
      * const match = Match.type<string | number | boolean>().pipe(
@@ -2821,7 +2821,7 @@ export declare namespace Types {
      * **Example** (Accumulating excluded types)
      *
      * ```ts import.meta.vitest
-     * import { Match } from "effect"
+     * import { Match } from "@corescript/std"
      *
      * // AddWithout is used when combining multiple exclusions:
      * const match = Match.type<string | number | boolean | null>().pipe(
@@ -2854,7 +2854,7 @@ export declare namespace Types {
      * **Example** (Refining included types)
      *
      * ```ts import.meta.vitest
-     * import { Match } from "effect"
+     * import { Match } from "@corescript/std"
      *
      * // AddOnly is used when refining positive matches:
      * const match = Match.type<{ type: "user" | "admin"; name: string }>().pipe(
@@ -2890,7 +2890,7 @@ export declare namespace Types {
      * **Example** (Applying accumulated filters)
      *
      * ```ts import.meta.vitest
-     * import type { Match } from "effect"
+     * import type { Match } from "@corescript/std"
      *
      * // ApplyFilters computes the final narrowed type:
      * type Result = Match.Types.ApplyFilters<
@@ -2924,7 +2924,7 @@ export declare namespace Types {
      * **Example** (Extracting discriminator tags)
      *
      * ```ts import.meta.vitest
-     * import type { Match } from "effect"
+     * import type { Match } from "@corescript/std"
      *
      * type Events =
      *   | { _tag: "click"; x: number; y: number }
@@ -2959,7 +2959,7 @@ export declare namespace Types {
      * **Example** (Converting arrays to intersections)
      *
      * ```ts import.meta.vitest
-     * import type { Match } from "effect"
+     * import type { Match } from "@corescript/std"
      *
      * type Combined = Match.Types.ArrayToIntersection<[
      *   { name: string },
@@ -2993,7 +2993,7 @@ export declare namespace Types {
      * **Example** (Extracting matched types)
      *
      * ```ts import.meta.vitest
-     * import { Match } from "effect"
+     * import { Match } from "@corescript/std"
      *
      * type StringExtract = Match.Types.ExtractMatch<
      *   string | number | boolean,

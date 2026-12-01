@@ -41,7 +41,7 @@ const TypeId = "~effect/FiberMap";
  * **Example** (Managing fibers in a map)
  *
  * ```ts import.meta.vitest
- * import { Effect, FiberMap } from "effect"
+ * import { Effect, FiberMap } from "@corescript/std"
  *
  * // Create a FiberMap with string keys
  * const program = Effect.gen(function*() {
@@ -89,7 +89,7 @@ export interface FiberMap<in out K, out A = unknown, out E = unknown>
  * **Example** (Checking if a value is a FiberMap)
  *
  * ```ts import.meta.vitest
- * import { Effect, FiberMap } from "effect"
+ * import { Effect, FiberMap } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const map = yield* FiberMap.make<string>()
@@ -147,7 +147,7 @@ const makeUnsafe = <K, A = unknown, E = unknown>(
  * **Example** (Creating a scoped FiberMap)
  *
  * ```ts import.meta.vitest
- * import { Effect, FiberMap } from "effect"
+ * import { Effect, FiberMap } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const map = yield* FiberMap.make<string>()
@@ -200,7 +200,7 @@ export const make = <K, A = unknown, E = unknown>(): Effect.Effect<
  * **Example** (Creating a scoped runtime)
  *
  * ```ts import.meta.vitest
- * import { Effect, Fiber, FiberMap } from "effect"
+ * import { Effect, Fiber, FiberMap } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const run = yield* FiberMap.makeRuntime<never, string>()
@@ -255,7 +255,7 @@ export const makeRuntime = <R, K, E = unknown, A = unknown>(): Effect.Effect<
  * **Example** (Creating a promise runtime)
  *
  * ```ts import.meta.vitest
- * import { Effect, FiberMap } from "effect"
+ * import { Effect, FiberMap } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const run = yield* FiberMap.makeRuntimePromise<never, string>()
@@ -314,7 +314,7 @@ const isInternalInterruption = Filter.toPredicate(
  * **Example** (Adding a fiber unsafely)
  *
  * ```ts import.meta.vitest
- * import { Deferred, Effect, Fiber, FiberMap } from "effect"
+ * import { Deferred, Effect, Fiber, FiberMap } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const map = yield* FiberMap.make<string>()
@@ -433,7 +433,7 @@ export const setUnsafe: {
  * **Example** (Adding a fiber)
  *
  * ```ts import.meta.vitest
- * import { Deferred, Effect, Fiber, FiberMap } from "effect"
+ * import { Deferred, Effect, Fiber, FiberMap } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const map = yield* FiberMap.make<string>()
@@ -505,7 +505,7 @@ export const set: {
  * **Example** (Retrieving a fiber unsafely)
  *
  * ```ts import.meta.vitest
- * import { Deferred, Effect, Fiber, FiberMap, Option } from "effect"
+ * import { Deferred, Effect, Fiber, FiberMap, Option } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const map = yield* FiberMap.make<string>()
@@ -549,7 +549,7 @@ export const getUnsafe: {
  * **Example** (Retrieving a fiber)
  *
  * ```ts import.meta.vitest
- * import { Deferred, Effect, Fiber, FiberMap, Option } from "effect"
+ * import { Deferred, Effect, Fiber, FiberMap, Option } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const map = yield* FiberMap.make<string>()
@@ -589,7 +589,7 @@ export const get: {
  * **Example** (Checking if a key exists unsafely)
  *
  * ```ts import.meta.vitest
- * import { Effect, FiberMap } from "effect"
+ * import { Effect, FiberMap } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const map = yield* FiberMap.make<string>()
@@ -623,7 +623,7 @@ export const hasUnsafe: {
  * **Example** (Checking if a key exists)
  *
  * ```ts import.meta.vitest
- * import { Effect, FiberMap } from "effect"
+ * import { Effect, FiberMap } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const map = yield* FiberMap.make<string>()
@@ -656,7 +656,7 @@ export const has: {
  * **Example** (Removing a fiber)
  *
  * ```ts import.meta.vitest
- * import { Effect, FiberMap } from "effect"
+ * import { Effect, FiberMap } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const map = yield* FiberMap.make<string>()
@@ -706,7 +706,7 @@ export const remove: {
  * **Example** (Clearing all fibers)
  *
  * ```ts import.meta.vitest
- * import { Effect, FiberMap } from "effect"
+ * import { Effect, FiberMap } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const map = yield* FiberMap.make<string>()
@@ -781,7 +781,7 @@ const constInterruptedFiber = (function () {
  * **Example** (Forking effects into a map)
  *
  * ```ts import.meta.vitest
- * import { Effect, Fiber, FiberMap } from "effect"
+ * import { Effect, Fiber, FiberMap } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const map = yield* FiberMap.make<string>()
@@ -879,7 +879,7 @@ const runImpl = <K, A, E, R, XE extends E, XA extends A>(
  * **Example** (Capturing a runtime)
  *
  * ```ts import.meta.vitest
- * import { Context, Effect, Fiber, FiberMap } from "effect"
+ * import { Context, Effect, Fiber, FiberMap } from "@corescript/std"
  *
  * class Users extends Context.Service<Users, {
  *   readonly getAll: Effect.Effect<Array<unknown>>
@@ -963,7 +963,7 @@ export const runtime: <K, A, E>(
  * **Example** (Running effects as promises)
  *
  * ```ts import.meta.vitest
- * import { Effect, FiberMap } from "effect"
+ * import { Effect, FiberMap } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const map = yield* FiberMap.make<string>()
@@ -1032,7 +1032,7 @@ export const runtimePromise =
  * **Example** (Checking the map size)
  *
  * ```ts import.meta.vitest
- * import { Effect, FiberMap } from "effect"
+ * import { Effect, FiberMap } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const map = yield* FiberMap.make<string>()
@@ -1073,7 +1073,7 @@ export const size = <K, A, E>(self: FiberMap<K, A, E>): Effect.Effect<number> =>
  * **Example** (Joining failing fibers)
  *
  * ```ts import.meta.vitest
- * import { Effect, Exit, FiberMap } from "effect"
+ * import { Effect, Exit, FiberMap } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const map = yield* FiberMap.make()
@@ -1101,7 +1101,7 @@ export const join = <K, A, E>(self: FiberMap<K, A, E>): Effect.Effect<void, E> =
  * **Example** (Waiting for an empty map)
  *
  * ```ts import.meta.vitest
- * import { Effect, FiberMap } from "effect"
+ * import { Effect, FiberMap } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const map = yield* FiberMap.make<string>()

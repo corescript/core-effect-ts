@@ -35,7 +35,7 @@ const TypeId = "~effect/MutableRef";
  * **Example** (Creating and updating refs)
  *
  * ```ts import.meta.vitest
- * import { MutableRef } from "effect"
+ * import { MutableRef } from "@corescript/std"
  *
  * // Create a mutable reference
  * const ref: MutableRef.MutableRef<number> = MutableRef.make(42)
@@ -96,7 +96,7 @@ const MutableRefProto: Omit<MutableRef<unknown>, "current"> = {
  * **Example** (Creating mutable refs)
  *
  * ```ts import.meta.vitest
- * import { MutableRef } from "effect"
+ * import { MutableRef } from "@corescript/std"
  *
  * // Create a counter reference
  * const counter = MutableRef.make(0)
@@ -138,7 +138,7 @@ export const make = <T>(value: T): MutableRef<T> => {
  * **Example** (Comparing and setting values)
  *
  * ```ts import.meta.vitest
- * import { MutableRef } from "effect"
+ * import { MutableRef } from "@corescript/std"
  *
  * const ref = MutableRef.make("initial")
  *
@@ -199,7 +199,7 @@ export const compareAndSet: {
  * **Example** (Decrementing numeric refs)
  *
  * ```ts import.meta.vitest
- * import { MutableRef } from "effect"
+ * import { MutableRef } from "@corescript/std"
  *
  * const counter = MutableRef.make(5)
  *
@@ -240,7 +240,7 @@ export const decrement = (self: MutableRef<number>): MutableRef<number> => updat
  * **Example** (Decrementing and reading refs)
  *
  * ```ts import.meta.vitest
- * import { MutableRef } from "effect"
+ * import { MutableRef } from "@corescript/std"
  *
  * const counter = MutableRef.make(5)
  *
@@ -283,7 +283,7 @@ export const decrementAndGet = (self: MutableRef<number>): number => updateAndGe
  * **Example** (Reading current values)
  *
  * ```ts import.meta.vitest
- * import { MutableRef } from "effect"
+ * import { MutableRef } from "@corescript/std"
  *
  * const ref = MutableRef.make("hello")
  *
@@ -322,7 +322,7 @@ export const get = <T>(self: MutableRef<T>): T => self.current;
  * **Example** (Reading before decrementing)
  *
  * ```ts import.meta.vitest
- * import { MutableRef } from "effect"
+ * import { MutableRef } from "@corescript/std"
  *
  * const counter = MutableRef.make(5)
  *
@@ -368,7 +368,7 @@ export const getAndDecrement = (self: MutableRef<number>): number => getAndUpdat
  * **Example** (Reading before incrementing)
  *
  * ```ts import.meta.vitest
- * import { MutableRef } from "effect"
+ * import { MutableRef } from "@corescript/std"
  *
  * const counter = MutableRef.make(5)
  *
@@ -422,7 +422,7 @@ export const getAndIncrement = (self: MutableRef<number>): number => getAndUpdat
  * **Example** (Reading before setting)
  *
  * ```ts import.meta.vitest
- * import { MutableRef } from "effect"
+ * import { MutableRef } from "@corescript/std"
  *
  * const ref = MutableRef.make("old")
  *
@@ -483,7 +483,7 @@ export const getAndSet: {
  * **Example** (Reading before updating)
  *
  * ```ts import.meta.vitest
- * import { MutableRef } from "effect"
+ * import { MutableRef } from "@corescript/std"
  *
  * const counter = MutableRef.make(5)
  *
@@ -544,7 +544,7 @@ export const getAndUpdate: {
  * **Example** (Incrementing numeric refs)
  *
  * ```ts import.meta.vitest
- * import { MutableRef } from "effect"
+ * import { MutableRef } from "@corescript/std"
  *
  * const counter = MutableRef.make(5)
  *
@@ -590,7 +590,7 @@ export const increment = (self: MutableRef<number>): MutableRef<number> => updat
  * **Example** (Incrementing and reading refs)
  *
  * ```ts import.meta.vitest
- * import { MutableRef } from "effect"
+ * import { MutableRef } from "@corescript/std"
  *
  * const counter = MutableRef.make(5)
  *
@@ -637,7 +637,7 @@ export const incrementAndGet = (self: MutableRef<number>): number => updateAndGe
  * **Example** (Setting values)
  *
  * ```ts import.meta.vitest
- * import { MutableRef } from "effect"
+ * import { MutableRef } from "@corescript/std"
  *
  * const ref = MutableRef.make("initial")
  *
@@ -699,7 +699,7 @@ export const set: {
  * **Example** (Setting and reading values)
  *
  * ```ts import.meta.vitest
- * import { MutableRef } from "effect"
+ * import { MutableRef } from "@corescript/std"
  *
  * const ref = MutableRef.make("old")
  *
@@ -758,7 +758,7 @@ export const setAndGet: {
  * **Example** (Updating values)
  *
  * ```ts import.meta.vitest
- * import { MutableRef } from "effect"
+ * import { MutableRef } from "@corescript/std"
  *
  * const counter = MutableRef.make(5)
  *
@@ -822,7 +822,7 @@ export const update: {
  * **Example** (Updating and reading values)
  *
  * ```ts import.meta.vitest
- * import { MutableRef } from "effect"
+ * import { MutableRef } from "@corescript/std"
  *
  * const counter = MutableRef.make(5)
  *
@@ -888,7 +888,7 @@ export const updateAndGet: {
  * **Example** (Toggling boolean refs)
  *
  * ```ts import.meta.vitest
- * import { MutableRef } from "effect"
+ * import { MutableRef } from "@corescript/std"
  *
  * const flag = MutableRef.make(false)
  *

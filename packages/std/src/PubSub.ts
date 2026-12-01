@@ -41,7 +41,7 @@ const TypeId = "~effect/PubSub";
  * **Example** (Publishing and subscribing to messages)
  *
  * ```ts import.meta.vitest
- * import { Effect, PubSub } from "effect"
+ * import { Effect, PubSub } from "@corescript/std"
  *
  * const program = Effect.scoped(Effect.gen(function*() {
  *   // Create a bounded PubSub with capacity 10
@@ -222,7 +222,7 @@ export declare namespace PubSub {
  * **Example** (Checking if a value is a PubSub)
  *
  * ```ts import.meta.vitest
- * import { Effect, PubSub } from "effect"
+ * import { Effect, PubSub } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const pubsub = yield* PubSub.bounded<string>(10)
@@ -262,7 +262,7 @@ export const isSubscription = <A = unknown>(u: unknown): u is Subscription<A> =>
  * **Example** (Taking messages from a subscription)
  *
  * ```ts import.meta.vitest
- * import { Effect, PubSub } from "effect"
+ * import { Effect, PubSub } from "@corescript/std"
  *
  * const program = Effect.scoped(Effect.gen(function*() {
  *   const pubsub = yield* PubSub.bounded<string>(10)
@@ -310,7 +310,7 @@ export interface Subscription<out A> extends Pipeable {
  * **Example** (Creating a PubSub with a custom strategy)
  *
  * ```ts import.meta.vitest
- * import { Effect, PubSub } from "effect"
+ * import { Effect, PubSub } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   // Create custom PubSub with specific atomic implementation and strategy
@@ -365,7 +365,7 @@ export const make = <A>(options: {
  * **Example** (Creating a bounded PubSub)
  *
  * ```ts import.meta.vitest
- * import { Effect, PubSub } from "effect"
+ * import { Effect, PubSub } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   // Create bounded PubSub with capacity 100
@@ -417,7 +417,7 @@ export const bounded = <A>(
  * **Example** (Dropping messages when full)
  *
  * ```ts import.meta.vitest
- * import { Effect, PubSub } from "effect"
+ * import { Effect, PubSub } from "@corescript/std"
  *
  * const program = Effect.scoped(Effect.gen(function*() {
  *   // Create dropping PubSub that drops new messages when full
@@ -469,7 +469,7 @@ export const dropping = <A>(
  * **Example** (Sliding old messages when full)
  *
  * ```ts import.meta.vitest
- * import { Effect, PubSub } from "effect"
+ * import { Effect, PubSub } from "@corescript/std"
  *
  * const program = Effect.scoped(Effect.gen(function*() {
  *   // Create sliding PubSub that evicts old messages when full
@@ -513,7 +513,7 @@ export const sliding = <A>(
  * **Example** (Creating an unbounded PubSub)
  *
  * ```ts import.meta.vitest
- * import { Effect, PubSub } from "effect"
+ * import { Effect, PubSub } from "@corescript/std"
  *
  * const program = Effect.scoped(Effect.gen(function*() {
  *   // Create unbounded PubSub
@@ -637,7 +637,7 @@ export const makeAtomicUnbounded = <A>(options?: {
  * **Example** (Getting PubSub capacity)
  *
  * ```ts import.meta.vitest
- * import { Effect, PubSub } from "effect"
+ * import { Effect, PubSub } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const pubsub = yield* PubSub.bounded<string>(100)
@@ -667,7 +667,7 @@ export const capacity = <A>(self: PubSub<A>): number => self.pubsub.capacity;
  * **Example** (Getting PubSub size)
  *
  * ```ts import.meta.vitest
- * import { Effect, PubSub } from "effect"
+ * import { Effect, PubSub } from "@corescript/std"
  *
  * const program = Effect.scoped(Effect.gen(function*() {
  *   const pubsub = yield* PubSub.bounded<string>(10)
@@ -713,7 +713,7 @@ export const size = <A>(self: PubSub<A>): Effect.Effect<number> =>
  * **Example** (Reading size synchronously)
  *
  * ```ts import.meta.vitest
- * import { Effect, PubSub } from "effect"
+ * import { Effect, PubSub } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const pubsub = yield* PubSub.bounded<string>(2)
@@ -745,7 +745,7 @@ export const sizeUnsafe = <A>(self: PubSub<A>): number => {
  * **Example** (Checking whether a PubSub is full)
  *
  * ```ts import.meta.vitest
- * import { Effect, PubSub } from "effect"
+ * import { Effect, PubSub } from "@corescript/std"
  *
  * const program = Effect.scoped(Effect.gen(function*() {
  *   const pubsub = yield* PubSub.bounded<string>(2)
@@ -781,7 +781,7 @@ export const isFull = <A>(self: PubSub<A>): Effect.Effect<boolean> =>
  * **Example** (Checking whether a PubSub is empty)
  *
  * ```ts import.meta.vitest
- * import { Effect, PubSub } from "effect"
+ * import { Effect, PubSub } from "@corescript/std"
  *
  * const program = Effect.scoped(Effect.gen(function*() {
  *   const pubsub = yield* PubSub.bounded<string>(10)
@@ -823,7 +823,7 @@ export const isEmpty = <A>(self: PubSub<A>): Effect.Effect<boolean> =>
  * **Example** (Shutting down a PubSub)
  *
  * ```ts import.meta.vitest
- * import { Effect, PubSub } from "effect"
+ * import { Effect, PubSub } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const pubsub = yield* PubSub.bounded<string>(1)
@@ -887,7 +887,7 @@ export const shutdown = <A>(self: PubSub<A>): Effect.Effect<void> =>
  * **Example** (Ending a PubSub)
  *
  * ```ts import.meta.vitest
- * import { Effect, PubSub } from "effect"
+ * import { Effect, PubSub } from "@corescript/std"
  *
  * const program = Effect.scoped(Effect.gen(function*() {
  *   const pubsub = yield* PubSub.bounded<string>(2)
@@ -970,7 +970,7 @@ export const endUnsafe: {
  * **Example** (Checking whether a PubSub is shut down)
  *
  * ```ts import.meta.vitest
- * import { Effect, PubSub } from "effect"
+ * import { Effect, PubSub } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const pubsub = yield* PubSub.bounded<string>(10)
@@ -1008,7 +1008,7 @@ export const isShutdown = <A>(self: PubSub<A>): Effect.Effect<boolean> =>
  * **Example** (Checking shutdown synchronously)
  *
  * ```ts import.meta.vitest
- * import { Effect, PubSub } from "effect"
+ * import { Effect, PubSub } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const pubsub = yield* PubSub.bounded<string>(2)
@@ -1035,7 +1035,7 @@ export const isShutdownUnsafe = <A>(self: PubSub<A>): boolean => self.shutdownFl
  * **Example** (Waiting for shutdown)
  *
  * ```ts import.meta.vitest
- * import { Effect, Fiber, PubSub } from "effect"
+ * import { Effect, Fiber, PubSub } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const pubsub = yield* PubSub.bounded<string>(10)
@@ -1083,7 +1083,7 @@ export const awaitShutdown = <A>(self: PubSub<A>): Effect.Effect<void> => self.s
  * **Example** (Publishing a message)
  *
  * ```ts import.meta.vitest
- * import { Effect, PubSub } from "effect"
+ * import { Effect, PubSub } from "@corescript/std"
  *
  * const program = Effect.scoped(Effect.gen(function*() {
  *   const pubsub = yield* PubSub.bounded<string>(10)
@@ -1151,7 +1151,7 @@ export const publish: {
  * **Example** (Publishing without suspending)
  *
  * ```ts import.meta.vitest
- * import { Effect, PubSub } from "effect"
+ * import { Effect, PubSub } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const pubsub = yield* PubSub.bounded<string>(2)
@@ -1187,7 +1187,7 @@ export const publishUnsafe: {
  * **Example** (Publishing multiple messages)
  *
  * ```ts import.meta.vitest
- * import { Effect, Fiber, PubSub } from "effect"
+ * import { Effect, Fiber, PubSub } from "@corescript/std"
  *
  * const program = Effect.scoped(Effect.gen(function*() {
  *   const pubsub = yield* PubSub.bounded<string>(10)
@@ -1248,7 +1248,7 @@ export const publishAll: {
  * **Example** (Subscribing to messages)
  *
  * ```ts import.meta.vitest
- * import { Effect, PubSub } from "effect"
+ * import { Effect, PubSub } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const pubsub = yield* PubSub.bounded<string>(10)
@@ -1342,7 +1342,7 @@ const unsubscribe = <A>(self: Subscription<A>): Effect.Effect<void> =>
  * **Example** (Taking a message)
  *
  * ```ts import.meta.vitest
- * import { Effect, Fiber, PubSub } from "effect"
+ * import { Effect, Fiber, PubSub } from "@corescript/std"
  *
  * const program = Effect.scoped(Effect.gen(function*() {
  *   const pubsub = yield* PubSub.bounded<string>(10)
@@ -1392,7 +1392,7 @@ export const take = <A>(self: Subscription<A>): Effect.Effect<A> =>
  * **Example** (Taking all available messages)
  *
  * ```ts import.meta.vitest
- * import { Effect, PubSub } from "effect"
+ * import { Effect, PubSub } from "@corescript/std"
  *
  * const program = Effect.scoped(Effect.gen(function*() {
  *   const pubsub = yield* PubSub.bounded<string>(10)
@@ -1473,7 +1473,7 @@ const pollForItem = <A>(self: Subscription<A>) =>
  * **Example** (Taking up to a maximum number of messages)
  *
  * ```ts import.meta.vitest
- * import { Effect, PubSub } from "effect"
+ * import { Effect, PubSub } from "@corescript/std"
  *
  * const program = Effect.scoped(Effect.gen(function*() {
  *   const pubsub = yield* PubSub.bounded<string>(10)
@@ -1531,7 +1531,7 @@ export const takeUpTo: {
  * **Example** (Taking between a minimum and maximum)
  *
  * ```ts import.meta.vitest
- * import { Effect, Fiber, PubSub } from "effect"
+ * import { Effect, Fiber, PubSub } from "@corescript/std"
  *
  * const program = Effect.scoped(Effect.gen(function*() {
  *   const pubsub = yield* PubSub.bounded<string>(10)
@@ -1610,7 +1610,7 @@ const takeRemainderLoop = <A>(
  * **Example** (Checking remaining messages)
  *
  * ```ts import.meta.vitest
- * import { Effect, PubSub } from "effect"
+ * import { Effect, PubSub } from "@corescript/std"
  *
  * const program = Effect.scoped(Effect.gen(function*() {
  *   const pubsub = yield* PubSub.bounded<string>(10)
@@ -1659,7 +1659,7 @@ export const remaining = <A>(self: Subscription<A>): Effect.Effect<number> =>
  * **Example** (Checking remaining messages synchronously)
  *
  * ```ts import.meta.vitest
- * import { Effect, Option, PubSub } from "effect"
+ * import { Effect, Option, PubSub } from "@corescript/std"
  *
  * const program = Effect.scoped(Effect.gen(function*() {
  *   const pubsub = yield* PubSub.bounded<string>(2)
@@ -2705,7 +2705,7 @@ export class BackPressureStrategy<in out A> implements PubSub.Strategy<A> {
  * **Example** (Applying a dropping strategy)
  *
  * ```ts import.meta.vitest
- * import { Effect, PubSub } from "effect"
+ * import { Effect, PubSub } from "@corescript/std"
  *
  * const program = Effect.scoped(Effect.gen(function*() {
  *   // Explicitly create a PubSub with a dropping strategy
@@ -2786,7 +2786,7 @@ export class DroppingStrategy<in out A> implements PubSub.Strategy<A> {
  * **Example** (Applying a sliding strategy)
  *
  * ```ts import.meta.vitest
- * import { Effect, PubSub } from "effect"
+ * import { Effect, PubSub } from "@corescript/std"
  *
  * const program = Effect.scoped(Effect.gen(function*() {
  *   // Explicitly create a PubSub with a sliding strategy

@@ -362,8 +362,8 @@ const checkKwLength = (length: number, overhead: number) => {
  * **Example** (Wrapping an AES-GCM key with AES-KW)
  *
  * ```ts import.meta.vitest
- * import { Effect, Layer } from "effect"
- * import { Aead, KeyWrap, SecureRandom } from "effect/crypto"
+ * import { Effect, Layer } from "@corescript/std"
+ * import { Aead, KeyWrap, SecureRandom } from "@corescript/std/crypto"
  *
  * const program = Effect.gen(function*() {
  *   const keyWrap = yield* KeyWrap.KeyWrap

@@ -208,7 +208,7 @@ const MemoMapTypeId = "~effect/Layer/MemoMap";
  * **Example** (Sharing layer construction with a memo map)
  *
  * ```ts import.meta.vitest
- * import { Context, Effect, Layer } from "effect"
+ * import { Context, Effect, Layer } from "@corescript/std"
  *
  * class Database extends Context.Service<Database, {
  *   readonly query: (sql: string) => Effect.Effect<string>
@@ -286,7 +286,7 @@ const memoMapObserve = (entry: MemoMapEntry, scope: Scope.Scope): boolean => {
  * **Example** (Checking whether a value is a layer)
  *
  * ```ts import.meta.vitest
- * import { Context, Effect, Layer } from "effect"
+ * import { Context, Effect, Layer } from "@corescript/std"
  *
  * class Database extends Context.Service<Database, {
  *   readonly query: (sql: string) => Effect.Effect<string>
@@ -339,7 +339,7 @@ const fromBuildUnsafe = <ROut, E, RIn>(
  * **Example** (Constructing a layer from a build function)
  *
  * ```ts import.meta.vitest
- * import { Context, Effect, Layer } from "effect"
+ * import { Context, Effect, Layer } from "@corescript/std"
  *
  * class Database extends Context.Service<Database, {
  *   readonly query: (sql: string) => Effect.Effect<string>
@@ -383,7 +383,7 @@ export const fromBuild = <ROut, E, RIn>(
  * **Example** (Memoizing layer construction)
  *
  * ```ts import.meta.vitest
- * import { Context, Effect, Layer } from "effect"
+ * import { Context, Effect, Layer } from "@corescript/std"
  *
  * class Database extends Context.Service<Database, {
  *   readonly query: (sql: string) => Effect.Effect<string>
@@ -476,7 +476,7 @@ class MemoMapImpl implements MemoMap {
  * **Example** (Creating a memo map unsafely)
  *
  * ```ts import.meta.vitest
- * import { Context, Effect, Layer } from "effect"
+ * import { Context, Effect, Layer } from "@corescript/std"
  *
  * class Database extends Context.Service<Database, {
  *   readonly query: (sql: string) => Effect.Effect<string>
@@ -540,7 +540,7 @@ export const forkMemoMapUnsafe = (
  * **Example** (Creating a memo map in an effect)
  *
  * ```ts import.meta.vitest
- * import { Context, Effect, Layer } from "effect"
+ * import { Context, Effect, Layer } from "@corescript/std"
  *
  * class Database extends Context.Service<Database, {
  *   readonly query: (sql: string) => Effect.Effect<string>
@@ -636,7 +636,7 @@ export class CurrentMemoMap extends Context.Service<CurrentMemoMap, MemoMap>()(
  * **Example** (Building layers with an explicit memo map)
  *
  * ```ts import.meta.vitest
- * import { Context, Effect, Layer } from "effect"
+ * import { Context, Effect, Layer } from "@corescript/std"
  *
  * class Database extends Context.Service<Database, {
  *   readonly query: (sql: string) => Effect.Effect<string>
@@ -717,7 +717,7 @@ export const buildWithMemoMap: {
  * **Example** (Building a layer into a context)
  *
  * ```ts import.meta.vitest
- * import { Context, Effect, Layer } from "effect"
+ * import { Context, Effect, Layer } from "@corescript/std"
  *
  * class Database extends Context.Service<Database, {
  *   readonly query: (sql: string) => Effect.Effect<string>
@@ -772,7 +772,7 @@ export const build = <RIn, E, ROut>(
  * **Example** (Building a layer with an explicit scope)
  *
  * ```ts import.meta.vitest
- * import { Context, Effect, Layer, Scope } from "effect"
+ * import { Context, Effect, Layer, Scope } from "@corescript/std"
  *
  * class Database extends Context.Service<Database, {
  *   readonly query: (sql: string) => Effect.Effect<string>
@@ -840,7 +840,7 @@ export const buildWithScope: {
  * **Example** (Creating a layer from a service implementation)
  *
  * ```ts import.meta.vitest
- * import { Context, Effect, Layer } from "effect"
+ * import { Context, Effect, Layer } from "@corescript/std"
  *
  * class Database extends Context.Service<Database, {
  *   readonly query: (sql: string) => Effect.Effect<string>
@@ -886,7 +886,7 @@ export const succeed: {
  * **Example** (Providing multiple services from a context)
  *
  * ```ts import.meta.vitest
- * import { Context, Effect, Layer } from "effect"
+ * import { Context, Effect, Layer } from "@corescript/std"
  *
  * class Database extends Context.Service<Database, {
  *   readonly query: (sql: string) => Effect.Effect<string>
@@ -931,7 +931,7 @@ export const succeedContext = <A>(context: Context.Context<A>): Layer<A> =>
  * **Example** (Disabling optional lifecycle work)
  *
  * ```ts import.meta.vitest
- * import { Context, Effect, Layer, Option } from "effect"
+ * import { Context, Effect, Layer, Option } from "@corescript/std"
  *
  * const Service = Context.Service<string>("Service")
  * const context = Effect.runSync(Effect.scoped(Layer.build(Layer.empty)))
@@ -962,7 +962,7 @@ export const empty: Layer<never> = succeedContext(Context.empty());
  * **Example** (Lazily providing a service)
  *
  * ```ts import.meta.vitest
- * import { Context, Effect, Layer } from "effect"
+ * import { Context, Effect, Layer } from "@corescript/std"
  *
  * class Database extends Context.Service<Database, {
  *   readonly query: (sql: string) => Effect.Effect<string>
@@ -1008,7 +1008,7 @@ export const sync: {
  * **Example** (Lazily providing a context)
  *
  * ```ts import.meta.vitest
- * import { Context, Effect, Layer } from "effect"
+ * import { Context, Effect, Layer } from "@corescript/std"
  *
  * class Database extends Context.Service<Database, {
  *   readonly query: (sql: string) => Effect.Effect<string>
@@ -1050,7 +1050,7 @@ export const syncContext = <A>(evaluate: LazyArg<Context.Context<A>>): Layer<A> 
  * **Example** (Creating a layer from an effect)
  *
  * ```ts import.meta.vitest
- * import { Context, Effect, Layer } from "effect"
+ * import { Context, Effect, Layer } from "@corescript/std"
  *
  * class Database extends Context.Service<Database, {
  *   readonly query: (sql: string) => Effect.Effect<string>
@@ -1110,7 +1110,7 @@ const effectImpl = <I, S, E, R>(
  * **Example** (Creating a layer from an effectful context)
  *
  * ```ts import.meta.vitest
- * import { Context, Effect, Layer } from "effect"
+ * import { Context, Effect, Layer } from "@corescript/std"
  *
  * class Database extends Context.Service<
  *   Database,
@@ -1149,7 +1149,7 @@ export const effectContext = <A, E, R>(
  * **Example** (Running an effect during layer construction)
  *
  * ```ts import.meta.vitest
- * import { Effect, Layer } from "effect"
+ * import { Effect, Layer } from "@corescript/std"
  *
  * const logs: Array<string> = []
  * const initLayer = Layer.effectDiscard(
@@ -1183,7 +1183,7 @@ export const effectDiscard = <X, E, R>(
  * **Example** (Choosing a layer lazily)
  *
  * ```ts import.meta.vitest
- * import { Context, Effect, Layer } from "effect"
+ * import { Context, Effect, Layer } from "@corescript/std"
  *
  * class Config extends Context.Service<Config, string>()("Config") {}
  *
@@ -1224,7 +1224,7 @@ const unwrapKey = Context.Service<Layer<any, any, any>>("effect/Layer/unwrap");
  * **Example** (Unwrapping an effectful layer)
  *
  * ```ts import.meta.vitest
- * import { Context, Effect, Layer } from "effect"
+ * import { Context, Effect, Layer } from "@corescript/std"
  *
  * class Database extends Context.Service<Database, {
  *   readonly query: (sql: string) => Effect.Effect<string>
@@ -1288,7 +1288,7 @@ const mergeAllEffect = <Layers extends [Layer<never, any, any>, ...Array<Layer<n
  * **Example** (Merging independent layers)
  *
  * ```ts import.meta.vitest
- * import { Context, Effect, Layer } from "effect"
+ * import { Context, Effect, Layer } from "@corescript/std"
  *
  * class Database extends Context.Service<Database, {
  *   readonly query: (sql: string) => Effect.Effect<string>
@@ -1341,7 +1341,7 @@ export const mergeAll = <Layers extends [Layer<never, any, any>, ...Array<Layer<
  * **Example** (Merging two layers)
  *
  * ```ts import.meta.vitest
- * import { Context, Effect, Layer } from "effect"
+ * import { Context, Effect, Layer } from "@corescript/std"
  *
  * class Database extends Context.Service<Database, {
  *   readonly query: (sql: string) => Effect.Effect<string>
@@ -1435,7 +1435,7 @@ const provideWith = (
  * **Example** (Providing layer dependencies)
  *
  * ```ts import.meta.vitest
- * import { Context, Effect, Layer } from "effect"
+ * import { Context, Effect, Layer } from "@corescript/std"
  *
  * class Database extends Context.Service<Database, {
  *   readonly query: (sql: string) => Effect.Effect<string>
@@ -1551,7 +1551,7 @@ export const provide: {
  * **Example** (Providing dependencies while retaining services)
  *
  * ```ts import.meta.vitest
- * import { Context, Effect, Layer } from "effect"
+ * import { Context, Effect, Layer } from "@corescript/std"
  *
  * class Database extends Context.Service<Database, {
  *   readonly query: (sql: string) => Effect.Effect<string>
@@ -1663,7 +1663,7 @@ export const provideMerge: {
  * **Example** (Creating services from layer output)
  *
  * ```ts import.meta.vitest
- * import { Context, Effect, Layer } from "effect"
+ * import { Context, Effect, Layer } from "@corescript/std"
  *
  * class Config extends Context.Service<Config, {
  *   readonly dbUrl: string
@@ -1910,7 +1910,7 @@ export const tapCause: {
  * **Example** (Converting layer failures to defects)
  *
  * ```ts import.meta.vitest
- * import { Context, Data, Effect, Exit, Layer } from "effect"
+ * import { Context, Data, Effect, Exit, Layer } from "@corescript/std"
  *
  * class DatabaseError extends Data.TaggedError("DatabaseError")<{
  *   message: string
@@ -1999,7 +1999,7 @@ export {
  * **Example** (Recovering from tagged layer errors)
  *
  * ```ts import.meta.vitest
- * import { Context, Data, Effect, Layer } from "effect"
+ * import { Context, Data, Effect, Layer } from "@corescript/std"
  *
  * class ConfigError extends Data.TaggedError("ConfigError") {}
  *
@@ -2106,7 +2106,7 @@ export const catchTag: {
  * **Example** (Recovering from layer failures by cause)
  *
  * ```ts import.meta.vitest
- * import { Context, Data, Effect, Layer } from "effect"
+ * import { Context, Data, Effect, Layer } from "@corescript/std"
  *
  * class DatabaseError extends Data.TaggedError("DatabaseError")<{
  *   message: string
@@ -2220,7 +2220,7 @@ export const updateService: {
  * **Example** (Creating non-shared layer instances)
  *
  * ```ts import.meta.vitest
- * import { Context, Effect, Layer, Ref } from "effect"
+ * import { Context, Effect, Layer, Ref } from "@corescript/std"
  *
  * class Counter extends Context.Service<Counter, {
  *   readonly id: number
@@ -2302,7 +2302,7 @@ export const fresh = <A, E, R>(self: Layer<A, E, R>): Layer<A, E, R> =>
  * **Example** (Launching an application layer)
  *
  * ```ts import.meta.vitest
- * import { Context, Deferred, Effect, Fiber, Layer, Ref } from "effect"
+ * import { Context, Deferred, Effect, Fiber, Layer, Ref } from "@corescript/std"
  *
  * class HttpServer extends Context.Service<HttpServer, {
  *   readonly port: number
@@ -2387,7 +2387,7 @@ type AnyEffectOrStream =
  * **Example** (Mocking services for tests)
  *
  * ```ts import.meta.vitest
- * import { Context, Effect, Layer } from "effect"
+ * import { Context, Effect, Layer } from "@corescript/std"
  *
  * class UserService extends Context.Service<UserService, {
  *   readonly config: { apiUrl: string }
@@ -2425,6 +2425,9 @@ type AnyEffectOrStream =
  * Effect.runSync(testProgram) // => "Test User"
  * ```
  *
+ * @corescript-js-only PORT-003 Synthesizes unimplemented members through a `Proxy`. Portable
+ *   code uses an explicit test double, `Layer.succeed(Service, { ... })` with `Effect.die` for
+ *   the members it does not use.
  * @stability stable
  * @category testing
  * @since 3.17.0
@@ -2507,7 +2510,7 @@ const ChannelTypeId: Channel.TypeId = "~effect/Channel";
  * **Example** (Constraining layer success types)
  *
  * ```ts import.meta.vitest
- * import { Context, Layer } from "effect"
+ * import { Context, Layer } from "@corescript/std"
  *
  * const NumberService = Context.Service<number>("Number")
  * const numberLayer = Layer.succeed(NumberService, 42)
@@ -2539,7 +2542,7 @@ export const satisfiesSuccessType =
  * **Example** (Constraining layer error types)
  *
  * ```ts import.meta.vitest
- * import { Effect, Layer } from "effect"
+ * import { Effect, Layer } from "@corescript/std"
  *
  * const typeErrorLayer = Layer.effectDiscard(Effect.fail(new TypeError("boom")))
  *
@@ -2570,7 +2573,7 @@ export const satisfiesErrorType =
  * **Example** (Constraining layer service requirements)
  *
  * ```ts import.meta.vitest
- * import { Context, Effect, Layer } from "effect"
+ * import { Context, Effect, Layer } from "@corescript/std"
  *
  * const NumberService = Context.Service<number>("Number")
  * const numberLayer = Layer.effectDiscard(Effect.asVoid(NumberService))
@@ -2642,8 +2645,8 @@ export interface SpanOptions extends Tracer.SpanOptions {
  * **Example** (Tracing layer construction with a span)
  *
  * ```ts import.meta.vitest
- * import { Context, Effect, Layer } from "effect"
- * import type { Tracer } from "effect"
+ * import { Context, Effect, Layer } from "@corescript/std"
+ * import type { Tracer } from "@corescript/std"
  *
  * class Database extends Context.Service<Database, {
  *   readonly query: (sql: string) => Effect.Effect<string>
@@ -2702,7 +2705,7 @@ export const span = (name: string, options?: SpanOptions): Layer<Tracer.ParentSp
  * **Example** (Referencing an existing parent span)
  *
  * ```ts import.meta.vitest
- * import { Context, Effect, Layer, Tracer } from "effect"
+ * import { Context, Effect, Layer, Tracer } from "@corescript/std"
  *
  * class Database extends Context.Service<Database, {
  *   readonly spanId: string
@@ -2749,7 +2752,7 @@ export const parentSpan = (span: Tracer.AnySpan): Layer<Tracer.ParentSpan> =>
  * **Example** (Wrapping a layer with a span)
  *
  * ```ts import.meta.vitest
- * import { Context, Effect, Layer } from "effect"
+ * import { Context, Effect, Layer } from "@corescript/std"
  *
  * class Database extends Context.Service<Database, {
  *   readonly query: (sql: string) => Effect.Effect<string>
@@ -2856,7 +2859,7 @@ export const withSpan: {
  * **Example** (Attaching layers to an existing parent span)
  *
  * ```ts import.meta.vitest
- * import { Context, Effect, Layer, Tracer } from "effect"
+ * import { Context, Effect, Layer, Tracer } from "@corescript/std"
  *
  * class Database extends Context.Service<Database, {
  *   readonly query: (sql: string) => Effect.Effect<string>

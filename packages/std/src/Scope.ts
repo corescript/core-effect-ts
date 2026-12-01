@@ -31,7 +31,7 @@ const CloseableTypeId = effect.ScopeCloseableTypeId;
  * **Example** (Managing scoped resources)
  *
  * ```ts import.meta.vitest
- * import { Effect, Exit, Scope } from "effect"
+ * import { Effect, Exit, Scope } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const scope = yield* Scope.make("sequential")
@@ -61,7 +61,7 @@ export interface Scope {
  * **Example** (Closing a scope)
  *
  * ```ts import.meta.vitest
- * import { Effect, Exit, Scope } from "effect"
+ * import { Effect, Exit, Scope } from "@corescript/std"
  *
  * const cleanups: Array<string> = []
  * const program = Effect.gen(function*() {
@@ -89,7 +89,7 @@ export interface Closeable extends Scope {
  * **Example** (Checking scope states)
  *
  * ```ts import.meta.vitest
- * import { Effect, Exit, Scope } from "effect"
+ * import { Effect, Exit, Scope } from "@corescript/std"
  *
  * const program = Effect.gen(function*() {
  *   const scope = yield* Scope.make()
@@ -116,7 +116,7 @@ export declare namespace State {
      * **Example** (Inspecting an empty scope state)
      *
      * ```ts import.meta.vitest
-     * import { Scope } from "effect"
+     * import { Scope } from "@corescript/std"
      *
      * const scope = Scope.makeUnsafe()
      *
@@ -141,7 +141,7 @@ export declare namespace State {
      * **Example** (Inspecting an open scope state)
      *
      * ```ts import.meta.vitest
-     * import { Effect, Scope } from "effect"
+     * import { Effect, Scope } from "@corescript/std"
      *
      * const scope = Scope.makeUnsafe()
      *
@@ -174,7 +174,7 @@ export declare namespace State {
      * **Example** (Inspecting a closed scope state)
      *
      * ```ts import.meta.vitest
-     * import { Effect, Exit, Scope } from "effect"
+     * import { Effect, Exit, Scope } from "@corescript/std"
      *
      * const program = Effect.gen(function*() {
      *   const scope = yield* Scope.make()
@@ -209,7 +209,7 @@ export declare namespace State {
  * **Example** (Accessing the scope service)
  *
  * ```ts import.meta.vitest
- * import { Effect, Scope } from "effect"
+ * import { Effect, Scope } from "@corescript/std"
  *
  * const cleanups: Array<string> = []
  * const program = Effect.gen(function*() {
@@ -234,7 +234,7 @@ export const Scope: Context.Service<Scope, Scope> = effect.scopeTag;
  * **Example** (Creating a scope)
  *
  * ```ts import.meta.vitest
- * import { Effect, Exit, Scope } from "effect"
+ * import { Effect, Exit, Scope } from "@corescript/std"
  *
  * const cleanups: Array<string> = []
  * const program = Effect.gen(function*() {
@@ -267,7 +267,7 @@ export const make: (finalizerStrategy?: "sequential" | "parallel") => Effect<Clo
  * **Example** (Creating a scope synchronously)
  *
  * ```ts import.meta.vitest
- * import { Effect, Exit, Scope } from "effect"
+ * import { Effect, Exit, Scope } from "@corescript/std"
  *
  * const scope = Scope.makeUnsafe("sequential")
  * const cleanups: Array<string> = []
@@ -302,7 +302,7 @@ export const makeUnsafe: (finalizerStrategy?: "sequential" | "parallel") => Clos
  * **Example** (Providing a scope)
  *
  * ```ts import.meta.vitest
- * import { Effect, Exit, Scope } from "effect"
+ * import { Effect, Exit, Scope } from "@corescript/std"
  *
  * const events: Array<string> = []
  * const program = Effect.gen(function*() {
@@ -347,7 +347,7 @@ export const provide: {
  * **Example** (Adding an exit-aware finalizer)
  *
  * ```ts import.meta.vitest
- * import { Effect, Exit, Scope } from "effect"
+ * import { Effect, Exit, Scope } from "@corescript/std"
  *
  * const exits: Array<Exit.Exit<unknown, unknown>> = []
  * const withResource = Effect.gen(function*() {
@@ -381,7 +381,7 @@ export const addFinalizerExit: (
  * **Example** (Adding finalizers)
  *
  * ```ts import.meta.vitest
- * import { Effect, Exit, Scope } from "effect"
+ * import { Effect, Exit, Scope } from "@corescript/std"
  *
  * const events: Array<string> = []
  * const program = Effect.gen(function*() {
@@ -416,7 +416,7 @@ export const addFinalizer: (scope: Scope, finalizer: Effect<unknown>) => Effect<
  * **Example** (Creating a child scope)
  *
  * ```ts import.meta.vitest
- * import { Effect, Exit, Scope } from "effect"
+ * import { Effect, Exit, Scope } from "@corescript/std"
  *
  * const cleanups: Array<string> = []
  * const nestedScopes = Effect.gen(function*() {
@@ -458,7 +458,7 @@ export const fork: (
  * **Example** (Creating a child scope synchronously)
  *
  * ```ts import.meta.vitest
- * import { Effect, Exit, Scope } from "effect"
+ * import { Effect, Exit, Scope } from "@corescript/std"
  *
  * const cleanups: Array<string> = []
  * const program = Effect.gen(function*() {
@@ -508,7 +508,7 @@ export const forkUnsafe: (
  * **Example** (Running scope finalizers)
  *
  * ```ts import.meta.vitest
- * import { Effect, Exit, Scope } from "effect"
+ * import { Effect, Exit, Scope } from "@corescript/std"
  *
  * const events: Array<string> = []
  * const resourceManagement = Effect.gen(function*() {
