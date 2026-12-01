@@ -53,6 +53,18 @@ const inputSourceMaps: Plugin = {
     },
 };
 
+/**
+ * esbuild strips TypeScript syntax from the fixtures; everything else reaches terser as written.
+ * Its plugin also resolves relative imports itself, ahead of node-resolve (whose hook runs last),
+ * and the ids it returns carry no `moduleSideEffects`, so Rollup would ignore the packages'
+ * `"sideEffects"` declarations that every consumer's bundler honors. Only its transform is used.
+ */
+const { resolveId: _resolveId, ...typescriptOnly }: Plugin = esbuild({
+    include: /\.ts$/,
+    target: "esnext",
+    sourceMap: true,
+});
+
 const failOnWarning = (warning: RollupLog): void => {
     // Upstream's module graph has import cycles that are harmless at run time.
     if (warning.code === "CIRCULAR_DEPENDENCY") return;
@@ -67,14 +79,7 @@ export const bundle = async (
 ): Promise<OutputChunk> => {
     const build = await rollup({
         input,
-        plugins: [
-            aliasEffect(target),
-            ...plugins,
-            nodeResolve(),
-            inputSourceMaps,
-            // TypeScript syntax only: everything else reaches terser as written.
-            esbuild({ include: /\.ts$/, target: "esnext", sourceMap: true }),
-        ],
+        plugins: [aliasEffect(target), ...plugins, nodeResolve(), inputSourceMaps, typescriptOnly],
         onwarn: failOnWarning,
     });
     try {
