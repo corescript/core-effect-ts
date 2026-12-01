@@ -627,33 +627,42 @@ export const makePrimitive = <Fn extends (...args: Array<any>) => any>(options: 
     } as Fn;
 };
 
-/** @internal */
-export const makeExit = <Fn extends (...args: Array<any>) => any, Prop extends string>(options: {
-    readonly op: "Success" | "Failure";
-    readonly prop: Prop;
-    readonly [evaluate]: (
-        this: Exit.Exit<unknown, unknown> & { [args]: Parameters<Fn>[0] },
+/**
+ * The prototype of an `Exit` primitive, which `Exit`s share with every other primitive except their
+ * `[evaluate]`: the step a fiber takes on the `Exit`. internal/effect.ts installs that step when it
+ * loads. Only a fiber evaluates a primitive (FiberImpl's run loop, the tracer context it calls, and
+ * Queue primitives that loop is evaluating), and every fiber is a FiberImpl from
+ * internal/effect.ts, so the step is installed before any `Exit` can be evaluated, and a
+ * synchronous program that builds `Exit`s without a fiber keeps none of the fiber code.
+ *
+ * @internal
+ */
+export interface ExitProto {
+    readonly _tag: "Success" | "Failure";
+    [evaluate]?: (
+        this: Exit.Exit<unknown, unknown> & { readonly [args]: any },
         fiber: FiberImpl<unknown, unknown>,
     ) => Primitive | Yield;
-}): Fn => {
-    const Proto = {
+}
+
+const makeExitProto = (op: "Success" | "Failure", prop: string): ExitProto => {
+    const proto = {
         [ExitTypeId]: ExitTypeId,
-        _tag: options.op,
-        get [options.prop](): any {
+        _tag: op,
+        get [prop](): any {
             return (this as any)[args];
         },
         // oxlint-disable-next-line @typescript-eslint/no-misused-spread -- copies the prototype's own members; being Iterable is incidental
         ...EffectProto,
-        [identifier]: options.op,
-        [evaluate]: options[evaluate],
+        [identifier]: op,
         toString(this: any) {
-            return `${options.op}(${format(this[args])})`;
+            return `${op}(${format(this[args])})`;
         },
         toJSON(this: any) {
             return {
                 _id: "Exit",
-                _tag: options.op,
-                [options.prop]: this[args],
+                _tag: op,
+                [prop]: this[args],
             };
         },
         [equalSymbol](this: any, that: any): boolean {
@@ -664,9 +673,13 @@ export const makeExit = <Fn extends (...args: Array<any>) => any, Prop extends s
             );
         },
         [hashSymbol](this: any): number {
-            return hashCombine(hashString(options.op), protocolHash(this[args]));
+            return hashCombine(hashString(op), protocolHash(this[args]));
         },
     };
+    return proto;
+};
+
+const makeExit = <Fn extends (...args: Array<any>) => any>(Proto: ExitProto): Fn => {
     const ExitPrimitive = function (this: any, value: unknown) {
         this[args] = value;
     } as unknown as PrimitiveClass;
@@ -677,14 +690,10 @@ export const makeExit = <Fn extends (...args: Array<any>) => any, Prop extends s
 };
 
 /** @internal */
-export const exitSucceed: <A>(a: A) => Exit.Exit<A> = makeExit({
-    op: "Success",
-    prop: "value",
-    [evaluate](fiber) {
-        const cont = fiber.getCont(contA);
-        return cont ? cont[contA](this[args], fiber, this) : fiber.yieldWith(this);
-    },
-});
+export const ExitSuccessProto: ExitProto = makeExitProto("Success", "value");
+
+/** @internal */
+export const exitSucceed: <A>(a: A) => Exit.Exit<A> = makeExit(ExitSuccessProto);
 
 /** @internal */
 export const StackTraceKey = "effect/Cause/StackTrace" satisfies typeof Cause.StackTrace.key;
@@ -695,37 +704,11 @@ export const InterruptorStackTrace = {
 } as Context.Service<Cause.InterruptorStackTrace, StackFrame>;
 
 /** @internal */
-export const exitFailCause: <E>(cause: Cause.Cause<E>) => Exit.Exit<never, E> = makeExit({
-    op: "Failure",
-    prop: "cause",
-    [evaluate](fiber) {
-        let cause = this[args];
-        let annotated = false;
-        if (fiber.cache.stackFrame) {
-            cause = causeAnnotateMap(cause, new Map([[StackTraceKey, fiber.cache.stackFrame]]));
-            annotated = true;
-        }
-        let cont = fiber.getCont(contE);
-        const interruptedCause = fiber._interruptedCause;
-        if (interruptedCause && fiber.interruptible) {
-            // Drop typed failures only when interruption skips a recovery handler.
-            // Interruptibility-restoration continuations have no identifier.
-            let skippedHandler = false;
-            while (cont && fiber.interruptible) {
-                skippedHandler ||= identifier in cont;
-                cont = fiber.getCont(contE);
-            }
-            if (skippedHandler) {
-                cause = causeFromReasons(cause.reasons.filter(reason => reason._tag !== "Fail"));
-            }
-            cause = causeAddInterrupts(cause, interruptedCause);
-            annotated = true;
-        }
-        return cont
-            ? cont[contE](cause, fiber, annotated ? undefined : this)
-            : fiber.yieldWith(annotated ? exitFailCause(cause) : this);
-    },
-});
+export const ExitFailureProto: ExitProto = makeExitProto("Failure", "cause");
+
+/** @internal */
+export const exitFailCause: <E>(cause: Cause.Cause<E>) => Exit.Exit<never, E> =
+    makeExit(ExitFailureProto);
 
 /** @internal */
 export const exitFail = <E>(e: E): Exit.Exit<never, E> => exitFailCause(causeFail(e));

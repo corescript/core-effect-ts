@@ -72,9 +72,12 @@ import {
     exitDie,
     exitFail,
     exitFailCause,
+    ExitFailureProto,
     exitSucceed,
+    ExitSuccessProto,
     ExitTypeId,
     Fail,
+    identifier,
     InterruptorStackTrace,
     isCause,
     isDieReason,
@@ -863,6 +866,40 @@ export class FiberImpl<A = any, E = any> implements Fiber.Fiber<A, E> {
         return span?._tag === "Span" ? span : undefined;
     }
 }
+
+// The fiber's step on an `Exit` (see core.ts's ExitProto). Installed when this module loads, which
+// any program that can evaluate an `Exit` has done: only a FiberImpl evaluates primitives.
+ExitSuccessProto[evaluate] = function (fiber) {
+    const cont = fiber.getCont(contA);
+    return cont ? cont[contA](this[args], fiber, this) : fiber.yieldWith(this);
+};
+ExitFailureProto[evaluate] = function (fiber) {
+    let cause: Cause.Cause<unknown> = this[args];
+    let annotated = false;
+    if (fiber.cache.stackFrame) {
+        cause = causeAnnotateMap(cause, new Map([[CauseStackTrace, fiber.cache.stackFrame]]));
+        annotated = true;
+    }
+    let cont = fiber.getCont(contE);
+    const interruptedCause = fiber._interruptedCause;
+    if (interruptedCause && fiber.interruptible) {
+        // Drop typed failures only when interruption skips a recovery handler.
+        // Interruptibility-restoration continuations have no identifier.
+        let skippedHandler = false;
+        while (cont && fiber.interruptible) {
+            skippedHandler ||= identifier in cont;
+            cont = fiber.getCont(contE);
+        }
+        if (skippedHandler) {
+            cause = causeFromReasons(cause.reasons.filter(reason => reason._tag !== "Fail"));
+        }
+        cause = causeAddInterrupts(cause, interruptedCause);
+        annotated = true;
+    }
+    return cont
+        ? cont[contE](cause, fiber, annotated ? undefined : this)
+        : fiber.yieldWith(annotated ? exitFailCause(cause) : this);
+};
 
 const makeFiberContextCache = (context: Context.Context<never>): Fiber.Fiber.Cache => {
     // Reading by key keeps the service objects, and the native tracer behind
