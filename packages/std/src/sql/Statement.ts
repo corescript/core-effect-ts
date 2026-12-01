@@ -116,7 +116,7 @@ export interface Statement<A> extends Fragment, Effect.Effect<ReadonlyArray<A>, 
     readonly valuesUnprepared: Effect.Effect<ReadonlyArray<ReadonlyArray<unknown>>, SqlError>;
     readonly unprepared: Effect.Effect<ReadonlyArray<A>, SqlError>;
     readonly compile: (
-        withoutTransform?: boolean,
+        withoutTransform?: boolean | undefined,
     ) => readonly [sql: string, params: ReadonlyArray<unknown>];
 }
 
@@ -261,7 +261,7 @@ export interface Literal {
  * @category constructors
  * @since 4.0.0
  */
-export const literal = (value: string, params?: ReadonlyArray<unknown>): Literal => ({
+export const literal = (value: string, params?: ReadonlyArray<unknown> | undefined): Literal => ({
     [SegmentTypeId]: SegmentTypeId,
     _tag: "Literal",
     value,
@@ -333,7 +333,7 @@ export const parameter = (value: unknown): Parameter => ({
 export interface ArrayHelper {
     readonly [SegmentTypeId]: SegmentTypeId;
     readonly _tag: "ArrayHelper";
-    readonly value: ReadonlyArray<unknown>;
+    readonly value: ReadonlyArray<unknown | Fragment>;
 }
 
 /**
@@ -343,7 +343,7 @@ export interface ArrayHelper {
  * @category constructors
  * @since 4.0.0
  */
-export const arrayHelper = (value: ReadonlyArray<unknown>): ArrayHelper => ({
+export const arrayHelper = (value: ReadonlyArray<unknown | Fragment>): ArrayHelper => ({
     [SegmentTypeId]: SegmentTypeId,
     _tag: "ArrayHelper",
     value,
@@ -564,7 +564,7 @@ export interface Constructor {
      */
     readonly unsafe: <A extends object>(
         sql: string,
-        params?: ReadonlyArray<unknown>,
+        params?: ReadonlyArray<unknown> | undefined,
     ) => Statement<A>;
 
     readonly literal: (sql: string) => Fragment;
@@ -659,7 +659,7 @@ export const make = (
     compiler: Compiler,
     spanAttributes: ReadonlyArray<readonly [string, unknown]>,
     transformRows: (<A extends object>(row: ReadonlyArray<A>) => ReadonlyArray<A>) | undefined,
-    borrower?: Borrower,
+    borrower?: Borrower | undefined,
 ): Constructor => {
     const self: Constructor = Object.assign(
         function sql(strings: unknown, ...args: Array<any>): any {
@@ -742,7 +742,7 @@ export const statement = <A = Row>(
     args: Array<any>,
     spanAttributes: ReadonlyArray<readonly [string, unknown]>,
     transformRows: (<A extends object>(row: ReadonlyArray<A>) => ReadonlyArray<A>) | undefined,
-    borrower?: Borrower,
+    borrower?: Borrower | undefined,
 ): Statement<A> =>
     makeUnsafe(
         templateSegments(strings, args),
@@ -1259,7 +1259,7 @@ const CompilerProto = {
  * @category constructors
  * @since 4.0.0
  */
-export const makeCompilerSqlite = (transform?: (_: string) => string): Compiler =>
+export const makeCompilerSqlite = (transform?: ((_: string) => string) | undefined): Compiler =>
     makeCompiler({
         dialect: "sqlite",
         placeholder(_) {
@@ -1490,7 +1490,7 @@ interface StatementImpl<A> extends Statement<A> {
             sql: string,
             params: ReadonlyArray<unknown>,
         ) => Effect.Effect<XA, E>,
-        withoutTransform?: boolean,
+        withoutTransform?: boolean | undefined,
     ): Effect.Effect<XA, E | SqlError>;
     withConnectionSpan<XA, E>(
         operation: string,
@@ -1669,7 +1669,7 @@ const StatementProto: Omit<
         },
     }),
 
-    compile(this: StatementImpl<any>, withoutTransform?: boolean) {
+    compile(this: StatementImpl<any>, withoutTransform?: boolean | undefined) {
         return this.compiler.compile(this, withoutTransform ?? false);
     },
     toJSON(this: StatementImpl<any>) {

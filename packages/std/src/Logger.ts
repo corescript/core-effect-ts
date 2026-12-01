@@ -431,7 +431,7 @@ const formatFiberId = (fiberId: number) => `#${fiberId}`;
  * @internal
  */
 const format =
-    (quoteValue: (s: string) => string, space?: number | string) =>
+    (quoteValue: (s: string) => string, space?: number | string | undefined) =>
     ({ cause, date, fiber, logLevel, message }: Options<unknown>): string => {
         const formatUnknown = (value: unknown): string =>
             typeof value === "string" ? value : Formatter.format(value, { space });
@@ -1088,7 +1088,7 @@ export const layer = <
     >,
 >(
     loggers: Loggers,
-    options?: { readonly mergeWithExisting?: boolean | undefined },
+    options?: { readonly mergeWithExisting?: boolean | undefined } | undefined,
 ): Layer.Layer<
     never,
     Loggers extends readonly [] ? never : Effect.Error<Loggers[number]>,
@@ -1178,22 +1178,26 @@ export const layer = <
 export const toFile = dual<
     (
         path: string,
-        options?: {
-            readonly flag?: FileSystem.OpenFlag | undefined;
-            readonly mode?: number | undefined;
-            readonly batchWindow?: Duration.Input | undefined;
-        },
+        options?:
+            | {
+                  readonly flag?: FileSystem.OpenFlag | undefined;
+                  readonly mode?: number | undefined;
+                  readonly batchWindow?: Duration.Input | undefined;
+              }
+            | undefined,
     ) => <Message>(
         self: Logger<Message, string>,
     ) => Effect.Effect<Logger<Message, void>, PlatformError, Scope.Scope | FileSystem.FileSystem>,
     <Message>(
         self: Logger<Message, string>,
         path: string,
-        options?: {
-            readonly flag?: FileSystem.OpenFlag | undefined;
-            readonly mode?: number | undefined;
-            readonly batchWindow?: Duration.Input | undefined;
-        },
+        options?:
+            | {
+                  readonly flag?: FileSystem.OpenFlag | undefined;
+                  readonly mode?: number | undefined;
+                  readonly batchWindow?: Duration.Input | undefined;
+              }
+            | undefined,
     ) => Effect.Effect<Logger<Message, void>, PlatformError, Scope.Scope | FileSystem.FileSystem>
 >(
     args => isLogger(args[0]),

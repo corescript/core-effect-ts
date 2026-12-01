@@ -162,7 +162,7 @@ export interface Latch {
  * @category constructors
  * @since 4.0.0
  */
-export const makeUnsafe: (open?: boolean) => Latch = internal.makeLatchUnsafe;
+export const makeUnsafe: (open?: boolean | undefined) => Latch = internal.makeLatchUnsafe;
 
 /**
  * Checks whether a value is a `Latch`.
@@ -212,7 +212,7 @@ export const isLatch: (u: unknown) => u is Latch = internal.isLatch;
  * @category constructors
  * @since 4.0.0
  */
-export const make: (open?: boolean) => Effect.Effect<Latch> = internal.makeLatch;
+export const make: (open?: boolean | undefined) => Effect.Effect<Latch> = internal.makeLatch;
 
 /**
  * Opens the latch and releases fibers waiting on it.

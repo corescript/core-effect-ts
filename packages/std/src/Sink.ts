@@ -587,7 +587,7 @@ export const fromPubSub = <A>(pubsub: PubSub.PubSub<A>): Sink<void, A> =>
  */
 export const succeed = <A, L = never>(
     a: A,
-    leftovers?: NonEmptyReadonlyArray<L>,
+    leftovers?: NonEmptyReadonlyArray<L> | undefined,
 ): Sink<A, unknown, L> => fromEffectEnd(Effect.succeed([a, leftovers]));
 
 /**

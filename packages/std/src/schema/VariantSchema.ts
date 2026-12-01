@@ -329,9 +329,11 @@ export interface Class<
 
     new (
         props: S["~type.make.in"],
-        options?: {
-            readonly disableChecks?: boolean;
-        },
+        options?:
+            | {
+                  readonly disableChecks?: boolean;
+              }
+            | undefined,
     ): S["Type"] & Inherited;
 
     make<Args extends Array<any>, X>(this: { new (...args: Args): X }, ...args: Args): X;
@@ -355,12 +357,16 @@ export interface Class<
     ) => {
         <const NewFields extends Struct.Fields>(
             fields: NewFields & Struct.Validate<NewFields, Variants>,
-            annotations?: Schema.Annotations.Declaration<
-                Extended,
-                readonly [
-                    Schema.Struct<ExtractFields<Default, Struct_.Assign<Fields, NewFields>, true>>,
-                ]
-            >,
+            annotations?:
+                | Schema.Annotations.Declaration<
+                      Extended,
+                      readonly [
+                          Schema.Struct<
+                              ExtractFields<Default, Struct_.Assign<Fields, NewFields>, true>
+                          >,
+                      ]
+                  >
+                | undefined,
         ): ExtendedClass<
             Extended,
             Static,
@@ -371,14 +377,20 @@ export interface Class<
         >;
         <Extension extends Schema.Struct<Schema.Struct.Fields>>(
             schema: Extension,
-            annotations?: Schema.Annotations.Declaration<
-                Extended,
-                readonly [
-                    Schema.Struct<
-                        ExtractFields<Default, Struct_.Assign<Fields, Extension["fields"]>, true>
-                    >,
-                ]
-            >,
+            annotations?:
+                | Schema.Annotations.Declaration<
+                      Extended,
+                      readonly [
+                          Schema.Struct<
+                              ExtractFields<
+                                  Default,
+                                  Struct_.Assign<Fields, Extension["fields"]>,
+                                  true
+                              >
+                          >,
+                      ]
+                  >
+                | undefined,
         ): ExtendedClass<
             Extended,
             Static,
@@ -542,10 +554,12 @@ export const make = <
         identifier: string,
     ) => <const Fields extends Struct.Fields>(
         fields: Fields & Struct.Validate<Fields, Variants[number]>,
-        annotations?: Schema.Annotations.Declaration<
-            Self,
-            readonly [Schema.Struct<ExtractFields<Default, Fields, true>>]
-        >,
+        annotations?:
+            | Schema.Annotations.Declaration<
+                  Self,
+                  readonly [Schema.Struct<ExtractFields<Default, Fields, true>>]
+              >
+            | undefined,
     ) => [Self] extends [never]
         ? MissingSelfGeneric
         : Class<

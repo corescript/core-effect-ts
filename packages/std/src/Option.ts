@@ -1312,7 +1312,7 @@ export const andThen: {
     <A, B>(self: Option<A>, f: Option<B>): Option<B>;
     <A, B>(self: Option<A>, f: (a: A) => B): Option<B>;
     <A, B>(self: Option<A>, f: NotFunction<B>): Option<B>;
-} = dual(2, <A, B>(self: Option<A>, f: (a: A) => Option<B>): Option<B> =>
+} = dual(2, <A, B>(self: Option<A>, f: (a: A) => Option<B> | Option<B>): Option<B> =>
     flatMap(self, a => {
         const b = isFunction(f) ? f(a) : f;
         return isOption(b) ? b : some(b);

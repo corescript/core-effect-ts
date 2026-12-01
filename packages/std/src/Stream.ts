@@ -1570,7 +1570,8 @@ export const fromEventListener = <A = unknown>(
               readonly passive?: boolean;
               readonly once?: boolean;
               readonly bufferSize?: number | undefined;
-          },
+          }
+        | undefined,
 ): Stream<A> =>
     callback<A>(
         queue => {
@@ -2069,28 +2070,34 @@ export const mapArray: {
 export const mapEffect: {
     <A, A2, E2, R2>(
         f: (a: A, i: number) => Effect.Effect<A2, E2, R2>,
-        options?: {
-            readonly concurrency?: Concurrency | undefined;
-            readonly unordered?: boolean | undefined;
-        },
+        options?:
+            | {
+                  readonly concurrency?: Concurrency | undefined;
+                  readonly unordered?: boolean | undefined;
+              }
+            | undefined,
     ): <E, R>(self: Stream<A, E, R>) => Stream<A2, E2 | E, R2 | R>;
     <A, E, R, A2, E2, R2>(
         self: Stream<A, E, R>,
         f: (a: A, i: number) => Effect.Effect<A2, E2, R2>,
-        options?: {
-            readonly concurrency?: Concurrency | undefined;
-            readonly unordered?: boolean | undefined;
-        },
+        options?:
+            | {
+                  readonly concurrency?: Concurrency | undefined;
+                  readonly unordered?: boolean | undefined;
+              }
+            | undefined,
     ): Stream<A2, E | E2, R | R2>;
 } = dual(
     args => isStream(args[0]),
     <A, E, R, A2, E2, R2>(
         self: Stream<A, E, R>,
         f: (a: A, i: number) => Effect.Effect<A2, E2, R2>,
-        options?: {
-            readonly concurrency?: Concurrency | undefined;
-            readonly unordered?: boolean | undefined;
-        },
+        options?:
+            | {
+                  readonly concurrency?: Concurrency | undefined;
+                  readonly unordered?: boolean | undefined;
+              }
+            | undefined,
     ): Stream<A2, E | E2, R | R2> =>
         self.channel.pipe(
             Channel.flattenArray,
@@ -2140,10 +2147,12 @@ export const flattenEffect: <
     },
 >(
     selfOrOptions?: Arg,
-    options?: {
-        readonly concurrency?: Concurrency | undefined;
-        readonly unordered?: boolean | undefined;
-    },
+    options?:
+        | {
+              readonly concurrency?: Concurrency | undefined;
+              readonly unordered?: boolean | undefined;
+          }
+        | undefined,
 ) => [Arg] extends [Stream<Effect.Effect<infer _A, infer _EX, infer _RX>, infer _E, infer _R>]
     ? Stream<_A, _EX | _E, _RX | _R>
     : <A, EX, RX, E, R>(self: Stream<Effect.Effect<A, EX, RX>, E, R>) => Stream<A, EX | E, RX | R> =
@@ -2151,10 +2160,12 @@ export const flattenEffect: <
         args => isStream(args[0]),
         <A, E, R, EX, RX>(
             self: Stream<Effect.Effect<A, EX, RX>, E, R>,
-            options?: {
-                readonly concurrency?: Concurrency | undefined;
-                readonly unordered?: boolean | undefined;
-            },
+            options?:
+                | {
+                      readonly concurrency?: Concurrency | undefined;
+                      readonly unordered?: boolean | undefined;
+                  }
+                | undefined,
         ): Stream<A, EX | E, RX | R> => mapEffect(self, identity, options),
     );
 
@@ -2283,25 +2294,31 @@ export const result = <A, E, R>(self: Stream<A, E, R>): Stream<Result.Result<A, 
 export const tap: {
     <A, X, E2, R2>(
         f: (a: NoInfer<A>) => Effect.Effect<X, E2, R2>,
-        options?: {
-            readonly concurrency?: Concurrency | undefined;
-        },
+        options?:
+            | {
+                  readonly concurrency?: Concurrency | undefined;
+              }
+            | undefined,
     ): <E, R>(self: Stream<A, E, R>) => Stream<A, E2 | E, R2 | R>;
     <A, E, R, X, E2, R2>(
         self: Stream<A, E, R>,
         f: (a: NoInfer<A>) => Effect.Effect<X, E2, R2>,
-        options?: {
-            readonly concurrency?: Concurrency | undefined;
-        },
+        options?:
+            | {
+                  readonly concurrency?: Concurrency | undefined;
+              }
+            | undefined,
     ): Stream<A, E | E2, R | R2>;
 } = dual(
     args => isStream(args[0]),
     <A, E, R, X, E2, R2>(
         self: Stream<A, E, R>,
         f: (a: NoInfer<A>) => Effect.Effect<X, E2, R2>,
-        options?: {
-            readonly concurrency?: Concurrency | undefined;
-        },
+        options?:
+            | {
+                  readonly concurrency?: Concurrency | undefined;
+              }
+            | undefined,
     ): Stream<A, E | E2, R | R2> => mapEffect(self, a => Effect.as(f(a), a), options),
 );
 
@@ -2515,28 +2532,34 @@ export const tapSink: {
 export const flatMap: {
     <A, A2, E2, R2>(
         f: (a: A) => Stream<A2, E2, R2>,
-        options?: {
-            readonly concurrency?: Concurrency | undefined;
-            readonly bufferSize?: number | undefined;
-        },
+        options?:
+            | {
+                  readonly concurrency?: Concurrency | undefined;
+                  readonly bufferSize?: number | undefined;
+              }
+            | undefined,
     ): <E, R>(self: Stream<A, E, R>) => Stream<A2, E2 | E, R2 | R>;
     <A, E, R, A2, E2, R2>(
         self: Stream<A, E, R>,
         f: (a: A) => Stream<A2, E2, R2>,
-        options?: {
-            readonly concurrency?: Concurrency | undefined;
-            readonly bufferSize?: number | undefined;
-        },
+        options?:
+            | {
+                  readonly concurrency?: Concurrency | undefined;
+                  readonly bufferSize?: number | undefined;
+              }
+            | undefined,
     ): Stream<A2, E | E2, R | R2>;
 } = dual(
     args => isStream(args[0]),
     <A, E, R, A2, E2, R2>(
         self: Stream<A, E, R>,
         f: (a: A) => Stream<A2, E2, R2>,
-        options?: {
-            readonly concurrency?: Concurrency | undefined;
-            readonly bufferSize?: number | undefined;
-        },
+        options?:
+            | {
+                  readonly concurrency?: Concurrency | undefined;
+                  readonly bufferSize?: number | undefined;
+              }
+            | undefined,
     ): Stream<A2, E | E2, R | R2> =>
         self.channel.pipe(
             Channel.flattenArray,
@@ -2572,28 +2595,34 @@ export const flatMap: {
 export const switchMap: {
     <A, A2, E2, R2>(
         f: (a: A) => Stream<A2, E2, R2>,
-        options?: {
-            readonly concurrency?: Concurrency | undefined;
-            readonly bufferSize?: number | undefined;
-        },
+        options?:
+            | {
+                  readonly concurrency?: Concurrency | undefined;
+                  readonly bufferSize?: number | undefined;
+              }
+            | undefined,
     ): <E, R>(self: Stream<A, E, R>) => Stream<A2, E2 | E, R2 | R>;
     <A, E, R, A2, E2, R2>(
         self: Stream<A, E, R>,
         f: (a: A) => Stream<A2, E2, R2>,
-        options?: {
-            readonly concurrency?: Concurrency | undefined;
-            readonly bufferSize?: number | undefined;
-        },
+        options?:
+            | {
+                  readonly concurrency?: Concurrency | undefined;
+                  readonly bufferSize?: number | undefined;
+              }
+            | undefined,
     ): Stream<A2, E | E2, R | R2>;
 } = dual(
     args => isStream(args[0]),
     <A, E, R, A2, E2, R2>(
         self: Stream<A, E, R>,
         f: (a: A) => Stream<A2, E2, R2>,
-        options?: {
-            readonly concurrency?: Concurrency | undefined;
-            readonly bufferSize?: number | undefined;
-        },
+        options?:
+            | {
+                  readonly concurrency?: Concurrency | undefined;
+                  readonly bufferSize?: number | undefined;
+              }
+            | undefined,
     ): Stream<A2, E | E2, R | R2> =>
         self.channel.pipe(
             Channel.flattenArray,
@@ -2648,20 +2677,24 @@ export const flatten: <
     },
 >(
     selfOrOptions?: Arg,
-    options?: {
-        readonly concurrency?: Concurrency | undefined;
-        readonly bufferSize?: number | undefined;
-    },
+    options?:
+        | {
+              readonly concurrency?: Concurrency | undefined;
+              readonly bufferSize?: number | undefined;
+          }
+        | undefined,
 ) => [Arg] extends [Stream<Stream<infer _A, infer _E, infer _R>, infer _E2, infer _R2>]
     ? Stream<_A, _E | _E2, _R | _R2>
     : <A, E, R, E2, R2>(self: Stream<Stream<A, E, R>, E2, R2>) => Stream<A, E | E2, R | R2> = dual(
     args => isStream(args[0]),
     <A, E, R, E2, R2>(
         self: Stream<Stream<A, E, R>, E2, R2>,
-        options?: {
-            readonly concurrency?: Concurrency | undefined;
-            readonly bufferSize?: number | undefined;
-        },
+        options?:
+            | {
+                  readonly concurrency?: Concurrency | undefined;
+                  readonly bufferSize?: number | undefined;
+              }
+            | undefined,
     ): Stream<A, E | E2, R | R2> => flatMap(self, identity, options),
 );
 
@@ -3334,25 +3367,31 @@ export const prepend: {
 export const merge: {
     <A2, E2, R2>(
         that: Stream<A2, E2, R2>,
-        options?: {
-            readonly haltStrategy?: HaltStrategy | undefined;
-        },
+        options?:
+            | {
+                  readonly haltStrategy?: HaltStrategy | undefined;
+              }
+            | undefined,
     ): <A, E, R>(self: Stream<A, E, R>) => Stream<A | A2, E | E2, R | R2>;
     <A, E, R, A2, E2, R2>(
         self: Stream<A, E, R>,
         that: Stream<A2, E2, R2>,
-        options?: {
-            readonly haltStrategy?: HaltStrategy | undefined;
-        },
+        options?:
+            | {
+                  readonly haltStrategy?: HaltStrategy | undefined;
+              }
+            | undefined,
     ): Stream<A | A2, E | E2, R | R2>;
 } = dual(
     args => isStream(args[0]) && isStream(args[1]),
     <A, E, R, A2, E2, R2>(
         self: Stream<A, E, R>,
         that: Stream<A2, E2, R2>,
-        options?: {
-            readonly haltStrategy?: HaltStrategy | undefined;
-        },
+        options?:
+            | {
+                  readonly haltStrategy?: HaltStrategy | undefined;
+              }
+            | undefined,
     ): Stream<A | A2, E | E2, R | R2> =>
         fromChannel(Channel.merge(toChannel(self), toChannel(that), options)),
 );
@@ -5626,7 +5665,7 @@ export const catchIf: {
     <E, EB extends E, A2, E2, R2, A3 = unassigned, E3 = never, R3 = never>(
         refinement: Refinement<NoInfer<E>, EB>,
         f: (e: EB) => Stream<A2, E2, R2>,
-        orElse?: (e: Exclude<E, EB>) => Stream<A3, E3, R3>,
+        orElse?: ((e: Exclude<E, EB>) => Stream<A3, E3, R3>) | undefined,
     ): <A, R>(
         self: Stream<A, E, R>,
     ) => Stream<
@@ -5637,7 +5676,7 @@ export const catchIf: {
     <E, A2, E2, R2, A3 = unassigned, E3 = never, R3 = never>(
         predicate: Predicate<NoInfer<E>>,
         f: (e: NoInfer<E>) => Stream<A2, E2, R2>,
-        orElse?: (e: NoInfer<E>) => Stream<A3, E3, R3>,
+        orElse?: ((e: NoInfer<E>) => Stream<A3, E3, R3>) | undefined,
     ): <A, R>(
         self: Stream<A, E, R>,
     ) => Stream<
@@ -5649,7 +5688,7 @@ export const catchIf: {
         self: Stream<A, E, R>,
         refinement: Refinement<NoInfer<E>, EB>,
         f: (e: EB) => Stream<A2, E2, R2>,
-        orElse?: (e: Exclude<E, EB>) => Stream<A3, E3, R3>,
+        orElse?: ((e: Exclude<E, EB>) => Stream<A3, E3, R3>) | undefined,
     ): Stream<
         A | A2 | Exclude<A3, unassigned>,
         E2 | E3 | (A3 extends unassigned ? Exclude<E, EB> : never),
@@ -5659,7 +5698,7 @@ export const catchIf: {
         self: Stream<A, E, R>,
         predicate: Predicate<E>,
         f: (e: E) => Stream<A2, E2, R2>,
-        orElse?: (e: E) => Stream<A3, E3, R3>,
+        orElse?: ((e: E) => Stream<A3, E3, R3>) | undefined,
     ): Stream<
         A | A2 | Exclude<A3, unassigned>,
         E2 | E3 | (A3 extends unassigned ? E : never),
@@ -5671,7 +5710,7 @@ export const catchIf: {
         self: Stream<A, E, R>,
         predicate: Predicate<E>,
         f: (failure: E) => Stream<A2, E2, R2>,
-        orElse?: (failure: E) => Stream<A3, E3, R3>,
+        orElse?: ((failure: E) => Stream<A3, E3, R3>) | undefined,
     ): Stream<A | A2 | A3, E2 | E3, R | R2 | R3> =>
         fromChannel(
             Channel.catchIf(
@@ -5716,7 +5755,7 @@ export const catchFilter: {
     <E, EB, A2, E2, R2, X, A3 = unassigned, E3 = never, R3 = never>(
         filter: Filter.Filter<NoInfer<E>, EB, X>,
         f: (failure: EB) => Stream<A2, E2, R2>,
-        orElse?: (failure: X) => Stream<A3, E3, R3>,
+        orElse?: ((failure: X) => Stream<A3, E3, R3>) | undefined,
     ): <A, R>(
         self: Stream<A, E, R>,
     ) => Stream<
@@ -5728,7 +5767,7 @@ export const catchFilter: {
         self: Stream<A, E, R>,
         filter: Filter.Filter<NoInfer<E>, EB, X>,
         f: (failure: EB) => Stream<A2, E2, R2>,
-        orElse?: (failure: X) => Stream<A3, E3, R3>,
+        orElse?: ((failure: X) => Stream<A3, E3, R3>) | undefined,
     ): Stream<
         A | A2 | Exclude<A3, unassigned>,
         E2 | E3 | (A3 extends unassigned ? X : never),
@@ -5740,7 +5779,7 @@ export const catchFilter: {
         self: Stream<A, E, R>,
         filter: Filter.Filter<NoInfer<E>, EB, X>,
         f: (failure: EB) => Stream<A2, E2, R2>,
-        orElse?: (failure: X) => Stream<A3, E3, R3>,
+        orElse?: ((failure: X) => Stream<A3, E3, R3>) | undefined,
     ): Stream<A | A2 | A3, E2 | E3, R | R2 | R3> =>
         fromChannel(
             Channel.catchFilter(
@@ -5807,9 +5846,11 @@ export const catchTag: {
         f: (
             e: ExtractTag<NoInfer<E>, K extends Arr.NonEmptyReadonlyArray<string> ? K[number] : K>,
         ) => Stream<A1, E1, R1>,
-        orElse?: (
-            e: ExcludeTag<E, K extends Arr.NonEmptyReadonlyArray<string> ? K[number] : K>,
-        ) => Stream<A2, E2, R2>,
+        orElse?:
+            | ((
+                  e: ExcludeTag<E, K extends Arr.NonEmptyReadonlyArray<string> ? K[number] : K>,
+              ) => Stream<A2, E2, R2>)
+            | undefined,
     ): <A, R>(
         self: Stream<A, E, R>,
     ) => Stream<
@@ -5838,9 +5879,11 @@ export const catchTag: {
         f: (
             e: ExtractTag<E, K extends Arr.NonEmptyReadonlyArray<string> ? K[number] : K>,
         ) => Stream<A1, E1, R1>,
-        orElse?: (
-            e: ExcludeTag<E, K extends Arr.NonEmptyReadonlyArray<string> ? K[number] : K>,
-        ) => Stream<A2, E2, R2>,
+        orElse?:
+            | ((
+                  e: ExcludeTag<E, K extends Arr.NonEmptyReadonlyArray<string> ? K[number] : K>,
+              ) => Stream<A2, E2, R2>)
+            | undefined,
     ): Stream<
         A | A1 | Exclude<A2, unassigned>,
         | E1
@@ -5869,9 +5912,11 @@ export const catchTag: {
         f: (
             e: ExtractTag<E, K extends Arr.NonEmptyReadonlyArray<string> ? K[number] : K>,
         ) => Stream<A1, E1, R1>,
-        orElse?: (
-            e: ExcludeTag<E, K extends Arr.NonEmptyReadonlyArray<string> ? K[number] : K>,
-        ) => Stream<A2, E2, R2>,
+        orElse?:
+            | ((
+                  e: ExcludeTag<E, K extends Arr.NonEmptyReadonlyArray<string> ? K[number] : K>,
+              ) => Stream<A2, E2, R2>)
+            | undefined,
     ): Stream<A1 | A | A2, E1 | E2, R1 | R | R2> => {
         const pred = Array.isArray(k)
             ? (e: E): e is any => hasProperty(e, "_tag") && k.includes(e._tag)
@@ -5939,7 +5984,7 @@ export const catchTags: {
         R2 = never,
     >(
         cases: Cases,
-        orElse?: (e: Exclude<E, { _tag: keyof Cases }>) => Stream<A2, E2, R2>,
+        orElse?: ((e: Exclude<E, { _tag: keyof Cases }>) => Stream<A2, E2, R2>) | undefined,
     ): <A, R>(
         self: Stream<A, E, R>,
     ) => Stream<
@@ -5988,7 +6033,7 @@ export const catchTags: {
     >(
         self: Stream<A, E, R>,
         cases: Cases,
-        orElse?: (e: Exclude<E, { _tag: keyof Cases }>) => Stream<A2, E2, R2>,
+        orElse?: ((e: Exclude<E, { _tag: keyof Cases }>) => Stream<A2, E2, R2>) | undefined,
     ): Stream<
         | A
         | Exclude<A2, unassigned>
@@ -6110,10 +6155,12 @@ export const catchReason: {
             reason: ExtractReason<ExtractTag<NoInfer<E>, K>, RK>,
             error: NarrowReason<ExtractTag<NoInfer<E>, K>, RK>,
         ) => Stream<A2, E2, R2>,
-        orElse?: (
-            reason: ExcludeReason<ExtractTag<NoInfer<E>, K>, RK>,
-            error: OmitReason<ExtractTag<NoInfer<E>, K>, RK>,
-        ) => Stream<A3, E3, R3>,
+        orElse?:
+            | ((
+                  reason: ExcludeReason<ExtractTag<NoInfer<E>, K>, RK>,
+                  error: OmitReason<ExtractTag<NoInfer<E>, K>, RK>,
+              ) => Stream<A3, E3, R3>)
+            | undefined,
     ): <A, R>(
         self: Stream<A, E, R>,
     ) => Stream<
@@ -6141,10 +6188,12 @@ export const catchReason: {
             reason: ExtractReason<ExtractTag<E, K>, RK>,
             error: NarrowReason<ExtractTag<E, K>, RK>,
         ) => Stream<A2, E2, R2>,
-        orElse?: (
-            reason: ExcludeReason<ExtractTag<E, K>, RK>,
-            error: OmitReason<ExtractTag<E, K>, RK>,
-        ) => Stream<A3, E3, R3>,
+        orElse?:
+            | ((
+                  reason: ExcludeReason<ExtractTag<E, K>, RK>,
+                  error: OmitReason<ExtractTag<E, K>, RK>,
+              ) => Stream<A3, E3, R3>)
+            | undefined,
     ): Stream<
         A | A2 | Exclude<A3, unassigned>,
         ExcludeTag<E, K> | E2 | E3 | (A3 extends unassigned ? ExtractTag<E, K> : never),
@@ -6172,10 +6221,12 @@ export const catchReason: {
             reason: ExtractReason<ExtractTag<E, K>, RK>,
             error: NarrowReason<ExtractTag<E, K>, RK>,
         ) => Stream<A2, E2, R2>,
-        orElse?: (
-            reason: ExcludeReason<ExtractTag<E, K>, RK>,
-            error: OmitReason<ExtractTag<E, K>, RK>,
-        ) => Stream<A3, E3, R3>,
+        orElse?:
+            | ((
+                  reason: ExcludeReason<ExtractTag<E, K>, RK>,
+                  error: OmitReason<ExtractTag<E, K>, RK>,
+              ) => Stream<A3, E3, R3>)
+            | undefined,
     ): Stream<
         A | A2 | Exclude<A3, unassigned>,
         ExcludeTag<E, K> | E2 | E3 | (A3 extends unassigned ? ExtractTag<E, K> : never),
@@ -6256,10 +6307,12 @@ export const catchReasons: {
     >(
         errorTag: K,
         cases: Cases,
-        orElse?: (
-            reason: ExcludeReason<ExtractTag<NoInfer<E>, K>, Extract<keyof Cases, string>>,
-            error: OmitReason<ExtractTag<NoInfer<E>, K>, Extract<keyof Cases, string>>,
-        ) => Stream<A2, E2, R2>,
+        orElse?:
+            | ((
+                  reason: ExcludeReason<ExtractTag<NoInfer<E>, K>, Extract<keyof Cases, string>>,
+                  error: OmitReason<ExtractTag<NoInfer<E>, K>, Extract<keyof Cases, string>>,
+              ) => Stream<A2, E2, R2>)
+            | undefined,
     ): <A, R>(
         self: Stream<A, E, R>,
     ) => Stream<
@@ -6310,10 +6363,12 @@ export const catchReasons: {
         self: Stream<A, E, R>,
         errorTag: K,
         cases: Cases,
-        orElse?: (
-            reason: ExcludeReason<ExtractTag<NoInfer<E>, K>, Extract<keyof Cases, string>>,
-            error: OmitReason<ExtractTag<NoInfer<E>, K>, Extract<keyof Cases, string>>,
-        ) => Stream<A2, E2, R2>,
+        orElse?:
+            | ((
+                  reason: ExcludeReason<ExtractTag<NoInfer<E>, K>, Extract<keyof Cases, string>>,
+                  error: OmitReason<ExtractTag<NoInfer<E>, K>, Extract<keyof Cases, string>>,
+              ) => Stream<A2, E2, R2>)
+            | undefined,
     ): Stream<
         | A
         | Exclude<A2, unassigned>
@@ -6754,18 +6809,22 @@ export const ignore: <
         | undefined,
 >(
     selfOrOptions: Arg,
-    options?: {
-        readonly log?: boolean | Severity | "Unhandled" | undefined;
-    },
+    options?:
+        | {
+              readonly log?: boolean | Severity | "Unhandled" | undefined;
+          }
+        | undefined,
 ) => [Arg] extends [Stream<infer A, infer _E, infer R>]
     ? Stream<A, never, R>
     : <A, E, R>(self: Stream<A, E, R>) => Stream<A, never, R> = dual(
     args => isStream(args[0]),
     <A, E, R>(
         self: Stream<A, E, R>,
-        options?: {
-            readonly log?: boolean | Severity | "Unhandled" | undefined;
-        },
+        options?:
+            | {
+                  readonly log?: boolean | Severity | "Unhandled" | undefined;
+              }
+            | undefined,
     ): Stream<A, never, R> => fromChannel(Channel.ignore(self.channel, options)),
 );
 
@@ -6814,16 +6873,18 @@ export const ignoreCause: <
         | undefined,
 >(
     streamOrOptions: Arg,
-    options?: {
-        readonly log?: boolean | Severity | "Unhandled" | undefined;
-    },
+    options?:
+        | {
+              readonly log?: boolean | Severity | "Unhandled" | undefined;
+          }
+        | undefined,
 ) => [Arg] extends [Stream<infer A, infer _E, infer R>]
     ? Stream<A, never, R>
     : <A, E, R>(self: Stream<A, E, R>) => Stream<A, never, R> = dual(
     args => isStream(args[0]),
     <A, E, R>(
         self: Stream<A, E, R>,
-        options?: { readonly log?: boolean | Severity | "Unhandled" | undefined },
+        options?: { readonly log?: boolean | Severity | "Unhandled" | undefined } | undefined,
     ): Stream<A, never, R> => fromChannel(Channel.ignoreCause(self.channel, options)),
 );
 
@@ -10685,9 +10746,11 @@ export const decodeText: <
     },
 >(
     streamOrOptions?: Arg,
-    options?: {
-        readonly encoding?: string | undefined;
-    },
+    options?:
+        | {
+              readonly encoding?: string | undefined;
+          }
+        | undefined,
 ) => [Arg] extends [Stream<Uint8Array, infer _E, infer _R>]
     ? Stream<string, _E, _R>
     : <E, R>(self: Stream<Uint8Array, E, R>) => Stream<string, E, R> = dual(
@@ -11391,25 +11454,31 @@ export const ensuring: {
 export const provide: {
     <AL, EL = never, RL = never>(
         layer: Layer.Layer<AL, EL, RL> | Context.Context<AL>,
-        options?: {
-            readonly local?: boolean | undefined;
-        },
+        options?:
+            | {
+                  readonly local?: boolean | undefined;
+              }
+            | undefined,
     ): <A, E, R>(self: Stream<A, E, R>) => Stream<A, E | EL, Exclude<R, AL> | RL>;
     <A, E, R, AL, EL = never, RL = never>(
         self: Stream<A, E, R>,
         layer: Layer.Layer<AL, EL, RL> | Context.Context<AL>,
-        options?: {
-            readonly local?: boolean | undefined;
-        },
+        options?:
+            | {
+                  readonly local?: boolean | undefined;
+              }
+            | undefined,
     ): Stream<A, E | EL, Exclude<R, AL> | RL>;
 } = dual(
     args => isStream(args[0]),
     <A, E, R, AL, EL = never, RL = never>(
         self: Stream<A, E, R>,
         layer: Layer.Layer<AL, EL, RL> | Context.Context<AL>,
-        options?: {
-            readonly local?: boolean | undefined;
-        },
+        options?:
+            | {
+                  readonly local?: boolean | undefined;
+              }
+            | undefined,
     ): Stream<A, E | EL, Exclude<R, AL> | RL> =>
         fromChannel(Channel.provide(self.channel, layer, options)),
 );
@@ -11827,19 +11896,23 @@ export const bind: {
     <N extends string, A extends Record<string, any>, B, E2, R2>(
         name: N,
         f: (a: NoInfer<A>) => Stream<B, E2, R2>,
-        options?: {
-            readonly concurrency?: Concurrency | undefined;
-            readonly bufferSize?: number | undefined;
-        },
+        options?:
+            | {
+                  readonly concurrency?: Concurrency | undefined;
+                  readonly bufferSize?: number | undefined;
+              }
+            | undefined,
     ): <E, R>(self: Stream<A, E, R>) => Stream<Simplify<Omit<A, N> & Record<N, B>>, E2 | E, R2 | R>;
     <A extends Record<string, any>, E, R, B, E2, R2, N extends string>(
         self: Stream<A, E, R>,
         name: N,
         f: (a: NoInfer<A>) => Stream<B, E2, R2>,
-        options?: {
-            readonly concurrency?: Concurrency | undefined;
-            readonly bufferSize?: number | undefined;
-        },
+        options?:
+            | {
+                  readonly concurrency?: Concurrency | undefined;
+                  readonly bufferSize?: number | undefined;
+              }
+            | undefined,
     ): Stream<Simplify<Omit<A, N> & Record<N, B>>, E | E2, R | R2>;
 } = dual(
     args => isStream(args[0]),
@@ -11847,10 +11920,12 @@ export const bind: {
         self: Stream<A, E, R>,
         name: N,
         f: (a: NoInfer<A>) => Stream<B, E2, R2>,
-        options?: {
-            readonly concurrency?: Concurrency | undefined;
-            readonly bufferSize?: number | undefined;
-        },
+        options?:
+            | {
+                  readonly concurrency?: Concurrency | undefined;
+                  readonly bufferSize?: number | undefined;
+              }
+            | undefined,
     ): Stream<Simplify<Omit<A, N> & Record<N, B>>, E | E2, R | R2> =>
         flatMap(self, a => map(f(a), b => ({ ...a, [name]: b }) as any), options),
 );
@@ -11884,21 +11959,25 @@ export const bindEffect: {
     <N extends string, A extends Record<string, any>, B, E2, R2>(
         name: N,
         f: (a: NoInfer<A>) => Effect.Effect<B, E2, R2>,
-        options?: {
-            readonly concurrency?: Concurrency | undefined;
-            readonly bufferSize?: number | undefined;
-            readonly unordered?: boolean | undefined;
-        },
+        options?:
+            | {
+                  readonly concurrency?: Concurrency | undefined;
+                  readonly bufferSize?: number | undefined;
+                  readonly unordered?: boolean | undefined;
+              }
+            | undefined,
     ): <E, R>(self: Stream<A, E, R>) => Stream<Simplify<Omit<A, N> & Record<N, B>>, E | E2, R | R2>;
     <A extends Record<string, any>, E, R, B, E2, R2, N extends string>(
         self: Stream<A, E, R>,
         name: N,
         f: (a: NoInfer<A>) => Effect.Effect<B, E2, R2>,
-        options?: {
-            readonly concurrency?: Concurrency | undefined;
-            readonly bufferSize?: number | undefined;
-            readonly unordered?: boolean | undefined;
-        },
+        options?:
+            | {
+                  readonly concurrency?: Concurrency | undefined;
+                  readonly bufferSize?: number | undefined;
+                  readonly unordered?: boolean | undefined;
+              }
+            | undefined,
     ): Stream<Simplify<Omit<A, N> & Record<N, B>>, E | E2, R | R2>;
 } = dual(
     args => isStream(args[0]),
@@ -11906,11 +11985,13 @@ export const bindEffect: {
         self: Stream<A, E, R>,
         name: N,
         f: (a: NoInfer<A>) => Effect.Effect<B, E2, R2>,
-        options?: {
-            readonly concurrency?: Concurrency | undefined;
-            readonly bufferSize?: number | undefined;
-            readonly unordered?: boolean | undefined;
-        },
+        options?:
+            | {
+                  readonly concurrency?: Concurrency | undefined;
+                  readonly bufferSize?: number | undefined;
+                  readonly unordered?: boolean | undefined;
+              }
+            | undefined,
     ): Stream<Simplify<Omit<A, N> & Record<N, B>>, E | E2, R | R2> =>
         mapEffect(self, a => Effect.map(f(a), b => ({ ...a, [name]: b }) as any), options),
 );
@@ -12979,25 +13060,31 @@ export const toAsyncIterable = <A, E>(self: Stream<A, E>): AsyncIterable<A> =>
 export const runIntoPubSub: {
     <A>(
         pubsub: PubSub.PubSub<A>,
-        options?: {
-            readonly shutdownOnEnd?: boolean | undefined;
-        },
+        options?:
+            | {
+                  readonly shutdownOnEnd?: boolean | undefined;
+              }
+            | undefined,
     ): <E, R>(self: Stream<A, E, R>) => Effect.Effect<void, E, R>;
     <A, E, R>(
         self: Stream<A, E, R>,
         pubsub: PubSub.PubSub<A>,
-        options?: {
-            readonly shutdownOnEnd?: boolean | undefined;
-        },
+        options?:
+            | {
+                  readonly shutdownOnEnd?: boolean | undefined;
+              }
+            | undefined,
     ): Effect.Effect<void, E, R>;
 } = dual(
     args => isStream(args[0]),
     <A, E, R>(
         self: Stream<A, E, R>,
         pubsub: PubSub.PubSub<A>,
-        options?: {
-            readonly shutdownOnEnd?: boolean | undefined;
-        },
+        options?:
+            | {
+                  readonly shutdownOnEnd?: boolean | undefined;
+              }
+            | undefined,
     ): Effect.Effect<void, E, R> => Channel.runIntoPubSubArray(self.channel, pubsub, options),
 );
 

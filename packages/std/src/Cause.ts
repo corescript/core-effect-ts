@@ -546,7 +546,7 @@ export const die: (defect: unknown) => Cause<never> = core.causeDie;
  * @category constructors
  * @since 2.0.0
  */
-export const interrupt: (fiberId?: number) => Cause<never> = effect.causeInterrupt;
+export const interrupt: (fiberId?: number | undefined) => Cause<never> = effect.causeInterrupt;
 
 /**
  * Creates a standalone `Fail` reason (not wrapped in a `Cause`).
@@ -622,7 +622,8 @@ export const makeDieReason = (defect: unknown): Die => new core.Die(defect);
  * @category constructors
  * @since 4.0.0
  */
-export const makeInterruptReason: (fiberId?: number) => Interrupt = effect.makeInterruptReason;
+export const makeInterruptReason: (fiberId?: number | undefined) => Interrupt =
+    effect.makeInterruptReason;
 
 /**
  * Returns `true` if every reason in the cause is an `Interrupt` (and

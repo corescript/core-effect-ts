@@ -9,9 +9,11 @@ import * as effect from "./effect.ts";
 const provideLayer = <A, E, R, ROut, E2, RIn>(
     self: Effect<A, E, R>,
     layer: Layer.Layer<ROut, E2, RIn>,
-    options?: {
-        readonly local?: boolean | undefined;
-    },
+    options?:
+        | {
+              readonly local?: boolean | undefined;
+          }
+        | undefined,
 ): Effect<A, E | E2, RIn | Exclude<R, ROut>> =>
     effect.scopedWith(scope =>
         effect.flatMap(
@@ -27,9 +29,11 @@ export const provide = dual<
     {
         <const Layers extends [Layer.Any, ...Array<Layer.Any>]>(
             layers: Layers,
-            options?: {
-                readonly local?: boolean | undefined;
-            },
+            options?:
+                | {
+                      readonly local?: boolean | undefined;
+                  }
+                | undefined,
         ): <A, E, R>(
             self: Effect<A, E, R>,
         ) => Effect<
@@ -39,9 +43,11 @@ export const provide = dual<
         >;
         <ROut, E2, RIn>(
             layer: Layer.Layer<ROut, E2, RIn>,
-            options?: {
-                readonly local?: boolean | undefined;
-            },
+            options?:
+                | {
+                      readonly local?: boolean | undefined;
+                  }
+                | undefined,
         ): <A, E, R>(self: Effect<A, E, R>) => Effect<A, E | E2, RIn | Exclude<R, ROut>>;
         <R2>(
             context: Context.Context<R2>,
@@ -51,9 +57,11 @@ export const provide = dual<
         <A, E, R, const Layers extends [Layer.Any, ...Array<Layer.Any>]>(
             self: Effect<A, E, R>,
             layers: Layers,
-            options?: {
-                readonly local?: boolean | undefined;
-            },
+            options?:
+                | {
+                      readonly local?: boolean | undefined;
+                  }
+                | undefined,
         ): Effect<
             A,
             E | Layer.Error<Layers[number]>,
@@ -62,9 +70,11 @@ export const provide = dual<
         <A, E, R, ROut, E2, RIn>(
             self: Effect<A, E, R>,
             layer: Layer.Layer<ROut, E2, RIn>,
-            options?: {
-                readonly local?: boolean | undefined;
-            },
+            options?:
+                | {
+                      readonly local?: boolean | undefined;
+                  }
+                | undefined,
         ): Effect<A, E | E2, RIn | Exclude<R, ROut>>;
         <A, E, R, R2>(
             self: Effect<A, E, R>,
@@ -76,9 +86,11 @@ export const provide = dual<
     <A, E, R, ROut>(
         self: Effect<A, E, R>,
         source: Layer.Layer<ROut, any, any> | Context.Context<ROut> | Array<Layer.Any>,
-        options?: {
-            readonly local?: boolean | undefined;
-        },
+        options?:
+            | {
+                  readonly local?: boolean | undefined;
+              }
+            | undefined,
     ): Effect<any, any, Exclude<R, ROut>> =>
         Context.isContext(source)
             ? effect.provideContext(self, source)

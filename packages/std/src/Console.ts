@@ -459,10 +459,9 @@ export const error = (...args: ReadonlyArray<any>): Effect.Effect<void> =>
  * @category accessors
  * @since 2.0.0
  */
-export const group = (options?: {
-    label?: string | undefined;
-    collapsed?: boolean | undefined;
-}): Effect.Effect<void, never, Scope> =>
+export const group = (
+    options?: { label?: string | undefined; collapsed?: boolean | undefined } | undefined,
+): Effect.Effect<void, never, Scope> =>
     consoleWith(console =>
         effect.acquireRelease(
             effect.sync(() => {
@@ -630,7 +629,7 @@ export const table = (tabularData: any, properties?: ReadonlyArray<string>): Eff
  * @category accessors
  * @since 2.0.0
  */
-export const time = (label?: string): Effect.Effect<void, never, Scope> =>
+export const time = (label?: string | undefined): Effect.Effect<void, never, Scope> =>
     consoleWith(console =>
         effect.acquireRelease(
             effect.sync(() => {

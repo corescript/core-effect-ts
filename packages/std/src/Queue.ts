@@ -477,10 +477,14 @@ const QueueProto = {
  * @category constructors
  * @since 4.0.0
  */
-export const make = <A, E = never>(options?: {
-    readonly capacity?: number | undefined;
-    readonly strategy?: "suspend" | "dropping" | "sliding" | undefined;
-}): Effect<Queue<A, E>> =>
+export const make = <A, E = never>(
+    options?:
+        | {
+              readonly capacity?: number | undefined;
+              readonly strategy?: "suspend" | "dropping" | "sliding" | undefined;
+          }
+        | undefined,
+): Effect<Queue<A, E>> =>
     core.withFiber(fiber => {
         const self = Object.create(QueueProto);
         self.dispatcher = fiber.currentDispatcher;

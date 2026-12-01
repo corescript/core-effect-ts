@@ -213,7 +213,9 @@ export const make = <A = unknown, E = unknown>(): Effect.Effect<
 export const makeRuntime = <R = never, A = unknown, E = unknown>(): Effect.Effect<
     <XE extends E, XA extends A>(
         effect: Effect.Effect<XA, XE, R>,
-        options?: Effect.RunOptions & { readonly propagateInterruption?: boolean | undefined },
+        options?:
+            | (Effect.RunOptions & { readonly propagateInterruption?: boolean | undefined })
+            | undefined,
     ) => Fiber.Fiber<XA, XE>,
     never,
     Scope.Scope | R
@@ -261,7 +263,9 @@ export const makeRuntime = <R = never, A = unknown, E = unknown>(): Effect.Effec
 export const makeRuntimePromise = <R = never, A = unknown, E = unknown>(): Effect.Effect<
     <XE extends E, XA extends A>(
         effect: Effect.Effect<XA, XE, R>,
-        options?: Effect.RunOptions & { readonly propagateInterruption?: boolean | undefined },
+        options?:
+            | (Effect.RunOptions & { readonly propagateInterruption?: boolean | undefined })
+            | undefined,
     ) => Promise<XA>,
     never,
     R | Scope.Scope
@@ -314,25 +318,31 @@ const isInternalInterruption = Filter.toPredicate(
 export const addUnsafe: {
     <A, E, XE extends E, XA extends A>(
         fiber: Fiber.Fiber<XA, XE>,
-        options?: {
-            readonly propagateInterruption?: boolean | undefined;
-        },
+        options?:
+            | {
+                  readonly propagateInterruption?: boolean | undefined;
+              }
+            | undefined,
     ): (self: FiberSet<A, E>) => void;
     <A, E, XE extends E, XA extends A>(
         self: FiberSet<A, E>,
         fiber: Fiber.Fiber<XA, XE>,
-        options?: {
-            readonly propagateInterruption?: boolean | undefined;
-        },
+        options?:
+            | {
+                  readonly propagateInterruption?: boolean | undefined;
+              }
+            | undefined,
     ): void;
 } = dual(
     args => isFiberSet(args[0]),
     <A, E, XE extends E, XA extends A>(
         self: FiberSet<A, E>,
         fiber: Fiber.Fiber<XA, XE>,
-        options?: {
-            readonly propagateInterruption?: boolean | undefined;
-        },
+        options?:
+            | {
+                  readonly propagateInterruption?: boolean | undefined;
+              }
+            | undefined,
     ): void => {
         if (self.state._tag === "Closed") {
             fiber.interruptUnsafe(internalFiberId);
@@ -393,25 +403,31 @@ export const addUnsafe: {
 export const add: {
     <A, E, XE extends E, XA extends A>(
         fiber: Fiber.Fiber<XA, XE>,
-        options?: {
-            readonly propagateInterruption?: boolean | undefined;
-        },
+        options?:
+            | {
+                  readonly propagateInterruption?: boolean | undefined;
+              }
+            | undefined,
     ): (self: FiberSet<A, E>) => Effect.Effect<void>;
     <A, E, XE extends E, XA extends A>(
         self: FiberSet<A, E>,
         fiber: Fiber.Fiber<XA, XE>,
-        options?: {
-            readonly propagateInterruption?: boolean | undefined;
-        },
+        options?:
+            | {
+                  readonly propagateInterruption?: boolean | undefined;
+              }
+            | undefined,
     ): Effect.Effect<void>;
 } = dual(
     args => isFiberSet(args[0]),
     <A, E, XE extends E, XA extends A>(
         self: FiberSet<A, E>,
         fiber: Fiber.Fiber<XA, XE>,
-        options?: {
-            readonly propagateInterruption?: boolean | undefined;
-        },
+        options?:
+            | {
+                  readonly propagateInterruption?: boolean | undefined;
+              }
+            | undefined,
     ): Effect.Effect<void> => Effect.sync(() => addUnsafe(self, fiber, options)),
 );
 
@@ -514,20 +530,24 @@ const constInterruptedFiber = (function () {
 export const run: {
     <A, E>(
         self: FiberSet<A, E>,
-        options?: {
-            readonly propagateInterruption?: boolean | undefined;
-            readonly startImmediately?: boolean | undefined;
-        },
+        options?:
+            | {
+                  readonly propagateInterruption?: boolean | undefined;
+                  readonly startImmediately?: boolean | undefined;
+              }
+            | undefined,
     ): <R, XE extends E, XA extends A>(
         effect: Effect.Effect<XA, XE, R>,
     ) => Effect.Effect<Fiber.Fiber<XA, XE>, never, R>;
     <A, E, R, XE extends E, XA extends A>(
         self: FiberSet<A, E>,
         effect: Effect.Effect<XA, XE, R>,
-        options?: {
-            readonly propagateInterruption?: boolean | undefined;
-            readonly startImmediately?: boolean | undefined;
-        },
+        options?:
+            | {
+                  readonly propagateInterruption?: boolean | undefined;
+                  readonly startImmediately?: boolean | undefined;
+              }
+            | undefined,
     ): Effect.Effect<Fiber.Fiber<XA, XE>, never, R>;
 } = function () {
     const self = arguments[0] as FiberSet<any, any>;
@@ -602,7 +622,9 @@ export const runtime: <A, E>(
 ) => <R = never>() => Effect.Effect<
     <XE extends E, XA extends A>(
         effect: Effect.Effect<XA, XE, R>,
-        options?: Effect.RunOptions & { readonly propagateInterruption?: boolean | undefined },
+        options?:
+            | (Effect.RunOptions & { readonly propagateInterruption?: boolean | undefined })
+            | undefined,
     ) => Fiber.Fiber<XA, XE>,
     never,
     R
@@ -613,9 +635,9 @@ export const runtime: <A, E>(
             const runFork = Effect.runForkWith(services);
             return <XE extends E, XA extends A>(
                 effect: Effect.Effect<XA, XE, R>,
-                options?: Effect.RunOptions & {
-                    readonly propagateInterruption?: boolean | undefined;
-                },
+                options?:
+                    | (Effect.RunOptions & { readonly propagateInterruption?: boolean | undefined })
+                    | undefined,
             ) => {
                 if (self.state._tag === "Closed") {
                     return constInterruptedFiber();
@@ -672,7 +694,9 @@ export const runtimePromise =
     ): (<R = never>() => Effect.Effect<
         <XE extends E, XA extends A>(
             effect: Effect.Effect<XA, XE, R>,
-            options?: Effect.RunOptions & { readonly propagateInterruption?: boolean | undefined },
+            options?:
+                | (Effect.RunOptions & { readonly propagateInterruption?: boolean | undefined })
+                | undefined,
         ) => Promise<XA>,
         never,
         R
@@ -683,9 +707,11 @@ export const runtimePromise =
             runFork =>
                 <XE extends E, XA extends A>(
                     effect: Effect.Effect<XA, XE, R>,
-                    options?: Effect.RunOptions & {
-                        readonly propagateInterruption?: boolean | undefined;
-                    },
+                    options?:
+                        | (Effect.RunOptions & {
+                              readonly propagateInterruption?: boolean | undefined;
+                          })
+                        | undefined,
                 ): Promise<XA> =>
                     new Promise((resolve, reject) =>
                         runFork(effect, options).addObserver(exit => {

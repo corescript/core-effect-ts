@@ -185,10 +185,12 @@ export interface ManagedRuntime<in R, out ER> {
      */
     readonly runCallback: <A, E>(
         effect: Effect.Effect<A, E, R>,
-        options?: Effect.RunOptions & {
-            readonly onExit: (exit: Exit.Exit<A, E | ER>) => void;
-        },
-    ) => (interruptor?: number) => void;
+        options?:
+            | (Effect.RunOptions & {
+                  readonly onExit: (exit: Exit.Exit<A, E | ER>) => void;
+              })
+            | undefined,
+    ) => (interruptor?: number | undefined) => void;
 
     /**
      * Runs the `Effect`, returning a JavaScript `Promise` that will be resolved
@@ -337,9 +339,11 @@ const DisposingRuntimes = Context.Reference<ReadonlySet<ManagedRuntime<any, any>
  */
 export const make = <R, ER>(
     layer: Layer.Layer<R, ER, never>,
-    options?: {
-        readonly memoMap?: Layer.MemoMap | undefined;
-    },
+    options?:
+        | {
+              readonly memoMap?: Layer.MemoMap | undefined;
+          }
+        | undefined,
 ): ManagedRuntime<R, ER> => {
     const memoMap = options?.memoMap ?? Layer.makeMemoMapUnsafe();
     const scope = Scope.makeUnsafe("sequential");
@@ -458,7 +462,7 @@ export const make = <R, ER>(
             options?: Effect.RunOptions & {
                 readonly onExit: (exit: Exit.Exit<A, E | ER>) => void;
             },
-        ): (interruptor?: number) => void {
+        ): (interruptor?: number | undefined) => void {
             return self.cachedContext === undefined
                 ? Effect.runCallback(provide(self, effect), mergeRunOptions(options))
                 : Effect.runCallbackWith(self.cachedContext)(effect, mergeRunOptions(options));

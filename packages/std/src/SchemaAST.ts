@@ -647,8 +647,8 @@ export interface Context {
 export const Context: new (
     isOptional: boolean,
     isMutable: boolean /** Used for constructor default values (e.g. `withConstructorDefault` API) */,
-    constructorDefault?: Effect.Effect<unknown, SchemaIssue.Issue>,
-    annotations?: Schema.Annotations.Key<unknown>,
+    constructorDefault?: Effect.Effect<unknown, SchemaIssue.Issue> | undefined,
+    annotations?: Schema.Annotations.Key<unknown> | undefined,
 ) => Context = class {
     readonly isOptional: boolean;
     readonly isMutable: boolean;
@@ -660,8 +660,10 @@ export const Context: new (
         isOptional: boolean,
         isMutable: boolean,
         /** Used for constructor default values (e.g. `withConstructorDefault` API) */
-        constructorDefault?: Effect.Effect<unknown, SchemaIssue.Issue>,
-        annotations?: Schema.Annotations.Key<unknown>,
+        // oxlint-disable-next-line @typescript-eslint/no-useless-default-assignment -- upstream's parameter, kept so the declaration matches effect@4.1.7
+        constructorDefault: Effect.Effect<unknown, SchemaIssue.Issue> | undefined = undefined,
+        // oxlint-disable-next-line @typescript-eslint/no-useless-default-assignment -- upstream's parameter, kept so the declaration matches effect@4.1.7
+        annotations: Schema.Annotations.Key<unknown> | undefined = undefined,
     ) {
         this.isOptional = isOptional;
         this.isMutable = isMutable;
@@ -708,10 +710,14 @@ abstract class ASTNodeImpl implements ASTNode {
     readonly context: Context | undefined;
 
     constructor(
-        annotations?: Schema.Annotations.Annotations,
-        checks?: Checks,
-        encoding?: Encoding,
-        context?: Context,
+        // oxlint-disable-next-line @typescript-eslint/no-useless-default-assignment -- upstream's parameter, kept so the declaration matches effect@4.1.7
+        annotations: Schema.Annotations.Annotations | undefined = undefined,
+        // oxlint-disable-next-line @typescript-eslint/no-useless-default-assignment -- upstream's parameter, kept so the declaration matches effect@4.1.7
+        checks: Checks | undefined = undefined,
+        // oxlint-disable-next-line @typescript-eslint/no-useless-default-assignment -- upstream's parameter, kept so the declaration matches effect@4.1.7
+        encoding: Encoding | undefined = undefined,
+        // oxlint-disable-next-line @typescript-eslint/no-useless-default-assignment -- upstream's parameter, kept so the declaration matches effect@4.1.7
+        context: Context | undefined = undefined,
     ) {
         this.annotations = annotations;
         this.checks = checks;
@@ -900,10 +906,10 @@ export interface Null extends ASTNode {
  * @since 4.0.0
  */
 export const Null: new (
-    annotations?: Schema.Annotations.Annotations,
-    checks?: Checks,
-    encoding?: Encoding,
-    context?: Context,
+    annotations?: Schema.Annotations.Annotations | undefined,
+    checks?: Checks | undefined,
+    encoding?: Encoding | undefined,
+    context?: Context | undefined,
 ) => Null = class extends ASTNodeImpl {
     readonly _tag = "Null";
     /** @internal */
@@ -967,10 +973,10 @@ export interface Undefined extends ASTNode {
  * @since 4.0.0
  */
 export const Undefined: new (
-    annotations?: Schema.Annotations.Annotations,
-    checks?: Checks,
-    encoding?: Encoding,
-    context?: Context,
+    annotations?: Schema.Annotations.Annotations | undefined,
+    checks?: Checks | undefined,
+    encoding?: Encoding | undefined,
+    context?: Context | undefined,
 ) => Undefined = class extends ASTNodeImpl {
     readonly _tag = "Undefined";
     /** @internal */
@@ -1058,10 +1064,10 @@ export interface Void extends ASTNode {
  * @since 4.0.0
  */
 export const Void: new (
-    annotations?: Schema.Annotations.Annotations,
-    checks?: Checks,
-    encoding?: Encoding,
-    context?: Context,
+    annotations?: Schema.Annotations.Annotations | undefined,
+    checks?: Checks | undefined,
+    encoding?: Encoding | undefined,
+    context?: Context | undefined,
 ) => Void = class extends ASTNodeImpl {
     readonly _tag = "Void";
     /** @internal */
@@ -1138,10 +1144,10 @@ export interface Never extends ASTNode {
  * @since 4.0.0
  */
 export const Never: new (
-    annotations?: Schema.Annotations.Annotations,
-    checks?: Checks,
-    encoding?: Encoding,
-    context?: Context,
+    annotations?: Schema.Annotations.Annotations | undefined,
+    checks?: Checks | undefined,
+    encoding?: Encoding | undefined,
+    context?: Context | undefined,
 ) => Never = class extends ASTNodeImpl {
     readonly _tag = "Never";
     /** @internal */
@@ -1199,10 +1205,10 @@ export interface Any extends ASTNode {
  * @since 4.0.0
  */
 export const Any: new (
-    annotations?: Schema.Annotations.Annotations,
-    checks?: Checks,
-    encoding?: Encoding,
-    context?: Context,
+    annotations?: Schema.Annotations.Annotations | undefined,
+    checks?: Checks | undefined,
+    encoding?: Encoding | undefined,
+    context?: Context | undefined,
 ) => Any = class extends ASTNodeImpl {
     readonly _tag = "Any";
     /** @internal */
@@ -1263,10 +1269,10 @@ export interface Unknown extends ASTNode {
  * @since 4.0.0
  */
 export const Unknown: new (
-    annotations?: Schema.Annotations.Annotations,
-    checks?: Checks,
-    encoding?: Encoding,
-    context?: Context,
+    annotations?: Schema.Annotations.Annotations | undefined,
+    checks?: Checks | undefined,
+    encoding?: Encoding | undefined,
+    context?: Context | undefined,
 ) => Unknown = class extends ASTNodeImpl {
     readonly _tag = "Unknown";
     /** @internal */
@@ -1324,10 +1330,10 @@ export interface ObjectKeyword extends ASTNode {
  * @since 4.0.0
  */
 export const ObjectKeyword: new (
-    annotations?: Schema.Annotations.Annotations,
-    checks?: Checks,
-    encoding?: Encoding,
-    context?: Context,
+    annotations?: Schema.Annotations.Annotations | undefined,
+    checks?: Checks | undefined,
+    encoding?: Encoding | undefined,
+    context?: Context | undefined,
 ) => ObjectKeyword = class extends ASTNodeImpl {
     readonly _tag = "ObjectKeyword";
     /** @internal */
@@ -1901,10 +1907,10 @@ export interface String extends ASTNode {
  * @since 4.0.0
  */
 export const String: new (
-    annotations?: Schema.Annotations.Annotations,
-    checks?: Checks,
-    encoding?: Encoding,
-    context?: Context,
+    annotations?: Schema.Annotations.Annotations | undefined,
+    checks?: Checks | undefined,
+    encoding?: Encoding | undefined,
+    context?: Context | undefined,
 ) => String = class extends ASTNodeImpl {
     readonly _tag = "String";
     /** @internal */
@@ -1992,10 +1998,10 @@ export interface Number extends ASTNode {
  * @since 4.0.0
  */
 export const Number: new (
-    annotations?: Schema.Annotations.Annotations,
-    checks?: Checks,
-    encoding?: Encoding,
-    context?: Context,
+    annotations?: Schema.Annotations.Annotations | undefined,
+    checks?: Checks | undefined,
+    encoding?: Encoding | undefined,
+    context?: Context | undefined,
 ) => Number = class extends ASTNodeImpl {
     readonly _tag = "Number";
     /** @internal */
@@ -2093,10 +2099,10 @@ export interface Boolean extends ASTNode {
  * @since 4.0.0
  */
 export const Boolean: new (
-    annotations?: Schema.Annotations.Annotations,
-    checks?: Checks,
-    encoding?: Encoding,
-    context?: Context,
+    annotations?: Schema.Annotations.Annotations | undefined,
+    checks?: Checks | undefined,
+    encoding?: Encoding | undefined,
+    context?: Context | undefined,
 ) => Boolean = class extends ASTNodeImpl {
     readonly _tag = "Boolean";
     /** @internal */
@@ -2169,10 +2175,10 @@ export interface Symbol extends ASTNode {
  * @since 4.0.0
  */
 export const Symbol: new (
-    annotations?: Schema.Annotations.Annotations,
-    checks?: Checks,
-    encoding?: Encoding,
-    context?: Context,
+    annotations?: Schema.Annotations.Annotations | undefined,
+    checks?: Checks | undefined,
+    encoding?: Encoding | undefined,
+    context?: Context | undefined,
 ) => Symbol = class extends ASTNodeImpl {
     readonly _tag = "Symbol";
     /** @internal */
@@ -2253,10 +2259,10 @@ export interface BigInt extends ASTNode {
  * @since 4.0.0
  */
 export const BigInt: new (
-    annotations?: Schema.Annotations.Annotations,
-    checks?: Checks,
-    encoding?: Encoding,
-    context?: Context,
+    annotations?: Schema.Annotations.Annotations | undefined,
+    checks?: Checks | undefined,
+    encoding?: Encoding | undefined,
+    context?: Context | undefined,
 ) => BigInt = class extends ASTNodeImpl {
     readonly _tag = "BigInt";
     /** @internal */
@@ -3390,7 +3396,8 @@ export function getAST<S extends { readonly ast: AST }>(self: S): S["ast"] {
 /** @internal */
 export function tuple<Elements extends Schema.Tuple.Elements>(
     elements: Elements,
-    checks?: Checks,
+    // oxlint-disable-next-line @typescript-eslint/no-useless-default-assignment -- upstream's parameter, kept so the declaration matches effect@4.1.7
+    checks: Checks | undefined = undefined,
 ): Arrays {
     return new Arrays(
         false,
@@ -4244,7 +4251,7 @@ export interface Filter<in E> extends Pipeable.Pipeable {
  */
 export const Filter: new <E>(
     run: (input: E, self: AST, options: ParseOptions) => SchemaIssue.Issue | undefined,
-    annotations?: Schema.Annotations.Filter /**
+    annotations?: Schema.Annotations.Filter | undefined /**
      * Whether the parsing process should be aborted after this check has failed.
      */,
     aborted?: boolean,
@@ -4259,7 +4266,8 @@ export const Filter: new <E>(
 
     constructor(
         run: (input: E, self: AST, options: ParseOptions) => SchemaIssue.Issue | undefined,
-        annotations?: Schema.Annotations.Filter,
+        // oxlint-disable-next-line @typescript-eslint/no-useless-default-assignment -- upstream's parameter, kept so the declaration matches effect@4.1.7
+        annotations: Schema.Annotations.Filter | undefined = undefined,
         /**
          * Whether the parsing process should be aborted after this check has failed.
          */
@@ -4314,7 +4322,7 @@ export interface FilterGroup<in E> extends Pipeable.Pipeable {
  */
 export const FilterGroup: new <E>(
     checks: readonly [Check<E>, ...Array<Check<E>>],
-    annotations?: Schema.Annotations.Filter,
+    annotations?: Schema.Annotations.Filter | undefined,
 ) => FilterGroup<E> = class<in E> extends Pipeable.Class {
     readonly _tag = "FilterGroup";
     readonly checks: readonly [Check<E>, ...Array<Check<E>>];
@@ -4322,7 +4330,8 @@ export const FilterGroup: new <E>(
 
     constructor(
         checks: readonly [Check<E>, ...Array<Check<E>>],
-        annotations?: Schema.Annotations.Filter,
+        // oxlint-disable-next-line @typescript-eslint/no-useless-default-assignment -- upstream's parameter, kept so the declaration matches effect@4.1.7
+        annotations: Schema.Annotations.Filter | undefined = undefined,
     ) {
         super();
         this.checks = checks;
@@ -4356,7 +4365,7 @@ export type Check<T> = Filter<T> | FilterGroup<T>;
 /** @internal */
 export function makeFilter<T>(
     filter: (input: T, ast: AST, options: ParseOptions) => Schema.FilterOutput,
-    annotations?: Schema.Annotations.Filter,
+    annotations?: Schema.Annotations.Filter | undefined,
     aborted: boolean = false,
 ): Filter<T> {
     return new Filter(

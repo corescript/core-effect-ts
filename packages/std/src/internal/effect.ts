@@ -165,10 +165,11 @@ export class Interrupt extends ReasonBase<"Interrupt"> implements Cause.Interrup
 }
 
 /** @internal */
-export const makeInterruptReason = (fiberId?: number): Cause.Interrupt => new Interrupt(fiberId);
+export const makeInterruptReason = (fiberId?: number | undefined): Cause.Interrupt =>
+    new Interrupt(fiberId);
 
 /** @internal */
-export const causeInterrupt = (fiberId?: number): Cause.Cause<never> =>
+export const causeInterrupt = (fiberId?: number | undefined): Cause.Cause<never> =>
     new CauseImpl([new Interrupt(fiberId)]);
 
 /** @internal */
@@ -628,7 +629,10 @@ export class FiberImpl<A = any, E = any> implements Fiber.Fiber<A, E> {
             this._observers.splice(index, 1);
         }
     }
-    interruptUnsafe(fiberId?: number, annotations?: Context.Context<never>): void {
+    interruptUnsafe(
+        fiberId?: number | undefined,
+        annotations?: Context.Context<never> | undefined,
+    ): void {
         if (this._exit) {
             return;
         }
@@ -1024,19 +1028,19 @@ export const fiberInterrupt = <A, E>(self: Fiber.Fiber<A, E>): Effect.Effect<voi
 export const fiberInterruptAs: {
     (
         fiberId: number | undefined,
-        annotations?: Context.Context<never>,
+        annotations?: Context.Context<never> | undefined,
     ): <A, E>(self: Fiber.Fiber<A, E>) => Effect.Effect<void>;
     <A, E>(
         self: Fiber.Fiber<A, E>,
         fiberId: number | undefined,
-        annotations?: Context.Context<never>,
+        annotations?: Context.Context<never> | undefined,
     ): Effect.Effect<void>;
 } = dual(
     args => hasProperty(args[0], FiberTypeId),
     <A, E>(
         self: Fiber.Fiber<A, E>,
         fiberId: number | undefined,
-        annotations?: Context.Context<never>,
+        annotations?: Context.Context<never> | undefined,
     ): Effect.Effect<void> =>
         withFiber(parent => {
             let ann = fiberStackAnnotations(parent);
@@ -1374,9 +1378,11 @@ export const callback = <A, E = never, R = never>(
         resume: (effect: Effect.Effect<A, E, R>) => void,
         signal: AbortSignal,
     ) => void | Effect.Effect<void, E, R>,
-    options?: {
-        readonly blockedOn?: object | undefined;
-    },
+    options?:
+        | {
+              readonly blockedOn?: object | undefined;
+          }
+        | undefined,
 ): Effect.Effect<A, E, R> =>
     callbackOptions(register as any, register.length >= 2, options?.blockedOn);
 
@@ -2152,7 +2158,7 @@ export const catchEager: {
 // ----------------------------------------------------------------------------
 
 /** @internal */
-export const exitInterrupt = (fiberId?: number): Exit.Exit<never> =>
+export const exitInterrupt = (fiberId?: number | undefined): Exit.Exit<never> =>
     exitFailCause(causeInterrupt(fiberId));
 
 /** @internal */
@@ -2392,9 +2398,11 @@ export const updateService: {
 export const updateServiceScoped = <I, A>(
     service: Context.Key<I, A>,
     update: (value: A) => A,
-    options?: {
-        readonly reset?: ((original: A, updated: A, current: A) => A) | undefined;
-    },
+    options?:
+        | {
+              readonly reset?: ((original: A, updated: A, current: A) => A) | undefined;
+          }
+        | undefined,
 ): Effect.Effect<void, never, I | Scope.Scope> =>
     uninterruptible(
         withFiber(fiber => {
@@ -2525,7 +2533,7 @@ export const provideServiceEffect: {
 export const zip: {
     <A2, E2, R2>(
         that: Effect.Effect<A2, E2, R2>,
-        options?: { readonly concurrent?: boolean | undefined },
+        options?: { readonly concurrent?: boolean | undefined } | undefined,
     ): <A, E, R>(self: Effect.Effect<A, E, R>) => Effect.Effect<[A, A2], E2 | E, R2 | R>;
     <A, E, R, A2, E2, R2>(
         self: Effect.Effect<A, E, R>,
@@ -2709,9 +2717,11 @@ export const forever: {
         },
     >(
         effectOrOptions: Arg,
-        options?: {
-            readonly disableYield?: boolean | undefined;
-        },
+        options?:
+            | {
+                  readonly disableYield?: boolean | undefined;
+              }
+            | undefined,
     ): [Arg] extends [Effect.Effect<infer _A, infer _E, infer _R>]
         ? Effect.Effect<never, _E, _R>
         : <A, E, R>(self: Effect.Effect<A, E, R>) => Effect.Effect<never, E, R>;
@@ -3020,7 +3030,7 @@ export const catchIf: {
     <E, EB extends E, A2, E2, R2, A3 = unassigned, E3 = never, R3 = never>(
         refinement: Predicate.Refinement<NoInfer<E>, EB>,
         f: (e: EB) => Effect.Effect<A2, E2, R2>,
-        orElse?: (e: Exclude<E, EB>) => Effect.Effect<A3, E3, R3>,
+        orElse?: ((e: Exclude<E, EB>) => Effect.Effect<A3, E3, R3>) | undefined,
     ): <A, R>(
         self: Effect.Effect<A, E, R>,
     ) => Effect.Effect<
@@ -3031,7 +3041,7 @@ export const catchIf: {
     <E, A2, E2, R2, A3 = unassigned, E3 = never, R3 = never>(
         predicate: Predicate.Predicate<NoInfer<E>>,
         f: (e: NoInfer<E>) => Effect.Effect<A2, E2, R2>,
-        orElse?: (e: NoInfer<E>) => Effect.Effect<A3, E3, R3>,
+        orElse?: ((e: NoInfer<E>) => Effect.Effect<A3, E3, R3>) | undefined,
     ): <A, R>(
         self: Effect.Effect<A, E, R>,
     ) => Effect.Effect<
@@ -3043,7 +3053,7 @@ export const catchIf: {
         self: Effect.Effect<A, E, R>,
         refinement: Predicate.Refinement<NoInfer<E>, EB>,
         f: (e: EB) => Effect.Effect<A2, E2, R2>,
-        orElse?: (e: Exclude<E, EB>) => Effect.Effect<A3, E3, R3>,
+        orElse?: ((e: Exclude<E, EB>) => Effect.Effect<A3, E3, R3>) | undefined,
     ): Effect.Effect<
         A | A2 | Exclude<A3, unassigned>,
         E2 | E3 | (A3 extends unassigned ? Exclude<E, EB> : never),
@@ -3053,7 +3063,7 @@ export const catchIf: {
         self: Effect.Effect<A, E, R>,
         predicate: Predicate.Predicate<E>,
         f: (e: E) => Effect.Effect<A2, E2, R2>,
-        orElse?: (e: E) => Effect.Effect<A3, E3, R3>,
+        orElse?: ((e: E) => Effect.Effect<A3, E3, R3>) | undefined,
     ): Effect.Effect<
         A | A2 | Exclude<A3, unassigned>,
         E2 | E3 | (A3 extends unassigned ? E : never),
@@ -3065,7 +3075,7 @@ export const catchIf: {
         self: Effect.Effect<A, E, R>,
         predicate: Predicate.Predicate<E>,
         f: (e: E) => Effect.Effect<A2, E2, R2>,
-        orElse?: (e: E) => Effect.Effect<A3, E3, R3>,
+        orElse?: ((e: E) => Effect.Effect<A3, E3, R3>) | undefined,
     ): Effect.Effect<A | A2 | A3, E2 | E3, R | R2 | R3> =>
         catchCauseUnary(self, (cause): Effect.Effect<A2 | A3, E2 | E3, R2 | R3> => {
             const error = findRecoverableError(cause);
@@ -3084,7 +3094,7 @@ export const catchFilter: {
     <E, EB, A2, E2, R2, X, A3 = unassigned, E3 = never, R3 = never>(
         filter: Filter.Filter<NoInfer<E>, EB, X>,
         f: (e: EB) => Effect.Effect<A2, E2, R2>,
-        orElse?: (e: X) => Effect.Effect<A3, E3, R3>,
+        orElse?: ((e: X) => Effect.Effect<A3, E3, R3>) | undefined,
     ): <A, R>(
         self: Effect.Effect<A, E, R>,
     ) => Effect.Effect<
@@ -3096,7 +3106,7 @@ export const catchFilter: {
         self: Effect.Effect<A, E, R>,
         filter: Filter.Filter<NoInfer<E>, EB, X>,
         f: (e: EB) => Effect.Effect<A2, E2, R2>,
-        orElse?: (e: X) => Effect.Effect<A3, E3, R3>,
+        orElse?: ((e: X) => Effect.Effect<A3, E3, R3>) | undefined,
     ): Effect.Effect<
         A | A2 | Exclude<A3, unassigned>,
         E2 | E3 | (A3 extends unassigned ? X : never),
@@ -3108,7 +3118,7 @@ export const catchFilter: {
         self: Effect.Effect<A, E, R>,
         filter: Filter.Filter<NoInfer<E>, EB, X>,
         f: (e: EB) => Effect.Effect<A2, E2, R2>,
-        orElse?: (e: X) => Effect.Effect<A3, E3, R3>,
+        orElse?: ((e: X) => Effect.Effect<A3, E3, R3>) | undefined,
     ): Effect.Effect<A | A2 | A3, E2 | E3, R | R2 | R3> =>
         catchCauseUnary(self, (cause): Effect.Effect<A2 | A3, E2 | E3, R2 | R3> => {
             const error = findRecoverableError(cause);
@@ -3139,9 +3149,11 @@ export const catchTag: {
         f: (
             e: ExtractTag<NoInfer<E>, K extends Arr.NonEmptyReadonlyArray<string> ? K[number] : K>,
         ) => Effect.Effect<A1, E1, R1>,
-        orElse?: (
-            e: ExcludeTag<E, K extends Arr.NonEmptyReadonlyArray<string> ? K[number] : K>,
-        ) => Effect.Effect<A2, E2, R2>,
+        orElse?:
+            | ((
+                  e: ExcludeTag<E, K extends Arr.NonEmptyReadonlyArray<string> ? K[number] : K>,
+              ) => Effect.Effect<A2, E2, R2>)
+            | undefined,
     ): <A, R>(
         self: Effect.Effect<A, E, R>,
     ) => Effect.Effect<
@@ -3170,9 +3182,11 @@ export const catchTag: {
         f: (
             e: ExtractTag<E, K extends Arr.NonEmptyReadonlyArray<string> ? K[number] : K>,
         ) => Effect.Effect<A1, E1, R1>,
-        orElse?: (
-            e: ExcludeTag<E, K extends Arr.NonEmptyReadonlyArray<string> ? K[number] : K>,
-        ) => Effect.Effect<A2, E2, R2>,
+        orElse?:
+            | ((
+                  e: ExcludeTag<E, K extends Arr.NonEmptyReadonlyArray<string> ? K[number] : K>,
+              ) => Effect.Effect<A2, E2, R2>)
+            | undefined,
     ): Effect.Effect<
         A | A1 | Exclude<A2, unassigned>,
         | E1
@@ -3201,9 +3215,11 @@ export const catchTag: {
         f: (
             e: ExtractTag<E, K extends Arr.NonEmptyReadonlyArray<string> ? K[number] : K>,
         ) => Effect.Effect<A1, E1, R1>,
-        orElse?: (
-            e: ExcludeTag<E, K extends Arr.NonEmptyReadonlyArray<string> ? K[number] : K>,
-        ) => Effect.Effect<A2, E2, R2>,
+        orElse?:
+            | ((
+                  e: ExcludeTag<E, K extends Arr.NonEmptyReadonlyArray<string> ? K[number] : K>,
+              ) => Effect.Effect<A2, E2, R2>)
+            | undefined,
     ): Effect.Effect<A | A1 | A2, E1 | E2, R | R1 | R2> => {
         const pred = Array.isArray(k)
             ? (e: E): e is any => hasProperty(e, "_tag") && k.includes(e._tag)
@@ -3228,7 +3244,7 @@ export const catchTags: {
         R2 = never,
     >(
         cases: Cases,
-        orElse?: (e: Exclude<E, { _tag: keyof Cases }>) => Effect.Effect<A2, E2, R2>,
+        orElse?: ((e: Exclude<E, { _tag: keyof Cases }>) => Effect.Effect<A2, E2, R2>) | undefined,
     ): <A, R>(
         self: Effect.Effect<A, E, R>,
     ) => Effect.Effect<
@@ -3277,7 +3293,7 @@ export const catchTags: {
     >(
         self: Effect.Effect<A, E, R>,
         cases: Cases,
-        orElse?: (e: Exclude<E, { _tag: keyof Cases }>) => Effect.Effect<A2, E2, R2>,
+        orElse?: ((e: Exclude<E, { _tag: keyof Cases }>) => Effect.Effect<A2, E2, R2>) | undefined,
     ): Effect.Effect<
         | A
         | Exclude<A2, unassigned>
@@ -3344,10 +3360,12 @@ export const catchReason: {
             reason: ExtractReason<ExtractTag<NoInfer<E>, K>, RK>,
             error: NarrowReason<ExtractTag<NoInfer<E>, K>, RK>,
         ) => Effect.Effect<A2, E2, R2>,
-        orElse?: (
-            reasons: ExcludeReason<ExtractTag<NoInfer<E>, K>, RK>,
-            error: OmitReason<ExtractTag<NoInfer<E>, K>, RK>,
-        ) => Effect.Effect<A3, E3, R3>,
+        orElse?:
+            | ((
+                  reasons: ExcludeReason<ExtractTag<NoInfer<E>, K>, RK>,
+                  error: OmitReason<ExtractTag<NoInfer<E>, K>, RK>,
+              ) => Effect.Effect<A3, E3, R3>)
+            | undefined,
     ): <A, R>(
         self: Effect.Effect<A, E, R>,
     ) => Effect.Effect<
@@ -3375,10 +3393,12 @@ export const catchReason: {
             reason: ExtractReason<ExtractTag<E, K>, RK>,
             error: NarrowReason<ExtractTag<E, K>, RK>,
         ) => Effect.Effect<A2, E2, R2>,
-        orElse?: (
-            reasons: ExcludeReason<ExtractTag<E, K>, RK>,
-            error: OmitReason<ExtractTag<E, K>, RK>,
-        ) => Effect.Effect<A3, E3, R3>,
+        orElse?:
+            | ((
+                  reasons: ExcludeReason<ExtractTag<E, K>, RK>,
+                  error: OmitReason<ExtractTag<E, K>, RK>,
+              ) => Effect.Effect<A3, E3, R3>)
+            | undefined,
     ): Effect.Effect<
         A | A2 | Exclude<A3, unassigned>,
         ExcludeTag<E, K> | E2 | E3 | (A3 extends unassigned ? ExtractTag<E, K> : never),
@@ -3406,10 +3426,12 @@ export const catchReason: {
             reason: ExtractReason<ExtractTag<E, K>, RK>,
             error: ExtractTag<E, K>,
         ) => Effect.Effect<A2, E2, R2>,
-        orElse?: (
-            reasons: ExcludeReason<ExtractTag<E, K>, RK>,
-            error: OmitReason<ExtractTag<E, K>, RK>,
-        ) => Effect.Effect<A3, E3, R3>,
+        orElse?:
+            | ((
+                  reasons: ExcludeReason<ExtractTag<E, K>, RK>,
+                  error: OmitReason<ExtractTag<E, K>, RK>,
+              ) => Effect.Effect<A3, E3, R3>)
+            | undefined,
     ): Effect.Effect<
         A | A2 | Exclude<A3, unassigned>,
         ExcludeTag<E, K> | E2 | E3 | (A3 extends unassigned ? ExtractTag<E, K> : never),
@@ -3578,20 +3600,24 @@ export const ignore: <
     },
 >(
     effectOrOptions: Arg,
-    options?: {
-        readonly log?: boolean | LogLevel.Severity | "Unhandled" | undefined;
-        readonly message?: string | undefined;
-    },
+    options?:
+        | {
+              readonly log?: boolean | LogLevel.Severity | "Unhandled" | undefined;
+              readonly message?: string | undefined;
+          }
+        | undefined,
 ) => [Arg] extends [Effect.Effect<infer _A, infer _E, infer _R>]
     ? Effect.Effect<void, never, _R>
     : <A, E, R>(self: Effect.Effect<A, E, R>) => Effect.Effect<void, never, R> = dual(
     args => isEffect(args[0]),
     <A, E, R>(
         self: Effect.Effect<A, E, R>,
-        options?: {
-            readonly log?: boolean | LogLevel.Severity | "Unhandled" | undefined;
-            readonly message?: string | undefined;
-        },
+        options?:
+            | {
+                  readonly log?: boolean | LogLevel.Severity | "Unhandled" | undefined;
+                  readonly message?: string | undefined;
+              }
+            | undefined,
     ): Effect.Effect<void, never, R> => {
         if (!options?.log) {
             return matchEffect(self, { onFailure: _ => void_, onSuccess: _ => void_ });
@@ -3625,20 +3651,24 @@ export const ignoreCause: <
     },
 >(
     effectOrOptions: Arg,
-    options?: {
-        readonly log?: boolean | LogLevel.Severity | "Unhandled" | undefined;
-        readonly message?: string | undefined;
-    },
+    options?:
+        | {
+              readonly log?: boolean | LogLevel.Severity | "Unhandled" | undefined;
+              readonly message?: string | undefined;
+          }
+        | undefined,
 ) => [Arg] extends [Effect.Effect<infer _A, infer _E, infer _R>]
     ? Effect.Effect<void, never, _R>
     : <A, E, R>(self: Effect.Effect<A, E, R>) => Effect.Effect<void, never, R> = dual(
     args => isEffect(args[0]),
     <A, E, R>(
         self: Effect.Effect<A, E, R>,
-        options?: {
-            readonly log?: boolean | LogLevel.Severity | "Unhandled" | undefined;
-            readonly message?: string | undefined;
-        },
+        options?:
+            | {
+                  readonly log?: boolean | LogLevel.Severity | "Unhandled" | undefined;
+                  readonly message?: string | undefined;
+              }
+            | undefined,
     ): Effect.Effect<void, never, R> => {
         if (!options?.log) {
             return matchCauseEffect(self, { onFailure: _ => void_, onSuccess: _ => void_ });
@@ -4940,10 +4970,12 @@ export const reduce: {
 export const validate: {
     <A, B, E, R>(
         f: (a: A, i: number) => Effect.Effect<B, E, R>,
-        options?: {
-            readonly concurrency?: Concurrency | undefined;
-            readonly discard?: false | undefined;
-        },
+        options?:
+            | {
+                  readonly concurrency?: Concurrency | undefined;
+                  readonly discard?: false | undefined;
+              }
+            | undefined,
     ): (elements: Iterable<A>) => Effect.Effect<Array<B>, Arr.NonEmptyArray<E>, R>;
     <A, B, E, R>(
         f: (a: A, i: number) => Effect.Effect<B, E, R>,
@@ -4955,10 +4987,12 @@ export const validate: {
     <A, B, E, R>(
         elements: Iterable<A>,
         f: (a: A, i: number) => Effect.Effect<B, E, R>,
-        options?: {
-            readonly concurrency?: Concurrency | undefined;
-            readonly discard?: false | undefined;
-        },
+        options?:
+            | {
+                  readonly concurrency?: Concurrency | undefined;
+                  readonly discard?: false | undefined;
+              }
+            | undefined,
     ): Effect.Effect<Array<B>, Arr.NonEmptyArray<E>, R>;
     <A, B, E, R>(
         elements: Iterable<A>,
@@ -4973,10 +5007,12 @@ export const validate: {
     <A, B, E, R>(
         elements: Iterable<A>,
         f: (a: A, i: number) => Effect.Effect<B, E, R>,
-        options?: {
-            readonly concurrency?: Concurrency | undefined;
-            readonly discard?: boolean | undefined;
-        },
+        options?:
+            | {
+                  readonly concurrency?: Concurrency | undefined;
+                  readonly discard?: boolean | undefined;
+              }
+            | undefined,
     ): Effect.Effect<Array<B> | void, Arr.NonEmptyArray<E>, R> =>
         flatMap(
             partition(elements, f, { concurrency: options?.concurrency }),
@@ -5101,20 +5137,24 @@ export const whileLoop: <A, E, R>(options: {
 export const forEach: {
     <A, B, E, R, S extends Iterable<A> = Iterable<A>, const Discard extends boolean = false>(
         f: (a: A, i: number) => Effect.Effect<B, E, R>,
-        options?: {
-            readonly concurrency?: Concurrency | undefined;
-            readonly discard?: Discard | undefined;
-        },
+        options?:
+            | {
+                  readonly concurrency?: Concurrency | undefined;
+                  readonly discard?: Discard | undefined;
+              }
+            | undefined,
     ): (
         self: [S] extends [never] ? Iterable<A> : S,
     ) => Effect.Effect<Discard extends false ? Arr.ReadonlyArray.With<S, B> : void, E, R>;
     <B, E, R, S extends Iterable<any>, const Discard extends boolean = false>(
         self: S,
         f: (a: Arr.ReadonlyArray.Infer<S>, i: number) => Effect.Effect<B, E, R>,
-        options?: {
-            readonly concurrency?: Concurrency | undefined;
-            readonly discard?: Discard | undefined;
-        },
+        options?:
+            | {
+                  readonly concurrency?: Concurrency | undefined;
+                  readonly discard?: Discard | undefined;
+              }
+            | undefined,
     ): Effect.Effect<Discard extends false ? Arr.ReadonlyArray.With<S, B> : void, E, R>;
 } = dual(
     args => typeof args[1] === "function",
@@ -5677,10 +5717,12 @@ export const forkChild: {
         },
     >(
         effectOrOptions: Arg,
-        options?: {
-            readonly startImmediately?: boolean | undefined;
-            readonly uninterruptible?: boolean | "inherit" | undefined;
-        },
+        options?:
+            | {
+                  readonly startImmediately?: boolean | undefined;
+                  readonly uninterruptible?: boolean | "inherit" | undefined;
+              }
+            | undefined,
     ): [Arg] extends [Effect.Effect<infer _A, infer _E, infer _R>]
         ? Effect.Effect<Fiber.Fiber<_A, _E>, never, _R>
         : <A, E, R>(self: Effect.Effect<A, E, R>) => Effect.Effect<Fiber.Fiber<A, E>, never, R>;
@@ -5747,10 +5789,12 @@ export const forkDetach: {
         },
     >(
         effectOrOptions: Arg,
-        options?: {
-            readonly startImmediately?: boolean | undefined;
-            readonly uninterruptible?: boolean | "inherit" | undefined;
-        },
+        options?:
+            | {
+                  readonly startImmediately?: boolean | undefined;
+                  readonly uninterruptible?: boolean | "inherit" | undefined;
+              }
+            | undefined,
     ): [Arg] extends [Effect.Effect<infer _A, infer _E, infer _R>]
         ? Effect.Effect<Fiber.Fiber<_A, _E>, never, _R>
         : <A, E, R>(self: Effect.Effect<A, E, R>) => Effect.Effect<Fiber.Fiber<A, E>, never, R>;
@@ -5859,10 +5903,12 @@ export const forkScoped: {
         },
     >(
         effectOrOptions: Arg,
-        options?: {
-            readonly startImmediately?: boolean | undefined;
-            readonly uninterruptible?: boolean | "inherit" | undefined;
-        },
+        options?:
+            | {
+                  readonly startImmediately?: boolean | undefined;
+                  readonly uninterruptible?: boolean | "inherit" | undefined;
+              }
+            | undefined,
     ): [Arg] extends [Effect.Effect<infer _A, infer _E, infer _R>]
         ? Effect.Effect<Fiber.Fiber<_A, _E>, never, _R | Scope.Scope>
         : <A, E, R>(
@@ -5887,7 +5933,7 @@ export const forkScoped: {
 const runFiber = <R, A, E>(
     context: Context.Context<R>,
     effect: Effect.Effect<A, E, R>,
-    options?: Effect.RunOptions,
+    options?: Effect.RunOptions | undefined,
 ): Fiber.Fiber<A, E> => {
     const fiber = new FiberImpl<A, E>(
         context as Context.Context<never>,
@@ -5913,7 +5959,10 @@ const runFiber = <R, A, E>(
 /** @internal */
 export const runForkWith =
     <R>(context: Context.Context<R>) =>
-    <A, E>(effect: Effect.Effect<A, E, R>, options?: Effect.RunOptions): Fiber.Fiber<A, E> =>
+    <A, E>(
+        effect: Effect.Effect<A, E, R>,
+        options?: Effect.RunOptions | undefined,
+    ): Fiber.Fiber<A, E> =>
         runFiber(
             options?.scheduler
                 ? Context.addUnsafe(context, SchedulerKey, options.scheduler)
@@ -5942,7 +5991,7 @@ export const fiberRunIn: {
 /** @internal */
 export const runFork = <A, E>(
     effect: Effect.Effect<A, E, never>,
-    options?: Effect.RunOptions,
+    options?: Effect.RunOptions | undefined,
 ): Fiber.Fiber<A, E> =>
     runFiber(
         options?.scheduler
@@ -5957,10 +6006,12 @@ export const runCallbackWith = <R>(context: Context.Context<R>) => {
     const runFork = runForkWith(context);
     return <A, E>(
         effect: Effect.Effect<A, E, R>,
-        options?: Effect.RunOptions & {
-            readonly onExit: (exit: Exit.Exit<A, E>) => void;
-        },
-    ): ((interruptor?: number) => void) => {
+        options?:
+            | (Effect.RunOptions & {
+                  readonly onExit: (exit: Exit.Exit<A, E>) => void;
+              })
+            | undefined,
+    ): ((interruptor?: number | undefined) => void) => {
         const fiber = runFork(effect, options);
         if (options?.onExit) {
             fiber.addObserver(options.onExit);
@@ -5979,7 +6030,7 @@ export const runPromiseExitWith = <R>(context: Context.Context<R>) => {
     const runFork = runForkWith(context);
     return <A, E>(
         effect: Effect.Effect<A, E, R>,
-        options?: Effect.RunOptions,
+        options?: Effect.RunOptions | undefined,
     ): Promise<Exit.Exit<A, E>> => {
         const fiber = runFork(effect, options);
         return new Promise(resolve => {
@@ -5994,7 +6045,10 @@ export const runPromiseExit = runPromiseExitWith(Context.empty());
 /** @internal */
 export const runPromiseWith = <R>(context: Context.Context<R>) => {
     const runPromiseExit = runPromiseExitWith(context);
-    return <A, E>(effect: Effect.Effect<A, E, R>, options?: Effect.RunOptions): Promise<A> =>
+    return <A, E>(
+        effect: Effect.Effect<A, E, R>,
+        options?: Effect.RunOptions | undefined,
+    ): Promise<A> =>
         runPromiseExit(effect, options).then(exit => {
             if (exit._tag === "Failure") {
                 throw causeSquash(exit.cause);
@@ -6006,7 +6060,7 @@ export const runPromiseWith = <R>(context: Context.Context<R>) => {
 /** @internal */
 export const runPromise: <A, E>(
     effect: Effect.Effect<A, E>,
-    options?: Effect.RunOptions,
+    options?: Effect.RunOptions | undefined,
 ) => Promise<A> = runPromiseWith(Context.empty());
 
 /** @internal */
@@ -6134,13 +6188,14 @@ class Latch implements _Latch.Latch {
 }
 
 /** @internal */
-export const makeLatchUnsafe = (open?: boolean): _Latch.Latch => new Latch(open ?? false);
+export const makeLatchUnsafe = (open?: boolean | undefined): _Latch.Latch =>
+    new Latch(open ?? false);
 
 /** @internal */
 export const isLatch = (u: unknown): u is _Latch.Latch => hasProperty(u, LatchTypeId);
 
 /** @internal */
-export const makeLatch = (open?: boolean) => sync(() => makeLatchUnsafe(open));
+export const makeLatch = (open?: boolean | undefined) => sync(() => makeLatchUnsafe(open));
 
 // ----------------------------------------------------------------------------
 // Tracer
@@ -6293,7 +6348,7 @@ export const makeSpan = (name: string, options?: Tracer.SpanOptions): Effect.Eff
 /** @internal */
 export const makeSpanScoped = (
     name: string,
-    options?: Tracer.SpanOptionsNoTrace,
+    options?: Tracer.SpanOptionsNoTrace | undefined,
 ): Effect.Effect<Tracer.Span, never, Scope.Scope> =>
     uninterruptible(
         withFiber(fiber => {
@@ -6457,8 +6512,9 @@ export const withSpan: {
         name: string,
         options?:
             | Tracer.SpanOptionsNoTrace
-            | ((...args: NoInfer<Args>) => Tracer.SpanOptionsNoTrace),
-        traceOptions?: Tracer.TraceOptions,
+            | ((...args: NoInfer<Args>) => Tracer.SpanOptionsNoTrace)
+            | undefined,
+        traceOptions?: Tracer.TraceOptions | undefined,
     ): <A, E, R>(
         self: Effect.Effect<A, E, R>,
         ...args: Args
@@ -6466,7 +6522,7 @@ export const withSpan: {
     <A, E, R>(
         self: Effect.Effect<A, E, R>,
         name: string,
-        options?: Tracer.SpanOptions,
+        options?: Tracer.SpanOptions | undefined,
     ): Effect.Effect<A, E, Exclude<R, Tracer.ParentSpan>>;
 } = function () {
     const dataFirst = typeof arguments[0] !== "string";
@@ -7224,18 +7280,22 @@ export const withErrorReporting: <
     },
 >(
     effectOrOptions: Arg,
-    options?: {
-        readonly defectsOnly?: boolean | undefined;
-    },
+    options?:
+        | {
+              readonly defectsOnly?: boolean | undefined;
+          }
+        | undefined,
 ) => [Arg] extends [Effect.Effect<infer A, infer E, infer R>]
     ? Effect.Effect<A, E, R>
     : <A, E, R>(self: Effect.Effect<A, E, R>) => Effect.Effect<A, E, R> = dual(
     args => isEffect(args[0]),
     <A, E, R>(
         self: Effect.Effect<A, E, R>,
-        options?: {
-            readonly defectsOnly?: boolean | undefined;
-        },
+        options?:
+            | {
+                  readonly defectsOnly?: boolean | undefined;
+              }
+            | undefined,
     ): Effect.Effect<A, E, R> =>
         onError(self, cause =>
             withFiber(fiber => {

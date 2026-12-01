@@ -446,7 +446,7 @@ const CookieProto = {
 export function makeCookie(
     name: string,
     value: string,
-    options?: Cookie["options"],
+    options?: Cookie["options"] | undefined,
 ): Result.Result<Cookie, CookiesError> {
     const encodedValue = encodeURIComponent(value);
     const error = validateCookie(name, encodedValue, options);
@@ -499,7 +499,7 @@ function validateCookie(
 export const makeCookieUnsafe = (
     name: string,
     value: string,
-    options?: Cookie["options"],
+    options?: Cookie["options"] | undefined,
 ): Cookie => Result.getOrThrow(makeCookie(name, value, options));
 
 /**

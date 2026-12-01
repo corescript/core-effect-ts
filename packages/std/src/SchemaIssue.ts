@@ -762,7 +762,7 @@ export interface InvalidValue extends IssueNode {
  * @since 4.0.0
  */
 export const InvalidValue: new (
-    annotations?: Schema.Annotations.Issue,
+    annotations?: Schema.Annotations.Issue | undefined,
     input?: unknown,
     options?: SchemaAST.ParseOptions,
 ) => InvalidValue = class extends IssueNodeImpl {
@@ -776,7 +776,7 @@ export const InvalidValue: new (
         /**
          * The metadata for the issue.
          */
-        annotations?: Schema.Annotations.Issue,
+        annotations?: Schema.Annotations.Issue | undefined,
         /**
          * The present input associated with the issue. It is retained only when
          * `options.reportInput` is `true`.

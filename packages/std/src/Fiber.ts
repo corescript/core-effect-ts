@@ -93,7 +93,10 @@ export interface Fiber<out A, out E = never> extends Pipeable {
      * annotations are attached to the `Interrupt` reason as with
      * {@link interruptAs}, which also waits for the fiber to finish.
      */
-    readonly interruptUnsafe: (fiberId?: number, annotations?: Context.Context<never>) => void;
+    readonly interruptUnsafe: (
+        fiberId?: number | undefined,
+        annotations?: Context.Context<never> | undefined,
+    ) => void;
     readonly pollUnsafe: () => Exit<A, E> | undefined;
 }
 
@@ -469,12 +472,12 @@ export const interrupt: <A, E>(self: Fiber<A, E>) => Effect<void> = effect.fiber
 export const interruptAs: {
     (
         fiberId: number | undefined,
-        annotations?: Context.Context<never>,
+        annotations?: Context.Context<never> | undefined,
     ): <A, E>(self: Fiber<A, E>) => Effect<void>;
     <A, E>(
         self: Fiber<A, E>,
         fiberId: number | undefined,
-        annotations?: Context.Context<never>,
+        annotations?: Context.Context<never> | undefined,
     ): Effect<void>;
 } = effect.fiberInterruptAs;
 

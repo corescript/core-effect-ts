@@ -144,21 +144,23 @@ export const make = Effect.fnUntraced(function* <
     SR = never,
 >(
     layer: Layer.Layer<I, E, R>,
-    options?: {
-        /**
-         * Duration to keep the resource alive after it is no longer used.
-         */
-        readonly idleTimeToLive?: Duration.Input | undefined;
-        /**
-         * Whether to acquire the resource during creation.
-         */
-        readonly preload?: Preload | undefined;
-        /**
-         * Schedule used to invalidate the cached resource. When `preload` is
-         * `true`, each scheduled invalidation also reacquires the resource.
-         */
-        readonly invalidationSchedule?: Schedule.Schedule<X, unknown, SE, SR> | undefined;
-    },
+    options?:
+        | {
+              /**
+               * Duration to keep the resource alive after it is no longer used.
+               */
+              readonly idleTimeToLive?: Duration.Input | undefined;
+              /**
+               * Whether to acquire the resource during creation.
+               */
+              readonly preload?: Preload | undefined;
+              /**
+               * Schedule used to invalidate the cached resource. When `preload` is
+               * `true`, each scheduled invalidation also reacquires the resource.
+               */
+              readonly invalidationSchedule?: Schedule.Schedule<X, unknown, SE, SR> | undefined;
+          }
+        | undefined,
 ): Effect.fn.Return<LayerRef<I, E>, [Preload] extends [true] ? E : never, Scope.Scope | R | SR> {
     const context = yield* Effect.context<never>();
 

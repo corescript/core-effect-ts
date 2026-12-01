@@ -213,10 +213,12 @@ export declare namespace ServiceClass {
 export const Service: {
     <Identifier, Shape = Identifier>(
         key: string,
-        options?: {
-            /** @internal */
-            readonly fiberCached?: boolean | undefined;
-        },
+        options?:
+            | {
+                  /** @internal */
+                  readonly fiberCached?: boolean | undefined;
+              }
+            | undefined,
     ): Service<Identifier, Shape>;
     <Self, Shape>(): <
         const Identifier extends string,
@@ -225,14 +227,16 @@ export const Service: {
         Args extends ReadonlyArray<any> = never,
     >(
         id: Identifier,
-        options?: {
-            readonly make?:
-                | ((...args: Args) => Effect<Shape, E, R>)
-                | Effect<Shape, E, R>
-                | undefined;
-            /** @internal */
-            readonly fiberCached?: boolean | undefined;
-        },
+        options?:
+            | {
+                  readonly make?:
+                      | ((...args: Args) => Effect<Shape, E, R>)
+                      | Effect<Shape, E, R>
+                      | undefined;
+                  /** @internal */
+                  readonly fiberCached?: boolean | undefined;
+              }
+            | undefined,
     ) => ServiceClass<Self, Identifier, Shape> &
         ([Types.unassigned] extends [R]
             ? unknown

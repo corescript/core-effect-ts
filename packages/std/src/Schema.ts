@@ -599,7 +599,7 @@ export interface declare<T, Iso = T> extends declareConstructor<T, T, readonly [
  */
 export function declare<T, Iso = T>(
     is: (u: unknown) => u is T,
-    annotations?: Annotations.Declaration<T>,
+    annotations?: Annotations.Declaration<T> | undefined,
 ): declare<T, Iso> {
     return declareConstructor<T, T, Iso>()(
         [],
@@ -3698,9 +3698,11 @@ export interface Struct<Fields extends Struct.Fields> extends BottomLazy<
      */
     mapFields<To extends Struct.Fields>(
         f: (fields: Fields) => To,
-        options?: {
-            readonly unsafePreserveChecks?: boolean | undefined;
-        },
+        options?:
+            | {
+                  readonly unsafePreserveChecks?: boolean | undefined;
+              }
+            | undefined,
     ): Struct<Simplify<Readonly<To>>>;
 }
 
@@ -3713,9 +3715,11 @@ function makeStruct<const Fields extends Struct.Fields>(
         mapFields<To extends Struct.Fields>(
             this: Struct<Fields>,
             f: (fields: Fields) => To,
-            options?: {
-                readonly unsafePreserveChecks?: boolean | undefined;
-            },
+            options?:
+                | {
+                      readonly unsafePreserveChecks?: boolean | undefined;
+                  }
+                | undefined,
         ): Struct<To> {
             const fields = f(this.fields);
             return makeStruct(
@@ -4636,9 +4640,11 @@ export interface Tuple<Elements extends Tuple.Elements> extends BottomLazy<
      */
     mapElements<To extends Tuple.Elements>(
         f: (elements: Elements) => To,
-        options?: {
-            readonly unsafePreserveChecks?: boolean | undefined;
-        },
+        options?:
+            | {
+                  readonly unsafePreserveChecks?: boolean | undefined;
+              }
+            | undefined,
     ): Tuple<Simplify<Readonly<To>>>;
 }
 
@@ -4651,9 +4657,11 @@ function makeTuple<Elements extends Tuple.Elements>(
         mapElements<To extends Tuple.Elements>(
             this: Tuple<Elements>,
             f: (elements: Elements) => To,
-            options?: {
-                readonly unsafePreserveChecks?: boolean | undefined;
-            },
+            options?:
+                | {
+                      readonly unsafePreserveChecks?: boolean | undefined;
+                  }
+                | undefined,
         ): Tuple<Simplify<Readonly<To>>> {
             const elements = f(this.elements);
             return makeTuple(
@@ -5198,9 +5206,11 @@ export interface Union<Members extends ReadonlyArray<Constraint>> extends Bottom
      */
     mapMembers<To extends ReadonlyArray<Constraint>>(
         f: (members: Members) => To,
-        options?: {
-            readonly unsafePreserveChecks?: boolean | undefined;
-        },
+        options?:
+            | {
+                  readonly unsafePreserveChecks?: boolean | undefined;
+              }
+            | undefined,
     ): Union<Simplify<Readonly<To>>>;
 }
 
@@ -5213,9 +5223,11 @@ function makeUnion<Members extends ReadonlyArray<Constraint>>(
         mapMembers<To extends ReadonlyArray<Constraint>>(
             this: Union<Members>,
             f: (members: Members) => To,
-            options?: {
-                readonly unsafePreserveChecks?: boolean | undefined;
-            },
+            options?:
+                | {
+                      readonly unsafePreserveChecks?: boolean | undefined;
+                  }
+                | undefined,
         ): Union<Simplify<Readonly<To>>> {
             const members = f(this.members);
             return makeUnion(
@@ -6003,10 +6015,12 @@ export function decodeTo<To extends Constraint, From extends Constraint, RD = ne
 ): (from: From) => decodeTo<To, From, RD, RE>;
 export function decodeTo<To extends Constraint, From extends Constraint, RD = never, RE = never>(
     to: To,
-    transformation?: {
-        readonly decode: SchemaGetter.Getter<To["Encoded"], From["Type"], RD>;
-        readonly encode: SchemaGetter.Getter<From["Type"], To["Encoded"], RE>;
-    },
+    transformation?:
+        | {
+              readonly decode: SchemaGetter.Getter<To["Encoded"], From["Type"], RD>;
+              readonly encode: SchemaGetter.Getter<From["Type"], To["Encoded"], RE>;
+          }
+        | undefined,
 ) {
     return (from: From) => {
         return make(
@@ -7056,7 +7070,7 @@ export interface instanceOf<T, Iso = T> extends declare<T, Iso> {
  */
 export function instanceOf<C extends abstract new (...args: any) => any, Iso = InstanceType<C>>(
     constructor: C,
-    annotations?: Annotations.Declaration<InstanceType<C>>,
+    annotations?: Annotations.Declaration<InstanceType<C>> | undefined,
 ): instanceOf<InstanceType<C>, Iso> {
     return declare((u): u is InstanceType<C> => u instanceof constructor, annotations);
 }
@@ -7141,7 +7155,7 @@ export function link<T>() {
  */
 export const makeFilter: <T>(
     filter: (input: T, ast: SchemaAST.AST, options: SchemaAST.ParseOptions) => FilterOutput,
-    annotations?: Annotations.Filter,
+    annotations?: Annotations.Filter | undefined,
     abort?: boolean,
 ) => SchemaAST.Filter<T> = SchemaAST.makeFilter;
 /**
@@ -7206,7 +7220,8 @@ export type FilterOutput = undefined | boolean | FilterIssue | ReadonlyArray<Fil
  */
 export function makeFilterGroup<T>(
     checks: readonly [SchemaAST.Check<T>, ...Array<SchemaAST.Check<T>>],
-    annotations?: Annotations.Filter,
+    // oxlint-disable-next-line @typescript-eslint/no-useless-default-assignment -- upstream's parameter, kept so the declaration matches effect@4.1.7
+    annotations: Annotations.Filter | undefined = undefined,
 ): SchemaAST.FilterGroup<T> {
     return new SchemaAST.FilterGroup(checks, annotations);
 }
@@ -17093,7 +17108,7 @@ export interface JsonFromUrlParamsField extends decodeTo<fromJsonString<Unknown>
  */
 export const JsonFromUrlParamsField = (
     field: string,
-    options?: { readonly reviver?: Parameters<typeof JSON.parse>[1] | undefined },
+    options?: { readonly reviver?: Parameters<typeof JSON.parse>[1] | undefined } | undefined,
 ): JsonFromUrlParamsField =>
     UrlParams.pipe(
         decodeTo(
@@ -17838,9 +17853,11 @@ export interface Class<
      */
     mapFields<To extends Struct.Fields>(
         f: (fields: S["fields"]) => To,
-        options?: {
-            readonly unsafePreserveChecks?: boolean | undefined;
-        },
+        options?:
+            | {
+                  readonly unsafePreserveChecks?: boolean | undefined;
+              }
+            | undefined,
     ): Struct<Simplify<Readonly<To>>>;
 
     /**
@@ -18004,9 +18021,11 @@ function makeClass<
         }
         static mapFields<To extends Struct.Fields>(
             f: (fields: S["fields"]) => To,
-            options?: {
-                readonly unsafePreserveChecks?: boolean | undefined;
-            },
+            options?:
+                | {
+                      readonly unsafePreserveChecks?: boolean | undefined;
+                  }
+                | undefined,
         ): Struct<Simplify<Readonly<To>>> {
             return struct.mapFields(f, options);
         }

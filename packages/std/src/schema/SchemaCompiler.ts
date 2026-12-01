@@ -85,7 +85,7 @@ export interface Is {
  * @since 4.0.0
  */
 export interface Decode {
-    (input: unknown, options: SchemaAST.ParseOptions): unknown;
+    (input: unknown, options: SchemaAST.ParseOptions): unknown | typeof invalid;
 }
 
 /**
@@ -109,7 +109,7 @@ export interface Decode {
  * @since 4.0.0
  */
 export interface Make {
-    (input: unknown, options: SchemaAST.ParseOptions): unknown;
+    (input: unknown, options: SchemaAST.ParseOptions): unknown | typeof invalid;
 }
 
 /**

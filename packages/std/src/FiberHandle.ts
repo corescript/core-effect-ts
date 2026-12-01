@@ -213,12 +213,14 @@ export const make = <A = unknown, E = unknown>(): Effect.Effect<
 export const makeRuntime = <R, E = unknown, A = unknown>(): Effect.Effect<
     <XE extends E, XA extends A>(
         effect: Effect.Effect<XA, XE, R>,
-        options?: {
-            readonly signal?: AbortSignal | undefined;
-            readonly scheduler?: Scheduler | undefined;
-            readonly onlyIfMissing?: boolean | undefined;
-            readonly propagateInterruption?: boolean | undefined;
-        },
+        options?:
+            | {
+                  readonly signal?: AbortSignal | undefined;
+                  readonly scheduler?: Scheduler | undefined;
+                  readonly onlyIfMissing?: boolean | undefined;
+                  readonly propagateInterruption?: boolean | undefined;
+              }
+            | undefined,
     ) => Fiber.Fiber<XA, XE>,
     never,
     Scope.Scope | R
@@ -264,12 +266,14 @@ export const makeRuntime = <R, E = unknown, A = unknown>(): Effect.Effect<
 export const makeRuntimePromise = <R = never, A = unknown, E = unknown>(): Effect.Effect<
     <XE extends E, XA extends A>(
         effect: Effect.Effect<XA, XE, R>,
-        options?: {
-            readonly signal?: AbortSignal | undefined;
-            readonly scheduler?: Scheduler | undefined;
-            readonly onlyIfMissing?: boolean | undefined;
-            readonly propagateInterruption?: boolean | undefined;
-        },
+        options?:
+            | {
+                  readonly signal?: AbortSignal | undefined;
+                  readonly scheduler?: Scheduler | undefined;
+                  readonly onlyIfMissing?: boolean | undefined;
+                  readonly propagateInterruption?: boolean | undefined;
+              }
+            | undefined,
     ) => Promise<XA>,
     never,
     Scope.Scope | R
@@ -730,12 +734,14 @@ export const runtime: <A, E>(
 ) => <R = never>() => Effect.Effect<
     <XE extends E, XA extends A>(
         effect: Effect.Effect<XA, XE, R>,
-        options?: {
-            readonly signal?: AbortSignal | undefined;
-            readonly scheduler?: Scheduler | undefined;
-            readonly onlyIfMissing?: boolean | undefined;
-            readonly propagateInterruption?: boolean | undefined;
-        },
+        options?:
+            | {
+                  readonly signal?: AbortSignal | undefined;
+                  readonly scheduler?: Scheduler | undefined;
+                  readonly onlyIfMissing?: boolean | undefined;
+                  readonly propagateInterruption?: boolean | undefined;
+              }
+            | undefined,
     ) => Fiber.Fiber<XA, XE>,
     never,
     R
@@ -746,12 +752,14 @@ export const runtime: <A, E>(
             const runFork = Effect.runForkWith(services);
             return <XE extends E, XA extends A>(
                 effect: Effect.Effect<XA, XE, R>,
-                options?: {
-                    readonly signal?: AbortSignal | undefined;
-                    readonly scheduler?: Scheduler | undefined;
-                    readonly onlyIfMissing?: boolean | undefined;
-                    readonly propagateInterruption?: boolean | undefined;
-                },
+                options?:
+                    | {
+                          readonly signal?: AbortSignal | undefined;
+                          readonly scheduler?: Scheduler | undefined;
+                          readonly onlyIfMissing?: boolean | undefined;
+                          readonly propagateInterruption?: boolean | undefined;
+                      }
+                    | undefined,
             ) => {
                 if (self.state._tag === "Closed") {
                     return constInterruptedFiber();
@@ -803,12 +811,14 @@ export const runtimePromise =
     ): (<R = never>() => Effect.Effect<
         <XE extends E, XA extends A>(
             effect: Effect.Effect<XA, XE, R>,
-            options?: {
-                readonly signal?: AbortSignal | undefined;
-                readonly scheduler?: Scheduler | undefined;
-                readonly onlyIfMissing?: boolean | undefined;
-                readonly propagateInterruption?: boolean | undefined;
-            },
+            options?:
+                | {
+                      readonly signal?: AbortSignal | undefined;
+                      readonly scheduler?: Scheduler | undefined;
+                      readonly onlyIfMissing?: boolean | undefined;
+                      readonly propagateInterruption?: boolean | undefined;
+                  }
+                | undefined,
         ) => Promise<XA>,
         never,
         R
@@ -819,12 +829,14 @@ export const runtimePromise =
             runFork =>
                 <XE extends E, XA extends A>(
                     effect: Effect.Effect<XA, XE, R>,
-                    options?: {
-                        readonly signal?: AbortSignal | undefined;
-                        readonly scheduler?: Scheduler | undefined;
-                        readonly onlyIfMissing?: boolean | undefined;
-                        readonly propagateInterruption?: boolean | undefined;
-                    },
+                    options?:
+                        | {
+                              readonly signal?: AbortSignal | undefined;
+                              readonly scheduler?: Scheduler | undefined;
+                              readonly onlyIfMissing?: boolean | undefined;
+                              readonly propagateInterruption?: boolean | undefined;
+                          }
+                        | undefined,
                 ): Promise<XA> =>
                     new Promise((resolve, reject) =>
                         runFork(effect, options).addObserver(exit => {

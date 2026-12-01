@@ -723,9 +723,11 @@ export const layer = <E = never, R = never>(
  */
 export const layerAdd = <E = never, R = never>(
     self: ConfigProvider | Effect.Effect<ConfigProvider, E, R>,
-    options?: {
-        readonly asPrimary?: boolean | undefined;
-    },
+    options?:
+        | {
+              readonly asPrimary?: boolean | undefined;
+          }
+        | undefined,
 ): Layer.Layer<never, E, Exclude<R, Scope>> =>
     Layer.effect(ConfigProvider)(
         Effect.gen(function* () {

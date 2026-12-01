@@ -2656,15 +2656,19 @@ export const nearest: {
  */
 export const format: {
     (
-        options?: Intl.DateTimeFormatOptions & {
-            readonly locale?: string | undefined;
-        },
+        options?:
+            | (Intl.DateTimeFormatOptions & {
+                  readonly locale?: string | undefined;
+              })
+            | undefined,
     ): (self: DateTime) => string;
     (
         self: DateTime,
-        options?: Intl.DateTimeFormatOptions & {
-            readonly locale?: string | undefined;
-        },
+        options?:
+            | (Intl.DateTimeFormatOptions & {
+                  readonly locale?: string | undefined;
+              })
+            | undefined,
     ): string;
 } = Internal.format;
 
@@ -2695,15 +2699,19 @@ export const format: {
  */
 export const formatLocal: {
     (
-        options?: Intl.DateTimeFormatOptions & {
-            readonly locale?: string | undefined;
-        },
+        options?:
+            | (Intl.DateTimeFormatOptions & {
+                  readonly locale?: string | undefined;
+              })
+            | undefined,
     ): (self: DateTime) => string;
     (
         self: DateTime,
-        options?: Intl.DateTimeFormatOptions & {
-            readonly locale?: string | undefined;
-        },
+        options?:
+            | (Intl.DateTimeFormatOptions & {
+                  readonly locale?: string | undefined;
+              })
+            | undefined,
     ): string;
 } = Internal.formatLocal;
 
@@ -2740,15 +2748,19 @@ export const formatLocal: {
  */
 export const formatUtc: {
     (
-        options?: Intl.DateTimeFormatOptions & {
-            readonly locale?: string | undefined;
-        },
+        options?:
+            | (Intl.DateTimeFormatOptions & {
+                  readonly locale?: string | undefined;
+              })
+            | undefined,
     ): (self: DateTime) => string;
     (
         self: DateTime,
-        options?: Intl.DateTimeFormatOptions & {
-            readonly locale?: string | undefined;
-        },
+        options?:
+            | (Intl.DateTimeFormatOptions & {
+                  readonly locale?: string | undefined;
+              })
+            | undefined,
     ): string;
 } = Internal.formatUtc;
 

@@ -673,7 +673,9 @@ export const equals =
 export const or: {
     <Input2, Pass2, Fail2>(
         that: Filter<Input2, Pass2, Fail2>,
-    ): <Input1, Pass2, Fail2>(self: Filter<Input1, Pass2>) => Filter<Input1 & Input2, Pass2, Fail2>;
+    ): <Input1, Pass2, Fail2>(
+        self: Filter<Input1, Pass2>,
+    ) => Filter<Input1 & Input2, Pass2 | Pass2, Fail2>;
     <Input1, Pass1, Fail1, Input2, Pass2, Fail2>(
         self: Filter<Input1, Pass1, Fail1>,
         that: Filter<Input2, Pass2, Fail2>,

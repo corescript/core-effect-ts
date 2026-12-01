@@ -1471,23 +1471,29 @@ const intlTimeZone = (self: DateTime.TimeZone): string => {
 /** @internal */
 export const format: {
     (
-        options?: Intl.DateTimeFormatOptions & {
-            readonly locale?: Intl.LocalesArgument;
-        },
+        options?:
+            | (Intl.DateTimeFormatOptions & {
+                  readonly locale?: Intl.LocalesArgument;
+              })
+            | undefined,
     ): (self: DateTime.DateTime) => string;
     (
         self: DateTime.DateTime,
-        options?: Intl.DateTimeFormatOptions & {
-            readonly locale?: Intl.LocalesArgument;
-        },
+        options?:
+            | (Intl.DateTimeFormatOptions & {
+                  readonly locale?: Intl.LocalesArgument;
+              })
+            | undefined,
     ): string;
 } = dual(
     isDateTimeArgs,
     (
         self: DateTime.DateTime,
-        options?: Intl.DateTimeFormatOptions & {
-            readonly locale?: Intl.LocalesArgument;
-        },
+        options?:
+            | (Intl.DateTimeFormatOptions & {
+                  readonly locale?: Intl.LocalesArgument;
+              })
+            | undefined,
     ): string => {
         try {
             return new Intl.DateTimeFormat(options?.locale, {
@@ -1506,46 +1512,58 @@ export const format: {
 /** @internal */
 export const formatLocal: {
     (
-        options?: Intl.DateTimeFormatOptions & {
-            readonly locale?: Intl.LocalesArgument;
-        },
+        options?:
+            | (Intl.DateTimeFormatOptions & {
+                  readonly locale?: Intl.LocalesArgument;
+              })
+            | undefined,
     ): (self: DateTime.DateTime) => string;
     (
         self: DateTime.DateTime,
-        options?: Intl.DateTimeFormatOptions & {
-            readonly locale?: Intl.LocalesArgument;
-        },
+        options?:
+            | (Intl.DateTimeFormatOptions & {
+                  readonly locale?: Intl.LocalesArgument;
+              })
+            | undefined,
     ): string;
 } = dual(
     isDateTimeArgs,
     (
         self: DateTime.DateTime,
-        options?: Intl.DateTimeFormatOptions & {
-            readonly locale?: Intl.LocalesArgument;
-        },
+        options?:
+            | (Intl.DateTimeFormatOptions & {
+                  readonly locale?: Intl.LocalesArgument;
+              })
+            | undefined,
     ): string => new Intl.DateTimeFormat(options?.locale, options).format(self.epochMilliseconds),
 );
 
 /** @internal */
 export const formatUtc: {
     (
-        options?: Intl.DateTimeFormatOptions & {
-            readonly locale?: Intl.LocalesArgument;
-        },
+        options?:
+            | (Intl.DateTimeFormatOptions & {
+                  readonly locale?: Intl.LocalesArgument;
+              })
+            | undefined,
     ): (self: DateTime.DateTime) => string;
     (
         self: DateTime.DateTime,
-        options?: Intl.DateTimeFormatOptions & {
-            readonly locale?: Intl.LocalesArgument;
-        },
+        options?:
+            | (Intl.DateTimeFormatOptions & {
+                  readonly locale?: Intl.LocalesArgument;
+              })
+            | undefined,
     ): string;
 } = dual(
     isDateTimeArgs,
     (
         self: DateTime.DateTime,
-        options?: Intl.DateTimeFormatOptions & {
-            readonly locale?: Intl.LocalesArgument;
-        },
+        options?:
+            | (Intl.DateTimeFormatOptions & {
+                  readonly locale?: Intl.LocalesArgument;
+              })
+            | undefined,
     ): string =>
         new Intl.DateTimeFormat(options?.locale, {
             ...options,

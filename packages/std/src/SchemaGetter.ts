@@ -1294,7 +1294,9 @@ type ParseJsonOptions = {
  */
 export function parseJson<E extends string>(): Getter<Schema.MutableJson, E>;
 export function parseJson<E extends string>(options: ParseJsonOptions): Getter<unknown, E>;
-export function parseJson<E extends string>(options?: ParseJsonOptions): Getter<unknown, E> {
+export function parseJson<E extends string>(
+    options?: ParseJsonOptions | undefined,
+): Getter<unknown, E> {
     return transformEffect((input, parseOptions) =>
         Effect.try({
             try: () => JSON.parse(input, options?.reviver),

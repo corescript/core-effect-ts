@@ -244,7 +244,7 @@ export const layer = <
     const Reporters extends ReadonlyArray<ErrorReporter | Effect.Effect<ErrorReporter, any, any>>,
 >(
     reporters: Reporters,
-    options?: { readonly mergeWithExisting?: boolean | undefined },
+    options?: { readonly mergeWithExisting?: boolean | undefined } | undefined,
 ): Layer.Layer<
     never,
     Reporters extends readonly [] ? never : Effect.Error<Reporters[number]>,

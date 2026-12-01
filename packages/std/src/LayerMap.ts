@@ -164,24 +164,28 @@ export const make: <
     PreloadKeys extends Iterable<K> | undefined = undefined,
 >(
     lookup: (key: K) => L,
-    options?: {
-        readonly idleTimeToLive?: IdleTimeToLiveInput<K> | undefined;
-        /**
-         * Preloaded entries are retained only for their idle TTL. Keys whose idle
-         * TTL is zero are not preloaded (including when no TTL is specified).
-         */
-        readonly preloadKeys?: PreloadKeys;
-    },
+    options?:
+        | {
+              readonly idleTimeToLive?: IdleTimeToLiveInput<K> | undefined;
+              /**
+               * Preloaded entries are retained only for their idle TTL. Keys whose idle
+               * TTL is zero are not preloaded (including when no TTL is specified).
+               */
+              readonly preloadKeys?: PreloadKeys;
+          }
+        | undefined,
 ) => Effect.Effect<
     LayerMap<K, Layer.Success<L>, Layer.Error<L>>,
     PreloadKeys extends undefined ? never : Layer.Error<L>,
     Scope.Scope | Layer.Services<L>
 > = Effect.fnUntraced(function* <I, K, EL, RL>(
     lookup: (key: K) => Layer.Layer<I, EL, RL>,
-    options?: {
-        readonly idleTimeToLive?: IdleTimeToLiveInput<K> | undefined;
-        readonly preloadKeys?: Iterable<K> | undefined;
-    },
+    options?:
+        | {
+              readonly idleTimeToLive?: IdleTimeToLiveInput<K> | undefined;
+              readonly preloadKeys?: Iterable<K> | undefined;
+          }
+        | undefined,
 ) {
     const context = yield* Effect.context<never>();
     const memoMap = Layer.CurrentMemoMap.forkOrCreate(context);
@@ -273,14 +277,16 @@ export const fromRecord = <
     const Preload extends boolean = false,
 >(
     layers: Layers,
-    options?: {
-        readonly idleTimeToLive?: IdleTimeToLiveInput<keyof Layers> | undefined;
-        /**
-         * Preloaded entries are retained only for their idle TTL. Keys whose idle
-         * TTL is zero are not preloaded (including when no TTL is specified).
-         */
-        readonly preload?: Preload | undefined;
-    },
+    options?:
+        | {
+              readonly idleTimeToLive?: IdleTimeToLiveInput<keyof Layers> | undefined;
+              /**
+               * Preloaded entries are retained only for their idle TTL. Keys whose idle
+               * TTL is zero are not preloaded (including when no TTL is specified).
+               */
+              readonly preload?: Preload | undefined;
+          }
+        | undefined,
 ): Effect.Effect<
     LayerMap<keyof Layers, Layer.Success<Layers[keyof Layers]>, Layer.Error<Layers[keyof Layers]>>,
     Preload extends true ? Layer.Error<Layers[keyof Layers]> : never,

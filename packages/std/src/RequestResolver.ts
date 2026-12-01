@@ -1096,14 +1096,16 @@ export const withSpan: {
         name: string,
         options?:
             | Tracer.SpanOptions
-            | ((entries: NonEmptyArray<Request.Entry<A>>) => Tracer.SpanOptions),
+            | ((entries: NonEmptyArray<Request.Entry<A>>) => Tracer.SpanOptions)
+            | undefined,
     ): (self: RequestResolver<A>) => RequestResolver<A>;
     <A extends Request.Any>(
         self: RequestResolver<A>,
         name: string,
         options?:
             | Tracer.SpanOptions
-            | ((entries: NonEmptyArray<Request.Entry<A>>) => Tracer.SpanOptions),
+            | ((entries: NonEmptyArray<Request.Entry<A>>) => Tracer.SpanOptions)
+            | undefined,
     ): RequestResolver<A>;
 } = dual(
     args => isRequestResolver(args[0]),
@@ -1112,7 +1114,8 @@ export const withSpan: {
         name: string,
         options?:
             | Tracer.SpanOptions
-            | ((entries: NonEmptyArray<Request.Entry<A>>) => Tracer.SpanOptions),
+            | ((entries: NonEmptyArray<Request.Entry<A>>) => Tracer.SpanOptions)
+            | undefined,
     ): RequestResolver<A> =>
         makeWith({
             ...self,

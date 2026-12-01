@@ -47,7 +47,7 @@ description = "The blocking gate: tests, the packed-tarball consumers, every hk 
 # `hk check --all` runs Oxfmt, Oxlint, tsrs (through `mise run typecheck`), dprint, actionlint and
 # the whitespace checks. Each `<package>:consumer` builds and packs its tarball, so the builds are
 # covered too. The oracle runs upstream Effect's own runtime and type-level tests against the
-# projection.
+# projection, and `api:diff` compares its public declarations with effect@4.1.7's.
 depends = [
     "test",
     "std:consumer",
@@ -56,6 +56,7 @@ depends = [
     "oracle:typetest",
     "oracle:conformance",
     "layers:check",
+    "api:diff",
 ]
 run = ["hk check --all", "mise run validate"]
 

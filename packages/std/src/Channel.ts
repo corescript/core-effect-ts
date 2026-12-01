@@ -5207,9 +5207,11 @@ export const catchIf: {
     >(
         refinement: Predicate.Refinement<NoInfer<OutErr>, EB>,
         f: (failure: EB) => Channel<OutElem1, OutErr1, OutDone1, InElem1, InErr1, InDone1, Env1>,
-        orElse?: (
-            failure: Exclude<OutErr, EB>,
-        ) => Channel<OutElem2, OutErr2, OutDone2, InElem2, InErr2, InDone2, Env2>,
+        orElse?:
+            | ((
+                  failure: Exclude<OutErr, EB>,
+              ) => Channel<OutElem2, OutErr2, OutDone2, InElem2, InErr2, InDone2, Env2>)
+            | undefined,
     ): <OutElem, OutDone, InElem, InErr, InDone, Env>(
         self: Channel<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env>,
     ) => Channel<
@@ -5242,9 +5244,11 @@ export const catchIf: {
         f: (
             failure: OutErr,
         ) => Channel<OutElem1, OutErr1, OutDone1, InElem1, InErr1, InDone1, Env1>,
-        orElse?: (
-            failure: OutErr,
-        ) => Channel<OutElem2, OutErr2, OutDone2, InElem2, InErr2, InDone2, Env2>,
+        orElse?:
+            | ((
+                  failure: OutErr,
+              ) => Channel<OutElem2, OutErr2, OutDone2, InElem2, InErr2, InDone2, Env2>)
+            | undefined,
     ): <OutElem, OutDone, InElem, InErr, InDone, Env>(
         self: Channel<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env>,
     ) => Channel<
@@ -5283,9 +5287,11 @@ export const catchIf: {
         self: Channel<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env>,
         refinement: Predicate.Refinement<NoInfer<OutErr>, EB>,
         f: (failure: EB) => Channel<OutElem1, OutErr1, OutDone1, InElem1, InErr1, InDone1, Env1>,
-        orElse?: (
-            failure: Exclude<OutErr, EB>,
-        ) => Channel<OutElem2, OutErr2, OutDone2, InElem2, InErr2, InDone2, Env2>,
+        orElse?:
+            | ((
+                  failure: Exclude<OutErr, EB>,
+              ) => Channel<OutElem2, OutErr2, OutDone2, InElem2, InErr2, InDone2, Env2>)
+            | undefined,
     ): Channel<
         OutElem | OutElem1 | Exclude<OutElem2, Types.unassigned>,
         OutErr1 | OutErr2 | (OutElem2 extends Types.unassigned ? Exclude<OutErr, EB> : never),
@@ -5323,9 +5329,11 @@ export const catchIf: {
         f: (
             failure: OutErr,
         ) => Channel<OutElem1, OutErr1, OutDone1, InElem1, InErr1, InDone1, Env1>,
-        orElse?: (
-            failure: OutErr,
-        ) => Channel<OutElem2, OutErr2, OutDone2, InElem2, InErr2, InDone2, Env2>,
+        orElse?:
+            | ((
+                  failure: OutErr,
+              ) => Channel<OutElem2, OutErr2, OutDone2, InElem2, InErr2, InDone2, Env2>)
+            | undefined,
     ): Channel<
         OutElem | OutElem1 | Exclude<OutElem2, Types.unassigned>,
         OutErr1 | OutErr2 | (OutElem2 extends Types.unassigned ? OutErr : never),
@@ -5365,9 +5373,11 @@ export const catchIf: {
         f: (
             failure: OutErr,
         ) => Channel<OutElem1, OutErr1, OutDone1, InElem1, InErr1, InDone1, Env1>,
-        orElse?: (
-            failure: OutErr,
-        ) => Channel<OutElem2, OutErr2, OutDone2, InElem2, InErr2, InDone2, Env2>,
+        orElse?:
+            | ((
+                  failure: OutErr,
+              ) => Channel<OutElem2, OutErr2, OutDone2, InElem2, InErr2, InDone2, Env2>)
+            | undefined,
     ): Channel<
         OutElem | OutElem1 | OutElem2,
         OutErr1 | OutErr2,
@@ -5445,9 +5455,9 @@ export const catchFilter: {
     >(
         filter: Filter.Filter<OutErr, EB, X>,
         f: (failure: EB) => Channel<OutElem1, OutErr1, OutDone1, InElem1, InErr1, InDone1, Env1>,
-        orElse?: (
-            failure: X,
-        ) => Channel<OutElem2, OutErr2, OutDone2, InElem2, InErr2, InDone2, Env2>,
+        orElse?:
+            | ((failure: X) => Channel<OutElem2, OutErr2, OutDone2, InElem2, InErr2, InDone2, Env2>)
+            | undefined,
     ): <OutElem, OutDone, InElem, InErr, InDone, Env>(
         self: Channel<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env>,
     ) => Channel<
@@ -5487,9 +5497,9 @@ export const catchFilter: {
         self: Channel<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env>,
         filter: Filter.Filter<OutErr, EB, X>,
         f: (failure: EB) => Channel<OutElem1, OutErr1, OutDone1, InElem1, InErr1, InDone1, Env1>,
-        orElse?: (
-            failure: X,
-        ) => Channel<OutElem2, OutErr2, OutDone2, InElem2, InErr2, InDone2, Env2>,
+        orElse?:
+            | ((failure: X) => Channel<OutElem2, OutErr2, OutDone2, InElem2, InErr2, InDone2, Env2>)
+            | undefined,
     ): Channel<
         OutElem | OutElem1 | Exclude<OutElem2, Types.unassigned>,
         OutErr1 | OutErr2 | (OutElem2 extends Types.unassigned ? X : never),
@@ -5529,9 +5539,9 @@ export const catchFilter: {
         self: Channel<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env>,
         filter: Filter.Filter<OutErr, EB, X>,
         f: (failure: EB) => Channel<OutElem1, OutErr1, OutDone1, InElem1, InErr1, InDone1, Env1>,
-        orElse?: (
-            failure: X,
-        ) => Channel<OutElem2, OutErr2, OutDone2, InElem2, InErr2, InDone2, Env2>,
+        orElse?:
+            | ((failure: X) => Channel<OutElem2, OutErr2, OutDone2, InElem2, InErr2, InDone2, Env2>)
+            | undefined,
     ): Channel<
         OutElem | OutElem1 | OutElem2,
         OutErr1 | OutErr2,
@@ -5609,12 +5619,14 @@ export const catchTag: {
                 K extends Arr.NonEmptyReadonlyArray<string> ? K[number] : K
             >,
         ) => Channel<OutElem1, OutErr1, OutDone1, InElem1, InErr1, InDone1, Env1>,
-        orElse?: (
-            e: Types.ExcludeTag<
-                NoInfer<OutErr>,
-                K extends Arr.NonEmptyReadonlyArray<string> ? K[number] : K
-            >,
-        ) => Channel<OutElem2, OutErr2, OutDone2, InElem2, InErr2, InDone2, Env2>,
+        orElse?:
+            | ((
+                  e: Types.ExcludeTag<
+                      NoInfer<OutErr>,
+                      K extends Arr.NonEmptyReadonlyArray<string> ? K[number] : K
+                  >,
+              ) => Channel<OutElem2, OutErr2, OutDone2, InElem2, InErr2, InDone2, Env2>)
+            | undefined,
     ): <OutElem, OutDone, InElem, InErr, InDone, Env>(
         self: Channel<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env>,
     ) => Channel<
@@ -5665,12 +5677,14 @@ export const catchTag: {
                 K extends Arr.NonEmptyReadonlyArray<string> ? K[number] : K
             >,
         ) => Channel<OutElem1, OutErr1, OutDone1, InElem1, InErr1, InDone1, Env1>,
-        orElse?: (
-            e: Types.ExcludeTag<
-                NoInfer<OutErr>,
-                K extends Arr.NonEmptyReadonlyArray<string> ? K[number] : K
-            >,
-        ) => Channel<OutElem2, OutErr2, OutDone2, InElem2, InErr2, InDone2, Env2>,
+        orElse?:
+            | ((
+                  e: Types.ExcludeTag<
+                      NoInfer<OutErr>,
+                      K extends Arr.NonEmptyReadonlyArray<string> ? K[number] : K
+                  >,
+              ) => Channel<OutElem2, OutErr2, OutDone2, InElem2, InErr2, InDone2, Env2>)
+            | undefined,
     ): Channel<
         OutElem | OutElem1 | Exclude<OutElem2, Types.unassigned>,
         | OutErr1
@@ -5724,12 +5738,14 @@ export const catchTag: {
                 K extends Arr.NonEmptyReadonlyArray<string> ? K[number] : K
             >,
         ) => Channel<OutElem1, OutErr1, OutDone1, InElem1, InErr1, InDone1, Env1>,
-        orElse?: (
-            e: Types.ExcludeTag<
-                NoInfer<OutErr>,
-                K extends Arr.NonEmptyReadonlyArray<string> ? K[number] : K
-            >,
-        ) => Channel<OutElem2, OutErr2, OutDone2, InElem2, InErr2, InDone2, Env2>,
+        orElse?:
+            | ((
+                  e: Types.ExcludeTag<
+                      NoInfer<OutErr>,
+                      K extends Arr.NonEmptyReadonlyArray<string> ? K[number] : K
+                  >,
+              ) => Channel<OutElem2, OutErr2, OutDone2, InElem2, InErr2, InDone2, Env2>)
+            | undefined,
     ): Channel<
         OutElem | OutElem1 | OutElem2,
         OutErr1 | OutErr2,
@@ -5813,10 +5829,12 @@ export const catchReason: {
             reason: Types.ExtractReason<Types.ExtractTag<Types.NoInfer<OutErr>, K>, RK>,
             error: Types.NarrowReason<Types.ExtractTag<Types.NoInfer<OutErr>, K>, RK>,
         ) => Channel<OutElem1, OutErr1, OutDone1, InElem1, InErr1, InDone1, Env1>,
-        orElse?: (
-            reason: Types.ExcludeReason<Types.ExtractTag<Types.NoInfer<OutErr>, K>, RK>,
-            error: Types.OmitReason<Types.ExtractTag<Types.NoInfer<OutErr>, K>, RK>,
-        ) => Channel<OutElem2, OutErr2, OutDone2, InElem2, InErr2, InDone2, Env2>,
+        orElse?:
+            | ((
+                  reason: Types.ExcludeReason<Types.ExtractTag<Types.NoInfer<OutErr>, K>, RK>,
+                  error: Types.OmitReason<Types.ExtractTag<Types.NoInfer<OutErr>, K>, RK>,
+              ) => Channel<OutElem2, OutErr2, OutDone2, InElem2, InErr2, InDone2, Env2>)
+            | undefined,
     ): <OutElem, OutDone, InElem, InErr, InDone, Env>(
         self: Channel<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env>,
     ) => Channel<
@@ -5863,10 +5881,12 @@ export const catchReason: {
             reason: Types.ExtractReason<Types.ExtractTag<Types.NoInfer<OutErr>, K>, RK>,
             error: Types.NarrowReason<Types.ExtractTag<Types.NoInfer<OutErr>, K>, RK>,
         ) => Channel<OutElem1, OutErr1, OutDone1, InElem1, InErr1, InDone1, Env1>,
-        orElse?: (
-            reason: Types.ExcludeReason<Types.ExtractTag<Types.NoInfer<OutErr>, K>, RK>,
-            error: Types.OmitReason<Types.ExtractTag<Types.NoInfer<OutErr>, K>, RK>,
-        ) => Channel<OutElem2, OutErr2, OutDone2, InElem2, InErr2, InDone2, Env2>,
+        orElse?:
+            | ((
+                  reason: Types.ExcludeReason<Types.ExtractTag<Types.NoInfer<OutErr>, K>, RK>,
+                  error: Types.OmitReason<Types.ExtractTag<Types.NoInfer<OutErr>, K>, RK>,
+              ) => Channel<OutElem2, OutErr2, OutDone2, InElem2, InErr2, InDone2, Env2>)
+            | undefined,
     ): Channel<
         OutElem | OutElem1 | Exclude<OutElem2, Types.unassigned>,
         | Types.ExcludeTag<OutErr, K>
@@ -5913,10 +5933,12 @@ export const catchReason: {
             reason: Types.ExtractReason<Types.ExtractTag<Types.NoInfer<OutErr>, K>, RK>,
             error: Types.NarrowReason<Types.ExtractTag<Types.NoInfer<OutErr>, K>, RK>,
         ) => Channel<OutElem1, OutErr1, OutDone1, InElem1, InErr1, InDone1, Env1>,
-        orElse?: (
-            reason: Types.ExcludeReason<Types.ExtractTag<Types.NoInfer<OutErr>, K>, RK>,
-            error: Types.OmitReason<Types.ExtractTag<Types.NoInfer<OutErr>, K>, RK>,
-        ) => Channel<OutElem2, OutErr2, OutDone2, InElem2, InErr2, InDone2, Env2>,
+        orElse?:
+            | ((
+                  reason: Types.ExcludeReason<Types.ExtractTag<Types.NoInfer<OutErr>, K>, RK>,
+                  error: Types.OmitReason<Types.ExtractTag<Types.NoInfer<OutErr>, K>, RK>,
+              ) => Channel<OutElem2, OutErr2, OutDone2, InElem2, InErr2, InDone2, Env2>)
+            | undefined,
     ): Channel<
         OutElem | OutElem1 | Exclude<OutElem2, Types.unassigned>,
         | Types.ExcludeTag<OutErr, K>
@@ -5990,16 +6012,18 @@ export const catchReasons: {
     >(
         errorTag: K,
         cases: Cases,
-        orElse?: (
-            reason: Types.ExcludeReason<
-                Types.ExtractTag<Types.NoInfer<OutErr>, K>,
-                Extract<keyof Cases, string>
-            >,
-            error: Types.OmitReason<
-                Types.ExtractTag<Types.NoInfer<OutErr>, K>,
-                Extract<keyof Cases, string>
-            >,
-        ) => Channel<OutElem2, OutErr2, OutDone2, InElem2, InErr2, InDone2, Env2>,
+        orElse?:
+            | ((
+                  reason: Types.ExcludeReason<
+                      Types.ExtractTag<Types.NoInfer<OutErr>, K>,
+                      Extract<keyof Cases, string>
+                  >,
+                  error: Types.OmitReason<
+                      Types.ExtractTag<Types.NoInfer<OutErr>, K>,
+                      Extract<keyof Cases, string>
+                  >,
+              ) => Channel<OutElem2, OutErr2, OutDone2, InElem2, InErr2, InDone2, Env2>)
+            | undefined,
     ): <OutElem, OutDone, InElem, InErr, InDone, Env>(
         self: Channel<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env>,
     ) => Channel<
@@ -6094,16 +6118,18 @@ export const catchReasons: {
         self: Channel<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env>,
         errorTag: K,
         cases: Cases,
-        orElse?: (
-            reason: Types.ExcludeReason<
-                Types.ExtractTag<Types.NoInfer<OutErr>, K>,
-                Extract<keyof Cases, string>
-            >,
-            error: Types.OmitReason<
-                Types.ExtractTag<Types.NoInfer<OutErr>, K>,
-                Extract<keyof Cases, string>
-            >,
-        ) => Channel<OutElem2, OutErr2, OutDone2, InElem2, InErr2, InDone2, Env2>,
+        orElse?:
+            | ((
+                  reason: Types.ExcludeReason<
+                      Types.ExtractTag<Types.NoInfer<OutErr>, K>,
+                      Extract<keyof Cases, string>
+                  >,
+                  error: Types.OmitReason<
+                      Types.ExtractTag<Types.NoInfer<OutErr>, K>,
+                      Extract<keyof Cases, string>
+                  >,
+              ) => Channel<OutElem2, OutErr2, OutDone2, InElem2, InErr2, InDone2, Env2>)
+            | undefined,
     ): Channel<
         | OutElem
         | Exclude<OutElem2, Types.unassigned>
@@ -6370,9 +6396,11 @@ export const ignore: <
     },
 >(
     selfOrOptions: Arg,
-    options?: {
-        readonly log?: boolean | Severity | "Unhandled" | undefined;
-    },
+    options?:
+        | {
+              readonly log?: boolean | Severity | "Unhandled" | undefined;
+          }
+        | undefined,
 ) => [Arg] extends [
     Channel<
         infer OutElem,
@@ -6391,9 +6419,11 @@ export const ignore: <
     args => isChannel(args[0]),
     <OutElem, OutErr, OutDone, InElem, InErr, InDone, Env>(
         self: Channel<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env>,
-        options?: {
-            readonly log?: boolean | Severity | "Unhandled" | undefined;
-        },
+        options?:
+            | {
+                  readonly log?: boolean | Severity | "Unhandled" | undefined;
+              }
+            | undefined,
     ): Channel<OutElem, never, OutDone | void, InElem, InErr, InDone, Env> => {
         if (!options?.log) {
             return catch_(self, () => empty);
@@ -6441,9 +6471,11 @@ export const ignoreCause: <
     },
 >(
     selfOrOptions: Arg,
-    options?: {
-        readonly log?: boolean | Severity | "Unhandled" | undefined;
-    },
+    options?:
+        | {
+              readonly log?: boolean | Severity | "Unhandled" | undefined;
+          }
+        | undefined,
 ) => [Arg] extends [
     Channel<
         infer OutElem,
@@ -6462,7 +6494,7 @@ export const ignoreCause: <
     args => isChannel(args[0]),
     <OutElem, OutErr, OutDone, InElem, InErr, InDone, Env>(
         self: Channel<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env>,
-        options?: { readonly log?: boolean | Severity | "Unhandled" | undefined },
+        options?: { readonly log?: boolean | Severity | "Unhandled" | undefined } | undefined,
     ): Channel<OutElem, never, OutDone | void, InElem, InErr, InDone, Env> => {
         if (!options?.log) return ignoreCause_(self);
         const logEffect = ignoreCauseLogger(options.log);
@@ -6971,9 +7003,11 @@ export type HaltStrategy = "left" | "right" | "both" | "either";
 export const merge: {
     <OutElem1, OutErr1, OutDone1, InElem1, InErr1, InDone1, Env1>(
         right: Channel<OutElem1, OutErr1, OutDone1, InElem1, InErr1, InDone1, Env1>,
-        options?: {
-            readonly haltStrategy?: HaltStrategy | undefined;
-        },
+        options?:
+            | {
+                  readonly haltStrategy?: HaltStrategy | undefined;
+              }
+            | undefined,
     ): <OutElem, OutErr, OutDone, InElem, InErr, InDone, Env>(
         left: Channel<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env>,
     ) => Channel<
@@ -7003,9 +7037,11 @@ export const merge: {
     >(
         left: Channel<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env>,
         right: Channel<OutElem1, OutErr1, OutDone1, InElem1, InErr1, InDone1, Env1>,
-        options?: {
-            readonly haltStrategy?: HaltStrategy | undefined;
-        },
+        options?:
+            | {
+                  readonly haltStrategy?: HaltStrategy | undefined;
+              }
+            | undefined,
     ): Channel<
         OutElem | OutElem1,
         OutErr | OutErr1,
@@ -7035,9 +7071,11 @@ export const merge: {
     >(
         left: Channel<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env>,
         right: Channel<OutElem1, OutErr1, OutDone1, InElem1, InErr1, InDone1, Env1>,
-        options?: {
-            readonly haltStrategy?: HaltStrategy | undefined;
-        },
+        options?:
+            | {
+                  readonly haltStrategy?: HaltStrategy | undefined;
+              }
+            | undefined,
     ): Channel<
         OutElem | OutElem1,
         OutErr | OutErr1,
@@ -8323,27 +8361,33 @@ export const provideServiceEffect: {
 export const provide: {
     <A, E = never, R = never>(
         layer: Layer.Layer<A, E, R> | Context.Context<A>,
-        options?: {
-            readonly local?: boolean | undefined;
-        },
+        options?:
+            | {
+                  readonly local?: boolean | undefined;
+              }
+            | undefined,
     ): <OutElem, OutErr, OutDone, InElem, InErr, InDone, Env>(
         self: Channel<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env>,
     ) => Channel<OutElem, OutErr | E, OutDone, InElem, InErr, InDone, Exclude<Env, A> | R>;
     <OutElem, OutErr, OutDone, InElem, InErr, InDone, Env, A, E = never, R = never>(
         self: Channel<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env>,
         layer: Layer.Layer<A, E, R> | Context.Context<A>,
-        options?: {
-            readonly local?: boolean | undefined;
-        },
+        options?:
+            | {
+                  readonly local?: boolean | undefined;
+              }
+            | undefined,
     ): Channel<OutElem, OutErr | E, OutDone, InElem, InErr, InDone, Exclude<Env, A> | R>;
 } = dual(
     args => isChannel(args[0]),
     <OutElem, OutErr, OutDone, InElem, InErr, InDone, Env, A, E = never, R = never>(
         self: Channel<OutElem, OutErr, OutDone, InElem, InErr, InDone, Env>,
         layer: Layer.Layer<A, E, R> | Context.Context<A>,
-        options?: {
-            readonly local?: boolean | undefined;
-        },
+        options?:
+            | {
+                  readonly local?: boolean | undefined;
+              }
+            | undefined,
     ): Channel<OutElem, OutErr | E, OutDone, InElem, InErr, InDone, Exclude<Env, A> | R> =>
         Context.isContext(layer)
             ? provideContext(self, layer)
@@ -9603,27 +9647,33 @@ export const toPubSub: {
 export const runIntoPubSub: {
     <OutElem>(
         pubsub: PubSub.PubSub<OutElem>,
-        options?: {
-            readonly shutdownOnEnd?: boolean | undefined;
-        },
+        options?:
+            | {
+                  readonly shutdownOnEnd?: boolean | undefined;
+              }
+            | undefined,
     ): <OutErr, OutDone, Env>(
         self: Channel<OutElem, OutErr, OutDone, unknown, unknown, unknown, Env>,
     ) => Effect.Effect<void, OutErr, Env>;
     <OutElem, OutErr, OutDone, Env>(
         self: Channel<OutElem, OutErr, OutDone, unknown, unknown, unknown, Env>,
         pubsub: PubSub.PubSub<OutElem>,
-        options?: {
-            readonly shutdownOnEnd?: boolean | undefined;
-        },
+        options?:
+            | {
+                  readonly shutdownOnEnd?: boolean | undefined;
+              }
+            | undefined,
     ): Effect.Effect<void, OutErr, Env>;
 } = dual(
     args => isChannel(args[0]),
     <OutElem, OutErr, OutDone, Env>(
         self: Channel<OutElem, OutErr, OutDone, unknown, unknown, unknown, Env>,
         pubsub: PubSub.PubSub<OutElem>,
-        options?: {
-            readonly shutdownOnEnd?: boolean | undefined;
-        },
+        options?:
+            | {
+                  readonly shutdownOnEnd?: boolean | undefined;
+              }
+            | undefined,
     ) =>
         runForEach(self, value => PubSub.publish(pubsub, value)).pipe(
             options?.shutdownOnEnd === true ? Effect.ensuring(PubSub.shutdown(pubsub)) : identity_,
@@ -9767,9 +9817,11 @@ export const toPubSubArray: {
 export const runIntoPubSubArray: {
     <OutElem>(
         pubsub: PubSub.PubSub<OutElem>,
-        options?: {
-            readonly shutdownOnEnd?: boolean | undefined;
-        },
+        options?:
+            | {
+                  readonly shutdownOnEnd?: boolean | undefined;
+              }
+            | undefined,
     ): <OutErr, OutDone, Env>(
         self: Channel<
             Arr.NonEmptyReadonlyArray<OutElem>,
@@ -9792,9 +9844,11 @@ export const runIntoPubSubArray: {
             Env
         >,
         pubsub: PubSub.PubSub<OutElem>,
-        options?: {
-            readonly shutdownOnEnd?: boolean | undefined;
-        },
+        options?:
+            | {
+                  readonly shutdownOnEnd?: boolean | undefined;
+              }
+            | undefined,
     ): Effect.Effect<OutDone, OutErr, Env>;
 } = dual(
     args => isChannel(args[0]),
@@ -9809,9 +9863,11 @@ export const runIntoPubSubArray: {
             Env
         >,
         pubsub: PubSub.PubSub<OutElem>,
-        options?: {
-            readonly shutdownOnEnd?: boolean | undefined;
-        },
+        options?:
+            | {
+                  readonly shutdownOnEnd?: boolean | undefined;
+              }
+            | undefined,
     ) =>
         runForEach(self, value => PubSub.publishAll(pubsub, value)).pipe(
             options?.shutdownOnEnd === true ? Effect.ensuring(PubSub.shutdown(pubsub)) : identity_,
