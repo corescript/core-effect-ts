@@ -106,7 +106,7 @@ export default defineConfig({
         testNamePattern,
         sequence: { concurrent: true },
         // The oracle judges behavior; speed is bench:perf's job. With every file's tests running
-        // concurrently, CI's two-core runners can stretch a heavy test past Vitest's default 5 s.
+        // concurrently, CI's shared runners can stretch a heavy test past Vitest's default 5 s.
         testTimeout: 30_000,
         projects: [
             // Node reuses workers across test files, as upstream runs them.
