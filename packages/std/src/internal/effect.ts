@@ -6046,14 +6046,7 @@ export const fiberRunIn: {
 export const runFork = <A, E>(
     effect: Effect.Effect<A, E, never>,
     options?: Effect.RunOptions | undefined,
-): Fiber.Fiber<A, E> =>
-    runFiber(
-        options?.scheduler
-            ? Context.makeUnsafe(new Map([[SchedulerKey, options.scheduler]]))
-            : Context.empty(),
-        effect,
-        options,
-    );
+): Fiber.Fiber<A, E> => runForkWith(Context.empty())(effect, options);
 
 /** @internal */
 export const runCallbackWith = <R>(context: Context.Context<R>) => {

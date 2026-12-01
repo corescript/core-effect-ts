@@ -396,6 +396,10 @@ export const make = <R, ER>(
         }
         return Effect.flatten(Fiber.await(buildFiber));
     });
+    // Until the layer is built, effects run in the empty context, provided by
+    // awaiting the build; then directly in the built context.
+    const runContext = (): Context.Context<R> =>
+        self.cachedContext ?? (Context.empty() as Context.Context<R>);
     const self: ManagedRuntime<R, ER> = {
         [TypeId]: TypeId,
         memoMap,
@@ -453,9 +457,10 @@ export const make = <R, ER>(
             effect: Effect.Effect<A, E, R>,
             options?: Effect.RunOptions,
         ): Fiber.Fiber<A, E | ER> {
-            return self.cachedContext === undefined
-                ? Effect.runFork(provide(self, effect), mergeRunOptions(options))
-                : Effect.runForkWith(self.cachedContext)(effect, mergeRunOptions(options));
+            return Effect.runForkWith(runContext())(
+                provide(self, effect),
+                mergeRunOptions(options),
+            );
         },
         runCallback<A, E>(
             effect: Effect.Effect<A, E, R>,
@@ -463,27 +468,25 @@ export const make = <R, ER>(
                 readonly onExit: (exit: Exit.Exit<A, E | ER>) => void;
             },
         ): (interruptor?: number | undefined) => void {
-            return self.cachedContext === undefined
-                ? Effect.runCallback(provide(self, effect), mergeRunOptions(options))
-                : Effect.runCallbackWith(self.cachedContext)(effect, mergeRunOptions(options));
+            return Effect.runCallbackWith(runContext())(
+                provide(self, effect),
+                mergeRunOptions(options),
+            );
         },
         runSyncExit<A, E>(effect: Effect.Effect<A, E, R>): Exit.Exit<A, E | ER> {
-            return self.cachedContext === undefined
-                ? Effect.runSyncExit(provide(self, effect))
-                : Effect.runSyncExitWith(self.cachedContext)(effect);
+            return Effect.runSyncExitWith(runContext())(provide(self, effect));
         },
         runSync<A, E>(effect: Effect.Effect<A, E, R>): A {
-            return self.cachedContext === undefined
-                ? Effect.runSync(provide(self, effect))
-                : Effect.runSyncWith(self.cachedContext)(effect);
+            return Effect.runSyncWith(runContext())(provide(self, effect));
         },
         runPromiseExit<A, E>(
             effect: Effect.Effect<A, E, R>,
             options?: Effect.RunOptions,
         ): Promise<Exit.Exit<A, E | ER>> {
-            return self.cachedContext === undefined
-                ? Effect.runPromiseExit(provide(self, effect), mergeRunOptions(options))
-                : Effect.runPromiseExitWith(self.cachedContext)(effect, mergeRunOptions(options));
+            return Effect.runPromiseExitWith(runContext())(
+                provide(self, effect),
+                mergeRunOptions(options),
+            );
         },
         runPromise<A, E>(
             effect: Effect.Effect<A, E, R>,
@@ -491,9 +494,10 @@ export const make = <R, ER>(
                 readonly signal?: AbortSignal | undefined;
             },
         ): Promise<A> {
-            return self.cachedContext === undefined
-                ? Effect.runPromise(provide(self, effect), mergeRunOptions(options))
-                : Effect.runPromiseWith(self.cachedContext)(effect, mergeRunOptions(options));
+            return Effect.runPromiseWith(runContext())(
+                provide(self, effect),
+                mergeRunOptions(options),
+            );
         },
     };
     return self;
@@ -502,6 +506,8 @@ export const make = <R, ER>(
 function provide<R, ER, A, E>(
     managed: ManagedRuntime<R, ER>,
     effect: Effect.Effect<A, E, R>,
-): Effect.Effect<A, E | ER> {
-    return Effect.flatMap(managed.contextEffect, context => Effect.provideContext(effect, context));
+): Effect.Effect<A, E | ER, R> {
+    return managed.cachedContext === undefined
+        ? Effect.flatMap(managed.contextEffect, context => Effect.provideContext(effect, context))
+        : effect;
 }
