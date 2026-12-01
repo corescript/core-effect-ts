@@ -196,10 +196,15 @@ consumer="$(mktemp -d)"
 trap 'rm -rf "$consumer"' EXIT
 cp -R consumer/. "$consumer"
 cd "$consumer"
-npm install --no-audit --no-fund \
+# npm 10 (Node 22) cannot resolve vitest 5's peer set at all ("reading 'edgesOut'"), so peers are
+# not resolved but installed by name: both packages, and the vitest and vite the workspace uses.
+vitest_dir="$(node -p "require('path').dirname(require.resolve('vitest/package.json', { paths: ['{{config_root}}'] }))")"
+vitest_version="$(node -p "require('$vitest_dir/package.json').version")"
+vite_version="$(node -p "require(require.resolve('vite/package.json', { paths: ['$vitest_dir'] })).version")"
+npm install --no-audit --no-fund --legacy-peer-deps \
     "{{config_root}}/packages/std/artifacts/package.tgz" \
     "{{config_root}}/packages/vitest/artifacts/package.tgz" \
-    "vitest@$(node -p "require('{{config_root}}/node_modules/vitest/package.json').version")"
+    "vitest@$vitest_version" "vite@$vite_version"
 tsrs --project tsconfig.json
 npx vitest run
 echo "The packed @corescript/vitest installs, type-checks and runs its suite under Node $(node --version)."
