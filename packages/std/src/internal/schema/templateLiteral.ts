@@ -1,11 +1,86 @@
 // Template literal matching and the string codec of a template literal's parts, shared by the
-// TemplateLiteral AST node and the kernel's template literal parser.
+// TemplateLiteral AST node and the kernel's template literal parser, and the matching of index
+// signature keys.
 import * as SchemaAST from "../../SchemaAST.ts";
 import * as SchemaIssue from "../../SchemaIssue.ts";
 import * as InternalCodecs from "./codecs.ts";
 import * as InternalGetter from "./getter.ts";
 import * as InternalParser from "./parser.ts";
 import { Transformation } from "./transformation.ts";
+
+type Part = SchemaAST.TemplateLiteral["encodedParts"][number];
+
+let regExps:
+    | { readonly finite: RegExp; readonly numberKey: RegExp; readonly bigInt: RegExp }
+    | undefined;
+
+// Built on first use: this module loads while SchemaAST.ts does, before FINITE_PATTERN exists.
+const getRegExps = () =>
+    (regExps ??= {
+        finite: new RegExp(`^${SchemaAST.FINITE_PATTERN}$`),
+        numberKey: new RegExp(`^(?:${SchemaAST.FINITE_PATTERN}|Infinity|-Infinity|NaN)$`),
+        bigInt: /^-?\d+$/,
+    });
+
+const checked = <A>(ast: SchemaAST.AST, value: A, options: SchemaAST.ParseOptions): A | undefined =>
+    options.disableChecks ||
+    !ast.checks ||
+    !SchemaAST.collectIssues(ast.checks, value, undefined, ast, options)
+        ? value
+        : undefined;
+
+const parsed = <A>(
+    ast: SchemaAST.AST,
+    s: string,
+    regExp: RegExp,
+    parse: (s: string) => A,
+    options: SchemaAST.ParseOptions,
+): A | undefined => (regExp.test(s) ? checked(ast, parse(s), options) : undefined);
+
+/**
+ * The value a template literal part reads from its spelling `s`, or `undefined` when `s` spells
+ * none.
+ *
+ * @internal
+ */
+export function matchPart(ast: Part, s: string, options: SchemaAST.ParseOptions): unknown {
+    switch (ast._tag) {
+        case "String":
+            return checked(ast, s, options);
+        case "Number":
+            return parsed(ast, s, getRegExps().finite, globalThis.Number, options);
+        case "BigInt":
+            return parsed(ast, s, getRegExps().bigInt, globalThis.BigInt, options);
+        case "Literal":
+            return s === globalThis.String(ast.literal) ? ast.literal : undefined;
+        case "Enum":
+            return ast.enums.find(([_, value]) => globalThis.String(value) === s)?.[1];
+        case "TemplateLiteral":
+            return segmentTemplateLiteralParts(ast, s, options) === undefined ? undefined : s;
+        case "Union":
+            for (const type of ast.types) {
+                const out = matchPart(type, s, options);
+                if (out !== undefined) return out;
+            }
+            return undefined;
+    }
+}
+
+/**
+ * The key a `String`, `Number` or `Symbol` index signature parameter reads from an own key of the
+ * input (a string, or a symbol for `Symbol`), or `undefined` when it matches none.
+ *
+ * @internal
+ */
+export function matchKey(
+    ast: SchemaAST.String | SchemaAST.Number | SchemaAST.Symbol,
+    key: string | symbol,
+    options: SchemaAST.ParseOptions,
+): unknown {
+    return ast._tag === "Number" && typeof key === "string"
+        ? parsed(ast, key, getRegExps().numberKey, globalThis.Number, options)
+        : checked(ast, key, options);
+}
 
 /** @internal */
 export function segmentTemplateLiteralParts(
@@ -30,7 +105,7 @@ export function segmentTemplateLiteralParts(
         const part = parts[i];
         if (i === parts.length - 1) {
             const s = input.slice(pos);
-            if (part.matchPart(s, options) !== undefined) {
+            if (matchPart(part, s, options) !== undefined) {
                 out[i] = s;
                 return true;
             }
@@ -47,7 +122,7 @@ export function segmentTemplateLiteralParts(
             let end = anchor === undefined ? maximumEnd : input.lastIndexOf(anchor, maximumEnd);
             while (end >= pos) {
                 const s = input.slice(pos, end);
-                if (part.matchPart(s, options) !== undefined && go(i + 1, end)) {
+                if (matchPart(part, s, options) !== undefined && go(i + 1, end)) {
                     out[i] = s;
                     return true;
                 }

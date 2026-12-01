@@ -27,6 +27,7 @@ import * as InternalKernel from "./internal/schema/kernel.ts";
 import { indexSignatureSupport, nodeSlots } from "./internal/schema/nodeSlots.ts";
 import * as InternalParser from "./internal/schema/parser.ts";
 import {
+    matchKey,
     partFromString,
     segmentTemplateLiteralParts,
     templateLiteralTransformation,
@@ -1286,9 +1287,6 @@ export interface Enum extends ASTNode {
     readonly enums: ReadonlyArray<readonly [string, string | number]>;
     /** @internal */
 
-    matchPart(s: string, _options: ParseOptions): string | number | undefined;
-    /** @internal */
-
     getExpected(): string;
 }
 
@@ -1324,10 +1322,6 @@ export const Enum: new (
         }
         this.enums = enums;
         nodeSlots.Enum = InternalKernel.enums;
-    }
-    /** @internal */
-    matchPart(s: string, _options: ParseOptions): string | number | undefined {
-        return this.enums.find(([_, value]) => globalThis.String(value) === s)?.[1];
     }
     /** @internal */
     getExpected(): string {
@@ -1421,9 +1415,6 @@ export interface TemplateLiteral extends ASTNode {
     /** @internal */
 
     getExpected(): string;
-    /** @internal */
-
-    matchPart(s: string, options: ParseOptions): string | undefined;
 }
 
 /**
@@ -1483,14 +1474,11 @@ export const TemplateLiteral: new (
         this.literals = literals;
         this.suffixLengths = suffixLengths;
         nodeSlots.TemplateLiteral = InternalKernel.templateLiteral;
+        nodeSlots.segmentTemplateLiteral = segmentTemplateLiteralParts;
     }
     /** @internal */
     getExpected(): string {
         return "string";
-    }
-    /** @internal */
-    matchPart(s: string, options: ParseOptions): string | undefined {
-        return segmentTemplateLiteralParts(this, s, options) === undefined ? undefined : s;
     }
 };
 
@@ -1614,9 +1602,6 @@ export interface Literal extends ASTNode {
     readonly literal: LiteralValue;
     /** @internal */
 
-    matchPart(s: string, _options: ParseOptions): LiteralValue | undefined;
-    /** @internal */
-
     getExpected(): string;
 }
 
@@ -1651,10 +1636,6 @@ export const Literal: new (
         this.literal = literal;
     }
     /** @internal */
-    matchPart(s: string, _options: ParseOptions): LiteralValue | undefined {
-        return s === globalThis.String(this.literal) ? this.literal : undefined;
-    }
-    /** @internal */
     getExpected(): string {
         return typeof this.literal === "string"
             ? JSON.stringify(this.literal)
@@ -1676,9 +1657,6 @@ export interface String extends ASTNode {
     readonly _tag: "String";
     /** @internal */
 
-    matchPart(s: string, options: ParseOptions): string | undefined;
-    /** @internal */
-
     getExpected(): string;
 }
 
@@ -1696,15 +1674,6 @@ export const String: new (
     context?: Context | undefined,
 ) => String = class extends ASTNodeImpl {
     readonly _tag = "String";
-    /** @internal */
-    matchPart(s: string, options: ParseOptions): string | undefined {
-        const checks = this.checks;
-        return checks &&
-            !options.disableChecks &&
-            collectIssues(checks, s, undefined, this, options)
-            ? undefined
-            : s;
-    }
     /** @internal */
     getExpected(): string {
         return "string";
@@ -1751,12 +1720,6 @@ export interface Number extends ASTNode {
     readonly _tag: "Number";
     /** @internal */
 
-    matchKey(s: string, options: ParseOptions): number | undefined;
-    /** @internal */
-
-    matchPart(s: string, options: ParseOptions): number | undefined;
-    /** @internal */
-
     getExpected(): string;
 }
 
@@ -1774,20 +1737,6 @@ export const Number: new (
     context?: Context | undefined,
 ) => Number = class extends ASTNodeImpl {
     readonly _tag = "Number";
-    /** @internal */
-    matchKey(s: string, options: ParseOptions): number | undefined {
-        return this._match(isStringNumberRegExp, s, options);
-    }
-    /** @internal */
-    matchPart(s: string, options: ParseOptions): number | undefined {
-        return this._match(isStringFiniteRegExp, s, options);
-    }
-    private _match(regexp: RegExp, s: string, options: ParseOptions): number | undefined {
-        if (!regexp.test(s)) return undefined;
-        const value = globalThis.Number(s);
-        if (options.disableChecks || !this.checks) return value;
-        return collectIssues(this.checks, value, undefined, this, options) ? undefined : value;
-    }
     /** @internal */
     getExpected(): string {
         return "number";
@@ -1888,9 +1837,6 @@ export interface Symbol extends ASTNode {
     readonly _tag: "Symbol";
     /** @internal */
 
-    matchKey(s: symbol, options: ParseOptions): symbol | undefined;
-    /** @internal */
-
     getExpected(): string;
 }
 
@@ -1908,11 +1854,6 @@ export const Symbol: new (
     context?: Context | undefined,
 ) => Symbol = class extends ASTNodeImpl {
     readonly _tag = "Symbol";
-    /** @internal */
-    matchKey(s: symbol, options: ParseOptions): symbol | undefined {
-        if (options.disableChecks || !this.checks) return s;
-        return collectIssues(this.checks, s, undefined, this, options) ? undefined : s;
-    }
     /** @internal */
     getExpected(): string {
         return "symbol";
@@ -1958,9 +1899,6 @@ export interface BigInt extends ASTNode {
     readonly _tag: "BigInt";
     /** @internal */
 
-    matchPart(s: string, options: ParseOptions): bigint | undefined;
-    /** @internal */
-
     getExpected(): string;
 }
 
@@ -1978,13 +1916,6 @@ export const BigInt: new (
     context?: Context | undefined,
 ) => BigInt = class extends ASTNodeImpl {
     readonly _tag = "BigInt";
-    /** @internal */
-    matchPart(s: string, options: ParseOptions): bigint | undefined {
-        if (!isStringBigIntRegExp.test(s)) return undefined;
-        const value = globalThis.BigInt(s);
-        if (options.disableChecks || !this.checks) return value;
-        return collectIssues(this.checks, value, undefined, this, options) ? undefined : value;
-    }
     /** @internal */
     getExpected(): string {
         return "bigint";
@@ -2177,19 +2108,22 @@ export function getIndexSignatureKeys(
     function go(parameter: AST): ReadonlyArray<PropertyKey> {
         switch (parameter._tag) {
             case "String":
-            case "TemplateLiteral":
-                return (stringKeys ??= Object.keys(input)).filter(
-                    k => parameter.matchPart(k, options) !== undefined,
-                );
             case "Number":
                 return (stringKeys ??= Object.keys(input)).filter(
-                    k => parameter.matchKey(k, options) !== undefined,
+                    k => matchKey(parameter, k, options) !== undefined,
                 );
+            case "TemplateLiteral": {
+                // The template literal's constructor filled the slot.
+                const segment = nodeSlots.segmentTemplateLiteral!;
+                return (stringKeys ??= Object.keys(input)).filter(
+                    k => segment(parameter, k, options) !== undefined,
+                );
+            }
             case "Symbol":
                 return (symbolKeys ??= Object.getOwnPropertySymbols(input)).filter(
                     k =>
                         Object.prototype.propertyIsEnumerable.call(input, k) &&
-                        parameter.matchKey(k, options) !== undefined,
+                        matchKey(parameter, k, options) !== undefined,
                 );
             case "Union":
                 return [...new Set(parameter.types.flatMap(go))];
@@ -2944,9 +2878,6 @@ export interface Union<A extends AST = AST> extends ASTNode {
     flip(recur: (ast: AST) => AST): Union<AST>;
     /** @internal */
 
-    matchPart(s: string, options: ParseOptions): LiteralValue | undefined;
-    /** @internal */
-
     getExpected(getExpected: (ast: AST) => string): string;
 }
 
@@ -3006,14 +2937,6 @@ export const Union: new <A extends AST = AST>(
     /** @internal */
     flip(recur: (ast: AST) => AST): Union<AST> {
         return flipChecks(this.recur(recur));
-    }
-    /** @internal */
-    matchPart(s: string, options: ParseOptions): LiteralValue | undefined {
-        for (const type of this.types) {
-            const out = (type as TemplateLiteralPart).matchPart(s, options);
-            if (out !== undefined) return out;
-        }
-        return undefined;
     }
     /** @internal */
     getExpected(getExpected: (ast: AST) => string): string {
@@ -4067,10 +3990,6 @@ export const parameterFromString = applyToSelfOrLastLinkEncodingIdempotent(ast =
 export const STRING_PATTERN = "[\\s\\S]*?";
 
 const isStringFiniteRegExp = new globalThis.RegExp(`^${FINITE_PATTERN}$`);
-
-const isStringNumberRegExp = new globalThis.RegExp(
-    `^(?:${FINITE_PATTERN}|Infinity|-Infinity|NaN)$`,
-);
 
 /** @internal */
 export function isStringFinite(annotations?: Schema.Annotations.Filter) {

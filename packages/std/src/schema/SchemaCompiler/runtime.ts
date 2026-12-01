@@ -16,6 +16,7 @@ import {
 } from "../../internal/schema/compilerRegistry.ts";
 import * as Interpreter from "../../internal/schema/interpreter.ts";
 import * as Kernel from "../../internal/schema/kernel.ts";
+import { nodeSlots } from "../../internal/schema/nodeSlots.ts";
 import * as InternalParser from "../../internal/schema/parser.ts";
 import * as SchemaAST from "../../SchemaAST.ts";
 import * as SchemaIssue from "../../SchemaIssue.ts";
@@ -320,11 +321,14 @@ export const runtime = {
     getExpectedKeys: (ast: SchemaAST.Objects) =>
         ast.propertySignatures.map(p => (typeof p.name === "number" ? String(p.name) : p.name)),
     hasExcessProperties,
+    // The template literal's constructor filled the slot.
     matchesTemplateLiteral: (
         ast: SchemaAST.TemplateLiteral,
         input: unknown,
         options: SchemaAST.ParseOptions,
-    ) => typeof input === "string" && ast.matchPart(input, options) !== undefined,
+    ) =>
+        typeof input === "string" &&
+        nodeSlots.segmentTemplateLiteral!(ast, input, options) !== undefined,
     getCandidateIndex: SchemaAST.getCandidateIndex,
     getIndexSignatureKeys: SchemaAST.getIndexSignatureKeys,
     parameterFromPropertyKey: SchemaAST.parameterFromPropertyKey,
