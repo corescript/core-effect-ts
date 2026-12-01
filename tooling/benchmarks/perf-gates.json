@@ -1,0 +1,14 @@
+{
+    "target": "projection",
+    "baseline": "effect",
+    "noise": { "maxRsd": 0.05, "retries": 2 },
+    "regression": {
+        "maxRatio": 1.05,
+        "benchmarks": ["fork-join", "gen", "hashmap", "layer-request", "pool", "queue"]
+    },
+    "speedups": [
+        { "case": "schema-aot/valid", "over": "schema-interpreted/valid", "minRatio": 10 },
+        { "case": "schema-aot/invalid", "over": "schema-interpreted/invalid" }
+    ],
+    "reported": ["schema-aot", "schema-interpreted"]
+}

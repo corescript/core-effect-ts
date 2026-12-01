@@ -16,7 +16,9 @@ import { targets } from "./src/targets.ts";
 
 const check = process.argv.includes("--check");
 
-rmSync(outDirectory, { recursive: true, force: true });
+// bench:perf writes beside these, under out/perf.
+for (const target of targets) rmSync(target.outDirectory, { recursive: true, force: true });
+rmSync(join(outDirectory, "report.json"), { force: true });
 mkdirSync(outDirectory, { recursive: true });
 
 const fixtures = loadFixtures();

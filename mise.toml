@@ -371,6 +371,19 @@ depends = ["deps", "std:build"]
 dir = "tooling/benchmarks"
 run = "node size.ts --check"
 
+[tasks."bench:perf"]
+description = "Run every serial performance benchmark against effect@4.1.7 and @corescript/std in fresh Node processes: median, p95 and RSD per operation, and out/perf.json (BENCH_FILTER=<name> runs one)"
+# Timing depends on the machine, so this is not part of `check`. See tooling/benchmarks/README.md.
+depends = ["deps", "std:build"]
+dir = "tooling/benchmarks"
+run = "node perf.ts"
+
+[tasks."bench:perf:check"]
+description = "Run bench:perf, then fail listing every gate in tooling/benchmarks/perf-gates.json that does not hold"
+depends = ["deps", "std:build"]
+dir = "tooling/benchmarks"
+run = "node perf.ts --check"
+
 # ── API surface (tooling/api-diff) ───────────────────────────────────────────
 
 [tasks."api:diff"]

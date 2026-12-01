@@ -33,6 +33,7 @@ mise run check               # the blocking gate CI runs
 | `mise run api:diff`           | compare every public declaration with effect@4.1.7's                                             |
 | `mise run layers:check`       | hold the module graph to CS-0002's layers                                                        |
 | `mise run bench:size`         | bundle CS-0002's fixtures against both packages and report gzip and Brotli sizes                 |
+| `mise run bench:perf`         | time core operations and Schema decoding against effect@4.1.7 in fresh Node processes            |
 | `mise run check`              | the gate: tests, the consumers, the Node oracle, formatting, lint, types, records                |
 | `mise run fmt`                | format and apply safe lint fixes                                                                 |
 | `mise run status`             | where the work stands: phase, next action, who acts                                              |

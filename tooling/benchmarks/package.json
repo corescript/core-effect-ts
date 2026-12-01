@@ -2,7 +2,7 @@
     "name": "@corescript/benchmarks",
     "version": "0.0.0",
     "private": true,
-    "description": "Bundle size and attribution of consumer fixtures, against effect@4.1.7 and @corescript/std.",
+    "description": "Bundle size and attribution of consumer fixtures, and serial runtime performance, against effect@4.1.7 and @corescript/std.",
     "license": "MIT",
     "type": "module",
     "devDependencies": {
