@@ -25,7 +25,7 @@ pnpm = "12.21.0"
 postinstall = 'ln -sfn "$(mise where github:markmals/workbench)" "{{config_root}}/.workbench"'
 
 [env]
-# Workspace CLIs (tsdown, vitest, oxfmt, oxlint, tsrs, publint) without a runner prefix. The root
+# Workspace CLIs (tsrs, babel, vitest, oxfmt, oxlint, publint) without a runner prefix. The root
 # manifest installs every shared tool, so one entry covers each member's tasks too.
 _.path = ["{{config_root}}/node_modules/.bin"]
 
@@ -46,8 +46,9 @@ alias = "c"
 description = "The blocking gate: tests, the packed-tarball consumers, every hk linter, records"
 # `hk check --all` runs Oxfmt, Oxlint, tsrs (through `mise run typecheck`), dprint, actionlint and
 # the whitespace checks. Each `<package>:consumer` builds and packs its tarball, so the builds are
-# covered too.
-depends = ["test", "std:consumer"]
+# covered too. The oracle runs upstream Effect's own runtime and type-level tests against the
+# projection.
+depends = ["test", "std:consumer", "vitest:consumer", "oracle:test", "oracle:typetest"]
 run = ["hk check --all", "mise run validate"]
 
 [tasks.fmt]
@@ -84,8 +85,8 @@ run = "pnpm install --frozen-lockfile"
 
 [tasks.build]
 alias = "b"
-description = "Build every published package's dist/ with tsdown"
-depends = ["std:build"]
+description = "Build every published package's dist/: tsrs emits each module, then Babel marks its top-level calls pure"
+depends = ["std:build", "vitest:build"]
 
 [tasks.test]
 alias = "t"
@@ -100,16 +101,29 @@ run = "oxlint --deny-warnings"
 
 [tasks.typecheck]
 description = "Type-check every package's source with tsrs"
-depends = ["deps"]
-run = ["tsrs --project packages/std"]
+# Packages that import @corescript/std by name check against its built declarations.
+depends = ["deps", "std:build"]
+run = [
+    "tsrs --project packages/std",
+    "tsrs --project packages/vitest",
+    "tsrs --project tooling/oracle",
+    "tsrs --project tooling/benchmarks",
+]
 
 # ── @corescript/std (packages/std) ───────────────────────────────────────────
 
 [tasks."std:build"]
-description = "Build packages/std/dist/esm with tsdown: one ES module and declaration per source module"
+description = "Build packages/std/dist/esm: one ES module, declaration and source maps per source module"
 depends = ["deps"]
 dir = "packages/std"
-run = "tsdown"
+# As upstream builds `effect`: the compiler emits each module as it is, so bundlers see plain
+# `export * as X` re-exports, and annotate-pure-calls marks top-level calls (prototype objects built
+# with Object.create, for example) `/*#__PURE__*/`, so bundlers drop what a consumer leaves unused.
+run = [
+    "rm -rf dist",
+    "tsrs --project tsconfig.build.json",
+    "babel dist/esm --plugins annotate-pure-calls --out-dir dist/esm --source-maps",
+]
 
 [tasks."std:test"]
 description = "Run @corescript/std's own unit tests once (Vitest)"
@@ -148,6 +162,122 @@ node index.ts
 node require.cjs
 echo "The packed @corescript/std installs, type-checks and runs under Node $(node --version)."
 '''
+
+# ── @corescript/vitest (packages/vitest) ──────────────────────────────────────
+
+[tasks."vitest:build"]
+description = "Build packages/vitest/dist/esm: one ES module, declaration and source maps per source module"
+# Its sources import @corescript/std by name, which resolves to std's built declarations.
+depends = ["deps", "std:build"]
+dir = "packages/vitest"
+run = [
+    "rm -rf dist",
+    "tsrs --project tsconfig.build.json",
+    "babel dist/esm --plugins annotate-pure-calls --out-dir dist/esm --source-maps",
+]
+
+[tasks."vitest:pack"]
+description = "Pack @corescript/vitest into packages/vitest/artifacts/package.tgz and lint it with publint"
+depends = ["vitest:build"]
+dir = "packages/vitest"
+run = [
+    "rm -rf artifacts",
+    "cp ../../LICENSE LICENSE",
+    "pnpm pack --out artifacts/package.tgz",
+    "publint run artifacts/package.tgz --strict",
+]
+
+[tasks."vitest:consumer"]
+description = "Install the packed @corescript/vitest and @corescript/std with npm into a fresh project; type-check its suite with tsrs and run it with Vitest"
+depends = ["std:pack", "vitest:pack"]
+dir = "packages/vitest"
+run = '''
+consumer="$(mktemp -d)"
+trap 'rm -rf "$consumer"' EXIT
+cp -R consumer/. "$consumer"
+cd "$consumer"
+npm install --no-audit --no-fund \
+    "{{config_root}}/packages/std/artifacts/package.tgz" \
+    "{{config_root}}/packages/vitest/artifacts/package.tgz" \
+    "vitest@$(node -p "require('{{config_root}}/node_modules/vitest/package.json').version")"
+tsrs --project tsconfig.json
+npx vitest run
+echo "The packed @corescript/vitest installs, type-checks and runs its suite under Node $(node --version)."
+'''
+
+# ── The upstream oracle (tooling/oracle) ──────────────────────────────────────
+
+[tasks."oracle:fetch"]
+description = "Check out upstream Effect's tests at the pinned commit (tooling/oracle/upstream.json) into tooling/oracle/upstream/"
+dir = "tooling/oracle"
+# A partial, sparse clone: only the test directories' blobs are downloaded. Idempotent; a checkout
+# at the pinned commit is left alone.
+run = '''
+commit="$(node -p "require('./upstream.json').commit")"
+if [ "$(git -C upstream rev-parse HEAD 2>/dev/null)" = "$commit" ] && [ -L upstream/node_modules ]; then
+    # The checkout is the `effect` target's source of truth, so any edit to a tracked file is undone.
+    if [ -n "$(git -C upstream status --porcelain --untracked-files=no)" ]; then
+        rm -rf upstream/packages/effect/src upstream/packages/vitest/src
+        git -C upstream reset --quiet --hard
+        echo "Restored the upstream checkout to $commit."
+    fi
+    exit 0
+fi
+rm -rf upstream
+git init --quiet upstream
+git -C upstream remote add origin "$(node -p "require('./upstream.json').repository")"
+git -C upstream sparse-checkout set --no-cone $(node -p "require('./upstream.json').paths.join(' ')")
+git -C upstream fetch --quiet --depth 1 --filter=blob:none origin "$commit"
+git -C upstream checkout --quiet FETCH_HEAD
+# Upstream's tests spawn the checkout's own `node_modules/.bin/tsc`; the oracle's dependencies
+# stand in for upstream's.
+ln -s ../node_modules upstream/node_modules
+echo "Upstream tests checked out at $commit."
+'''
+
+[tasks."oracle:stage"]
+description = "Stage the projection for the oracle: a copy of the upstream checkout whose packages/{effect,vitest}/src link to @corescript/std and @corescript/vitest"
+depends = ["oracle:fetch"]
+dir = "tooling/oracle"
+# The tests' subprocesses (`tsc`, `node`) resolve `effect` through the checkout's own package.json
+# files, so the projection's sources must sit where upstream's do. A copy keeps upstream/ pristine
+# for `ORACLE_TARGET=effect`, so both targets can run at once.
+run = '''
+mkdir -p projection
+rsync -a --delete --exclude /.git --exclude /node_modules \
+    --exclude /packages/effect/src --exclude /packages/vitest/src upstream/ projection/
+ln -sfn ../node_modules projection/node_modules
+ln -sfn ../../../../../packages/std/src projection/packages/effect/src
+ln -sfn ../../../../../packages/vitest/src projection/packages/vitest/src
+'''
+
+[tasks."oracle:test"]
+description = "Run upstream's covered runtime tests against @corescript/std (ORACLE_TARGET=effect runs them against upstream's own sources)"
+depends = ["deps", "oracle:stage"]
+dir = "tooling/oracle"
+run = "vitest run"
+
+[tasks."oracle:typetest"]
+description = "Run upstream's covered type-level tests (tstyche) against @corescript/std (ORACLE_TARGET=effect runs them against upstream's own sources)"
+depends = ["deps", "oracle:stage"]
+dir = "tooling/oracle"
+run = "node typetest.ts"
+
+# ── Benchmarks (tooling/benchmarks) ──────────────────────────────────────────
+
+[tasks."bench:size"]
+description = "Bundle, run and measure every consumer fixture against effect@4.1.7 and @corescript/std: sizes, top attributed modules, and out/report.json"
+# CS-0002's pipeline: Rollup, esbuild for TypeScript only, terser, gzip-9 and Brotli-11. See
+# tooling/benchmarks/README.md.
+depends = ["deps", "std:build"]
+dir = "tooling/benchmarks"
+run = "node size.ts"
+
+[tasks."bench:size:check"]
+description = "Run bench:size, then fail listing every projection budget or zero-byte invariant in tooling/benchmarks/budgets.json that does not hold"
+depends = ["deps", "std:build"]
+dir = "tooling/benchmarks"
+run = "node size.ts --check"
 
 # ── Releasing ────────────────────────────────────────────────────────────────
 

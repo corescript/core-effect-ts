@@ -21,7 +21,7 @@ mise run check               # the blocking gate CI runs
 | Command                 | Does                                                                                 |
 | ----------------------- | ------------------------------------------------------------------------------------ |
 | `mise run test`         | run every package's own Vitest suite once                                            |
-| `mise run build`        | build every package's `dist/` with tsdown                                            |
+| `mise run build`        | build every package's `dist/`: one ES module, declaration and source map per module  |
 | `mise run std:pack`     | pack `@corescript/std` exactly as npm will receive it; lint it                       |
 | `mise run std:consumer` | install that tarball into a fresh project with npm; type-check and run it under Node |
 | `mise run check`        | the gate: tests, the consumers, formatting, lint, types, records                     |

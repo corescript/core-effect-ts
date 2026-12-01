@@ -14,11 +14,13 @@
     "license": "MIT",
     "type": "module",
     "devDependencies": {
+        "@babel/cli": "catalog:",
+        "@babel/core": "catalog:",
+        "babel-plugin-annotate-pure-calls": "catalog:",
         "oxfmt": "catalog:",
         "oxlint": "catalog:",
         "oxlint-tsgolint": "catalog:",
         "publint": "catalog:",
-        "tsdown": "catalog:",
         "tsrs": "catalog:",
         "vitest": "catalog:"
     },
