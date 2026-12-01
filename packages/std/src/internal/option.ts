@@ -54,7 +54,6 @@ const SomeProto = Object.defineProperty(
     },
 );
 
-const NoneHash = hashString("None");
 const NoneProto = Object.assign(Object.create(CommonProto), {
     _tag: "None",
     _op: "None",
@@ -63,7 +62,7 @@ const NoneProto = Object.assign(Object.create(CommonProto), {
         return isOption(that) && isNone(that);
     },
     [hashSymbol]<A>(this: Option.None<A>) {
-        return NoneHash;
+        return hashString("None");
     },
     toString<A>(this: Option.None<A>) {
         return `none()`;

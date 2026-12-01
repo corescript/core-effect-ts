@@ -99,50 +99,6 @@ export const addBackEdge = (): void => {
 /** @internal */
 export const hashCache = new WeakMap<object, number>();
 
-// 32-bit MurmurHash3 finalizer.
-/** @internal */
-export const mix = (h: number): number => {
-    h ^= h >>> 16;
-    h = Math.imul(h, 0x85ebca6b);
-    h ^= h >>> 13;
-    h = Math.imul(h, 0xc2b2ae35);
-    return h ^ (h >>> 16);
-};
-
-/**
- * Data-first `Hash.combine` used by `Hash.ts` and runtime data types so
- * hashing does not pull in `Function.dual`.
- *
- * @internal
- */
-export const combine = (self: number, b: number): number =>
-    mix(Math.imul(self, 0x9e3779b1) + Math.imul(b, 0x85ebca6b));
-
-/** @internal */
-export const optimize = (n: number): number => (n & 0xbfffffff) | ((n >>> 1) & 0x40000000);
-
-/** @internal */
-export const hashString = (str: string): number => {
-    let h = 5381,
-        i = str.length;
-    while (i) {
-        h = (h * 33) ^ str.charCodeAt(--i);
-    }
-    return optimize(h);
-};
-
-const float64 = new DataView(new ArrayBuffer(8));
-
-/** @internal */
-export const hashNumber = (n: number): number => {
-    const h = n | 0;
-    if (h === n) {
-        return optimize(h);
-    }
-    float64.setFloat64(0, n !== n ? NaN : n);
-    return optimize(combine(float64.getInt32(0), float64.getInt32(4)));
-};
-
 // The protocols every data type implements on its prototype. `Equal.symbol` and `Hash.symbol`
 // state the same keys; these copies let a data type implement them without loading either module.
 
@@ -159,8 +115,19 @@ export const hashSymbol = "~effect/Hash";
 // except the runtime's own cause combination, which reads these slots (CS-0002 DEV-006).
 /** @internal */
 export let installedEquals: ((self: unknown, that: unknown) => boolean) | undefined;
+
+/** The functions of `Hash.ts` that data types hash with. @internal */
+export interface Hashing {
+    readonly hash: (self: unknown) => number;
+    readonly combine: (self: number, b: number) => number;
+    readonly string: (str: string) => number;
+    readonly optimize: (n: number) => number;
+    readonly array: <A>(arr: Iterable<A>) => number;
+    readonly structureKeys: (o: object, keys: Iterable<PropertyKey>) => number;
+}
+
 /** @internal */
-export let installedHash: ((self: unknown) => number) | undefined;
+export let installedHashing: Hashing | undefined;
 
 /** @internal */
 export const installEquals = (equals: (self: unknown, that: unknown) => boolean): void => {
@@ -168,41 +135,37 @@ export const installEquals = (equals: (self: unknown, that: unknown) => boolean)
 };
 
 /** @internal */
-export const installHash = (hash: (self: unknown) => number): void => {
-    installedHash = hash;
+export const installHash = (hashing: Hashing): void => {
+    installedHashing = hashing;
 };
 
 const notLoaded = (module: "Equal" | "Hash"): never => {
     throw new Error(`Import "@corescript/std/${module}" to call this protocol method`);
 };
 
+// Every hashing helper below is Hash.ts's, so a data type's hash method throws
+// when Hash is not loaded instead of carrying the helpers (CS-0002 DEV-002).
+const hashing = (): Hashing => installedHashing ?? notLoaded("Hash");
+
 /** Structural equality, as `Equal.equals`. @internal */
 export const equals = (self: unknown, that: unknown): boolean =>
     (installedEquals ?? notLoaded("Equal"))(self, that);
 
-/** Structural hashing, as `Hash.hash`. @internal */
-export const hash = (self: unknown): number => (installedHash ?? notLoaded("Hash"))(self);
+/** `Hash.hash`. @internal */
+export const hash = (self: unknown): number => hashing().hash(self);
+
+/** Data-first `Hash.combine`. @internal */
+export const combine = (self: number, b: number): number => hashing().combine(self, b);
+
+/** `Hash.string`. @internal */
+export const hashString = (str: string): number => hashing().string(str);
+
+/** `Hash.optimize`. @internal */
+export const optimize = (n: number): number => hashing().optimize(n);
 
 /** `Hash.array`. @internal */
-export const hashArray = <A>(arr: Iterable<A>): number => {
-    let h = 6151;
-    for (const element of arr) {
-        h = combine(h, hash(element));
-    }
-    return optimize(h);
-};
-
-/** @internal */
-export const hashUnordered = <A>(seed: number, iter: Iterable<A>, f: (el: A) => number): number => {
-    let h = seed;
-    for (const element of iter) {
-        h ^= f(element);
-    }
-    return optimize(h);
-};
+export const hashArray = <A>(arr: Iterable<A>): number => hashing().array(arr);
 
 /** `Hash.structureKeys`. @internal */
 export const hashStructureKeys = (o: object, keys: Iterable<PropertyKey>): number =>
-    hashUnordered(12289, keys, key =>
-        combine(hash(key), hash((o as Record<PropertyKey, unknown>)[key])),
-    );
+    hashing().structureKeys(o, keys);

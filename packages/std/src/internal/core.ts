@@ -21,7 +21,7 @@ import {
     hashStructureKeys,
     hashSymbol,
     installedEquals,
-    installedHash,
+    installedHashing,
 } from "./equal.ts";
 import { hasProperty } from "./predicate.ts";
 import * as InternalRecord from "./record.ts";
@@ -374,8 +374,8 @@ export const causeCombine = <E, E2>(
     self: Cause.Cause<E>,
     that: Cause.Cause<E2>,
 ): Cause.Cause<E | E2> =>
-    installedEquals && installedHash
-        ? causeCombineWith(self, that, installedEquals, installedHash)
+    installedEquals && installedHashing
+        ? causeCombineWith(self, that, installedEquals, installedHashing.hash)
         : causeCombineWith(self, that, identical, sameHash);
 
 /**
@@ -636,7 +636,6 @@ export const makeExit = <Fn extends (...args: Array<any>) => any, Prop extends s
         fiber: FiberImpl<unknown, unknown>,
     ) => Primitive | Yield;
 }): Fn => {
-    const opHash = hashString(options.op);
     const Proto = {
         [ExitTypeId]: ExitTypeId,
         _tag: options.op,
@@ -665,7 +664,7 @@ export const makeExit = <Fn extends (...args: Array<any>) => any, Prop extends s
             );
         },
         [hashSymbol](this: any): number {
-            return hashCombine(opHash, protocolHash(this[args]));
+            return hashCombine(hashString(options.op), protocolHash(this[args]));
         },
     };
     const ExitPrimitive = function (this: any, value: unknown) {

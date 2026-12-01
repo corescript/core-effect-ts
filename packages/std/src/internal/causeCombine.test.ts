@@ -15,7 +15,7 @@ const failedAlike = causeFromReasons([new Fail({ message: "boom" })]);
 
 it("drops only identical reasons while Equal is not loaded", () => {
     expect(slots.installedEquals).toBeUndefined();
-    expect(slots.installedHash).toBeUndefined();
+    expect(slots.installedHashing).toBeUndefined();
 
     expect(causeCombine(failed, failedAgain)).toBe(failed);
     expect(causeCombine(failed, failedAlike).reasons).toEqual([
@@ -30,7 +30,7 @@ it("compares reasons structurally once Equal is loaded, as Cause.combine does", 
     // Cause.combine depends on Equal and Hash, so loading Cause installs them.
     const Cause = await import("../Cause.ts");
     expect(slots.installedEquals).toBeDefined();
-    expect(slots.installedHash).toBeDefined();
+    expect(slots.installedHashing).toBeDefined();
 
     expect(causeCombine(failed, failedAlike)).toBe(failed);
     expect(Cause.combine(failed, failedAlike)).toBe(failed);
