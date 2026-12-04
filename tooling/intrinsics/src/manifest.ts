@@ -17,7 +17,7 @@ import {
     type JsOnlyExport,
     type PortabilityEntry,
 } from "./contract.ts";
-import { classifyDual, type Dual } from "./dual.ts";
+import { classifyDual, type Dual, handDispatchedDual } from "./dual.ts";
 import { createDualFinder } from "./implementation.ts";
 import { declarationDirectory, sourceDirectory, upstreamPinFile } from "./paths.ts";
 import { createProgram } from "./program.ts";
@@ -170,7 +170,9 @@ export const buildManifest = (): BuiltManifest => {
                     ? true
                     : undefined,
             overloads: aliasOf === undefined ? signatures?.length : undefined,
-            dual: classified?.dual,
+            dual:
+                classified?.dual ??
+                (aliasOf === undefined ? handDispatchedDual(signatures) : undefined),
             jsOnly: jsOnlyById.get(id)?.port,
             aliasOf,
         });

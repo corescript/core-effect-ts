@@ -32,6 +32,8 @@ export interface Signature {
     readonly parameters: ReadonlyArray<Parameter>;
     /** Whether the return type is callable, as a data-last overload's is. */
     readonly returnsFunction: boolean;
+    /** Whether the return type is callable with `self`, upstream's name for the data, first. */
+    readonly returnsFunctionOfSelf: boolean;
 }
 
 export type ValueShape =
@@ -114,11 +116,14 @@ export const createShapes = (program: Program): Shapes => {
         seen: Set<object>,
     ): Signature => {
         const returnType = node.returnType?.typeAnnotation;
+        const returned =
+            returnType === undefined ? [] : typeShape(context, returnType, seen).signatures;
         return {
             parameters: node.params.map(parameterOf).filter(parameter => parameter.name !== "this"),
-            returnsFunction:
-                returnType !== undefined &&
-                typeShape(context, returnType, seen).signatures.length > 0,
+            returnsFunction: returned.length > 0,
+            returnsFunctionOfSelf: returned.some(
+                signature => signature.parameters[0]?.name === "self",
+            ),
         };
     };
 

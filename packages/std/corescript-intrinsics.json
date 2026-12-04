@@ -1228,14 +1228,16 @@
             "module": "Array",
             "export": "bind",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "Array.bindTo",
             "module": "Array",
             "export": "bindTo",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "Array.cartesian",
@@ -1274,7 +1276,8 @@
             "module": "Array",
             "export": "contains",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "Array.containsWith",
@@ -1754,7 +1757,8 @@
             "module": "Array",
             "export": "let",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "Array.liftNullishOr",
@@ -2297,7 +2301,8 @@
             "module": "BigDecimal",
             "export": "between",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "BigDecimal.ceil",
@@ -2312,7 +2317,8 @@
             "module": "BigDecimal",
             "export": "clamp",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "BigDecimal.digitAt",
@@ -2408,14 +2414,16 @@
             "module": "BigDecimal",
             "export": "isGreaterThan",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "BigDecimal.isGreaterThanOrEqualTo",
             "module": "BigDecimal",
             "export": "isGreaterThanOrEqualTo",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "BigDecimal.isInteger",
@@ -2429,14 +2437,16 @@
             "module": "BigDecimal",
             "export": "isLessThan",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "BigDecimal.isLessThanOrEqualTo",
             "module": "BigDecimal",
             "export": "isLessThanOrEqualTo",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "BigDecimal.isNegative",
@@ -2478,14 +2488,16 @@
             "module": "BigDecimal",
             "export": "max",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "BigDecimal.min",
             "module": "BigDecimal",
             "export": "min",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "BigDecimal.multiply",
@@ -2653,14 +2665,16 @@
             "module": "BigInt",
             "export": "between",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "BigInt.clamp",
             "module": "BigInt",
             "export": "clamp",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "BigInt.decrement",
@@ -2726,28 +2740,32 @@
             "module": "BigInt",
             "export": "isGreaterThan",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "BigInt.isGreaterThanOrEqualTo",
             "module": "BigInt",
             "export": "isGreaterThanOrEqualTo",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "BigInt.isLessThan",
             "module": "BigInt",
             "export": "isLessThan",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "BigInt.isLessThanOrEqualTo",
             "module": "BigInt",
             "export": "isLessThanOrEqualTo",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "BigInt.lcm",
@@ -2762,14 +2780,16 @@
             "module": "BigInt",
             "export": "max",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "BigInt.min",
             "module": "BigInt",
             "export": "min",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "BigInt.multiply",
@@ -3085,7 +3105,8 @@
             "module": "ByteSize",
             "export": "between",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "ByteSize.bytes",
@@ -3099,7 +3120,8 @@
             "module": "ByteSize",
             "export": "clamp",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "ByteSize.divide",
@@ -3192,28 +3214,32 @@
             "module": "ByteSize",
             "export": "isGreaterThan",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "ByteSize.isGreaterThanOrEqualTo",
             "module": "ByteSize",
             "export": "isGreaterThanOrEqualTo",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "ByteSize.isLessThan",
             "module": "ByteSize",
             "export": "isLessThan",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "ByteSize.isLessThanOrEqualTo",
             "module": "ByteSize",
             "export": "isLessThanOrEqualTo",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "ByteSize.isZero",
@@ -3241,7 +3267,8 @@
             "module": "ByteSize",
             "export": "max",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "ByteSize.mebibytes",
@@ -3262,7 +3289,8 @@
             "module": "ByteSize",
             "export": "min",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "ByteSize.pebibytes",
@@ -5132,7 +5160,8 @@
             "module": "Channel",
             "export": "withSpan",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         { "id": "Chunk.Chunk", "module": "Chunk", "export": "Chunk", "kind": "type" },
         {
@@ -5208,7 +5237,8 @@
             "module": "Chunk",
             "export": "contains",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "Chunk.containsWith",
@@ -6995,14 +7025,16 @@
             "module": "DateTime",
             "export": "between",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "DateTime.clamp",
             "module": "DateTime",
             "export": "clamp",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "DateTime.distance",
@@ -7143,28 +7175,32 @@
             "module": "DateTime",
             "export": "isGreaterThan",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "DateTime.isGreaterThanOrEqualTo",
             "module": "DateTime",
             "export": "isGreaterThanOrEqualTo",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "DateTime.isLessThan",
             "module": "DateTime",
             "export": "isLessThan",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "DateTime.isLessThanOrEqualTo",
             "module": "DateTime",
             "export": "isLessThanOrEqualTo",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "DateTime.isPast",
@@ -7298,14 +7334,16 @@
             "module": "DateTime",
             "export": "max",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "DateTime.min",
             "module": "DateTime",
             "export": "min",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "DateTime.mutate",
@@ -7491,7 +7529,8 @@
             "module": "DateTime",
             "export": "withCurrentZone",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "DateTime.withCurrentZoneLocal",
@@ -7829,14 +7868,16 @@
             "module": "Duration",
             "export": "between",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "Duration.clamp",
             "module": "Duration",
             "export": "clamp",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "Duration.days",
@@ -7931,28 +7972,32 @@
             "module": "Duration",
             "export": "isGreaterThan",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "Duration.isGreaterThanOrEqualTo",
             "module": "Duration",
             "export": "isGreaterThanOrEqualTo",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "Duration.isLessThan",
             "module": "Duration",
             "export": "isLessThan",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "Duration.isLessThanOrEqualTo",
             "module": "Duration",
             "export": "isLessThanOrEqualTo",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "Duration.isNegative",
@@ -7996,7 +8041,8 @@
             "module": "Duration",
             "export": "max",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "Duration.micros",
@@ -8017,7 +8063,8 @@
             "module": "Duration",
             "export": "min",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "Duration.minutes",
@@ -8453,14 +8500,16 @@
             "module": "Effect",
             "export": "bind",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "Effect.bindTo",
             "module": "Effect",
             "export": "bindTo",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "Effect.cached",
@@ -9019,7 +9068,8 @@
             "module": "Effect",
             "export": "let",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "Effect.linkSpans",
@@ -9330,7 +9380,13 @@
             "module": "Effect",
             "export": "provideService",
             "kind": "function",
-            "overloads": 3
+            "overloads": 3,
+            "dual": {
+                "arity": null,
+                "resolution": "overloads",
+                "dataFirst": [2],
+                "dataLast": [0, 1]
+            }
         },
         {
             "id": "Effect.provideServiceEffect",
@@ -9996,21 +10052,24 @@
             "module": "Effect",
             "export": "withParentSpan",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "Effect.withSpan",
             "module": "Effect",
             "export": "withSpan",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "Effect.withSpanScoped",
             "module": "Effect",
             "export": "withSpanScoped",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "Effect.withSupervisor",
@@ -10109,7 +10168,8 @@
             "module": "Equal",
             "export": "equals",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "Equal.isEqual",
@@ -13077,7 +13137,8 @@
             "module": "Iterable",
             "export": "contains",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "Iterable.containsWith",
@@ -14055,14 +14116,16 @@
             "module": "Layer",
             "export": "withParentSpan",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "Layer.withSpan",
             "module": "Layer",
             "export": "withSpan",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         { "id": "LayerMap.LayerMap", "module": "LayerMap", "export": "LayerMap", "kind": "type" },
         {
@@ -14169,28 +14232,32 @@
             "module": "LogLevel",
             "export": "isGreaterThan",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "LogLevel.isGreaterThanOrEqualTo",
             "module": "LogLevel",
             "export": "isGreaterThanOrEqualTo",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "LogLevel.isLessThan",
             "module": "LogLevel",
             "export": "isLessThan",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "LogLevel.isLessThanOrEqualTo",
             "module": "LogLevel",
             "export": "isLessThanOrEqualTo",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         { "id": "LogLevel.values", "module": "LogLevel", "export": "values", "kind": "value" },
         {
@@ -15898,14 +15965,16 @@
             "module": "Number",
             "export": "between",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "Number.clamp",
             "module": "Number",
             "export": "clamp",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "Number.decrement",
@@ -15942,28 +16011,32 @@
             "module": "Number",
             "export": "isGreaterThan",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "Number.isGreaterThanOrEqualTo",
             "module": "Number",
             "export": "isGreaterThanOrEqualTo",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "Number.isLessThan",
             "module": "Number",
             "export": "isLessThan",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "Number.isLessThanOrEqualTo",
             "module": "Number",
             "export": "isLessThanOrEqualTo",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "Number.isNumber",
@@ -15977,14 +16050,16 @@
             "module": "Number",
             "export": "max",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "Number.min",
             "module": "Number",
             "export": "min",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "Number.multiply",
@@ -16270,14 +16345,16 @@
             "module": "Option",
             "export": "bind",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "Option.bindTo",
             "module": "Option",
             "export": "bindTo",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "Option.composeK",
@@ -16292,7 +16369,8 @@
             "module": "Option",
             "export": "contains",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "Option.containsWith",
@@ -16477,7 +16555,8 @@
             "module": "Option",
             "export": "let",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "Option.lift2",
@@ -18367,14 +18446,16 @@
             "module": "Rational",
             "export": "between",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "Rational.clamp",
             "module": "Rational",
             "export": "clamp",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "Rational.divide",
@@ -18454,14 +18535,16 @@
             "module": "Rational",
             "export": "isGreaterThan",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "Rational.isGreaterThanOrEqualTo",
             "module": "Rational",
             "export": "isGreaterThanOrEqualTo",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "Rational.isInteger",
@@ -18475,14 +18558,16 @@
             "module": "Rational",
             "export": "isLessThan",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "Rational.isLessThanOrEqualTo",
             "module": "Rational",
             "export": "isLessThanOrEqualTo",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "Rational.isNegative",
@@ -18531,14 +18616,16 @@
             "module": "Rational",
             "export": "max",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "Rational.min",
             "module": "Rational",
             "export": "min",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "Rational.multiply",
@@ -18926,7 +19013,8 @@
             "module": "Record",
             "export": "isSubrecord",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "Record.isSubrecordBy",
@@ -19792,14 +19880,16 @@
             "module": "Result",
             "export": "bind",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "Result.bindTo",
             "module": "Result",
             "export": "bindTo",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "Result.fail",
@@ -19937,7 +20027,8 @@
             "module": "Result",
             "export": "let",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "Result.liftPredicate",
@@ -27126,7 +27217,8 @@
             "module": "Scope",
             "export": "provide",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "Scope.use",
@@ -27335,7 +27427,8 @@
             "module": "SemVer",
             "export": "between",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "SemVer.bump",
@@ -27403,7 +27496,8 @@
             "module": "SemVer",
             "export": "clamp",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "SemVer.compareCore",
@@ -27468,14 +27562,16 @@
             "module": "SemVer",
             "export": "isGreaterThan",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "SemVer.isGreaterThanOrEqualTo",
             "module": "SemVer",
             "export": "isGreaterThanOrEqualTo",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "SemVer.isInitialDevelopment",
@@ -27489,14 +27585,16 @@
             "module": "SemVer",
             "export": "isLessThan",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "SemVer.isLessThanOrEqualTo",
             "module": "SemVer",
             "export": "isLessThanOrEqualTo",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "SemVer.isPrerelease",
@@ -27531,14 +27629,16 @@
             "module": "SemVer",
             "export": "max",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "SemVer.min",
             "module": "SemVer",
             "export": "min",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "SemVer.parse",
@@ -30263,7 +30363,8 @@
             "module": "Stream",
             "export": "withSpan",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "Stream.zip",
@@ -30470,7 +30571,8 @@
             "module": "String",
             "export": "endsWith",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "String.hasNonWhitespace",
@@ -30484,14 +30586,16 @@
             "module": "String",
             "export": "includes",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "String.indexOf",
             "module": "String",
             "export": "indexOf",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "String.isEmpty",
@@ -30540,7 +30644,8 @@
             "module": "String",
             "export": "lastIndexOf",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "String.length",
@@ -30568,7 +30673,8 @@
             "module": "String",
             "export": "localeCompare",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "String.match",
@@ -30606,14 +30712,16 @@
             "module": "String",
             "export": "padEnd",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "String.padStart",
             "module": "String",
             "export": "padStart",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "String.pascalCase",
@@ -30666,7 +30774,8 @@
             "module": "String",
             "export": "slice",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "String.snakeCase",
@@ -30709,7 +30818,8 @@
             "module": "String",
             "export": "startsWith",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "String.stripMargin",
@@ -30731,7 +30841,8 @@
             "module": "String",
             "export": "substring",
             "kind": "function",
-            "overloads": 2
+            "overloads": 2,
+            "dual": { "arity": null, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "String.takeLeft",

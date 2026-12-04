@@ -12,6 +12,11 @@
  * `dual(isDataFirst, body)` decides with a predicate on the arguments. A data-last call returns a
  * function there too, so an overload returning anything else is data-first, and one returning a
  * function is data-last unless its first parameter is `self`.
+ *
+ * Some exports dispatch on their arguments by hand instead of calling `dual` (upstream's
+ * `String.indexOf`), so their declarations are what identifies them: every overload either takes
+ * `self` first or returns a function of `self`, with at least one of each. They are recorded like
+ * a predicate `dual`.
  */
 import type { DualImplementation } from "./implementation.ts";
 import type { Signature } from "./shape.ts";
@@ -77,4 +82,20 @@ export const classifyDual = (
     if (dataFirst.length === 0) shortfalls.push("declares no data-first overload");
     if (dataLast.length === 0) shortfalls.push("declares no data-last overload");
     return { dual, shortfalls };
+};
+
+/** A hand-dispatched dual's pairing, or undefined when the overloads are not that shape. */
+export const handDispatchedDual = (
+    signatures: ReadonlyArray<Signature> | undefined,
+): Dual | undefined => {
+    if (signatures === undefined || signatures.length < 2) return undefined;
+    const dataFirst: Array<number> = [];
+    const dataLast: Array<number> = [];
+    for (const [index, signature] of signatures.entries()) {
+        const takesSelf = signature.parameters[0]?.name === "self";
+        if (takesSelf === signature.returnsFunctionOfSelf) return undefined;
+        (takesSelf ? dataFirst : dataLast).push(index);
+    }
+    if (dataFirst.length === 0 || dataLast.length === 0) return undefined;
+    return { arity: null, resolution: "overloads", dataFirst, dataLast };
 };
