@@ -864,7 +864,7 @@ export class FiberImpl<A = any, E = any> implements Fiber.Fiber<A, E> {
         // fibers running with that root (forked fibers reuse the parent's).
         const root: any = (context as any).cacheRoot;
         const cache: Fiber.Fiber.Cache = (root._fiberCache ??=
-            deriveFiberContextCache(previous, context) ?? makeFiberContextCache(context));
+            deriveCache?.(previous, context) ?? makeFiberContextCache(context));
         if (this.cache?.scheduler !== cache.scheduler) {
             this._dispatcher = undefined;
         }
@@ -920,7 +920,9 @@ ExitFailureProto[evaluate] = function (fiber) {
 
 // Traced calls usually add one span or stack frame overlay on top of the
 // previous context, so copy its cache with that field replaced. Checking the
-// base rules out an unrelated flat `previous`.
+// base rules out an unrelated flat `previous`. The traced calls install it in
+// `deriveCache` when they are made, so a program without them leaves it out.
+let deriveCache: typeof deriveFiberContextCache | undefined;
 const deriveFiberContextCache = (previous: any, context: any): Fiber.Fiber.Cache | undefined => {
     const overlay = context.overlay;
     const cache: Fiber.Fiber.Cache | undefined = previous?.cacheRoot._fiberCache;
@@ -1585,6 +1587,7 @@ const makeFn = (
         | (Tracer.SpanOptionsNoTrace & { readonly captureStackTrace?: boolean | undefined })
         | undefined,
 ) => {
+    deriveCache = deriveFiberContextCache;
     const body = fnBody(bodyOrOptions, pipeables);
     const definitionName = `${name} (definition)`;
     const definitionStack = defError ? fnStackCleaner(() => defError.stack) : constUndefined;
@@ -6612,6 +6615,7 @@ export const withParentSpan: {
         options?: Tracer.TraceOptions,
     ): Effect.Effect<A, E, Exclude<R, Tracer.ParentSpan>>;
 } = function () {
+    deriveCache = deriveFiberContextCache;
     const dataFirst = isEffect(arguments[0]);
     const span: Tracer.AnySpan = dataFirst ? arguments[1] : arguments[0];
     let options = dataFirst ? arguments[2] : arguments[1];
