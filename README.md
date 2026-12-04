@@ -1,6 +1,6 @@
 # CoreEffect for TypeScript
 
-The TypeScript-first projection of [Effect](https://effect.website) 4. `@corescript/std` provides Effect's standard library from an implementation of CoreScript's own, as a drop-in for `effect@4.2.0` on browsers, Node and Cloudflare Workers; it is also the public API contract that CoreScript's native back ends bind to their own Effect runtimes. [`VISION.md`](VISION.md) carries the long answer, and [CS-0002](https://github.com/corescript/evolution/pull/6) in `corescript/evolution` specifies the projection.
+The TypeScript-first projection of [Effect](https://effect.website) 4. `@corescript/std` provides Effect's standard library from an implementation of CoreScript's own, as a drop-in for `effect@4.2.0` on browsers, Node and Cloudflare Workers; it is also the public API contract that CoreScript's native back ends bind to their own Effect runtimes. [`VISION.md`](VISION.md) carries the long answer, and [CS-0002](https://github.com/corescript/evolution/blob/main/proposals/0002-typescript-effect-projection.md) in `corescript/evolution` specifies the projection.
 
 ## Packages
 

@@ -9,7 +9,7 @@ updated: 2026-11-30
 
 `core-effect-ts` is the TypeScript-first projection of [Effect](https://effect.website) 4. It publishes `@corescript/std`, Effect's standard library under CoreScript's name, and `@corescript/vitest`, its Vitest integration. They serve two kinds of user at once. Teams and agents writing web apps, servers, and shared domain logic in TypeScript use them today, on browsers, Node, and Cloudflare Workers, as a drop-in for the upstream `effect` package. CoreScript uses them as the public API contract of its standard library: a native back end reads `@corescript/std`'s declarations and its compiler manifest and binds each call to the Effect runtime written natively for its target, such as [`core-effect-swift`](https://github.com/corescript/core-effect-swift) on Apple platforms and [`core-effect-rs`](https://github.com/corescript/core-effect-rs) in Rust. On JavaScript targets, `@corescript/std` is that native runtime.
 
-CoreScript's language and its libraries are governed in [`corescript/evolution`](https://github.com/corescript/evolution). This repository implements what its proposals settle for TypeScript, starting with [CS-0002, the TypeScript-first Effect projection](https://github.com/corescript/evolution/pull/6).
+CoreScript's language and its libraries are governed in [`corescript/evolution`](https://github.com/corescript/evolution). This repository implements what its proposals settle for TypeScript, starting with [CS-0002, the TypeScript-first Effect projection](https://github.com/corescript/evolution/blob/main/proposals/0002-typescript-effect-projection.md).
 
 ## Goals
 

@@ -8,7 +8,7 @@ This file holds only what is true of this project. The process itself comes from
 
 `core-effect-ts` is the TypeScript-first projection of Effect 4, pinned to `effect@4.2.0` (`Effect-TS/effect` commit `b16fde22dd9ade441a56c0b05006b171cf3a31a8`). It is a pnpm workspace that publishes two npm packages. [`README.md`](README.md) is its front door.
 
-CoreScript proposals that change these packages live in [`corescript/evolution`](https://github.com/corescript/evolution), not in `proposals/` here: this repository implements them, the way Swift's repository implements Swift Evolution proposals. The current one is [CS-0002](https://github.com/corescript/evolution/pull/6) (`proposals/0002-typescript-effect-projection.md` on its branch).
+CoreScript proposals that change these packages live in [`corescript/evolution`](https://github.com/corescript/evolution), not in `proposals/` here: this repository implements them, the way Swift's repository implements Swift Evolution proposals. The first, [CS-0002](https://github.com/corescript/evolution/blob/main/proposals/0002-typescript-effect-projection.md), specifies the projection and is implemented here.
 
 - `packages/std/` is `@corescript/std`. `src/index.ts` is the root barrel; every other `src/<Module>.ts` is a public subpath (`@corescript/std/<Module>`), and `src/internal/**` is private. `consumer/` is an outside project that `mise run std:consumer` installs the packed tarball into.
 - `packages/vitest/` is `@corescript/vitest`, a port of `@effect/vitest@4.2.0`, laid out the same way. It imports `@corescript/std` by name, which resolves to std's built declarations, so its build and the type check depend on `std:build`.
