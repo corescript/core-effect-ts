@@ -2,9 +2,9 @@
 std: minor
 ---
 
-# Add @corescript/std, Effect 4.1.7's standard library as CoreScript's projection
+# Add @corescript/std, Effect 4.2.0's standard library as CoreScript's projection
 
-A drop-in for `effect@4.1.7` on browsers, Node and Cloudflare Workers: the same modules at the same subpaths (`@corescript/std/Effect`, `@corescript/std/Schema`, …), checked against upstream's own runtime and type-level tests. `SchemaJITCompiler` is omitted, because it generates code with `new Function`; use `SchemaAOTCompiler` from `@corescript/std/schema` instead. The modules it generates import `@corescript/std/…` rather than `effect/…`, so they resolve without a bundler alias.
+A drop-in for `effect@4.2.0` on browsers, Node and Cloudflare Workers: the same modules at the same subpaths (`@corescript/std/Effect`, `@corescript/std/Schema`, …), checked against upstream's own runtime and type-level tests. `SchemaJITCompiler` is omitted, because it generates code with `new Function`; use `SchemaAOTCompiler` from `@corescript/std/schema` instead. The modules it generates import `@corescript/std/…` rather than `effect/…`, so they resolve without a bundler alias.
 
 `SchemaAOTCompiler.compileModule`, new in this package, turns schemas into a JavaScript module whose exports are `Schema` functions already applied to them, such as `decodePerson` for `Schema.decodeUnknownSync(Person)`. The module imports only `@corescript/std/schema/SchemaCompiler/standalone`, so a bundle that uses it carries no `SchemaAST`, interpreter or Effect runtime: under 5 kB gzip for a typical record decoder. Its decoders return the same values, report the same issues with the same messages and throw the same `Schema.SchemaError` as the interpreter; the issues hold a small description of each schema node instead of the node itself. Schemas it cannot generate yet, such as classes and custom checks, fall back to the interpreted function and are listed in the result.
 
