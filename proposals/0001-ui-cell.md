@@ -3,7 +3,7 @@ id: proposal.0001
 title: Add @corescript/ui-cell Package
 authors: [Mark Malstrom]
 status: draft
-pull-request: https://github.com/corescript/core-effect-ts/pull/3
+pull-request: https://github.com/corescript/core-effect-ts/pull/5
 issues: []
 supersedes: []
 ---
