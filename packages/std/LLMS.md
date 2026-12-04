@@ -2,7 +2,7 @@
 
 # `@corescript/std` documentation
 
-This guide is pinned to `@corescript/std@0.0.0`, the CoreScript projection of `effect@4.2.0` (commit `b16fde22dd`).
+This guide is pinned to `@corescript/std@0.1.0`, the CoreScript projection of `effect@4.2.0` (commit `b16fde22dd`).
 
 `@corescript/std` is CoreScript's TypeScript projection of [Effect](https://effect.website) 4: the modules, names and behavior of `effect`, from an implementation of CoreScript's own that runs on browsers, Node and Cloudflare Workers. Every example imports from `@corescript/std` or one of its subpaths (`@corescript/std/Effect`, `@corescript/std/testing`); tests use `@corescript/vitest`, the projection of `@effect/vitest`. Code written for `effect` runs unchanged with the bundler alias `"effect": "@corescript/std"`.
 
