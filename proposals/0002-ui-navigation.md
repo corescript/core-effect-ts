@@ -12,15 +12,15 @@ supersedes: []
 
 ## Summary
 
-Graduate `@corescript/ui-navigation` from a vendored template prototype into a published npm package in `core-effect-ts`, providing a Navigation API router over `@corescript/ui-frame` page frames and typed progressive-enhancement route actions with Pitlane-style installed documentation, consumer verification, and an example preview.
+Graduate `@corescript/ui-navigation` from a vendored template prototype into a published npm package in `core-effect-ts`, providing a Navigation API router over `@corescript/ui-cell` page cells and typed progressive-enhancement route actions with Pitlane-style installed documentation, consumer verification, and an example preview.
 
 ## Motivation
 
-Effect UI's built-in `BrowserRouter` commits URLs synchronously before page data loads, has no route middleware or precommit loading phase, and leaves ordinary HTML `<form method="post">` submissions unhandled. Applications built on `@corescript/ui-frame` need a router that holds navigation until middleware passes and the destination page's blocking frame subtree settles, redirects guarded routes before their URL ever shows, and executes typed POST route actions both in the browser and on the server when JavaScript is disabled.
+Effect UI's built-in `BrowserRouter` commits URLs synchronously before page data loads, has no route middleware or precommit loading phase, and leaves ordinary HTML `<form method="post">` submissions unhandled. Applications built on `@corescript/ui-cell` need a router that holds navigation until middleware passes and the destination page's blocking cell subtree settles, redirects guarded routes before their URL ever shows, and executes typed POST route actions both in the browser and on the server when JavaScript is disabled.
 
-Today, `@corescript/ui-navigation` lives only as a private vendored prototype inside `agentic-projects` (`web-utility/packages/ui-navigation/` on the `templates/effect` branch). Graduating it into `core-effect-ts` beside `@corescript/ui-frame` (`proposal.0001`) turns it into a versioned, publishable ESM package with built declarations, consumer checks, installed agent documentation, and a live preview app. Because it is web-specific TypeScript built on Effect UI and browser Navigation/History APIs rather than a cross-target CoreScript language contract, it belongs in `core-effect-ts` rather than `corescript/evolution`.
+Today, `@corescript/ui-navigation` lives only as a private vendored prototype inside `agentic-projects` (`web-utility/packages/ui-navigation/` on the `templates/effect` branch). Graduating it into `core-effect-ts` beside `@corescript/ui-cell` (`proposal.0001`) turns it into a versioned, publishable ESM package with built declarations, consumer checks, installed agent documentation, and a live preview app. Because it is web-specific TypeScript built on Effect UI and browser Navigation/History APIs rather than a cross-target CoreScript language contract, it belongs in `core-effect-ts` rather than `corescript/evolution`.
 
-Implementation of this proposal depends on `proposal.0001` (`@corescript/ui-frame`) landing first.
+Implementation of this proposal depends on `proposal.0001` (`@corescript/ui-cell`) landing first.
 
 ## Domain grounding
 
@@ -43,17 +43,17 @@ Implementation of this proposal depends on `proposal.0001` (`@corescript/ui-fram
   - `RouteAction.remote` posts raw multipart `FormData` via `HttpClient` / `FetchHttpClient` with `Accept: application/vnd.effect-ui-action+json`.
 - **Current `core-effect-ts` architecture** (repository observation):
   - `@corescript/std` currently covers `effect@4.2.0`'s standard library and HTTP header/cookie/multipart primitives, not `effect/ui` or `effect/http`'s `HttpClient`/`HttpRouter`.
-  - `proposal.0001` adds `@corescript/ui-frame`, revises `VISION.md` to cover web-only Effect UI packages peer-depending on `effect`, and introduces Pitlane-style installed documentation and automated doc checks in `tooling/docgen/`.
+  - `proposal.0001` adds `@corescript/ui-cell`, revises `VISION.md` to cover web-only Effect UI packages peer-depending on `effect`, and introduces Pitlane-style installed documentation and automated doc checks in `tooling/docgen/`.
 
 ### Relevant constraints and principles
 
 - **Web-only scope in `core-effect-ts`**: `@corescript/ui-navigation` targets browser and edge/Node SSR TypeScript hosts and is excluded from CS-0002's cross-target suites (`oracle`, `api-diff`, `layers`, `intrinsics`, `benchmarks`).
-- **Temporary `effect` peer dependency, projection-ready**: `@corescript/ui-navigation` peer-depends on `effect` (`~4.2.0`) and `@corescript/ui-frame` (`workspace:^`), with zero runtime `dependencies`. Keeping `effect` as a `peerDependency` preserves a single Effect runtime per program and lets consumers switch to a CoreScript projection via package-manager or bundler aliases; `@corescript/ui-navigation` will switch directly to the CoreScript projection as soon as `effect/ui` and `effect/http` are projected.
+- **Temporary `effect` peer dependency, projection-ready**: `@corescript/ui-navigation` peer-depends on `effect` (`~4.2.0`) and `@corescript/ui-cell` (`workspace:^`), with zero runtime `dependencies`. Keeping `effect` as a `peerDependency` preserves a single Effect runtime per program and lets consumers switch to a CoreScript projection via package-manager or bundler aliases; `@corescript/ui-navigation` will switch directly to the CoreScript projection as soon as `effect/ui` and `effect/http` are projected.
 - **Navigation and action principles** (settled in the prototype and preserved as-is):
   - Public `effect` and `effect/ui` APIs only; no fork, patch, or private imports.
   - Navigation API is the primary browser primitive, with automatic fallback to `HistoryRouter` where `window.navigation` is absent and runtime precommit detection where precommit handlers are unavailable.
   - Ordinary HTML `<a>` and `<form>` elements with progressive enhancement (no proprietary link or form components).
-  - Route table owns page frames, middleware, shell, and route actions; `table.Root` wraps the app in a root frame providing `Frame.layer`.
+  - Route table owns page cells, middleware, shell, and route actions; `table.Root` wraps the app in a root cell providing `Cell.layer`.
   - Cancel-and-replay is accepted for v1, with documented `navigateerror` filtering guidance.
   - Privacy by construction: `FormData` and action inputs never enter entry state, `info`, lifecycle state, action state, or tracing spans.
 - **Platform & packaging rules** ([AGENTS.md](../AGENTS.md)):
@@ -62,9 +62,9 @@ Implementation of this proposal depends on `proposal.0001` (`@corescript/ui-fram
 
 ### Quality bar
 
-1. Links, GET forms, hash changes, and in-app `location` changes to app-owned routes commit only after middleware passes and the destination page's blocking frame subtree settles, with zero duplicate fetches after swap.
-2. Middleware redirects commit the redirect target directly without exposing the guarded URL; not-found and failures render inside the root/page frame at the destination URL.
-3. With precommit support, the browser holds the URL and loading indicator and its stop button aborts the navigation; without precommit, the engine holds the URL itself; on non-cancelable traversals or upstream navigation Commands (`Router.push`, etc.), the URL commits first while the root frame holds the old page marked busy and `Router.unsettled`.
+1. Links, GET forms, hash changes, and in-app `location` changes to app-owned routes commit only after middleware passes and the destination page's blocking cell subtree settles, with zero duplicate fetches after swap.
+2. Middleware redirects commit the redirect target directly without exposing the guarded URL; not-found and failures render inside the root/page cell at the destination URL.
+3. With precommit support, the browser holds the URL and loading indicator and its stop button aborts the navigation; without precommit, the engine holds the URL itself; on non-cancelable traversals or upstream navigation Commands (`Router.push`, etc.), the URL commits first while the root cell holds the old page marked busy and `Router.unsettled`.
 4. Only one navigation operation is active at a time; supersession interrupts the previous operation fiber cleanly.
 5. Plain `<form method="post">` actions decode `FormData` via `Schema.fromFormData` (preserving repeated fields, `File`s, and submitters), run route middleware, invalidate `reactivityKeys` on every post-start exit, deliver typed state through `RouteAction.subscription`, and work identically without JavaScript via `RouteActionHttp` (`303`, `422` + hydrated `ActionResults`, `500`, or JSON action media type).
 6. External links, downloads, reloads, cross-document traversals, `rel="external"`, third-party `pushState`, and unregistered POSTs remain native.
@@ -77,6 +77,7 @@ Implementation of this proposal depends on `proposal.0001` (`@corescript/ui-fram
 - **Safari precommit behavior in the wild**: Safari's precommit support has inconsistent compatibility reports; runtime detection with optional self-test falls back safely when precommit is unsupported.
 - **Browser CI vs local matrix**: Chromium runs in CI beside the gate; Firefox and WebKit quirks (such as history-UI traversal behavior or `formmethod` overrides) are verified via the local multi-browser Playwright Mise task before releases and browser-driver changes.
 - **Effect UI & HTTP upstream stability**: `effect/ui` is unstable in `effect@4.2.0`; the `~4.2.0` peer range isolates breaking changes in minor releases until the CoreScript projection covers `effect/ui` and `effect/http`.
+- **Ownership of `redirect` / `notFound` outcomes**: Settling where `redirect` and `notFound` live (`@corescript/ui-cell` vs `@corescript/ui-navigation` vs typed errors) affects how middleware and page cells report them (see Open questions).
 
 ## Existing baseline
 
@@ -88,18 +89,19 @@ The direct baseline is the private prototype in `agentic-projects` (`templates/e
   - All deterministic unit/integration tests (`Navigation.memory.test.ts`, `RouteAction.memory.test.ts`, `RouteActionHttp.test.ts`, `additive.test.ts`, `internal/engine.test.ts`, `internal/host.test.ts`, `internal/drivers/navigationApi.test.ts`) and Playwright e2e specs (`e2e/*.spec.ts`).
   - The interactive demo app (`demo/`).
 - **Change / graduate for `core-effect-ts`**:
+  - Update imports and terminology from the vendored `@corescript/ui-frame` (`Frame`) prototype to `@corescript/ui-cell` (`Cell`) from `proposal.0001`.
   - Move from `"private": true` raw TypeScript exports (`".": "./src/index.ts"`) to a built, publishable ESM package (`dist/esm/*.js` + `.d.ts` + `.js.map`) with subpath exports for every public module, `publint --strict`, `consumer/`, and Knope release integration.
-  - Replace `"dependencies": { "@corescript/ui-frame": "workspace:*", "effect": "4.2.0" }` with `"peerDependencies": { "@corescript/ui-frame": "workspace:^", "effect": "~4.2.0" }` (keeping both in `devDependencies` for workspace tests/builds).
-  - Move `demo/` into `examples/ui-navigation/` importing `@corescript/ui-navigation` and `@corescript/ui-frame` by package name so the published package contains no demo code and the example serves as the owner preview.
+  - Replace `"dependencies": { "@corescript/ui-frame": "workspace:*", "effect": "4.2.0" }` with `"peerDependencies": { "@corescript/ui-cell": "workspace:^", "effect": "~4.2.0" }` (keeping both in `devDependencies` for workspace tests/builds).
+  - Move `demo/` into `examples/ui-navigation/` importing `@corescript/ui-navigation` and `@corescript/ui-cell` by package name so the published package contains no demo code and the example serves as the owner preview.
   - Extend `tsconfig.base.json` (removing `"types": ["vite/client"]` from library source) and satisfy `tsrs` and `oxlint --deny-warnings`.
   - Add Pitlane-style installed documentation (`README.md`, `guides/`, generated `INDEX.md`) and wire into `tooling/docgen/` checks from `proposal.0001`.
 
 ## Proposed solution
 
-Publish `@corescript/ui-navigation` from `packages/ui-navigation/` in `core-effect-ts`, graduating the proven prototype API, drivers, route actions, and tests as-is, paired with Pitlane-style installed documentation, consumer checks, Chromium e2e in CI (plus a local Chromium/Firefox/WebKit task), and an `examples/ui-navigation/` preview app.
+Publish `@corescript/ui-navigation` from `packages/ui-navigation/` in `core-effect-ts`, graduating the proven prototype API, drivers, route actions, and tests over `@corescript/ui-cell`, paired with Pitlane-style installed documentation, consumer checks, Chromium e2e in CI (plus a local Chromium/Firefox/WebKit task), and an `examples/ui-navigation/` preview app.
 
 ```ts
-import { Frame } from "@corescript/ui-frame";
+import { Cell } from "@corescript/ui-cell";
 import { NavigationRouter, RouteAction, RouteTable } from "@corescript/ui-navigation";
 import { Effect, Layer } from "effect";
 import { Router } from "effect/ui";
@@ -130,7 +132,7 @@ User clicks link or submits POST form
 ### Repository records and configuration
 
 - **[VISION.md](../VISION.md)**:
-  - Add `@corescript/ui-navigation` beside `@corescript/ui-frame` in the web-only Effect UI packages scope established by `proposal.0001`, noting it peer-depends on `effect` (`~4.2.0`) and `@corescript/ui-frame` until `effect/ui` and `effect/http` are provided by the CoreScript projection.
+  - Add `@corescript/ui-navigation` beside `@corescript/ui-cell` in the web-only Effect UI packages scope established by `proposal.0001`, noting it peer-depends on `effect` (`~4.2.0`) and `@corescript/ui-cell` until `effect/ui` and `effect/http` are provided by the CoreScript projection.
 - **[AGENTS.md](../AGENTS.md)** and **[README.md](../README.md)**:
   - Add `packages/ui-navigation/` (`@corescript/ui-navigation`) to the package tables, layout, and command lists (`ui-navigation:build`, `ui-navigation:test`, `ui-navigation:e2e:chromium`, `ui-navigation:e2e`, `ui-navigation:pack`, `ui-navigation:consumer`, `examples:ui-navigation`).
   - Document that `ui-navigation:e2e:chromium` runs in CI beside the gate and `ui-navigation:e2e` runs Chromium, Firefox, and WebKit locally.
@@ -139,7 +141,7 @@ User clicks link or submits POST form
 - **[.agents/commit-scopes](../.agents/commit-scopes)**:
   - Add `ui-navigation` as a product commit scope for ongoing maintenance after proposal `0002-ui-navigation` closes.
 - **[mise.toml](../mise.toml)** and **[.github/workflows/ci.yml](../.github/workflows/ci.yml)**:
-  - Add tasks: `ui-navigation:build` (depends on `deps` and `ui-frame:build`), `ui-navigation:test`, `ui-navigation:e2e:chromium`, `ui-navigation:e2e` (Chromium, Firefox, WebKit), `ui-navigation:pack`, `ui-navigation:consumer` (depends on `ui-frame:pack` and `ui-navigation:pack`), and `examples:ui-navigation`.
+  - Add tasks: `ui-navigation:build` (depends on `deps` and `ui-cell:build`), `ui-navigation:test`, `ui-navigation:e2e:chromium`, `ui-navigation:e2e` (Chromium, Firefox, WebKit), `ui-navigation:pack`, `ui-navigation:consumer` (depends on `ui-cell:pack` and `ui-navigation:pack`), and `examples:ui-navigation`.
   - Wire `ui-navigation:build` into `build`, `ui-navigation:test` into `test`, `packages/ui-navigation` + `examples/ui-navigation` into `typecheck`, `ui-navigation:consumer` into `check` and CI's `node-consumer` matrix (Node 22 and 24).
   - Wire `ui-navigation:e2e:chromium` into CI's `browser-oracle` job (reusing Playwright Chromium already installed there). Keep Firefox and WebKit out of CI, runnable locally via `mise run ui-navigation:e2e`.
   - Include `packages/ui-navigation` in `tooling/docgen/` documentation checks (`docs:check`, `docs:test`).
@@ -148,8 +150,8 @@ User clicks link or submits POST form
 
 - **`package.json`**:
   - `"name": "@corescript/ui-navigation"`, `"version": "0.0.0"`, `"license": "MIT"`, `"sideEffects": false`, `"type": "module"`, `"engines": { "node": ">=22.12" }`.
-  - `"peerDependencies": { "@corescript/ui-frame": "workspace:^", "effect": "~4.2.0" }`; zero runtime `"dependencies"`.
-  - `"devDependencies"`: `"@corescript/ui-frame": "workspace:*"`, `"effect": "4.2.0"`, `"@effect/vitest": "4.2.0"`, `"@playwright/test"`, `"happy-dom"`, `"miniflare"`, `"vite"`, `"vitest": "catalog:"`.
+  - `"peerDependencies": { "@corescript/ui-cell": "workspace:^", "effect": "~4.2.0" }`; zero runtime `"dependencies"`.
+  - `"devDependencies"`: `"@corescript/ui-cell": "workspace:*"`, `"effect": "4.2.0"`, `"@effect/vitest": "4.2.0"`, `"@playwright/test"`, `"happy-dom"`, `"miniflare"`, `"vite"`, `"vitest": "catalog:"`.
   - `"exports"`:
     - `"./package.json": "./package.json"`
     - `"./INDEX.md": "./INDEX.md"`
@@ -162,13 +164,13 @@ User clicks link or submits POST form
   - `tsconfig.json` extends `../../tsconfig.base.json`.
   - `tsconfig.build.json` compiles `src/` (excluding `src/**/*.test.ts` and `src/test/**`) to `dist/esm` via `tsrs --project tsconfig.build.json`, followed by `babel dist/esm --plugins annotate-pure-calls --out-dir dist/esm --source-maps`.
 - **Consumer verification (`packages/ui-navigation/consumer/`)**:
-  - Installs packed `packages/ui-frame/artifacts/package.tgz`, `packages/ui-navigation/artifacts/package.tgz`, and `effect@4.2.0` into a fresh temp directory with `npm install`, type-checks with `tsrs`, and runs tests exercising root barrel and subpath imports (`RouteTable`, `MemoryRouter`, `Navigation`, `RouteAction`, `RouteActionHttp`).
+  - Installs packed `packages/ui-cell/artifacts/package.tgz`, `packages/ui-navigation/artifacts/package.tgz`, and `effect@4.2.0` into a fresh temp directory with `npm install`, type-checks with `tsrs`, and runs tests exercising root barrel and subpath imports (`RouteTable`, `MemoryRouter`, `Navigation`, `RouteAction`, `RouteActionHttp`).
 
 ### Public API contract (`packages/ui-navigation/src/`)
 
 All eight public modules graduate directly from the prototype (`src/index.ts` re-exports each as a namespace, and each is importable directly as `@corescript/ui-navigation/<Module>`):
 
-- **`RouteTable`**: `make(routes, { pages, middleware?, shell?, actions?, notFound?, failed? })` producing `{ routes, pages, middleware, actions, Root }` plus `Page`, `Pages`, `Middleware`, `Shell`, `Options`, `RootModel`, `RootMessage`, `RouteTable`. `table.Root` wraps the shell and active page in a root frame providing `Frame.layer` and hosting the Subscription bridge.
+- **`RouteTable`**: `make(routes, { pages, middleware?, shell?, actions?, notFound?, failed? })` producing `{ routes, pages, middleware, actions, Root }` plus `Page`, `Pages`, `Middleware`, `Shell`, `Options`, `RootModel`, `RootMessage`, `RouteTable`. `table.Root` wraps the shell and active page in a root cell providing `Cell.layer` and hosting the Subscription bridge.
 - **`Navigation`**: `Navigation` service (`capabilities`, `state`, `changes`, `navigate`, `submit`), `subscription(toMessage)`, and Schemas/types `Source`, `Pending`, `CancelReason`, `Outcome` (`Finished | Cancelled | Rejected | Failed`), `State`.
 - **`NavigationDriver`**: `NavigationDriver` service (`capabilities`, `current`, `entries`, `state`, `updateState`, `decide`, `events`, `navigate`, `traverseTo`, `load`), `Native`, `Cancel`, `Intercept`, `NavigationError`, and types `Capabilities`, `Entry`, `Submission`, `Incoming`, `Decision`, `Transition`, `Event`.
 - **`NavigationRouter`**: `layer(table, options?)` (replacement mode on Navigation API with full `BrowserRouter`-equivalent host behavior), `layerAuto(table, options?)` (chooses `NavigationRouter.layer` when `window.navigation` exists and `HistoryRouter.layer` otherwise; never selects `MemoryRouter` automatically), and `Options`.
@@ -182,9 +184,9 @@ All eight public modules graduate directly from the prototype (`src/index.ts` re
 Reusing the documentation check infrastructure established in `proposal.0001`:
 
 - **Installed Markdown files shipped in `packages/ui-navigation/`**:
-  - `README.md`: standalone Markdown covering installation (`@corescript/ui-navigation`, `@corescript/ui-frame`, `effect` peer), quick start importing from `@corescript/ui-navigation`, `navigateerror` filtering note, and pointer to `INDEX.md`.
+  - `README.md`: standalone Markdown covering installation (`@corescript/ui-navigation`, `@corescript/ui-cell`, `effect` peer), quick start importing from `@corescript/ui-navigation`, `navigateerror` filtering note, and pointer to `INDEX.md`.
   - `guides/`: standalone plain-Markdown guides with relative links resolving inside `node_modules/@corescript/ui-navigation/`:
-    - `guides/route-table-and-middleware.md` — `RouteTable.make`, page frames, middleware redirects/not-found, and `table.Root`;
+    - `guides/route-table-and-middleware.md` — `RouteTable.make`, page cells, middleware redirects/not-found, and `table.Root`;
     - `guides/browser-routers-and-precommit.md` — `NavigationRouter.layerAuto`, `NavigationRouter.layer`, `HistoryRouter.layer`, `RouteAction.layer` (additive mode), precommit detection/fallback, `Navigation.capabilities`, and `navigateerror` filtering;
     - `guides/route-actions-and-http.md` — `RouteAction.Service`, `FormData` decoding, `RouteAction.subscription`, `RouteAction.remote`, `RouteActionHttp.layer`, progressive enhancement, and privacy guarantees;
     - `guides/testing-with-memory-router.md` — `MemoryRouter.layer`, `MemoryNavigation`, and deterministic testing under `TestClock`;
@@ -207,11 +209,11 @@ Reusing the documentation check infrastructure established in `proposal.0001`:
 - **`mise run ui-navigation:e2e`** (local Mise task):
   - Runs the same Playwright e2e suite across Chromium, Firefox, and WebKit.
 - **`mise run ui-navigation:consumer`** (in `mise run check` and CI `node-consumer` on Node 22 & 24):
-  - Installs packed `@corescript/ui-frame` and `@corescript/ui-navigation` tarballs with `effect@4.2.0` in a fresh directory, type-checks, and runs tests.
+  - Installs packed `@corescript/ui-cell` and `@corescript/ui-navigation` tarballs with `effect@4.2.0` in a fresh directory, type-checks, and runs tests.
 
 ## Compatibility
 
-New package, so there are no existing npm consumers in `core-effect-ts`. Templates in `agentic-projects` migrating from the vendored `packages/ui-navigation/` keep identical imports (`@corescript/ui-navigation`) and behavior.
+New package, so there are no existing npm consumers in `core-effect-ts`. Templates in `agentic-projects` migrating from the vendored `packages/ui-navigation/` keep identical `@corescript/ui-navigation` imports and update their sibling cell imports from `@corescript/ui-frame` (`Frame`) to `@corescript/ui-cell` (`Cell`).
 
 Observable browser behaviors preserved from the prototype:
 
@@ -220,7 +222,7 @@ Observable browser behaviors preserved from the prototype:
 
 ## Implications on adoption
 
-- Consumers install `@corescript/ui-navigation` with `@corescript/ui-frame` and `effect@~4.2.0` as peer dependencies. Because `effect` is a peer dependency, consumers can alias `effect` to a CoreScript projection once `effect/ui` and `effect/http` are projected.
+- Consumers install `@corescript/ui-navigation` with `@corescript/ui-cell` and `effect@~4.2.0` as peer dependencies. Because `effect` is a peer dependency, consumers can alias `effect` to a CoreScript projection once `effect/ui` and `effect/http` are projected.
 - Browsers with the Navigation API get `NavigationRouter`; others fall back automatically to `HistoryRouter` via `NavigationRouter.layerAuto`. Precommit holds the URL and loading state where supported (Chrome 141+, Firefox 147+, Safari detected at run time) and falls back cleanly elsewhere.
 - Apps migrating incrementally can adopt `RouteAction.layer(table)` (additive mode) alongside upstream `BrowserRouter` before switching to `NavigationRouter.layerAuto(table)`.
 - Coding agents in consuming repos can read version-matched documentation offline starting at `node_modules/@corescript/ui-navigation/INDEX.md`.
@@ -235,7 +237,7 @@ Observable browser behaviors preserved from the prototype:
 
 ### Out of scope
 
-- `@corescript/ui-frame` itself (`proposal.0001`, prerequisite for implementing this proposal).
+- `@corescript/ui-cell` itself (`proposal.0001`, prerequisite for implementing this proposal).
 - Running Firefox and WebKit Playwright suites in CI (kept as the local `mise run ui-navigation:e2e` task).
 - Projecting `effect/ui` or `effect/http` (`HttpClient`, `HttpRouter`) into `@corescript/std` (tracked as a future migration once the projection covers them).
 - Native cancellation of blocked traversals (awaits upstream Effect UI and consistent browser support; upstream revert stays).
@@ -244,13 +246,13 @@ Observable browser behaviors preserved from the prototype:
 
 ## Preview
 
-- Artifact: `examples/ui-navigation/` — a browser + `workerd` preview app importing `@corescript/ui-navigation` and `@corescript/ui-frame` by package name (against their built `dist/esm`), runnable locally with `mise run examples:ui-navigation`. It runs the notes app with a guarded archive route (middleware redirect without showing the guarded URL), blocking/pending page transitions, Back/Forward restoration, a POST form that redirects, rejects with field errors, and works with JavaScript disabled via `RouteActionHttp` in Miniflare, plus `?precommit=off` to exercise the non-precommit fallback.
+- Artifact: `examples/ui-navigation/` — a browser + `workerd` preview app importing `@corescript/ui-navigation` and `@corescript/ui-cell` by package name (against their built `dist/esm`), runnable locally with `mise run examples:ui-navigation`. It runs the notes app with a guarded archive route (middleware redirect without showing the guarded URL), blocking/pending page transitions, Back/Forward restoration, a POST form that redirects, rejects with field errors, and works with JavaScript disabled via `RouteActionHttp` in Miniflare, plus `?precommit=off` to exercise the non-precommit fallback.
 - Reason: Navigation API interception, precommit loading indicators, cancel-and-replay, and progressive-enhancement POST forms can only be evaluated honestly in a real browser against a real HTTP handler, matching `core-effect-ts`'s owner preview convention.
 
 ## Policies and decisions checked
 
 - `policies/` and `decisions/`: read both directories; neither contains active records yet (only `README.md` in each).
-- [VISION.md](../VISION.md): builds on `proposal.0001`'s revision of `VISION.md` to add `@corescript/ui-navigation` as a web-only Effect UI package peer-depending on `effect` (`~4.2.0`) and `@corescript/ui-frame`, switching to the CoreScript projection once `effect/ui` and `effect/http` are projected.
+- [VISION.md](../VISION.md): builds on `proposal.0001`'s revision of `VISION.md` to add `@corescript/ui-navigation` as a web-only Effect UI package peer-depending on `effect` (`~4.2.0`) and `@corescript/ui-cell`, switching to the CoreScript projection once `effect/ui` and `effect/http` are projected.
 - [AGENTS.md](../AGENTS.md): honors MIT-only root license, ESM-only `dist/`, Mise-owned tasks, `consumer/` verification on Node 22 & 24, Knope independent package release, and `examples/` owner preview.
 
 ## Future directions
@@ -261,14 +263,14 @@ Observable browser behaviors preserved from the prototype:
 
 ## Alternatives considered
 
-- **Combine `@corescript/ui-frame` and `@corescript/ui-navigation` into one package** — forces frame-only consumers (such as apps using Effect UI's built-in `BrowserRouter` or islands) to pull in router, driver, and HTTP action code, and conflates two independently useful abstractions.
+- **Combine `@corescript/ui-cell` and `@corescript/ui-navigation` into one package** — forces cell-only consumers (such as apps using Effect UI's built-in `BrowserRouter` or islands) to pull in router, driver, and HTTP action code, and conflates two independently useful abstractions.
 - **Run Firefox and WebKit Playwright tests on every CI push** — adds substantial runner install time and maintenance overhead to every PR; keeping Chromium in CI and Firefox/WebKit as a local Mise task balances fast CI feedback with cross-engine verification when touching browser drivers.
-- **Depend on `@corescript/ui-frame` as a direct `dependency` rather than a `peerDependency`** — because `@corescript/ui-frame` holds shared context (`Frame.Current`) and `Frame.layer` registered at the root, duplicate installations would break identity; making `@corescript/ui-frame` a `peerDependency` guarantees a single instance per app.
+- **Depend on `@corescript/ui-cell` as a direct `dependency` rather than a `peerDependency`** — because `@corescript/ui-cell` holds shared context (`Cell.Current`) and `Cell.layer` registered at the root, duplicate installations would break identity; making `@corescript/ui-cell` a `peerDependency` guarantees a single instance per app.
 - **Implement a custom `Router.Router` instead of wrapping `Router.make`** — silently loses in-flush delivery, settlement, snapshots, prefetch, and hydration exemptions tied to `Router.make`'s private `WeakMap` and `RootHooks` (UI-8).
 
 ## Open questions
 
-None.
+- [NEEDS CLARIFICATION: Should `redirect` (and/or `notFound`) move from `@corescript/ui-cell` into `@corescript/ui-navigation` (e.g., `Navigation.redirect` / `RouteTable.redirect`) or remain shared with `Cell`?]
 
 ## Acknowledgments
 
