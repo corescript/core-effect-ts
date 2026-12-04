@@ -1,8 +1,9 @@
 /**
  * Serial repeats of one case: each repeat starts a fresh Node process per target, which warms up
  * and then takes its samples. Each repeat swaps which target runs first (A B, B A, A B, …), so drift
- * in the machine's speed falls on both alike. A case whose repeats disagree too much is measured
- * again.
+ * in the machine's speed falls on both alike, and runs both in a code layout of its own
+ * (`layout.ts`), so neither target's single build decides how its code lands in memory. A case
+ * whose repeats disagree too much is measured again.
  */
 import type { TargetName } from "../targets.ts";
 
@@ -10,7 +11,7 @@ import { type Benchmark, caseId, sampleCase } from "./benchmarks.ts";
 import { percentile, relativeStandardDeviation } from "./statistics.ts";
 
 export interface Method {
-    /** Fresh processes per target. */
+    /** Fresh processes per target, each in a code layout of its own. */
     readonly repeats: number;
     /** Samples each process takes and discards before measuring. */
     readonly warmupSamples: number;
@@ -28,13 +29,16 @@ export interface Noise {
 /** One target's measurement of a case; times are nanoseconds per operation. */
 export interface TargetMeasurement {
     readonly target: TargetName;
-    /** The median of every sample. */
-    readonly median: number;
+    /**
+     * The mean of the repeats' medians, one per code layout: the time the gates compare, which no
+     * single layout decides.
+     */
+    readonly mean: number;
     /** The 95th percentile of every sample: collection pauses and other stalls show here. */
     readonly p95: number;
     /**
-     * The relative standard deviation of the repeats' medians: how far one fresh process's
-     * measurement can be trusted. Variation within a process is left to `p95`.
+     * The relative standard deviation of the repeats' medians: how far one fresh process in one code
+     * layout can be trusted. Variation within a process is left to `p95`.
      */
     readonly rsd: number;
     readonly repeatMedians: ReadonlyArray<number>;
@@ -59,7 +63,7 @@ const summarize = (
     const repeatMedians = repeats.map(repeat => percentile(repeat, 0.5));
     return {
         target,
-        median: percentile(samples, 0.5),
+        mean: repeatMedians.reduce((sum, median) => sum + median, 0) / repeatMedians.length,
         p95: percentile(samples, 0.95),
         rsd: relativeStandardDeviation(repeatMedians),
         repeatMedians,
@@ -81,7 +85,7 @@ const attempt = (
     for (let repeat = 0; repeat < method.repeats; repeat++) {
         const order = repeat % 2 === 0 ? benchmark.bundles : benchmark.bundles.toReversed();
         for (const bundle of order) {
-            const samples = sampleCase(bundle, name, method.warmupSamples, method.samples);
+            const samples = sampleCase(bundle, repeat, name, method.warmupSamples, method.samples);
             repeats.get(bundle.target)?.push(samples);
         }
     }

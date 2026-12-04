@@ -70,16 +70,17 @@ BENCH_FILTER=hashmap mise run bench:perf  # one benchmark; `hashmap/lookup` meas
 
 ### Method
 
-- Every case is measured in fresh Node processes: one per target in each of 6 repeats. A process runs the case 5 times to warm up, then takes 10 samples. A sample is a fixed number of operations, sized to take 10 to 30 ms on an Apple M4, and its result is checked, so a target that skips the work cannot measure fast.
+- Every case is measured in fresh Node processes: one per target in each of 10 repeats. A process runs the case 5 times to warm up, then takes 10 samples. A sample is a fixed number of operations, sized to take 10 to 30 ms on an Apple M4, and its result is checked, so a target that skips the work cannot measure fast.
 - Each repeat swaps which target runs first (A B, B A, A B, …), so drift in the machine's speed falls on both alike.
-- The tables report, in time per operation, the median and the 95th percentile of every sample, and the RSD: the relative standard deviation of the repeats' medians, which says how far one fresh process's measurement can be trusted. Variation within a process, such as a collection pause, shows in the p95.
+- Each repeat also runs both targets in a code layout of its own: the bundle behind a block of never-called functions whose size differs per repeat (`src/perf/layout.ts`). Where code lands in memory moves a nanosecond-scale case by up to 10% with identical code (on `gen/sync`, 20.6 to 22.5 ns), so one build of each target would compare their layouts as much as their code. This is the remedy of Curtsinger and Berger's Stabilizer (2013), applied per process.
+- The tables report, in time per operation, the mean of the repeats' medians (one per layout), which the gates compare, the 95th percentile of every sample, and the RSD: the relative standard deviation of the repeats' medians, which says how far one fresh process in one layout can be trusted. Variation within a process, such as a collection pause, shows in the p95.
 - A case whose RSD exceeds `noise.maxRsd` for either target is measured again, up to `noise.retries` times, and its least noisy attempt is kept. If that is still above the limit, the case is reported as noisy and not gated.
 - No collection is forced between samples: a full collection resets V8's inline caches, which doubled HashMap lookup times.
 - `out/perf.json` records Node's and V8's versions, the CPU, the operating system, the commit and whether the working tree had uncommitted changes, the bundler versions, the method, the gates, and every sample.
 
 ### Gates
 
-`perf-gates.json` holds the gates. `regression` lists the benchmarks whose every case's projection median may be at most `maxRatio` (1.05) times `effect`'s. Each of `speedups` compares two cases within one target: with a `minRatio`, `case` must be at least that many times faster than `over` in the projection, which holds Schema AOT valid-input decoding to 10 times the interpreter's; without one, the speedup is only reported, as the invalid-input paths are. `reported` lists the benchmarks measured without a regression gate.
+`perf-gates.json` holds the gates. `regression` lists the benchmarks whose every case's projection mean may be at most `maxRatio` (1.05) times `effect`'s. Each of `speedups` compares two cases within one target: with a `minRatio`, `case` must be at least that many times faster than `over` in the projection, which holds Schema AOT valid-input decoding to 10 times the interpreter's; without one, the speedup is only reported, as the invalid-input paths are. `reported` lists the benchmarks measured without a regression gate.
 
 `bench:perf:check` fails on a gate that does not hold, a benchmark that `perf-gates.json` does not name, a name that is not a benchmark, and any benchmark run that fails. Noisy cases are listed but not gated. It is not part of `mise run check`, because timings depend on the machine.
 

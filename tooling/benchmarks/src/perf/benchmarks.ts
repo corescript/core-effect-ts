@@ -1,6 +1,7 @@
 /**
  * The `perf/<name>.ts` programs, each bundled once per target with the size fixtures' pipeline
- * (without terser), and the requests the runner sends a bundle's harness.
+ * (without terser) and written once per code layout, and the requests the runner sends a bundle's
+ * harness.
  */
 import { mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
@@ -13,10 +14,14 @@ import { bundle } from "../bundle.ts";
 import { runModule } from "../node.ts";
 import { perfDirectory, perfOutDirectory } from "../paths.ts";
 import { targets } from "../targets.ts";
+import { layoutPrefix } from "./layout.ts";
 
 export interface Bundle {
     readonly target: TargetName;
+    /** The bundle as built, with its source map. */
     readonly file: string;
+    /** The bundle behind repeat `i`'s block of never-called functions, at index `i`. */
+    readonly layouts: ReadonlyArray<string>;
 }
 
 export interface Benchmark {
@@ -47,7 +52,7 @@ const ask = (file: string, request: Request): Response =>
 const unexpected = (file: string, request: Request, response: Response): Error =>
     new Error(`${file} answered a ${request.kind} request with ${response.kind}`);
 
-const bundleFor = async (name: string, target: Target): Promise<Bundle> => {
+const bundleFor = async (name: string, target: Target, layouts: number): Promise<Bundle> => {
     const perfTarget = { ...target, outDirectory: join(perfOutDirectory, target.name) };
     mkdirSync(perfTarget.outDirectory, { recursive: true });
     const chunk = await bundle(join(perfDirectory, `${name}.ts`), perfTarget, [
@@ -56,7 +61,12 @@ const bundleFor = async (name: string, target: Target): Promise<Bundle> => {
     const file = join(perfTarget.outDirectory, `${name}.js`);
     writeFileSync(file, chunk.code);
     if (chunk.map !== null) writeFileSync(`${file}.map`, chunk.map.toString());
-    return { target: target.name, file };
+    const layoutFiles = Array.from({ length: layouts }, (_, repeat) => {
+        const layoutFile = join(perfTarget.outDirectory, `${name}.layout-${repeat}.js`);
+        writeFileSync(layoutFile, layoutPrefix(repeat) + chunk.code);
+        return layoutFile;
+    });
+    return { target: target.name, file, layouts: layoutFiles };
 };
 
 const listCases = (bundle: Bundle): ReadonlyArray<string> => {
@@ -66,10 +76,13 @@ const listCases = (bundle: Bundle): ReadonlyArray<string> => {
     return response.cases;
 };
 
-/** Bundles a benchmark for every target, then runs each bundle's cases once and checks them. */
-export const prepareBenchmark = async (name: string): Promise<Benchmark> => {
+/**
+ * Bundles a benchmark for every target, in `layouts` code layouts each, then runs each bundle's
+ * cases once and checks them.
+ */
+export const prepareBenchmark = async (name: string, layouts: number): Promise<Benchmark> => {
     const bundles: Array<Bundle> = [];
-    for (const target of targets) bundles.push(await bundleFor(name, target));
+    for (const target of targets) bundles.push(await bundleFor(name, target, layouts));
     const [first, ...rest] = bundles.map(listCases);
     const cases = first ?? [];
     for (const other of rest) {
@@ -82,15 +95,18 @@ export const prepareBenchmark = async (name: string): Promise<Benchmark> => {
     return { name, bundles, cases };
 };
 
-/** One fresh process's samples of a case, in nanoseconds per operation. */
+/** One fresh process's samples of a case in one code layout, in nanoseconds per operation. */
 export const sampleCase = (
     bundle: Bundle,
+    layout: number,
     name: string,
     warmupSamples: number,
     samples: number,
 ): ReadonlyArray<number> => {
+    const file = bundle.layouts[layout];
+    if (file === undefined) throw new Error(`${bundle.file} has no code layout ${layout}`);
     const request: Request = { kind: "measure", case: name, warmupSamples, samples };
-    const response = ask(bundle.file, request);
-    if (response.kind !== "measure") throw unexpected(bundle.file, request, response);
+    const response = ask(file, request);
+    if (response.kind !== "measure") throw unexpected(file, request, response);
     return response.nanosecondsPerOperation;
 };

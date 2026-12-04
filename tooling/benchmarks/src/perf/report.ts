@@ -22,7 +22,7 @@ const gateCell = (verdict: Verdict, holds: string, breaks: string): string => {
 const table = (header: ReadonlyArray<string>, rows: ReadonlyArray<ReadonlyArray<string>>) =>
     [header, header.map(() => "---"), ...rows].map(row => `| ${row.join(" | ")} |`).join("\n");
 
-/** One row per case: each target's median and p95 per operation and its RSD, then the gate. */
+/** One row per case: each target's mean over layouts and p95 per operation and its RSD, then the gate. */
 const caseTable = (
     gates: Gates,
     measurements: ReadonlyArray<CaseMeasurement>,
@@ -35,7 +35,7 @@ const caseTable = (
         const perTarget = columns.flatMap(name => {
             const measured = measurement.targets.find(candidate => candidate.target === name);
             if (measured === undefined) return ["", "", ""];
-            return [duration(measured.median), duration(measured.p95), percent(measured.rsd)];
+            return [duration(measured.mean), duration(measured.p95), percent(measured.rsd)];
         });
         return [
             measurement.id,
@@ -48,7 +48,7 @@ const caseTable = (
     });
     const header = [
         "Case",
-        ...columns.flatMap(name => [`${name} median`, "p95", "RSD"]),
+        ...columns.flatMap(name => [`${name} mean`, "p95", "RSD"]),
         `${gates.target} / ${gates.baseline}`,
         "Gate",
     ];

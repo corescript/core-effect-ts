@@ -1,6 +1,6 @@
 /**
  * Runs every `perf/<name>.ts` benchmark against `effect@4.2.0` and `@corescript/std` in fresh Node
- * processes, serially, and prints each case's median, p95 and RSD per operation with the gate
+ * processes, serially, and prints each case's mean over code layouts, p95 and RSD per operation with the gate
  * perf-gates.json sets for it. `out/perf.json` holds every sample and the environment. With
  * `--check`, every gate that does not hold fails the run. `BENCH_FILTER=<name>[,<name>…]` measures
  * only the named benchmarks or `<benchmark>/<case>`s.
@@ -22,7 +22,7 @@ import { type CaseMeasurement, measureCase, type Method } from "./src/perf/measu
 import { markdownReport } from "./src/perf/report.ts";
 import { pipeline } from "./src/report.ts";
 
-const method: Method = { repeats: 6, warmupSamples: 5, samples: 10 };
+const method: Method = { repeats: 10, warmupSamples: 5, samples: 10 };
 
 const check = process.argv.includes("--check");
 const filter = (process.env["BENCH_FILTER"] ?? "")
@@ -47,10 +47,10 @@ const message = (error: unknown): string =>
     error instanceof Error ? error.message : String(error);
 
 const progress = (measurement: CaseMeasurement): string => {
-    const medians = measurement.targets.map(
-        measured => `${measured.target} ${measured.median.toFixed(1)} ns/op`,
+    const means = measurement.targets.map(
+        measured => `${measured.target} ${measured.mean.toFixed(1)} ns/op`,
     );
-    return `${measurement.id}: ${medians.join(", ")}${measurement.noisy ? " (noisy)" : ""}`;
+    return `${measurement.id}: ${means.join(", ")}${measurement.noisy ? " (noisy)" : ""}`;
 };
 
 rmSync(perfOutDirectory, { recursive: true, force: true });
@@ -63,7 +63,7 @@ const failures: Array<string> = [];
 for (const name of names.filter(benchmarkSelected)) {
     let benchmark: Benchmark;
     try {
-        benchmark = await prepareBenchmark(name);
+        benchmark = await prepareBenchmark(name, method.repeats);
     } catch (error) {
         failures.push(`${name}: ${message(error)}`);
         continue;

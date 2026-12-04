@@ -1,6 +1,6 @@
 /**
- * CS-0002's runtime performance gates, read from perf-gates.json: the target's median on every
- * regression-gated case may exceed the baseline's by at most `maxRatio`, and each speedup with a
+ * CS-0002's runtime performance gates, read from perf-gates.json: the target's mean over code
+ * layouts (measure.ts) on every regression-gated case may exceed the baseline's by at most `maxRatio`, and each speedup with a
  * `minRatio` must hold within the target. A case too noisy to measure reliably is reported, not
  * gated.
  */
@@ -25,11 +25,11 @@ interface Speedup {
 export interface Gates {
     /** The target the gates hold for. */
     readonly target: TargetName;
-    /** The target whose medians regressions are measured against. */
+    /** The target whose times regressions are measured against. */
     readonly baseline: TargetName;
     readonly noise: Noise;
     readonly regression: {
-        /** The most the target's median may be, as a multiple of the baseline's. */
+        /** The most the target's time may be, as a multiple of the baseline's. */
         readonly maxRatio: number;
         readonly benchmarks: ReadonlyArray<string>;
     };
@@ -42,13 +42,13 @@ export type Verdict = "pass" | "fail" | "noisy" | "reported";
 
 export interface CaseResult {
     readonly id: string;
-    /** The gated target's median over the baseline's. */
+    /** The gated target's time over the baseline's. */
     readonly ratio: number;
     readonly verdict: Verdict;
 }
 
 export interface SpeedupResult extends Speedup {
-    /** Each target's `over` median divided by its `case` median. */
+    /** Each target's `over` time divided by its `case` time. */
     readonly ratios: ReadonlyArray<{ readonly target: TargetName; readonly ratio: number }>;
     readonly verdict: Verdict;
 }
@@ -121,8 +121,8 @@ export const loadGates = (): Gates => {
     return gates;
 };
 
-const median = (measurement: CaseMeasurement, target: TargetName): number =>
-    measurement.targets.find(measured => measured.target === target)?.median ?? Number.NaN;
+const time = (measurement: CaseMeasurement, target: TargetName): number =>
+    measurement.targets.find(measured => measured.target === target)?.mean ?? Number.NaN;
 
 const times = (ratio: number): string => `${ratio.toFixed(2)}×`;
 
@@ -143,7 +143,7 @@ const coverageViolations = (gates: Gates, benchmarks: ReadonlyArray<string>): Ar
 };
 
 const caseResult = (gates: Gates, measurement: CaseMeasurement): CaseResult => {
-    const ratio = median(measurement, gates.target) / median(measurement, gates.baseline);
+    const ratio = time(measurement, gates.target) / time(measurement, gates.baseline);
     const gated = gates.regression.benchmarks.includes(benchmarkOf(measurement.id));
     const verdict: Verdict = !gated
         ? "reported"
@@ -163,7 +163,7 @@ const speedupResult = (
 ): SpeedupResult => {
     const ratios = fast.targets.map(({ target }) => ({
         target,
-        ratio: median(slow, target) / median(fast, target),
+        ratio: time(slow, target) / time(fast, target),
     }));
     const ratio = ratios.find(measured => measured.target === gates.target)?.ratio ?? Number.NaN;
     const verdict: Verdict =
@@ -204,7 +204,7 @@ export const evaluate = (
     const { maxRatio } = gates.regression;
     for (const result of cases.filter(result => result.verdict === "fail")) {
         violations.push(
-            `${result.id}: ${gates.target}'s median is ${times(result.ratio)} ${gates.baseline}'s, above ${times(maxRatio)}`,
+            `${result.id}: ${gates.target}'s time is ${times(result.ratio)} ${gates.baseline}'s, above ${times(maxRatio)}`,
         );
     }
     for (const result of speedups.filter(result => result.verdict === "fail")) {
