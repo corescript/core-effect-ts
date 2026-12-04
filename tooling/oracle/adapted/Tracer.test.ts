@@ -1,4 +1,4 @@
-// Adapted from upstream Effect's `packages/effect/test/Tracer.test.ts` at commit ddc5b589c6
+// Adapted from upstream Effect's `packages/effect/test/Tracer.test.ts` at commit b16fde22dd
 // (MIT; see ../THIRD_PARTY_NOTICES.md). Removed cases, by the deferred import each needs:
 //
 // `effect/observability` (OtlpSerialization, OtlpTracer) and `effect/http` (HttpBody, HttpClient,
@@ -22,6 +22,7 @@ import {
     Fiber,
     Layer,
     Logger,
+    References,
     Scheduler,
     Tracer,
 } from "effect";
@@ -221,6 +222,53 @@ describe("Tracer", () => {
 
                 strictEqual(result, 42);
             }),
+        );
+    });
+
+    describe("Effect.fn", () => {
+        it.effect(
+            "ends its span under the caller's tracer context and restores the caller's frame",
+            () => {
+                let active: string | undefined;
+                const endedUnder: Array<[string, string | undefined]> = [];
+                const tracer = Tracer.make({
+                    span(options) {
+                        const span = new Tracer.NativeSpan(options);
+                        const end = span.end;
+                        span.end = (endTime, exit) => {
+                            endedUnder.push([span.name, active]);
+                            end.call(span, endTime, exit);
+                        };
+                        return span;
+                    },
+                    context(primitive, fiber) {
+                        const previous = active;
+                        active =
+                            fiber.cache.span?._tag === "Span" ? fiber.cache.span.name : undefined;
+                        try {
+                            return primitive["~effect/Effect/evaluate"](fiber);
+                        } finally {
+                            active = previous;
+                        }
+                    },
+                });
+                const inner = Effect.fn("inner")(() => References.CurrentStackFrame);
+                return Effect.gen(function* () {
+                    const outerFrame = yield* References.CurrentStackFrame;
+                    const frame = yield* inner();
+                    strictEqual(frame?.parent?.parent, outerFrame);
+                    strictEqual(yield* References.CurrentStackFrame, outerFrame);
+                }).pipe(
+                    Effect.withSpan("outer"),
+                    Effect.withTracer(tracer),
+                    Effect.map(() =>
+                        deepStrictEqual(endedUnder, [
+                            ["inner", "outer"],
+                            ["outer", undefined],
+                        ]),
+                    ),
+                );
+            },
         );
     });
 

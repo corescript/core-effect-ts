@@ -1,4 +1,4 @@
-// Adapted from upstream Effect's `packages/effect/test/StackCapture.test.ts` at commit ddc5b589c6
+// Adapted from upstream Effect's `packages/effect/test/StackCapture.test.ts` at commit b16fde22dd
 // (MIT; see ../THIRD_PARTY_NOTICES.md). Removed cases, by the deferred import each needs:
 //
 // `effect/reactivity` (Atom):

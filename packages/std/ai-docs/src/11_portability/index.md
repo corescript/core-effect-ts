@@ -1,6 +1,6 @@
 ## Writing portable code
 
-Everything in `@corescript/std` works on JavaScript, as in `effect@4.1.7`. A few APIs exist only for that compatibility: they rely on `Proxy` or on values a native compiler cannot resolve, so CoreScript's checker refuses them in portable code that also targets native runtimes, and their JSDoc carries `@corescript-js-only`. Each has a portable rewrite, which is also good JavaScript:
+Everything in `@corescript/std` works on JavaScript, as in `effect@4.2.0`. A few APIs exist only for that compatibility: they rely on `Proxy` or on values a native compiler cannot resolve, so CoreScript's checker refuses them in portable code that also targets native runtimes, and their JSDoc carries `@corescript-js-only`. Each has a portable rewrite, which is also good JavaScript:
 
 | Rule       | Instead of                                       | Write                                                                                  |
 | ---------- | ------------------------------------------------ | -------------------------------------------------------------------------------------- |

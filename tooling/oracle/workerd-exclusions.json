@@ -22,19 +22,24 @@
             "Request > batches do not retain completed requests (line 945)": "node:v8 (../upstream/packages/effect/test/utils/gc.ts)"
         },
         "adapted/SchemaAOTCompiler.test.ts": {
-            "SchemaAOTCompiler > uses registry fallbacks for operations that were not requested (line 92)": "node:fs",
-            "SchemaAOTCompiler > honors enumerable excess checking directly in generated operations (line 118)": "node:fs",
-            "SchemaAOTCompiler > initializes dependency operations on first use (line 173)": "node:fs",
-            "SchemaAOTCompiler > runs generated decoders without dynamic code generation (line 258)": "node:fs, node:child_process"
+            "SchemaAOTCompiler > uses registry fallbacks for operations that were not requested (line 107)": "node:fs",
+            "SchemaAOTCompiler > preserves registered dependencies in both directions without initializing them (line 121)": "node:fs",
+            "SchemaAOTCompiler > `replaces dependencies only when explicitly targeted: ${order}` (line 159)": "node:fs",
+            "SchemaAOTCompiler > honors enumerable excess checking directly in generated operations (line 187)": "node:fs",
+            "SchemaAOTCompiler > upgrades an interpreted dependency and initializes its compiled operations on first use (line 227)": "node:fs",
+            "SchemaAOTCompiler > runs generated decoders without dynamic code generation (line 304)": "node:fs, node:child_process"
         },
         "adapted/SchemaAOTCompilerBuild.test.ts": {
             "SchemaAOTCompilerBuild > writes a deterministic self-installing module (line 28)": "node:fs"
         },
         "adapted/Tracer.test.ts": {
-            "Tracer > ended spans > are not retained by finished fibers (line 244)": "node:v8 (../upstream/packages/effect/test/utils/gc.ts)"
+            "Tracer > ended spans > are not retained by finished fibers (line 292)": "node:v8 (../upstream/packages/effect/test/utils/gc.ts)"
         },
         "packages/effect/test/Codegen.test.ts": {
             "schema code generation (line 20)": "node:fs (./utils/generatedModule.ts), node:child_process (./utils/generatedModule.ts), vite (./utils/generatedModule.ts)"
+        },
+        "packages/effect/test/Context.test.ts": {
+            "Context > merge does not retain a replaced service (line 234)": "node:v8 (./utils/gc.ts)"
         },
         "packages/effect/test/Cron.test.ts": {
             "Cron > next and prev follow host DST transitions when no time zone is set (line 889)": "process.env.TZ"
@@ -46,8 +51,8 @@
             "DateTime > makeUnsafe > reads zoneless %s as UTC (line 748)": "process.env.TZ"
         },
         "packages/effect/test/Effect.test.ts": {
-            "Effect > a finished fiber releases its continuations, however it ends (line 3167)": "node:v8 (./utils/gc.ts)",
-            "Effect > Effect.fn > does not retain arguments in the stack frame of forked fibers (line 5098)": "node:v8 (./utils/gc.ts)"
+            "Effect > a finished fiber releases its continuations, however it ends (line 3269)": "node:v8 (./utils/gc.ts)",
+            "Effect > Effect.fn > does not retain arguments in the stack frame of forked fibers (line 5200)": "node:v8 (./utils/gc.ts)"
         },
         "packages/effect/test/Formatter.test.ts": {
             "Formatter > formatJson > should serialize boxed %s values (line 342)": "node:vm runInNewContext"
@@ -60,17 +65,19 @@
             "MutableHashMap > does not retain replaced equal keys after removal and reinsertion (line 39)": "node:v8 (./utils/gc.ts)"
         },
         "packages/effect/test/Pool.test.ts": {
-            "Pool > usage TTL retention (line 1268)": "node:v8 (./utils/gc.ts)"
+            "Pool > usage TTL retention (line 1288)": "node:v8 (./utils/gc.ts)"
         },
         "packages/effect/test/ScopedCache.test.ts": {
             "ScopedCache > does not retain prior equal object keys on cache hits (line 24)": "node:v8 (./utils/gc.ts)",
             "ScopedCache > does not retain request responses through lookup finalizers (line 51)": "node:v8 (./utils/gc.ts)"
         },
         "packages/effect/test/schema/SchemaAOTCompiler.test.ts": {
-            "SchemaAOTCompiler > uses registry fallbacks for operations that were not requested (line 69)": "node:fs",
-            "SchemaAOTCompiler > honors enumerable excess checking directly in generated operations (line 90)": "node:fs",
-            "SchemaAOTCompiler > initializes dependency operations on first use (line 131)": "node:fs",
-            "SchemaAOTCompiler > runs generated decoders without dynamic code generation (line 209)": "node:fs, node:child_process"
+            "SchemaAOTCompiler > uses registry fallbacks for operations that were not requested (line 82)": "node:fs",
+            "SchemaAOTCompiler > preserves registered dependencies in both directions without initializing them (line 96)": "node:fs",
+            "SchemaAOTCompiler > `replaces dependencies only when explicitly targeted: ${order}` (line 131)": "node:fs",
+            "SchemaAOTCompiler > honors enumerable excess checking directly in generated operations (line 157)": "node:fs",
+            "SchemaAOTCompiler > upgrades an interpreted dependency and initializes its compiled operations on first use (line 191)": "node:fs",
+            "SchemaAOTCompiler > runs generated decoders without dynamic code generation (line 266)": "node:fs, node:child_process"
         },
         "packages/effect/test/schema/SchemaAOTCompilerBuild.test.ts": {
             "SchemaAOTCompilerBuild > writes a deterministic self-installing module (line 11)": "node:fs"

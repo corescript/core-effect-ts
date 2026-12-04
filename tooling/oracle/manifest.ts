@@ -18,6 +18,7 @@ const deferred = {
     sql: "Deferred by CS-0002: persistence and databases (effect/sql).",
     reactivity: "Deferred by CS-0002: user interfaces and reactivity (effect/reactivity).",
     platform: "Deferred by CS-0002: platform service packages (Stdio).",
+    terminal: "Deferred by CS-0002: platform service packages (Terminal).",
     encoding: "Deferred by CS-0002: specialized subpaths (effect/encoding).",
     unlisted: "Not among the modules CS-0002 covers.",
     persistenceImport:
@@ -71,6 +72,7 @@ export const runtime = {
         "packages/effect/test/StackCapture.test.ts": deferred.reactivityImport,
         "packages/effect/test/Stdio.test.ts": deferred.platform,
         "packages/effect/test/Symbol.test.ts": deferred.unlisted,
+        "packages/effect/test/TestTerminal.test.ts": deferred.terminal,
         "packages/effect/test/TextDiff.test.ts": deferred.unlisted,
         "packages/effect/test/Tracer.test.ts": deferred.httpImport,
         "packages/effect/test/Trie.test.ts": deferred.unlisted,

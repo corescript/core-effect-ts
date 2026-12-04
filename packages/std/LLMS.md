@@ -2,7 +2,7 @@
 
 # `@corescript/std` documentation
 
-This guide is pinned to `@corescript/std@0.0.0`, the CoreScript projection of `effect@4.1.7` (commit `ddc5b589c6`).
+This guide is pinned to `@corescript/std@0.0.0`, the CoreScript projection of `effect@4.2.0` (commit `b16fde22dd`).
 
 `@corescript/std` is CoreScript's TypeScript projection of [Effect](https://effect.website) 4: the modules, names and behavior of `effect`, from an implementation of CoreScript's own that runs on browsers, Node and Cloudflare Workers. Every example imports from `@corescript/std` or one of its subpaths (`@corescript/std/Effect`, `@corescript/std/testing`); tests use `@corescript/vitest`, the projection of `@effect/vitest`. Code written for `effect` runs unchanged with the bundler alias `"effect": "@corescript/std"`.
 
@@ -131,7 +131,7 @@ All validation and domain modeling in Effect is done with `Schema`.
 
 Define a model as a value with `Schema.Struct`; its TypeScript types come from the schema. Inside Effect code, decode with the Effect-returning APIs so validation errors stay typed; outside it, use `Schema.decodeUnknownSync`, `Schema.decodeUnknownResult` or `Schema.is`, which run synchronously. `Schema.Class` is the compatible class spelling, for a model that should be a class.
 
-For a comprehensive guide, see upstream's [SCHEMA.md](https://github.com/Effect-TS/effect/blob/ddc5b589c6cb1e77b9e0ea6deaf8b9279b2d7050/packages/effect/SCHEMA.md) for effect 4.1.7, whose examples import `effect` where you import `@corescript/std`. Make sure to read the guide in chunks, as it is a large document.
+For a comprehensive guide, see upstream's [SCHEMA.md](https://github.com/Effect-TS/effect/blob/b16fde22dd9ade441a56c0b05006b171cf3a31a8/packages/effect/SCHEMA.md) for effect 4.2.0, whose examples import `effect` where you import `@corescript/std`. Make sure to read the guide in chunks, as it is a large document.
 
 ### Schema.Struct
 
@@ -471,7 +471,7 @@ const isPositiveInteger = Predicate.and(Number.isInteger, (n: number) => n > 0);
 
 ## Writing portable code
 
-Everything in `@corescript/std` works on JavaScript, as in `effect@4.1.7`. A few APIs exist only for that compatibility: they rely on `Proxy` or on values a native compiler cannot resolve, so CoreScript's checker refuses them in portable code that also targets native runtimes, and their JSDoc carries `@corescript-js-only`. Each has a portable rewrite, which is also good JavaScript:
+Everything in `@corescript/std` works on JavaScript, as in `effect@4.2.0`. A few APIs exist only for that compatibility: they rely on `Proxy` or on values a native compiler cannot resolve, so CoreScript's checker refuses them in portable code that also targets native runtimes, and their JSDoc carries `@corescript-js-only`. Each has a portable rewrite, which is also good JavaScript:
 
 | Rule       | Instead of                                       | Write                                                                                  |
 | ---------- | ------------------------------------------------ | -------------------------------------------------------------------------------------- |

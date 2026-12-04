@@ -1,5 +1,5 @@
 // Adapted from upstream Effect's `packages/effect/typetest/schema/SchemaCompiler.tst.ts` at commit
-// ddc5b589c6 (MIT; see ../../../THIRD_PARTY_NOTICES.md).
+// b16fde22dd (MIT; see ../../../THIRD_PARTY_NOTICES.md).
 //
 // Removed: "SchemaCompiler > enable", which needs SchemaJITCompiler (DEV-001).
 import { Effect, Schema } from "effect";

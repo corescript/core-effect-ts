@@ -7,9 +7,9 @@
     "package": { "name": "@corescript/std", "version": "0.0.0" },
     "upstream": {
         "name": "effect",
-        "version": "4.1.7",
+        "version": "4.2.0",
         "repository": "https://github.com/Effect-TS/effect.git",
-        "commit": "ddc5b589c6cb1e77b9e0ea6deaf8b9279b2d7050"
+        "commit": "b16fde22dd9ade441a56c0b05006b171cf3a31a8"
     },
     "modules": [
         {
@@ -6502,6 +6502,12 @@
             "kind": "type"
         },
         {
+            "id": "Context.ServiceNotFoundError",
+            "module": "Context",
+            "export": "ServiceNotFoundError",
+            "kind": "type"
+        },
+        {
             "id": "Context.ServiceTypeId",
             "module": "Context",
             "export": "ServiceTypeId",
@@ -6617,6 +6623,13 @@
             "id": "Context.isReference",
             "module": "Context",
             "export": "isReference",
+            "kind": "function",
+            "overloads": 1
+        },
+        {
+            "id": "Context.isServiceNotFoundError",
+            "module": "Context",
+            "export": "isServiceNotFoundError",
             "kind": "function",
             "overloads": 1
         },
@@ -8844,7 +8857,7 @@
             "export": "fn",
             "kind": "function",
             "type": true,
-            "overloads": 64
+            "overloads": 66
         },
         { "id": "Effect.fn.Return", "module": "Effect", "export": "fn.Return", "kind": "type" },
         { "id": "Effect.fn.Traced", "module": "Effect", "export": "fn.Traced", "kind": "type" },
@@ -30457,7 +30470,7 @@
             "module": "String",
             "export": "endsWith",
             "kind": "function",
-            "overloads": 1
+            "overloads": 2
         },
         {
             "id": "String.hasNonWhitespace",
@@ -30471,14 +30484,14 @@
             "module": "String",
             "export": "includes",
             "kind": "function",
-            "overloads": 1
+            "overloads": 2
         },
         {
             "id": "String.indexOf",
             "module": "String",
             "export": "indexOf",
             "kind": "function",
-            "overloads": 1
+            "overloads": 2
         },
         {
             "id": "String.isEmpty",
@@ -30527,7 +30540,7 @@
             "module": "String",
             "export": "lastIndexOf",
             "kind": "function",
-            "overloads": 1
+            "overloads": 2
         },
         {
             "id": "String.length",
@@ -30555,21 +30568,23 @@
             "module": "String",
             "export": "localeCompare",
             "kind": "function",
-            "overloads": 1
+            "overloads": 2
         },
         {
             "id": "String.match",
             "module": "String",
             "export": "match",
             "kind": "function",
-            "overloads": 1
+            "overloads": 2,
+            "dual": { "arity": 2, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "String.matchAll",
             "module": "String",
             "export": "matchAll",
             "kind": "function",
-            "overloads": 1
+            "overloads": 2,
+            "dual": { "arity": 2, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "String.noCase",
@@ -30591,14 +30606,14 @@
             "module": "String",
             "export": "padEnd",
             "kind": "function",
-            "overloads": 1
+            "overloads": 2
         },
         {
             "id": "String.padStart",
             "module": "String",
             "export": "padStart",
             "kind": "function",
-            "overloads": 1
+            "overloads": 2
         },
         {
             "id": "String.pascalCase",
@@ -30619,21 +30634,24 @@
             "module": "String",
             "export": "repeat",
             "kind": "function",
-            "overloads": 1
+            "overloads": 2,
+            "dual": { "arity": 2, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "String.replace",
             "module": "String",
             "export": "replace",
             "kind": "function",
-            "overloads": 1
+            "overloads": 2,
+            "dual": { "arity": 3, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "String.replaceAll",
             "module": "String",
             "export": "replaceAll",
             "kind": "function",
-            "overloads": 1
+            "overloads": 2,
+            "dual": { "arity": 3, "resolution": "overloads", "dataFirst": [1], "dataLast": [0] }
         },
         {
             "id": "String.search",
@@ -30648,7 +30666,7 @@
             "module": "String",
             "export": "slice",
             "kind": "function",
-            "overloads": 1
+            "overloads": 2
         },
         {
             "id": "String.snakeCase",
@@ -30691,7 +30709,7 @@
             "module": "String",
             "export": "startsWith",
             "kind": "function",
-            "overloads": 1
+            "overloads": 2
         },
         {
             "id": "String.stripMargin",
@@ -30713,7 +30731,7 @@
             "module": "String",
             "export": "substring",
             "kind": "function",
-            "overloads": 1
+            "overloads": 2
         },
         {
             "id": "String.takeLeft",

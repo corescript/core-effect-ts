@@ -12,6 +12,7 @@ import {
     type Resolve,
     resolve,
     setCompiler,
+    setCompilerDependency,
     withDecode,
 } from "../../internal/schema/compilerRegistry.ts";
 import * as Interpreter from "../../internal/schema/interpreter.ts";
@@ -306,6 +307,7 @@ export const runtime = {
     make,
     resolve,
     setCompiler,
+    setCompilerDependency,
     invalid,
     missing: InternalParser.missing,
     missingResult: InternalParser.missingResult,

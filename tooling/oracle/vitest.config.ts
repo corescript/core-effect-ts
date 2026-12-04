@@ -28,7 +28,8 @@ const sources = {
 
 /**
  * A directory with an `index.ts` is a barrel subpath (`effect/schema`); every other specifier names
- * one module file, as upstream's `./*` export does.
+ * one module file, as upstream's `./*` export does. A query (`effect/Metric?copy`, a second instance
+ * of the module) stays after the file's extension.
  */
 const packageAliases = (pattern: string, root: string): Array<Alias> => {
     const barrels = readdirSync(root, { withFileTypes: true })
@@ -40,7 +41,7 @@ const packageAliases = (pattern: string, root: string): Array<Alias> => {
             find: new RegExp(`^${pattern}/${barrel}$`),
             replacement: join(root, barrel, "index.ts"),
         })),
-        { find: new RegExp(`^${pattern}/(.*)$`), replacement: join(root, "$1.ts") },
+        { find: new RegExp(`^${pattern}/([^?]*)(.*)$`), replacement: `${join(root, "$1.ts")}$2` },
     ];
 };
 

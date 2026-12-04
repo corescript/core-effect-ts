@@ -61,6 +61,14 @@ expectEqual(intrinsics.package.name, "@corescript/std", "corescript-intrinsics.j
 expectEqual(effectMap?.dual?.arity, 2, "corescript-intrinsics.json maps Effect.map as a dual");
 
 const Greeter = Context.Service<{ readonly greet: (name: string) => string }>("consumer/Greeter");
+const missingGreeter = Effect.runSync(
+    Effect.flip(Effect.try(() => Context.getUnsafe(Context.empty(), Greeter))),
+);
+expectEqual(
+    Context.isServiceNotFoundError(missingGreeter.cause) ? missingGreeter.cause.key : undefined,
+    "consumer/Greeter",
+    "Context.isServiceNotFoundError",
+);
 const runtime = ManagedRuntime.make(Layer.succeed(Greeter, { greet: name => `Hello, ${name}` }));
 const greeting = await runtime.runPromise(
     Effect.gen(function* () {

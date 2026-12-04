@@ -11,7 +11,7 @@ import { buildSchema } from "./conformanceSchemas.ts";
  * Runs the shared conformance suite (`mise run oracle:conformance:fetch` checks out the commit
  * `conformance.json` pins) with its own TypeScript runner, `effect` aliased to the projection's
  * sources. `ORACLE_TARGET=effect` runs it against upstream's sources at the pinned commit instead,
- * the same check the suite's own repository makes against the published effect@4.1.7.
+ * the same check the suite's own repository makes against the published effect@4.2.0.
  *
  * Against the projection, conformanceStandalone.test.ts also runs every schema-json vector through
  * a standalone module `SchemaAOTCompiler.compileModule` generated when the run starts, in Node,

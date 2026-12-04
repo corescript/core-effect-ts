@@ -139,7 +139,7 @@ export const make = Effect.fnUntraced(function* <
     E,
     R,
     X,
-    const Preload extends boolean = false,
+    const Preload extends boolean | undefined = false,
     SE = never,
     SR = never,
 >(
@@ -161,7 +161,7 @@ export const make = Effect.fnUntraced(function* <
               readonly invalidationSchedule?: Schedule.Schedule<X, unknown, SE, SR> | undefined;
           }
         | undefined,
-): Effect.fn.Return<LayerRef<I, E>, [Preload] extends [true] ? E : never, Scope.Scope | R | SR> {
+): Effect.fn.Return<LayerRef<I, E>, Preload extends true ? E : never, Scope.Scope | R | SR> {
     const context = yield* Effect.context<never>();
 
     const rcRef = yield* RcRef.make({
@@ -324,7 +324,7 @@ export const Service =
         R,
         X,
         const Deps extends ReadonlyArray<Layer.Layer<any, any, any>> = [],
-        const Preload extends boolean = false,
+        const Preload extends boolean | undefined = false,
         SE = never,
         SR = never,
     >(
@@ -352,7 +352,7 @@ export const Service =
              */
             readonly invalidationSchedule?: Schedule.Schedule<X, unknown, SE, SR> | undefined;
         },
-    ): TagClass<Self, Id, I, E, R | SR, [Preload] extends [true] ? E : never, Deps[number]> => {
+    ): TagClass<Self, Id, I, E, R | SR, Preload extends true ? E : never, Deps[number]> => {
         const limit = getStackTraceLimit();
         let creationError: Error | undefined;
         if (limit !== 0) {

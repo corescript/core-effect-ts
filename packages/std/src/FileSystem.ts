@@ -315,7 +315,8 @@ export interface FileSystem {
      */
     readonly realPath: (path: string) => Effect.Effect<string, PlatformError>;
     /**
-     * Remove a file or directory.
+     * Remove a file or directory. A directory must be empty unless `recursive`
+     * is `true`.
      */
     readonly remove: (
         path: string,

@@ -25,10 +25,12 @@
             "Request > batches do not retain completed requests (line 945)": "process.versions.bun, node:v8 (../upstream/packages/effect/test/utils/gc.ts), node:vm (../upstream/packages/effect/test/utils/gc.ts)"
         },
         "adapted/SchemaAOTCompiler.test.ts": {
-            "SchemaAOTCompiler > uses registry fallbacks for operations that were not requested (line 92)": "node:fs, node:url, node:path",
-            "SchemaAOTCompiler > honors enumerable excess checking directly in generated operations (line 118)": "node:fs, node:url, node:path",
-            "SchemaAOTCompiler > initializes dependency operations on first use (line 173)": "node:fs, node:url, node:path",
-            "SchemaAOTCompiler > runs generated decoders without dynamic code generation (line 258)": "node:fs, node:url, node:path, node:child_process, process.execPath"
+            "SchemaAOTCompiler > uses registry fallbacks for operations that were not requested (line 107)": "node:fs, node:url, node:path",
+            "SchemaAOTCompiler > preserves registered dependencies in both directions without initializing them (line 121)": "node:fs, node:url, node:path",
+            "SchemaAOTCompiler > `replaces dependencies only when explicitly targeted: ${order}` (line 159)": "node:fs, node:url, node:path",
+            "SchemaAOTCompiler > honors enumerable excess checking directly in generated operations (line 187)": "node:fs, node:url, node:path",
+            "SchemaAOTCompiler > upgrades an interpreted dependency and initializes its compiled operations on first use (line 227)": "node:fs, node:url, node:path",
+            "SchemaAOTCompiler > runs generated decoders without dynamic code generation (line 304)": "node:fs, node:url, node:path, node:child_process, process.execPath"
         },
         "adapted/SchemaAOTCompilerBuild.test.ts": {
             "SchemaAOTCompilerBuild > writes a deterministic self-installing module (line 28)": "node:fs, node:url, node:path"
@@ -38,14 +40,14 @@
             "stack capture > module loading skips stack formatting at limit zero (line 67)": "vitest vi.resetModules"
         },
         "adapted/Tracer.test.ts": {
-            "Tracer > ended spans > are not retained by finished fibers (line 244)": "process.versions.bun, process.versions.deno, node:v8 (../upstream/packages/effect/test/utils/gc.ts), node:vm (../upstream/packages/effect/test/utils/gc.ts)"
+            "Tracer > ended spans > are not retained by finished fibers (line 292)": "process.versions.bun, process.versions.deno, node:v8 (../upstream/packages/effect/test/utils/gc.ts), node:vm (../upstream/packages/effect/test/utils/gc.ts)"
         },
         "packages/effect/test/BigDecimal.test.ts": {
             "BigDecimal > inspect (line 478)": "require(\"node:util\")"
         },
         "packages/effect/test/Cause.test.ts": {
             "Cause > uses reasons in runtime JSON and Node inspection (line 16)": "node:util",
-            "Cause > pretty > keeps the throw location of defects from sync and suspend (line 710)": "process.versions.bun"
+            "Cause > pretty > keeps the throw location of defects from sync and suspend (line 714)": "process.versions.bun"
         },
         "packages/effect/test/Chunk.test.ts": {
             "Chunk > inspect (line 55)": "require(\"node:util\")"
@@ -60,7 +62,8 @@
             "ConfigProvider > fromEnv > snapshots implicit env when the first lookup runs and shares it with derived providers (line 319)": "@effect/vitest vi.stubEnv"
         },
         "packages/effect/test/Context.test.ts": {
-            "Context > reads services and reference defaults from contexts built by another copy of effect (line 123)": "vitest vi.resetModules"
+            "Context > reads services and reference defaults from contexts built by another copy of effect (line 137)": "@effect/vitest vi.resetModules",
+            "Context > merge does not retain a replaced service (line 234)": "process.versions.bun, process.versions.deno, node:v8 (./utils/gc.ts), node:vm (./utils/gc.ts)"
         },
         "packages/effect/test/Cron.test.ts": {
             "Cron > next and prev follow host DST transitions when no time zone is set (line 889)": "process.env.TZ"
@@ -75,9 +78,9 @@
             "Duration > inspect (line 628)": "require(\"node:util\")"
         },
         "packages/effect/test/Effect.test.ts": {
-            "Effect > a finished fiber releases its continuations, however it ends (line 3167)": "process.versions.bun, process.versions.deno, node:v8 (./utils/gc.ts), node:vm (./utils/gc.ts)",
-            "Effect > Effect.fn > does not retain arguments in the stack frame of forked fibers (line 5098)": "process.versions.bun, process.versions.deno, node:v8 (./utils/gc.ts), node:vm (./utils/gc.ts)",
-            "Effect > AsyncLocalStorage (line 5809)": "node:async_hooks, process.versions.bun, setImmediate"
+            "Effect > a finished fiber releases its continuations, however it ends (line 3269)": "process.versions.bun, process.versions.deno, node:v8 (./utils/gc.ts), node:vm (./utils/gc.ts)",
+            "Effect > Effect.fn > does not retain arguments in the stack frame of forked fibers (line 5200)": "process.versions.bun, process.versions.deno, node:v8 (./utils/gc.ts), node:vm (./utils/gc.ts)",
+            "Effect > AsyncLocalStorage (line 5931)": "node:async_hooks, process.versions.bun, setImmediate"
         },
         "packages/effect/test/Exit.test.ts": {
             "Exit > uses reasons in failed runtime JSON and Node inspection (line 6)": "node:util"
@@ -97,7 +100,7 @@
             "Option > inspect (line 98)": "require(\"node:util\")"
         },
         "packages/effect/test/Pool.test.ts": {
-            "Pool > usage TTL retention (line 1268)": "process.versions.bun, process.versions.deno, node:v8 (./utils/gc.ts), node:vm (./utils/gc.ts)"
+            "Pool > usage TTL retention (line 1288)": "process.versions.bun, process.versions.deno, node:v8 (./utils/gc.ts), node:vm (./utils/gc.ts)"
         },
         "packages/effect/test/Rational.test.ts": {
             "Rational > toString, toJSON, inspect and pipe (line 221)": "node:util"
@@ -116,10 +119,12 @@
             "Schema > SchemaError > inspects as a tagged formatted message (line 121)": "node:util"
         },
         "packages/effect/test/schema/SchemaAOTCompiler.test.ts": {
-            "SchemaAOTCompiler > uses registry fallbacks for operations that were not requested (line 69)": "node:fs, node:url, node:path",
-            "SchemaAOTCompiler > honors enumerable excess checking directly in generated operations (line 90)": "node:fs, node:url, node:path",
-            "SchemaAOTCompiler > initializes dependency operations on first use (line 131)": "node:fs, node:url, node:path",
-            "SchemaAOTCompiler > runs generated decoders without dynamic code generation (line 209)": "node:fs, node:url, node:path, node:child_process, process.execPath"
+            "SchemaAOTCompiler > uses registry fallbacks for operations that were not requested (line 82)": "node:fs, node:url, node:path",
+            "SchemaAOTCompiler > preserves registered dependencies in both directions without initializing them (line 96)": "node:fs, node:url, node:path",
+            "SchemaAOTCompiler > `replaces dependencies only when explicitly targeted: ${order}` (line 131)": "node:fs, node:url, node:path",
+            "SchemaAOTCompiler > honors enumerable excess checking directly in generated operations (line 157)": "node:fs, node:url, node:path",
+            "SchemaAOTCompiler > upgrades an interpreted dependency and initializes its compiled operations on first use (line 191)": "node:fs, node:url, node:path",
+            "SchemaAOTCompiler > runs generated decoders without dynamic code generation (line 266)": "node:fs, node:url, node:path, node:child_process, process.execPath"
         },
         "packages/effect/test/schema/SchemaAOTCompilerBuild.test.ts": {
             "SchemaAOTCompilerBuild > writes a deterministic self-installing module (line 11)": "node:fs, node:url, node:path"

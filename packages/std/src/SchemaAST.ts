@@ -659,9 +659,9 @@ export const Context: new (
         isOptional: boolean,
         isMutable: boolean,
         /** Used for constructor default values (e.g. `withConstructorDefault` API) */
-        // oxlint-disable-next-line @typescript-eslint/no-useless-default-assignment -- upstream's parameter, kept so the declaration matches effect@4.1.7
+        // oxlint-disable-next-line @typescript-eslint/no-useless-default-assignment -- upstream's parameter, kept so the declaration matches effect@4.2.0
         constructorDefault: Effect.Effect<unknown, SchemaIssue.Issue> | undefined = undefined,
-        // oxlint-disable-next-line @typescript-eslint/no-useless-default-assignment -- upstream's parameter, kept so the declaration matches effect@4.1.7
+        // oxlint-disable-next-line @typescript-eslint/no-useless-default-assignment -- upstream's parameter, kept so the declaration matches effect@4.2.0
         annotations: Schema.Annotations.Key<unknown> | undefined = undefined,
     ) {
         this.isOptional = isOptional;
@@ -709,13 +709,13 @@ abstract class ASTNodeImpl implements ASTNode {
     readonly context: Context | undefined;
 
     constructor(
-        // oxlint-disable-next-line @typescript-eslint/no-useless-default-assignment -- upstream's parameter, kept so the declaration matches effect@4.1.7
+        // oxlint-disable-next-line @typescript-eslint/no-useless-default-assignment -- upstream's parameter, kept so the declaration matches effect@4.2.0
         annotations: Schema.Annotations.Annotations | undefined = undefined,
-        // oxlint-disable-next-line @typescript-eslint/no-useless-default-assignment -- upstream's parameter, kept so the declaration matches effect@4.1.7
+        // oxlint-disable-next-line @typescript-eslint/no-useless-default-assignment -- upstream's parameter, kept so the declaration matches effect@4.2.0
         checks: Checks | undefined = undefined,
-        // oxlint-disable-next-line @typescript-eslint/no-useless-default-assignment -- upstream's parameter, kept so the declaration matches effect@4.1.7
+        // oxlint-disable-next-line @typescript-eslint/no-useless-default-assignment -- upstream's parameter, kept so the declaration matches effect@4.2.0
         encoding: Encoding | undefined = undefined,
-        // oxlint-disable-next-line @typescript-eslint/no-useless-default-assignment -- upstream's parameter, kept so the declaration matches effect@4.1.7
+        // oxlint-disable-next-line @typescript-eslint/no-useless-default-assignment -- upstream's parameter, kept so the declaration matches effect@4.2.0
         context: Context | undefined = undefined,
     ) {
         this.annotations = annotations;
@@ -2441,7 +2441,7 @@ export function getAST<S extends { readonly ast: AST }>(self: S): S["ast"] {
 /** @internal */
 export function tuple<Elements extends Schema.Tuple.Elements>(
     elements: Elements,
-    // oxlint-disable-next-line @typescript-eslint/no-useless-default-assignment -- upstream's parameter, kept so the declaration matches effect@4.1.7
+    // oxlint-disable-next-line @typescript-eslint/no-useless-default-assignment -- upstream's parameter, kept so the declaration matches effect@4.2.0
     checks: Checks | undefined = undefined,
 ): Arrays {
     return new Arrays(
@@ -3144,7 +3144,7 @@ export const Filter: new <E>(
 
     constructor(
         run: (input: E, self: AST, options: ParseOptions) => SchemaIssue.Issue | undefined,
-        // oxlint-disable-next-line @typescript-eslint/no-useless-default-assignment -- upstream's parameter, kept so the declaration matches effect@4.1.7
+        // oxlint-disable-next-line @typescript-eslint/no-useless-default-assignment -- upstream's parameter, kept so the declaration matches effect@4.2.0
         annotations: Schema.Annotations.Filter | undefined = undefined,
         /**
          * Whether the parsing process should be aborted after this check has failed.
@@ -3208,7 +3208,7 @@ export const FilterGroup: new <E>(
 
     constructor(
         checks: readonly [Check<E>, ...Array<Check<E>>],
-        // oxlint-disable-next-line @typescript-eslint/no-useless-default-assignment -- upstream's parameter, kept so the declaration matches effect@4.1.7
+        // oxlint-disable-next-line @typescript-eslint/no-useless-default-assignment -- upstream's parameter, kept so the declaration matches effect@4.2.0
         annotations: Schema.Annotations.Filter | undefined = undefined,
     ) {
         super();

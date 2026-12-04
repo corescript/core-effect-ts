@@ -1,5 +1,5 @@
 // Adapted from upstream Effect's `packages/effect/test/schema/SchemaAOTCompilerBuild.test.ts` at
-// commit ddc5b589c6 (MIT; see ../THIRD_PARTY_NOTICES.md). The projection runs this copy in place of
+// commit b16fde22dd (MIT; see ../THIRD_PARTY_NOTICES.md). The projection runs this copy in place of
 // the original, which `ORACLE_TARGET=effect` runs (`runtime.replaced` in ../manifest.ts). Changed:
 //
 // - DEV-003: generated modules import `@corescript/std/SchemaAST`, which "SchemaAOTCompilerBuild >

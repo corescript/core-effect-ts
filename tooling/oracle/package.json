@@ -2,7 +2,7 @@
     "name": "@corescript/oracle",
     "version": "0.0.0",
     "private": true,
-    "description": "Upstream effect@4.1.7's own tests, run against @corescript/std.",
+    "description": "Upstream effect@4.2.0's own tests, run against @corescript/std.",
     "license": "MIT",
     "type": "module",
     "devDependencies": {

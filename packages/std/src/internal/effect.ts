@@ -539,7 +539,7 @@ const fiberVariance = {
 let nextFiberId = 0;
 
 interface AsyncContext {
-    runInAsyncScope<This, Arg, R>(fn: (this: This, arg: Arg) => R, thisArg: This, arg: Arg): R;
+    runInAsyncScope<R>(fn: () => R): R;
     emitDestroy(): void;
 }
 
@@ -666,14 +666,22 @@ export class FiberImpl<A = any, E = any> implements Fiber.Fiber<A, E> {
         } else if (this._asyncContext !== undefined) {
             const asyncContext = this._asyncContext;
             this._asyncContext = undefined;
+            let entered = false;
             try {
-                // oxlint-disable-next-line @typescript-eslint/unbound-method -- runInAsyncScope calls it with `this` as the receiver
-                return asyncContext.runInAsyncScope(this.evaluate, this, effect);
+                return asyncContext.runInAsyncScope(() => {
+                    entered = true;
+                    return this.evaluate(effect);
+                });
+            } catch (error) {
+                if (entered) throw error;
+                // Runtimes like Cloudflare Workers refuse to enter a context captured
+                // during a request that has ended, so resume without it.
             } finally {
                 // Each captured context is resumed once, so release it for async_hooks
                 // consumers like vitest's detectAsyncLeaks.
                 asyncContext.emitDestroy();
             }
+            return this.evaluate(effect);
         } else if (this._yielded !== undefined) {
             const yielded = this._yielded as () => void;
             this._yielded = undefined;
@@ -855,7 +863,8 @@ export class FiberImpl<A = any, E = any> implements Fiber.Fiber<A, E> {
         // the derived cache object is computed once per root and shared by all
         // fibers running with that root (forked fibers reuse the parent's).
         const root: any = (context as any).cacheRoot;
-        const cache: Fiber.Fiber.Cache = (root._fiberCache ??= makeFiberContextCache(context));
+        const cache: Fiber.Fiber.Cache = (root._fiberCache ??=
+            deriveFiberContextCache(previous, context) ?? makeFiberContextCache(context));
         if (this.cache?.scheduler !== cache.scheduler) {
             this._dispatcher = undefined;
         }
@@ -867,6 +876,14 @@ export class FiberImpl<A = any, E = any> implements Fiber.Fiber<A, E> {
     }
 }
 
+// Annotation keeps the first frame, so skip it once every reason has one.
+const needsStackFrame = (cause: Cause.Cause<unknown>): boolean => {
+    for (let i = 0; i < cause.reasons.length; i++) {
+        if (!cause.reasons[i].annotations.has(CauseStackTrace)) return true;
+    }
+    return false;
+};
+
 // The fiber's step on an `Exit` (see core.ts's ExitProto). Installed when this module loads, which
 // any program that can evaluate an `Exit` has done: only a FiberImpl evaluates primitives.
 ExitSuccessProto[evaluate] = function (fiber) {
@@ -876,7 +893,7 @@ ExitSuccessProto[evaluate] = function (fiber) {
 ExitFailureProto[evaluate] = function (fiber) {
     let cause: Cause.Cause<unknown> = this[args];
     let annotated = false;
-    if (fiber.cache.stackFrame) {
+    if (fiber.cache.stackFrame && needsStackFrame(cause)) {
         cause = causeAnnotateMap(cause, new Map([[CauseStackTrace, fiber.cache.stackFrame]]));
         annotated = true;
     }
@@ -899,6 +916,23 @@ ExitFailureProto[evaluate] = function (fiber) {
     return cont
         ? cont[contE](cause, fiber, annotated ? undefined : this)
         : fiber.yieldWith(annotated ? exitFailCause(cause) : this);
+};
+
+// Traced calls usually add one span or stack frame overlay on top of the
+// previous context, so copy its cache with that field replaced. Checking the
+// base rules out an unrelated flat `previous`.
+const deriveFiberContextCache = (previous: any, context: any): Fiber.Fiber.Cache | undefined => {
+    const overlay = context.overlay;
+    const cache: Fiber.Fiber.Cache | undefined = previous?.cacheRoot._fiberCache;
+    if (
+        cache === undefined ||
+        overlay === undefined ||
+        overlay.parent !== previous.overlay ||
+        context.base !== previous.base
+    )
+        return;
+    if (overlay.key === ParentSpanKey) return { ...cache, span: overlay.value };
+    if (overlay.key === CurrentStackFrameKey) return { ...cache, stackFrame: overlay.value };
 };
 
 const makeFiberContextCache = (context: Context.Context<never>): Fiber.Fiber.Cache => {
@@ -1514,8 +1548,9 @@ const fnStackCleaner = makeStackCleaner(2);
 /** @internal */
 export const fn: typeof Effect.fn = function () {
     const nameFirst = typeof arguments[0] === "string";
+    const curried = nameFirst || (arguments.length === 1 && typeof arguments[0] === "object");
     const name = nameFirst ? arguments[0] : "Effect.fn";
-    const spanOptions = nameFirst ? arguments[1] : undefined;
+    const options = nameFirst ? arguments[1] : curried ? arguments[0] : undefined;
 
     const prevLimit = getStackTraceLimit();
     let defError: Error | undefined;
@@ -1525,9 +1560,9 @@ export const fn: typeof Effect.fn = function () {
         setStackTraceLimit(prevLimit);
     }
 
-    if (nameFirst) {
+    if (curried) {
         return (body: Function | { readonly self: any }, ...pipeables: Array<Function>) =>
-            makeFn(name, body, defError, pipeables, nameFirst, spanOptions);
+            makeFn(name, body, defError, pipeables, nameFirst, options);
     }
 
     return makeFn(
@@ -1536,7 +1571,7 @@ export const fn: typeof Effect.fn = function () {
         defError,
         Array.prototype.slice.call(arguments, 1),
         nameFirst,
-        spanOptions,
+        options,
     );
 } as any;
 
@@ -1546,11 +1581,18 @@ const makeFn = (
     defError: Error | undefined,
     pipeables: Array<Function>,
     addSpan: boolean,
-    spanOptions: Tracer.SpanOptionsNoTrace | undefined,
+    options:
+        | (Tracer.SpanOptionsNoTrace & { readonly captureStackTrace?: boolean | undefined })
+        | undefined,
 ) => {
     const body = fnBody(bodyOrOptions, pipeables);
     const definitionName = `${name} (definition)`;
     const definitionStack = defError ? fnStackCleaner(() => defError.stack) : constUndefined;
+    const definitionFrame = (prev: StackFrame | undefined): StackFrame => ({
+        name: definitionName,
+        stack: definitionStack,
+        parent: prev,
+    });
     // Built outside the traced function so the frame cannot capture its `arguments`,
     // which forked fibers inheriting the frame would otherwise keep alive.
     const makeCallFrame =
@@ -1558,12 +1600,9 @@ const makeFn = (
         (prev: StackFrame | undefined): StackFrame => ({
             name,
             stack: callError ? fnStackCleaner(() => callError.stack) : constUndefined,
-            parent: {
-                name: definitionName,
-                stack: definitionStack,
-                parent: prev,
-            },
+            parent: definitionFrame(prev),
         });
+    const captureCallSite = options?.captureStackTrace !== false;
 
     return defineFunctionLength(body.length, function (this: any, ...args: Array<any>) {
         let result = suspend(() => {
@@ -1576,18 +1615,21 @@ const makeFn = (
         if (!isEffect(result)) {
             return result;
         }
-        const prevLimit = getStackTraceLimit();
-        let callError: Error | undefined;
-        if (prevLimit !== 0) {
-            setStackTraceLimit(2);
-            callError = new globalThis.Error();
-            setStackTraceLimit(prevLimit);
+        let frame = definitionFrame;
+        // Captured here so the two-frame stack starts at the caller
+        if (captureCallSite) {
+            const prevLimit = getStackTraceLimit();
+            let callError: Error | undefined;
+            if (prevLimit !== 0) {
+                setStackTraceLimit(2);
+                callError = new globalThis.Error();
+                setStackTraceLimit(prevLimit);
+            }
+            frame = makeCallFrame(callError);
         }
-        return updateService(
-            addSpan ? useSpan(name, spanOptions!, span => provideParentSpan(result, span)) : result,
-            CurrentStackFrame,
-            makeCallFrame(callError),
-        );
+        return addSpan
+            ? withSpanAndFrame(result, name, options, frame)
+            : updateService(result, CurrentStackFrame, frame);
     });
 };
 
@@ -2524,15 +2566,17 @@ export const provideService: {
         service: Context.Key<I, S>,
         implementation: S,
     ): Effect.Effect<A, E, Exclude<R, I>>;
-} = function (this: any) {
-    if (arguments.length === 1) {
-        return dual(2, (self, impl) => provideServiceImpl(self, arguments[0], impl)) as any;
+} = function (first: any, second?: any, third?: any) {
+    switch (arguments.length) {
+        case 1:
+            return dual(2, (self: any, implementation: any) =>
+                provideServiceImpl(self, first, implementation),
+            );
+        case 2:
+            return (self: any) => provideServiceImpl(self, first, second);
     }
-    return dual(3, (self, service, impl) => provideServiceImpl(self, service, impl)).apply(
-        this,
-        arguments as any,
-    ) as any;
-};
+    return provideServiceImpl(first, second, third);
+} as any;
 
 const provideServiceImpl = <A, E, R, I, S>(
     self: Effect.Effect<A, E, R>,
@@ -2559,7 +2603,7 @@ export const provideServiceEffect: {
         service: Context.Key<I, S>,
         acquire: Effect.Effect<S, E2, R2>,
     ): Effect.Effect<A, E | E2, Exclude<R, I> | R2> =>
-        flatMap(acquire, implementation => provideService(self, service, implementation)),
+        flatMap(acquire, implementation => provideServiceImpl(self, service, implementation)),
 );
 
 // ----------------------------------------------------------------------------
@@ -4923,33 +4967,43 @@ export const all = <
     options?: O,
 ): Effect.All.Return<Arg, O> => {
     if (isIterable(arg)) {
-        return options?.mode === "result"
-            ? (forEach as any)(arg, result, options)
-            : (forEach as any)(arg, identity, options);
+        return (forEach as any)(arg, options?.mode === "result" ? result : identity, options);
     }
     const fields = arg as Record<PropertyKey, Effect.Effect<any, any, any>>;
     if (options?.discard) {
         const effects = InternalRecord.ownEnumerableKeys(fields).map(key => fields[key]);
-        return options.mode === "result"
-            ? (forEach as any)(effects, result, options)
-            : (forEach as any)(effects, identity, options);
+        return (forEach as any)(effects, options.mode === "result" ? result : identity, options);
     }
-    return suspend(() =>
-        map(
-            forEach(
-                InternalRecord.ownEnumerableKeys(fields).map(key => [key, fields[key]] as const),
-                ([key, effect]) =>
-                    map(
-                        options?.mode === "result" ? result(effect) : effect,
-                        value => [key, value] as const,
-                    ),
-                {
-                    concurrency: options?.concurrency,
-                },
+    const f = (effect: Effect.Effect<any, any, any>) =>
+        options?.mode === "result" ? result(effect) : effect;
+    return suspend(() => {
+        const keys = InternalRecord.ownEnumerableKeys(fields);
+        return map(
+            (forEach as any)(
+                keys.map(key => fields[key]),
+                f,
+                { concurrency: options?.concurrency },
             ),
-            Object.fromEntries,
-        ),
-    ) as any;
+            (values: Array<unknown>) => {
+                const out: Record<PropertyKey, unknown> = {};
+                for (let i = 0; i < keys.length; i++) {
+                    const key = keys[i];
+                    // Like Object.fromEntries, bypass inherited setters such as __proto__
+                    if (key in out) {
+                        Object.defineProperty(out, key, {
+                            value: values[i],
+                            writable: true,
+                            enumerable: true,
+                            configurable: true,
+                        });
+                    } else {
+                        out[key] = values[i];
+                    }
+                }
+                return out;
+            },
+        );
+    }) as any;
 };
 
 /** @internal */
@@ -5242,30 +5296,50 @@ export const head = <A, E, R>(
         return result.done ? fail(new NoSuchElementError()) : succeed(result.value);
     });
 
+const arrayValues = Array.prototype[Symbol.iterator];
+const noArgs: [] = [];
+
+// Runs inside the `suspend` of `forEach`.
 const forEachSequential = <A, B, E, R>(
     iterable: Iterable<A>,
     f: (a: A, index: number) => Effect.Effect<B, E, R>,
     options?: {
         readonly discard?: boolean | undefined;
     },
-) =>
-    suspend(() => {
-        const out: Array<B> | undefined = options?.discard ? undefined : [];
-        const iterator = iterable[Symbol.iterator]();
+): Effect.Effect<any, E, R> => {
+    const out: Array<B> | undefined = options?.discard ? undefined : [];
+    const iterate = iterable[Symbol.iterator];
+    let index = 0;
+    let loop: Effect.Effect<void, E, R>;
+    if (iterate === arrayValues && Array.isArray(iterable)) {
+        // Reads and truncates `length` once per step, as the array iterator does
+        // (proxies over arrays can return any length), without allocating a result
+        // object per item. Typed arrays and other receivers use the iterator.
+        const items = iterable as ReadonlyArray<A>;
+        let length = Math.trunc(items.length);
+        if (!(length > 0)) return out ? succeed(out) : void_;
+        loop = whileLoop({
+            while: () => index < length,
+            body: () => f(items[index], index++),
+            step: b => {
+                if (out) out.push(b);
+                length = Math.trunc(items.length);
+            },
+        });
+    } else {
+        const iterator = Reflect.apply(iterate, iterable, noArgs);
         let state = iterator.next();
-        let index = 0;
-        return as(
-            whileLoop({
-                while: () => !state.done,
-                body: () => f(state.value!, index++),
-                step: b => {
-                    if (out) out.push(b);
-                    state = iterator.next();
-                },
-            }),
-            out,
-        );
-    });
+        loop = whileLoop({
+            while: () => !state.done,
+            body: () => f(state.value!, index++),
+            step: b => {
+                if (out) out.push(b);
+                state = iterator.next();
+            },
+        });
+    }
+    return out ? as(loop, out) : loop;
+};
 
 /** @internal */
 export const resolveConcurrency = (concurrency: Concurrency | undefined): number =>
@@ -6574,18 +6648,48 @@ export const withSpan: {
 } = function () {
     const dataFirst = typeof arguments[0] !== "string";
     const name = dataFirst ? arguments[1] : arguments[0];
-    const traceOptions = addSpanStackTrace(arguments[2]);
+    const captured = addSpanStackTrace(arguments[2]).captureStackTrace;
+    const stack = typeof captured === "function" ? captured : constUndefined;
+    const frame = (parent: StackFrame | undefined, span: Tracer.Span): StackFrame => ({
+        name: span.name,
+        stack,
+        parent,
+    });
     if (dataFirst) {
-        const self = arguments[0];
-        return useSpan(name, arguments[2], span => withParentSpan(self, span, traceOptions));
+        return withSpanAndFrame(arguments[0], name, arguments[2], frame);
     }
     const fnArg = typeof arguments[1] === "function" ? arguments[1] : undefined;
     const options = fnArg ? undefined : arguments[1];
     return (self: Effect.Effect<any, any, any>, ...args: any) =>
-        useSpan(name, fnArg ? fnArg(...args) : options, span =>
-            withParentSpan(self, span, traceOptions),
-        );
+        withSpanAndFrame(self, name, fnArg ? fnArg(...args) : options, frame);
 } as any;
+
+const withSpanAndFrame = <A, E, R>(
+    self: Effect.Effect<A, E, R>,
+    name: string,
+    options: Tracer.SpanOptionsNoTrace | undefined,
+    frame: (parent: StackFrame | undefined, span: Tracer.Span) => StackFrame,
+): Effect.Effect<A, E, Exclude<R, Tracer.ParentSpan>> =>
+    withFiber(fiber => {
+        const span = makeSpanUnsafe(fiber, name, options);
+        const clock = fiber.getRef(ClockRef);
+        const timingEnabled = fiber.getRef(TracerTimingEnabled);
+        const context = fiber.context;
+        onExitUnsafe(fiber, exit => {
+            fiber.setContext(context);
+            // A separate Effect lets the tracer context hook run with the restored context before ending the span.
+            if (fiber.cache.tracerContext) return endSpan(span, exit, clock, timingEnabled);
+            endSpanUnsafe(span, exit, clock, timingEnabled);
+        });
+        fiber.setContext(
+            Context.add(
+                Context.add(context, Tracer.ParentSpan, span),
+                CurrentStackFrame,
+                frame(fiber.cache.stackFrame, span),
+            ),
+        );
+        return self as any;
+    });
 
 /** @internal */
 export const annotateSpans: {
