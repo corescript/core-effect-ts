@@ -12,13 +12,13 @@ supersedes: []
 
 ## Summary
 
-Graduate `@corescript/ui-navigation` from a vendored template prototype into a published npm package in `core-effect-ts`, providing a Navigation API router over `@corescript/ui-cell` page cells and typed progressive-enhancement route actions with Pitlane-style installed documentation, consumer verification, and an example preview.
+Graduate `@corescript/ui-navigation` from a vendored template prototype into a published npm package in `core-effect-ts`, providing a Navigation API router over `@corescript/ui-cell` page cells, `Navigation.redirect` and `Navigation.notFound` outcomes, and typed progressive-enhancement route actions with Pitlane-style installed documentation, consumer verification, and an example preview.
 
 ## Motivation
 
-Effect UI's built-in `BrowserRouter` commits URLs synchronously before page data loads, has no route middleware or precommit loading phase, and leaves ordinary HTML `<form method="post">` submissions unhandled. Applications built on `@corescript/ui-cell` need a router that holds navigation until middleware passes and the destination page's blocking cell subtree settles, redirects guarded routes before their URL ever shows, and executes typed POST route actions both in the browser and on the server when JavaScript is disabled.
+Effect UI's built-in `BrowserRouter` commits URLs synchronously before page data loads, has no route middleware or precommit loading phase, and leaves ordinary HTML `<form method="post">` submissions unhandled. Applications built on `@corescript/ui-cell` need a router that holds navigation until middleware passes and the destination page's blocking cell subtree settles, redirects guarded routes before their URL ever shows, handles route-level not-found outcomes cleanly across browser and SSR, and executes typed POST route actions both in the browser and on the server when JavaScript is disabled.
 
-Today, `@corescript/ui-navigation` lives only as a private vendored prototype inside `agentic-projects` (`web-utility/packages/ui-navigation/` on the `templates/effect` branch). Graduating it into `core-effect-ts` beside `@corescript/ui-cell` (`proposal.0001`) turns it into a versioned, publishable ESM package with built declarations, consumer checks, installed agent documentation, and a live preview app. Because it is web-specific TypeScript built on Effect UI and browser Navigation/History APIs rather than a cross-target CoreScript language contract, it belongs in `core-effect-ts` rather than `corescript/evolution`.
+Today, `@corescript/ui-navigation` lives only as a private vendored prototype inside `agentic-projects` (`web-utility/packages/ui-navigation/` on the `templates/effect` branch). Graduating it into `core-effect-ts` beside `@corescript/ui-cell` (`proposal.0001`) turns it into a versioned, publishable ESM package with built declarations, consumer checks, installed agent documentation, and a live preview app, and moves navigation outcomes (`Navigation.redirect`, `Navigation.notFound`) out of `Cell` into `@corescript/ui-navigation` where routing and HTTP status semantics belong. Because it is web-specific TypeScript built on Effect UI and browser Navigation/History APIs rather than a cross-target CoreScript language contract, it belongs in `core-effect-ts` rather than `corescript/evolution`.
 
 Implementation of this proposal depends on `proposal.0001` (`@corescript/ui-cell`) landing first.
 
@@ -43,17 +43,18 @@ Implementation of this proposal depends on `proposal.0001` (`@corescript/ui-cell
   - `RouteAction.remote` posts raw multipart `FormData` via `HttpClient` / `FetchHttpClient` with `Accept: application/vnd.effect-ui-action+json`.
 - **Current `core-effect-ts` architecture** (repository observation):
   - `@corescript/std` currently covers `effect@4.2.0`'s standard library and HTTP header/cookie/multipart primitives, not `effect/ui` or `effect/http`'s `HttpClient`/`HttpRouter`.
-  - `proposal.0001` adds `@corescript/ui-cell`, revises `VISION.md` to cover web-only Effect UI packages peer-depending on `effect`, and introduces Pitlane-style installed documentation and automated doc checks in `tooling/docgen/`.
+  - `proposal.0001` adds `@corescript/ui-cell` with pure Effect typed errors and a router-free `Cell.Escalated` / `Cell.Escalation` protocol, revises `VISION.md` to cover web-only Effect UI packages peer-depending on `effect`, and introduces Pitlane-style installed documentation and automated doc checks in `tooling/docgen/`.
 
 ### Relevant constraints and principles
 
 - **Web-only scope in `core-effect-ts`**: `@corescript/ui-navigation` targets browser and edge/Node SSR TypeScript hosts and is excluded from CS-0002's cross-target suites (`oracle`, `api-diff`, `layers`, `intrinsics`, `benchmarks`).
 - **Temporary `effect` peer dependency, projection-ready**: `@corescript/ui-navigation` peer-depends on `effect` (`~4.2.0`) and `@corescript/ui-cell` (`workspace:^`), with zero runtime `dependencies`. Keeping `effect` as a `peerDependency` preserves a single Effect runtime per program and lets consumers switch to a CoreScript projection via package-manager or bundler aliases; `@corescript/ui-navigation` will switch directly to the CoreScript projection as soon as `effect/ui` and `effect/http` are projected.
-- **Navigation and action principles** (settled in the prototype and preserved as-is):
+- **Navigation and action principles**:
   - Public `effect` and `effect/ui` APIs only; no fork, patch, or private imports.
   - Navigation API is the primary browser primitive, with automatic fallback to `HistoryRouter` where `window.navigation` is absent and runtime precommit detection where precommit handlers are unavailable.
   - Ordinary HTML `<a>` and `<form>` elements with progressive enhancement (no proprietary link or form components).
-  - Route table owns page cells, middleware, shell, and route actions; `table.Root` wraps the app in a root cell providing `Cell.layer`.
+  - Navigation outcomes (`Navigation.Redirect` / `Navigation.redirect` and `Navigation.NotFound` / `Navigation.notFound`) live in `@corescript/ui-navigation` and implement `Cell.Escalated`, so they work uniformly in `RouteTable` middleware, page cells, and blocking descendant cells while keeping `@corescript/ui-cell` router-free.
+  - Route table owns page cells, middleware, shell, and route actions; `table.Root` wraps the app in a root cell providing `Cell.layer` and `Cell.Escalation`.
   - Cancel-and-replay is accepted for v1, with documented `navigateerror` filtering guidance.
   - Privacy by construction: `FormData` and action inputs never enter entry state, `info`, lifecycle state, action state, or tracing spans.
 - **Platform & packaging rules** ([AGENTS.md](../AGENTS.md)):
@@ -63,33 +64,34 @@ Implementation of this proposal depends on `proposal.0001` (`@corescript/ui-cell
 ### Quality bar
 
 1. Links, GET forms, hash changes, and in-app `location` changes to app-owned routes commit only after middleware passes and the destination page's blocking cell subtree settles, with zero duplicate fetches after swap.
-2. Middleware redirects commit the redirect target directly without exposing the guarded URL; not-found and failures render inside the root/page cell at the destination URL.
-3. With precommit support, the browser holds the URL and loading indicator and its stop button aborts the navigation; without precommit, the engine holds the URL itself; on non-cancelable traversals or upstream navigation Commands (`Router.push`, etc.), the URL commits first while the root cell holds the old page marked busy and `Router.unsettled`.
-4. Only one navigation operation is active at a time; supersession interrupts the previous operation fiber cleanly.
-5. Plain `<form method="post">` actions decode `FormData` via `Schema.fromFormData` (preserving repeated fields, `File`s, and submitters), run route middleware, invalidate `reactivityKeys` on every post-start exit, deliver typed state through `RouteAction.subscription`, and work identically without JavaScript via `RouteActionHttp` (`303`, `422` + hydrated `ActionResults`, `500`, or JSON action media type).
-6. External links, downloads, reloads, cross-document traversals, `rel="external"`, third-party `pushState`, and unregistered POSTs remain native.
-7. `NavigationRouter` preserves `BrowserRouter`'s host behaviors (scroll, focus, live-region announcements, unload warning, late `#hash`, link intent, shadow roots).
-8. Every public export and every type referenced in a public signature across all eight modules is exported and carries a TSDoc summary, verified in `mise run check`.
-9. The packed tarball installs, type-checks, and runs cleanly in an isolated consumer on Node 22, Node 24, and the pinned Node, and ships standalone Markdown `README.md`, `guides/`, and `INDEX.md`.
+2. `Navigation.redirect` from middleware, a page cell, or a blocking child cell commits the redirect target directly without exposing the guarded URL; a post-mount `Navigation.redirect` (e.g., from a pending or reloaded cell) replaces the current entry via `Cell.Escalation`.
+3. `Navigation.notFound` from middleware, a page cell, or a blocking child cell renders `RouteTable`'s `notFound` view at the destination URL (and lets SSR answer 404); local cell failures stay inside their cell.
+4. With precommit support, the browser holds the URL and loading indicator and its stop button aborts the navigation; without precommit, the engine holds the URL itself; on non-cancelable traversals or upstream navigation Commands (`Router.push`, etc.), the URL commits first while the root cell holds the old page marked busy and `Router.unsettled`.
+5. Only one navigation operation is active at a time; supersession interrupts the previous operation fiber cleanly.
+6. Plain `<form method="post">` actions decode `FormData` via `Schema.fromFormData` (preserving repeated fields, `File`s, and submitters), run route middleware, invalidate `reactivityKeys` on every post-start exit, deliver typed state through `RouteAction.subscription`, and work identically without JavaScript via `RouteActionHttp` (`303`, `422` + hydrated `ActionResults`, `500`, or JSON action media type).
+7. External links, downloads, reloads, cross-document traversals, `rel="external"`, third-party `pushState`, and unregistered POSTs remain native.
+8. `NavigationRouter` preserves `BrowserRouter`'s host behaviors (scroll, focus, live-region announcements, unload warning, late `#hash`, link intent, shadow roots).
+9. Every public export and every type referenced in a public signature across all eight modules is exported and carries a TSDoc summary, verified in `mise run check`.
+10. The packed tarball installs, type-checks, and runs cleanly in an isolated consumer on Node 22, Node 24, and the pinned Node, and ships standalone Markdown `README.md`, `guides/`, and `INDEX.md`.
 
 ### Remaining uncertainty
 
 - **Safari precommit behavior in the wild**: Safari's precommit support has inconsistent compatibility reports; runtime detection with optional self-test falls back safely when precommit is unsupported.
 - **Browser CI vs local matrix**: Chromium runs in CI beside the gate; Firefox and WebKit quirks (such as history-UI traversal behavior or `formmethod` overrides) are verified via the local multi-browser Playwright Mise task before releases and browser-driver changes.
 - **Effect UI & HTTP upstream stability**: `effect/ui` is unstable in `effect@4.2.0`; the `~4.2.0` peer range isolates breaking changes in minor releases until the CoreScript projection covers `effect/ui` and `effect/http`.
-- **Ownership of `redirect` / `notFound` outcomes**: Settling where `redirect` and `notFound` live (`@corescript/ui-cell` vs `@corescript/ui-navigation` vs typed errors) affects how middleware and page cells report them (see Open questions).
 
 ## Existing baseline
 
 The direct baseline is the private prototype in `agentic-projects` (`templates/effect` branch, `web-utility/packages/ui-navigation/`, specified by `proposals/0005-effect-ui-navigation.md`).
 
 - **Preserve**:
-  - All eight public modules and their complete APIs: `RouteTable`, `Navigation`, `NavigationDriver`, `NavigationRouter`, `HistoryRouter`, `MemoryRouter`, `RouteAction`, and `RouteActionHttp`.
+  - All eight public modules and their core APIs: `RouteTable`, `Navigation`, `NavigationDriver`, `NavigationRouter`, `HistoryRouter`, `MemoryRouter`, `RouteAction`, and `RouteActionHttp`.
   - The internal architecture: single-active-operation `FiberHandle` engine, root Subscription query-cache bridge, cancel-and-replay History adapter over `Router.make`, Navigation API / History / Memory drivers, `BrowserRouter`-equivalent host behavior (`dom`, `lateHash`, `links`, `settle`), additive `RouteAction.layer`, and `RouteActionHttp` workerd-compatible server integration.
   - All deterministic unit/integration tests (`Navigation.memory.test.ts`, `RouteAction.memory.test.ts`, `RouteActionHttp.test.ts`, `additive.test.ts`, `internal/engine.test.ts`, `internal/host.test.ts`, `internal/drivers/navigationApi.test.ts`) and Playwright e2e specs (`e2e/*.spec.ts`).
   - The interactive demo app (`demo/`).
 - **Change / graduate for `core-effect-ts`**:
   - Update imports and terminology from the vendored `@corescript/ui-frame` (`Frame`) prototype to `@corescript/ui-cell` (`Cell`) from `proposal.0001`.
+  - Move `Redirect` / `redirect` and `NotFound` / `notFound` out of `Cell` into `Navigation` (`Navigation.Redirect`, `Navigation.redirect`, `Navigation.NotFound`, `Navigation.notFound`, each implementing `Cell.Escalated`), and provide `Cell.Escalation` from `table.Root` to handle post-mount `Navigation.Redirect` and `Navigation.NotFound` outcomes.
   - Move from `"private": true` raw TypeScript exports (`".": "./src/index.ts"`) to a built, publishable ESM package (`dist/esm/*.js` + `.d.ts` + `.js.map`) with subpath exports for every public module, `publint --strict`, `consumer/`, and Knope release integration.
   - Replace `"dependencies": { "@corescript/ui-frame": "workspace:*", "effect": "4.2.0" }` with `"peerDependencies": { "@corescript/ui-cell": "workspace:^", "effect": "~4.2.0" }` (keeping both in `devDependencies` for workspace tests/builds).
   - Move `demo/` into `examples/ui-navigation/` importing `@corescript/ui-navigation` and `@corescript/ui-cell` by package name so the published package contains no demo code and the example serves as the owner preview.
@@ -98,18 +100,24 @@ The direct baseline is the private prototype in `agentic-projects` (`templates/e
 
 ## Proposed solution
 
-Publish `@corescript/ui-navigation` from `packages/ui-navigation/` in `core-effect-ts`, graduating the proven prototype API, drivers, route actions, and tests over `@corescript/ui-cell`, paired with Pitlane-style installed documentation, consumer checks, Chromium e2e in CI (plus a local Chromium/Firefox/WebKit task), and an `examples/ui-navigation/` preview app.
+Publish `@corescript/ui-navigation` from `packages/ui-navigation/` in `core-effect-ts`, graduating the proven prototype router, drivers, and route actions over `@corescript/ui-cell`, owning `Navigation.redirect` and `Navigation.notFound` via `Cell.Escalated` / `Cell.Escalation`, and pairing it with Pitlane-style installed documentation, consumer checks, Chromium e2e in CI (plus a local Chromium/Firefox/WebKit task), and an `examples/ui-navigation/` preview app.
 
 ```ts
-import { Cell } from "@corescript/ui-cell";
-import { NavigationRouter, RouteAction, RouteTable } from "@corescript/ui-navigation";
+import { Navigation, NavigationRouter, RouteAction, RouteTable } from "@corescript/ui-navigation";
 import { Effect, Layer } from "effect";
 import { Router } from "effect/ui";
 import { BrowserHost } from "effect/ui/html";
 
 export const table = RouteTable.make(AppRoute, {
     pages: { Notes: NotesPage, Note: NotesPage, Archive: ArchivePage, NotFound: NotFoundPage },
-    middleware: [requireSessionForArchive],
+    middleware: [
+        route =>
+            Effect.gen(function* () {
+                if (route._tag === "Archive" && !(yield* Session.signedIn)) {
+                    return yield* Navigation.redirect(AppRoute, AppRoute.SignIn());
+                }
+            }),
+    ],
     shell: Layout,
     actions: [CreateNote],
 });
@@ -123,7 +131,8 @@ const Main = BrowserHost.mount(table.Root, Router.props(AppRoute), container).pi
 User clicks link or submits POST form
   → NavigationDriver decides Native | Cancel | Intercept{precommit?, postcommit}
   → Engine prepares route (middleware + Root.get(route)) or runs RouteAction inside mounted tree
-  → Redirect/route commits via replayed Router.navigate once blocking subtree is stored
+  → Navigation.Redirect bubbles via Cell.Escalated and replays target without showing guarded URL
+  → Navigation.NotFound resolves to table's notFound view at the destination URL (404 on SSR)
   → Root renders destination in one swap; scroll, focus, and live-region announcement run on settle
 ```
 
@@ -168,10 +177,17 @@ User clicks link or submits POST form
 
 ### Public API contract (`packages/ui-navigation/src/`)
 
-All eight public modules graduate directly from the prototype (`src/index.ts` re-exports each as a namespace, and each is importable directly as `@corescript/ui-navigation/<Module>`):
+All eight public modules graduate from the prototype (`src/index.ts` re-exports each as a namespace, and each is importable directly as `@corescript/ui-navigation/<Module>`):
 
-- **`RouteTable`**: `make(routes, { pages, middleware?, shell?, actions?, notFound?, failed? })` producing `{ routes, pages, middleware, actions, Root }` plus `Page`, `Pages`, `Middleware`, `Shell`, `Options`, `RootModel`, `RootMessage`, `RouteTable`. `table.Root` wraps the shell and active page in a root cell providing `Cell.layer` and hosting the Subscription bridge.
-- **`Navigation`**: `Navigation` service (`capabilities`, `state`, `changes`, `navigate`, `submit`), `subscription(toMessage)`, and Schemas/types `Source`, `Pending`, `CancelReason`, `Outcome` (`Finished | Cancelled | Rejected | Failed`), `State`.
+- **`Navigation`**:
+  - **Navigation outcomes** (implementing `Cell.Escalated`, usable in `RouteTable` middleware, page cells, and nested cells):
+    - `Redirect` (`Schema.TaggedError("NavigationRedirect")` with `{ href: Schema.String }`) and `redirect(routes, route)` — bubbles through blocking cells to redirect precommit (or replaces the current entry via `Router` when escalated after mount).
+    - `NotFound` (`Schema.TaggedError("NavigationNotFound")`) and `notFound()` — signals a route-level not-found outcome rendered by `RouteTable`'s `notFound` view at the destination URL (and 404 on SSR).
+  - **Service & lifecycle**: `Navigation` service (`capabilities`, `state`, `changes`, `navigate`, `submit`), `subscription(toMessage)`, and Schemas/types `Source`, `Pending`, `CancelReason`, `Outcome` (`Finished | Cancelled | Rejected | Failed`), `State`.
+- **`RouteTable`**:
+  - `make(routes, { pages, middleware?, shell?, actions?, notFound?, failed? })` producing `{ routes, pages, middleware, actions, Root }` plus `Page`, `Pages`, `Middleware`, `Shell`, `Options`, `RootModel`, `RootMessage`, `RouteTable`.
+  - `table.Root` wraps the shell and active page in a root cell providing `Cell.layer` and `Cell.Escalation` (handling post-mount `Navigation.Redirect` through `Router` and `Navigation.NotFound` via `table`'s `notFound` view) and hosting the Subscription bridge.
+  - Middleware runs inside the root cell's loader on every navigation (marked stale before each navigation) and before route actions; a `Navigation.Redirect` redirects before commit and a `Navigation.NotFound` renders `table`'s `notFound` view.
 - **`NavigationDriver`**: `NavigationDriver` service (`capabilities`, `current`, `entries`, `state`, `updateState`, `decide`, `events`, `navigate`, `traverseTo`, `load`), `Native`, `Cancel`, `Intercept`, `NavigationError`, and types `Capabilities`, `Entry`, `Submission`, `Incoming`, `Decision`, `Transition`, `Event`.
 - **`NavigationRouter`**: `layer(table, options?)` (replacement mode on Navigation API with full `BrowserRouter`-equivalent host behavior), `layerAuto(table, options?)` (chooses `NavigationRouter.layer` when `window.navigation` exists and `HistoryRouter.layer` otherwise; never selects `MemoryRouter` automatically), and `Options`.
 - **`HistoryRouter`**: `layer(table, options?)` (upstream `BrowserRouter` plus additive POST route actions over `submit` events) and `Options`.
@@ -186,7 +202,7 @@ Reusing the documentation check infrastructure established in `proposal.0001`:
 - **Installed Markdown files shipped in `packages/ui-navigation/`**:
   - `README.md`: standalone Markdown covering installation (`@corescript/ui-navigation`, `@corescript/ui-cell`, `effect` peer), quick start importing from `@corescript/ui-navigation`, `navigateerror` filtering note, and pointer to `INDEX.md`.
   - `guides/`: standalone plain-Markdown guides with relative links resolving inside `node_modules/@corescript/ui-navigation/`:
-    - `guides/route-table-and-middleware.md` — `RouteTable.make`, page cells, middleware redirects/not-found, and `table.Root`;
+    - `guides/route-table-and-middleware.md` — `RouteTable.make`, page cells, middleware, `Navigation.redirect`, `Navigation.notFound`, and `table.Root`;
     - `guides/browser-routers-and-precommit.md` — `NavigationRouter.layerAuto`, `NavigationRouter.layer`, `HistoryRouter.layer`, `RouteAction.layer` (additive mode), precommit detection/fallback, `Navigation.capabilities`, and `navigateerror` filtering;
     - `guides/route-actions-and-http.md` — `RouteAction.Service`, `FormData` decoding, `RouteAction.subscription`, `RouteAction.remote`, `RouteActionHttp.layer`, progressive enhancement, and privacy guarantees;
     - `guides/testing-with-memory-router.md` — `MemoryRouter.layer`, `MemoryNavigation`, and deterministic testing under `TestClock`;
@@ -202,7 +218,7 @@ Reusing the documentation check infrastructure established in `proposal.0001`:
 ### Tests
 
 - **`mise run ui-navigation:test`** (in `mise run check`):
-  - Deterministic `MemoryRouter` + engine + driver + host + additive + `RouteAction` suites in `happy-dom` under Vitest.
+  - Deterministic `MemoryRouter` + engine + driver + host + additive + `RouteAction` suites in `happy-dom` under Vitest, including `Navigation.redirect` and `Navigation.notFound` from middleware, page cells, blocking descendant cells, and post-mount `Cell.Escalation`.
   - `RouteActionHttp.test.ts` running in `workerd` through Miniflare (`303`, `422` with values/errors, multipart with files, JSON outcome).
 - **`mise run ui-navigation:e2e:chromium`** (in CI `browser-oracle` job):
   - Full Playwright e2e suite (`e2e/*.spec.ts`: links, forms/actions, intent, traversal, host behaviors, native passthrough, upstream routing example under replacement & additive modes) against the built example/test app in headless Chromium.
@@ -213,7 +229,7 @@ Reusing the documentation check infrastructure established in `proposal.0001`:
 
 ## Compatibility
 
-New package, so there are no existing npm consumers in `core-effect-ts`. Templates in `agentic-projects` migrating from the vendored `packages/ui-navigation/` keep identical `@corescript/ui-navigation` imports and update their sibling cell imports from `@corescript/ui-frame` (`Frame`) to `@corescript/ui-cell` (`Cell`).
+New package, so there are no existing npm consumers in `core-effect-ts`. Templates in `agentic-projects` migrating from the vendored `packages/ui-navigation/` keep identical `@corescript/ui-navigation` imports, update their sibling cell imports from `@corescript/ui-frame` (`Frame`) to `@corescript/ui-cell` (`Cell`), and replace `Frame.redirect` / `Frame.notFound` with `Navigation.redirect` / `Navigation.notFound`.
 
 Observable browser behaviors preserved from the prototype:
 
@@ -230,8 +246,9 @@ Observable browser behaviors preserved from the prototype:
 ## Scope
 
 - New workspace package `packages/ui-navigation/` (`@corescript/ui-navigation`), its build, unit/memory/workerd tests, Playwright e2e suite, `publint` pack, and `consumer/` fixture.
+- `Navigation.Redirect` / `Navigation.redirect` and `Navigation.NotFound` / `Navigation.notFound` (implementing `Cell.Escalated`) plus `Cell.Escalation` wiring in `table.Root`.
 - Installed documentation (`README.md`, `guides/`, generated `INDEX.md`) and complete TSDoc across all eight modules, checked by `tooling/docgen/` in `mise run check`.
-- Example preview app in `examples/ui-navigation/` runnable with `mise run examples:ui-navigation` (covering browser precommit, `?precommit=off` fallback, middleware redirects, Back/Forward, and workerd `RouteActionHttp` progressive-enhancement POST forms).
+- Example preview app in `examples/ui-navigation/` runnable with `mise run examples:ui-navigation` (covering browser precommit, `?precommit=off` fallback, middleware redirects, route-level not-found, Back/Forward, and workerd `RouteActionHttp` progressive-enhancement POST forms).
 - Updates to `VISION.md`, `AGENTS.md`, `README.md`, `knope.toml`, `mise.toml`, `.agents/commit-scopes`, `pnpm-workspace.yaml`, and `.github/workflows/ci.yml` (adding `ui-navigation:consumer` to `node-consumer` and `ui-navigation:e2e:chromium` to `browser-oracle`).
 - Knope change file for the initial `@corescript/ui-navigation` release.
 
@@ -246,7 +263,7 @@ Observable browser behaviors preserved from the prototype:
 
 ## Preview
 
-- Artifact: `examples/ui-navigation/` — a browser + `workerd` preview app importing `@corescript/ui-navigation` and `@corescript/ui-cell` by package name (against their built `dist/esm`), runnable locally with `mise run examples:ui-navigation`. It runs the notes app with a guarded archive route (middleware redirect without showing the guarded URL), blocking/pending page transitions, Back/Forward restoration, a POST form that redirects, rejects with field errors, and works with JavaScript disabled via `RouteActionHttp` in Miniflare, plus `?precommit=off` to exercise the non-precommit fallback.
+- Artifact: `examples/ui-navigation/` — a browser + `workerd` preview app importing `@corescript/ui-navigation` and `@corescript/ui-cell` by package name (against their built `dist/esm`), runnable locally with `mise run examples:ui-navigation`. It runs the notes app with a guarded archive route (middleware `Navigation.redirect` without showing the guarded URL), route-level `Navigation.notFound`, blocking/pending page transitions, Back/Forward restoration, a POST form that redirects, rejects with field errors, and works with JavaScript disabled via `RouteActionHttp` in Miniflare, plus `?precommit=off` to exercise the non-precommit fallback.
 - Reason: Navigation API interception, precommit loading indicators, cancel-and-replay, and progressive-enhancement POST forms can only be evaluated honestly in a real browser against a real HTTP handler, matching `core-effect-ts`'s owner preview convention.
 
 ## Policies and decisions checked
@@ -263,6 +280,7 @@ Observable browser behaviors preserved from the prototype:
 
 ## Alternatives considered
 
+- **Keep `Redirect` and `NotFound` inside `@corescript/ui-cell`** — forces `Cell.layer` to depend on `Router.Router` and puts HTTP/navigation semantics into a general data-loading component package. Owning `Navigation.redirect` and `Navigation.notFound` here over `Cell.Escalated` / `Cell.Escalation` keeps both packages cleanly scoped.
 - **Combine `@corescript/ui-cell` and `@corescript/ui-navigation` into one package** — forces cell-only consumers (such as apps using Effect UI's built-in `BrowserRouter` or islands) to pull in router, driver, and HTTP action code, and conflates two independently useful abstractions.
 - **Run Firefox and WebKit Playwright tests on every CI push** — adds substantial runner install time and maintenance overhead to every PR; keeping Chromium in CI and Firefox/WebKit as a local Mise task balances fast CI feedback with cross-engine verification when touching browser drivers.
 - **Depend on `@corescript/ui-cell` as a direct `dependency` rather than a `peerDependency`** — because `@corescript/ui-cell` holds shared context (`Cell.Current`) and `Cell.layer` registered at the root, duplicate installations would break identity; making `@corescript/ui-cell` a `peerDependency` guarantees a single instance per app.
@@ -270,7 +288,7 @@ Observable browser behaviors preserved from the prototype:
 
 ## Open questions
 
-- [NEEDS CLARIFICATION: Should `redirect` (and/or `notFound`) move from `@corescript/ui-cell` into `@corescript/ui-navigation` (e.g., `Navigation.redirect` / `RouteTable.redirect`) or remain shared with `Cell`?]
+None.
 
 ## Acknowledgments
 
