@@ -2,7 +2,7 @@
 
 `@corescript/std` is licensed under the MIT License (see `LICENSE`).
 
-Its implementation is ported from [Effect](https://github.com/Effect-TS/effect)'s `effect` package, version 4.1.7, commit [`ddc5b589c6cb1e77b9e0ea6deaf8b9279b2d7050`](https://github.com/Effect-TS/effect/tree/ddc5b589c6cb1e77b9e0ea6deaf8b9279b2d7050/packages/effect), and restructured for CoreScript. Effect is distributed under the following license:
+Its implementation is ported from [Effect](https://github.com/Effect-TS/effect)'s `effect` package, version 4.2.0, commit [`b16fde22dd9ade441a56c0b05006b171cf3a31a8`](https://github.com/Effect-TS/effect/tree/b16fde22dd9ade441a56c0b05006b171cf3a31a8/packages/effect), and restructured for CoreScript. Its agent guide, `LLMS.md` and `ai-docs/`, adapts the guide in the same repository at that commit ([`ai-docs/`](https://github.com/Effect-TS/effect/tree/b16fde22dd9ade441a56c0b05006b171cf3a31a8/ai-docs)). Effect is distributed under the following license:
 
 ```text
 MIT License

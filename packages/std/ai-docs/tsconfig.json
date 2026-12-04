@@ -1,0 +1,13 @@
+{
+    // The LLMS.md topics in src/. They import both packages by name, as a user does, and are
+    // checked against the packages' sources.
+    "extends": "../../../tsconfig.base.json",
+    "compilerOptions": {
+        "paths": {
+            "@corescript/std": ["../src/index.ts"],
+            "@corescript/std/*": ["../src/*.ts", "../src/*/index.ts"],
+            "@corescript/vitest": ["../../vitest/src/index.ts"]
+        }
+    },
+    "include": ["src"]
+}

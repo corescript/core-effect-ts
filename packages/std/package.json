@@ -1,7 +1,7 @@
 {
     "name": "@corescript/std",
     "version": "0.0.0",
-    "description": "Effect 4's standard library as one host-native projection: a drop-in for effect@4.1.7 on browsers, Node and Cloudflare Workers.",
+    "description": "Effect 4's standard library as one host-native projection: a drop-in for effect@4.2.0 on browsers, Node and Cloudflare Workers.",
     "keywords": [
         "effect",
         "corescript",
@@ -23,21 +23,44 @@
     "type": "module",
     "exports": {
         "./package.json": "./package.json",
+        "./corescript-intrinsics.json": "./corescript-intrinsics.json",
         ".": {
             "types": "./dist/esm/index.d.ts",
             "default": "./dist/esm/index.js"
+        },
+        "./schema": {
+            "types": "./dist/esm/schema/index.d.ts",
+            "default": "./dist/esm/schema/index.js"
+        },
+        "./testing": {
+            "types": "./dist/esm/testing/index.d.ts",
+            "default": "./dist/esm/testing/index.js"
         },
         "./*": {
             "types": "./dist/esm/*.d.ts",
             "default": "./dist/esm/*.js"
         },
         "./internal/*": null,
-        "./index": null
+        "./index": null,
+        "./*/index": null,
+        "./TxRef": null,
+        "./crypto/*": null,
+        "./encoding/*": null,
+        "./http/*": null,
+        "./net/*": null,
+        "./persistence/*": null,
+        "./reactivity/*": null,
+        "./sql/*": null
     },
     "types": "./dist/esm/index.d.ts",
     "files": [
         "dist",
-        "THIRD_PARTY_NOTICES.md"
+        "src",
+        "!src/**/*.test.ts",
+        "THIRD_PARTY_NOTICES.md",
+        "corescript-intrinsics.json",
+        "LLMS.md",
+        "ai-docs/src"
     ],
     "engines": {
         "node": ">=22.12"

@@ -1,0 +1,5 @@
+{
+    "name": "corescript-vitest-consumer",
+    "private": true,
+    "type": "module"
+}

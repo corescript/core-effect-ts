@@ -1,0 +1,9 @@
+{
+    "extends": "../../tsconfig.base.json",
+    "compilerOptions": {
+        // The Worker and its tests run in workerd, which has the web platform's APIs and its own.
+        "lib": ["es2023"],
+        "types": ["@cloudflare/workers-types", "@cloudflare/vitest-plugin/types"]
+    },
+    "include": ["src", "test"]
+}

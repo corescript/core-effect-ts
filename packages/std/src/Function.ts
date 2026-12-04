@@ -24,7 +24,7 @@ import { pipeArguments } from "./Pipeable.ts";
  * **Example** (Creating a function type with a type lambda)
  *
  * ```ts import.meta.vitest
- * import type { Function, HKT } from "effect"
+ * import type { Function, HKT } from "@corescript/std"
  *
  * // Create a function type using the type lambda
  * type StringToNumber = HKT.Kind<Function.FunctionTypeLambda, string, never, never, number>
@@ -57,7 +57,7 @@ export interface FunctionTypeLambda extends TypeLambda {
  * **Example** (Selecting data-first or data-last style by arity)
  *
  * ```ts import.meta.vitest
- * import { Function, pipe } from "effect"
+ * import { Function, pipe } from "@corescript/std"
  *
  * const sum = Function.dual<
  *   (that: number) => (self: number) => number,
@@ -71,7 +71,7 @@ export interface FunctionTypeLambda extends TypeLambda {
  * **Example** (Defining overloads with call signatures)
  *
  * ```ts import.meta.vitest
- * import { Function, pipe } from "effect"
+ * import { Function, pipe } from "@corescript/std"
  *
  * const sum: {
  *   (that: number): (self: number) => number
@@ -85,7 +85,7 @@ export interface FunctionTypeLambda extends TypeLambda {
  * **Example** (Selecting data-first or data-last style with a predicate)
  *
  * ```ts import.meta.vitest
- * import { Function, pipe } from "effect"
+ * import { Function, pipe } from "@corescript/std"
  *
  * const sum = Function.dual<
  *   (that: number) => (self: number) => number,
@@ -163,7 +163,7 @@ export const dual: {
  * **Example** (Applying an argument to a function)
  *
  * ```ts import.meta.vitest
- * import { Function, pipe, String } from "effect"
+ * import { Function, pipe, String } from "@corescript/std"
  *
  * pipe(String.length, Function.apply("hello")) // => 5
  * ```
@@ -189,7 +189,7 @@ export const apply =
  * **Example** (Creating a lazy argument)
  *
  * ```ts import.meta.vitest
- * import { Function } from "effect"
+ * import { Function } from "@corescript/std"
  *
  * const constNull: Function.LazyArg<null> = Function.constant(null)
  * constNull() // => null
@@ -212,7 +212,7 @@ export type LazyArg<A> = () => A;
  * **Example** (Typing a variadic function)
  *
  * ```ts import.meta.vitest
- * import type { Function } from "effect"
+ * import type { Function } from "@corescript/std"
  *
  * const sum: Function.FunctionN<[number, number], number> = (a, b) => a + b
  * sum(2, 3) // => 5
@@ -234,7 +234,7 @@ export type FunctionN<A extends ReadonlyArray<unknown>, B> = (...args: A) => B;
  * **Example** (Returning the same value)
  *
  * ```ts import.meta.vitest
- * import { identity } from "effect"
+ * import { identity } from "@corescript/std"
  *
  * identity(5) // => 5
  * ```
@@ -257,7 +257,7 @@ export const identity = <A>(a: A): A => a;
  * **Example** (Checking an expression against a type)
  *
  * ```ts import.meta.vitest
- * import { Function } from "effect"
+ * import { Function } from "@corescript/std"
  *
  * const test1 = Function.satisfies<number>()(5 as const) // => 5
  * // ^? const test: 5
@@ -309,7 +309,7 @@ export const cast: <A, B>(a: A) => B = identity as any;
  * **Example** (Creating a constant thunk)
  *
  * ```ts import.meta.vitest
- * import { Function } from "effect"
+ * import { Function } from "@corescript/std"
  *
  * const constNull = Function.constant(null)
  *
@@ -336,7 +336,7 @@ export const constant =
  * **Example** (Returning true from a thunk)
  *
  * ```ts import.meta.vitest
- * import { Function } from "effect"
+ * import { Function } from "@corescript/std"
  *
  * Function.constTrue() // => true
  * ```
@@ -357,7 +357,7 @@ export const constTrue: LazyArg<boolean> = constant(true);
  * **Example** (Returning false from a thunk)
  *
  * ```ts import.meta.vitest
- * import { Function } from "effect"
+ * import { Function } from "@corescript/std"
  *
  * Function.constFalse() // => false
  * ```
@@ -378,7 +378,7 @@ export const constFalse: LazyArg<boolean> = constant(false);
  * **Example** (Returning null from a thunk)
  *
  * ```ts import.meta.vitest
- * import { Function } from "effect"
+ * import { Function } from "@corescript/std"
  *
  * Function.constNull() // => null
  * ```
@@ -399,7 +399,7 @@ export const constNull: LazyArg<null> = constant(null);
  * **Example** (Returning undefined from a thunk)
  *
  * ```ts import.meta.vitest
- * import { Function } from "effect"
+ * import { Function } from "@corescript/std"
  *
  * Function.constUndefined() // => undefined
  * ```
@@ -421,7 +421,7 @@ export const constUndefined: LazyArg<undefined> = constant(undefined);
  * **Example** (Returning void from a thunk)
  *
  * ```ts import.meta.vitest
- * import { Function } from "effect"
+ * import { Function } from "@corescript/std"
  *
  * Function.constVoid() // => undefined
  * ```
@@ -443,7 +443,7 @@ export const constVoid: LazyArg<void> = constUndefined;
  * **Example** (Flipping curried arguments)
  *
  * ```ts import.meta.vitest
- * import { Function } from "effect"
+ * import { Function } from "@corescript/std"
  *
  * const f = (a: number) => (b: string) => a - b.length
  *
@@ -473,7 +473,7 @@ export const flip =
  * **Example** (Composing two functions)
  *
  * ```ts import.meta.vitest
- * import { Function } from "effect"
+ * import { Function } from "@corescript/std"
  *
  * const increment = (n: number) => n + 1
  * const square = (n: number) => n * n
@@ -515,7 +515,7 @@ export const compose: {
  * **Example** (Handling impossible values)
  *
  * ```ts import.meta.vitest
- * import { absurd } from "effect"
+ * import { absurd } from "@corescript/std"
  *
  * const handleNever = (value: never) => {
  *   return absurd(value) // This will throw an error if called
@@ -540,7 +540,7 @@ export const absurd = <A>(_: never): A => {
  * **Example** (Converting arguments to a tuple)
  *
  * ```ts import.meta.vitest
- * import { Function } from "effect"
+ * import { Function } from "@corescript/std"
  *
  * const sumTupled = Function.tupled((x: number, y: number): number => x + y)
  *
@@ -568,7 +568,7 @@ export const tupled =
  * **Example** (Converting a tuple to arguments)
  *
  * ```ts import.meta.vitest
- * import { Function } from "effect"
+ * import { Function } from "@corescript/std"
  *
  * const getFirst = Function.untupled(<A, B>(tuple: [A, B]): A => tuple[0])
  *
@@ -611,7 +611,7 @@ export const untupled =
  * the input for the next function.
  *
  * ```ts import.meta.vitest
- * import { pipe } from "effect"
+ * import { pipe } from "@corescript/std"
  *
  * pipe(
  *   1,
@@ -626,7 +626,7 @@ export const untupled =
  * The same transformation can be written with data-last functions.
  *
  * ```ts import.meta.vitest
- * import { Array, pipe } from "effect"
+ * import { Array, pipe } from "@corescript/std"
  *
  * const numbers = [1, 2, 3, 4]
  * const double = (n: number) => n * 2
@@ -1099,7 +1099,7 @@ export function pipe(a: unknown, ...args: Array<any>): unknown {
  * **Example** (Composing functions left to right)
  *
  * ```ts import.meta.vitest
- * import { flow } from "effect"
+ * import { flow } from "@corescript/std"
  *
  * const len = (s: string): number => s.length
  * const double = (n: number): number => n * 2
@@ -1289,7 +1289,7 @@ export function flow(
  * **Example** (Creating a development placeholder)
  *
  * ```ts import.meta.vitest
- * import { hole } from "effect"
+ * import { hole } from "@corescript/std"
  *
  * // Intentionally not called: `hole` throws if the placeholder is evaluated.
  * const buildUser = (id: number): { readonly id: number; readonly name: string } => ({
@@ -1317,7 +1317,7 @@ export const hole: <T>() => T = cast(absurd);
  * **Example** (Discarding the first argument)
  *
  * ```ts import.meta.vitest
- * import { Function } from "effect"
+ * import { Function } from "@corescript/std"
  *
  * Function.SK(0, "hello") // => "hello"
  * ```

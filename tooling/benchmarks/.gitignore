@@ -1,0 +1,3 @@
+# Bundles, source maps, generated decoders, report.json and perf.json, written by
+# `mise run bench:size` and `mise run bench:perf`.
+/out/

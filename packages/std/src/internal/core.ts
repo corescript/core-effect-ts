@@ -1,0 +1,819 @@
+import type * as Cause from "../Cause.ts";
+import type * as Context from "../Context.ts";
+import type * as Effect from "../Effect.ts";
+import type * as Exit from "../Exit.ts";
+import type { StackFrame } from "../References.ts";
+import type * as Types from "../Types.ts";
+import type { FiberImpl } from "./effect.ts";
+
+import { format } from "../Formatter.ts";
+import { dual, identity } from "../Function.ts";
+import { NodeInspectSymbol } from "../Inspectable.ts";
+import { pipeArguments } from "../Pipeable.ts";
+import { SingleShotGen } from "../Utils.ts";
+import {
+    combine as hashCombine,
+    equals as protocolEquals,
+    equalSymbol,
+    hash as protocolHash,
+    hashArray,
+    hashString,
+    hashStructureKeys,
+    hashSymbol,
+    installedEquals,
+    installedHashing,
+} from "./equal.ts";
+import { hasProperty } from "./predicate.ts";
+import * as InternalRecord from "./record.ts";
+
+/** @internal */
+export const EffectTypeId = `~effect/Effect` as const;
+
+/** @internal */
+export const ExitTypeId = `~effect/Exit` as const;
+
+const effectVariance = {
+    _A: identity,
+    _E: identity,
+    _R: identity,
+};
+
+/** @internal */
+export const identifier = `${EffectTypeId}/identifier` as const;
+/** @internal */
+export type identifier = typeof identifier;
+
+/** @internal */
+export const args = `${EffectTypeId}/args` as const;
+/** @internal */
+export type args = typeof args;
+
+/** @internal */
+export const evaluate = `${EffectTypeId}/evaluate` as const;
+/** @internal */
+export type evaluate = typeof evaluate;
+
+/** @internal */
+export const contA = `${EffectTypeId}/successCont` as const;
+/** @internal */
+export type contA = typeof contA;
+
+/** @internal */
+export const contE = `${EffectTypeId}/failureCont` as const;
+/** @internal */
+export type contE = typeof contE;
+
+/** @internal */
+export const contAll = `${EffectTypeId}/ensureCont` as const;
+/** @internal */
+export type contAll = typeof contAll;
+
+/** @internal */
+export const Yield = Symbol.for("effect/Effect/Yield");
+/** @internal */
+export type Yield = typeof Yield;
+
+/** @internal */
+export const PipeInspectableProto = {
+    pipe() {
+        return pipeArguments(this, arguments);
+    },
+    toJSON(this: any) {
+        return { ...this };
+    },
+    toString() {
+        return format(this.toJSON(), { ignoreToString: true, space: 2 });
+    },
+    [NodeInspectSymbol]() {
+        return this.toJSON();
+    },
+};
+
+/** @internal */
+export const StructuralProto = {
+    [hashSymbol](this: any): number {
+        return hashStructureKeys(this, InternalRecord.ownEnumerableKeys(this));
+    },
+    [equalSymbol](this: any, that: any): boolean {
+        const selfKeys = InternalRecord.ownEnumerableKeys(this);
+        if (selfKeys.length !== InternalRecord.ownEnumerableKeys(that).length) return false;
+        for (const key of selfKeys) {
+            if (
+                !Object.prototype.propertyIsEnumerable.call(that, key) ||
+                !protocolEquals(this[key], that[key])
+            ) {
+                return false;
+            }
+        }
+        return true;
+    },
+};
+
+/** @internal */
+export const EffectProto = {
+    [EffectTypeId]: effectVariance,
+    ...PipeInspectableProto,
+    [Symbol.iterator]() {
+        return new SingleShotGen(this) as any;
+    },
+};
+
+/** @internal */
+export const isEffect = (u: unknown): u is Effect.Effect<unknown, unknown, unknown> =>
+    hasProperty(u, EffectTypeId);
+
+/** @internal */
+export const isExit = (u: unknown): u is Exit.Exit<unknown, unknown> => hasProperty(u, ExitTypeId);
+
+// ----------------------------------------------------------------------------
+// Cause
+// ----------------------------------------------------------------------------
+
+/** @internal */
+export const CauseTypeId = "~effect/Cause";
+
+/** @internal */
+export const CauseReasonTypeId = "~effect/Cause/Reason";
+
+/** @internal */
+export const isCause = (self: unknown): self is Cause.Cause<unknown> =>
+    hasProperty(self, CauseTypeId);
+
+/** @internal */
+export const isCauseReason = (self: unknown): self is Cause.Reason<unknown> =>
+    hasProperty(self, CauseReasonTypeId);
+
+/** @internal */
+export class CauseImpl<E> implements Cause.Cause<E> {
+    declare readonly [CauseTypeId]: typeof CauseTypeId;
+    declare readonly reasons: ReadonlyArray<Cause.Fail<E> | Cause.Die | Cause.Interrupt>;
+    constructor(failures: ReadonlyArray<Cause.Fail<E> | Cause.Die | Cause.Interrupt>) {
+        this[CauseTypeId] = CauseTypeId;
+        this.reasons = failures;
+    }
+    pipe() {
+        return pipeArguments(this, arguments);
+    }
+    toJSON(): unknown {
+        return {
+            _id: "Cause",
+            reasons: this.reasons.map(f => f.toJSON()),
+        };
+    }
+    toString() {
+        return `Cause(${format(this.reasons)})`;
+    }
+    [NodeInspectSymbol]() {
+        return this.toJSON();
+    }
+    [equalSymbol](that: any): boolean {
+        return (
+            isCause(that) &&
+            this.reasons.length === that.reasons.length &&
+            this.reasons.every((e, i) => protocolEquals(e, that.reasons[i]))
+        );
+    }
+    [hashSymbol](): number {
+        return hashArray(this.reasons);
+    }
+}
+
+const annotationsMap = new WeakMap<object, ReadonlyMap<string, unknown>>();
+
+const annotateReasonMap = <T extends ReasonBase<any>>(
+    reason: T,
+    annotations: ReadonlyMap<string, unknown>,
+    options?: { readonly overwrite?: boolean | undefined },
+): T => {
+    if (annotations.size === 0) return reason;
+    const overwrite = options?.overwrite === true;
+    const newAnnotations = new Map(reason.annotations);
+    for (const [key, value] of annotations) {
+        if (overwrite || !newAnnotations.has(key)) {
+            newAnnotations.set(key, value);
+        }
+    }
+    // Keep the reason when nothing was added, so interrupts still match by identity.
+    if (!overwrite && newAnnotations.size === reason.annotations.size) return reason;
+    const self = Object.assign(Object.create(Object.getPrototypeOf(reason)), reason);
+    self.annotations = newAnnotations;
+    return self;
+};
+
+/** @internal */
+export abstract class ReasonBase<Tag extends string> implements Cause.Cause.ReasonProto<Tag> {
+    declare readonly [CauseReasonTypeId]: typeof CauseReasonTypeId;
+    declare readonly annotations: ReadonlyMap<string, unknown>;
+    declare readonly _tag: Tag;
+
+    constructor(_tag: Tag, annotations: ReadonlyMap<string, unknown>, originalError: unknown) {
+        if (
+            annotations !== constEmptyAnnotations &&
+            typeof originalError === "object" &&
+            originalError !== null &&
+            annotations.size > 0
+        ) {
+            const prevAnnotations = annotationsMap.get(originalError);
+            if (prevAnnotations) {
+                annotations = new Map([...prevAnnotations, ...annotations]);
+            }
+            annotationsMap.set(originalError, annotations);
+        }
+        this[CauseReasonTypeId] = CauseReasonTypeId;
+        this.annotations = annotations;
+        this._tag = _tag;
+    }
+
+    annotate(
+        annotations: Context.Context<never>,
+        options?: { readonly overwrite?: boolean | undefined },
+    ): this {
+        return annotateReasonMap(this, annotations.mapUnsafe, options);
+    }
+
+    pipe() {
+        return pipeArguments(this, arguments);
+    }
+
+    abstract toJSON(): unknown;
+    abstract toString(): string;
+    abstract [equalSymbol](that: any): boolean;
+    abstract [hashSymbol](): number;
+
+    [NodeInspectSymbol]() {
+        return this.toString();
+    }
+}
+
+/** @internal */
+export const constEmptyAnnotations: ReadonlyMap<string, unknown> = new Map<string, unknown>();
+
+/** @internal */
+export class Fail<E> extends ReasonBase<"Fail"> implements Cause.Fail<E> {
+    declare readonly error: E;
+    constructor(error: E, annotations = constEmptyAnnotations) {
+        super("Fail", annotations, error);
+        this.error = error;
+    }
+    override toString() {
+        return `Fail(${format(this.error)})`;
+    }
+    toJSON(): unknown {
+        return {
+            _tag: "Fail",
+            error: this.error,
+        };
+    }
+    [equalSymbol](that: any): boolean {
+        return (
+            isFailReason(that) &&
+            protocolEquals(this.error, that.error) &&
+            protocolEquals(this.annotations, that.annotations)
+        );
+    }
+    [hashSymbol](): number {
+        // The error is hashed before the annotations, as both can run user code
+        const error = protocolHash(this.error);
+        return hashCombine(
+            hashCombine(protocolHash(this.annotations), error),
+            hashString(this._tag),
+        );
+    }
+}
+
+/** @internal */
+export const causeFromReasons = <E>(reasons: ReadonlyArray<Cause.Reason<E>>): Cause.Cause<E> =>
+    new CauseImpl(reasons);
+
+const dedupeReasons = <E>(
+    self: ReadonlyArray<Cause.Reason<E>>,
+    that: ReadonlyArray<Cause.Reason<E>>,
+    equals: (self: unknown, that: unknown) => boolean,
+    hash: (self: unknown) => number,
+): Array<Cause.Reason<E>> => {
+    // Avoid importing Array.ts into the core bundle.
+    // Snapshot both arrays before invoking user-defined hash or equality methods.
+    const buckets = new Map<number, Array<Cause.Reason<E>>>();
+    const out: Array<Cause.Reason<E>> = [];
+    for (const reason of self.concat(that)) {
+        const h = hash(reason);
+        const bucket = buckets.get(h);
+        if (bucket === undefined) {
+            buckets.set(h, [reason]);
+        } else if (bucket.some(previous => equals(previous, reason))) {
+            continue;
+        } else {
+            bucket.push(reason);
+        }
+        out.push(reason);
+    }
+    return out;
+};
+
+/**
+ * `Cause.combine` with the given structural equality and hashing.
+ *
+ * @internal
+ */
+export const causeCombineWith = <E, E2>(
+    self: Cause.Cause<E>,
+    that: Cause.Cause<E2>,
+    equals: (self: unknown, that: unknown) => boolean,
+    hash: (self: unknown) => number,
+): Cause.Cause<E | E2> => {
+    if (self.reasons.length === 0) {
+        return that as Cause.Cause<E | E2>;
+    } else if (that.reasons.length === 0) {
+        return self as Cause.Cause<E | E2>;
+    }
+    const reasons = dedupeReasons<E | E2>(self.reasons, that.reasons, equals, hash);
+    return reasons.length === self.reasons.length &&
+        reasons.every((reason, i) => reason === self.reasons[i])
+        ? self
+        : new CauseImpl<E | E2>(reasons);
+};
+
+interface ReasonFields {
+    readonly _tag: string;
+    readonly annotations: ReadonlyMap<string, unknown>;
+    readonly error?: unknown;
+    readonly defect?: unknown;
+    readonly fiberId?: number | undefined;
+}
+
+// Two reasons with the same tag and the identical error, defect or fiber id and annotations.
+const identical = (self: unknown, that: unknown): boolean => {
+    if (self === that) return true;
+    const a = self as ReasonFields;
+    const b = that as ReasonFields;
+    return (
+        a._tag === b._tag &&
+        a.annotations === b.annotations &&
+        a.error === b.error &&
+        a.defect === b.defect &&
+        a.fiberId === b.fiberId
+    );
+};
+
+const sameHash = (): number => 0;
+
+/**
+ * The runtime's own cause combination: `Cause.combine` once Equal and Hash are loaded, otherwise
+ * deduplicating only identical reasons (CS-0002 DEV-006).
+ *
+ * @internal
+ */
+export const causeCombine = <E, E2>(
+    self: Cause.Cause<E>,
+    that: Cause.Cause<E2>,
+): Cause.Cause<E | E2> =>
+    installedEquals && installedHashing
+        ? causeCombineWith(self, that, installedEquals, installedHashing.hash)
+        : causeCombineWith(self, that, identical, sameHash);
+
+/**
+ * Appends the interrupts from `interrupts` that `self` does not contain yet.
+ * Unlike `causeCombine`, it never calls hash or equality methods, which can be
+ * user-defined, random, or throwing.
+ *
+ * @internal
+ */
+export const causeAddInterrupts = <E>(
+    self: Cause.Cause<E>,
+    interrupts: Cause.Cause<never>,
+): Cause.Cause<E> => {
+    const reasons: Array<Cause.Reason<E>> = self.reasons.slice();
+    for (const reason of interrupts.reasons) {
+        if (
+            isInterruptReason(reason) &&
+            !reasons.some(
+                r =>
+                    isInterruptReason(r) &&
+                    r.fiberId === reason.fiberId &&
+                    r.annotations === reason.annotations,
+            )
+        ) {
+            reasons.push(reason);
+        }
+    }
+    return reasons.length === self.reasons.length ? self : new CauseImpl(reasons);
+};
+
+/** @internal */
+export const causeEmpty: Cause.Cause<never> = new CauseImpl([]);
+
+/** @internal */
+export const causeFail = <E>(error: E): Cause.Cause<E> => new CauseImpl([new Fail(error)]);
+
+/** @internal */
+export class Die extends ReasonBase<"Die"> implements Cause.Die {
+    declare readonly defect: unknown;
+    constructor(defect: unknown, annotations = constEmptyAnnotations) {
+        super("Die", annotations, defect);
+        this.defect = defect;
+    }
+    override toString() {
+        return `Die(${format(this.defect)})`;
+    }
+    toJSON(): unknown {
+        return {
+            _tag: "Die",
+            defect: this.defect,
+        };
+    }
+    [equalSymbol](that: any): boolean {
+        return (
+            isDieReason(that) &&
+            protocolEquals(this.defect, that.defect) &&
+            protocolEquals(this.annotations, that.annotations)
+        );
+    }
+    [hashSymbol](): number {
+        // The defect is hashed before the annotations, as both can run user code
+        const defect = protocolHash(this.defect);
+        return hashCombine(
+            hashCombine(protocolHash(this.annotations), defect),
+            hashString(this._tag),
+        );
+    }
+}
+
+/** @internal */
+export const causeDie = (defect: unknown): Cause.Cause<never> => new CauseImpl([new Die(defect)]);
+
+/**
+ * Data-first `causeAnnotate` taking a plain annotation map, so the fiber
+ * runtime does not pull in `Function.dual` or wrap maps in a `Context`.
+ *
+ * @internal
+ */
+export const causeAnnotateMap = <E>(
+    self: Cause.Cause<E>,
+    annotations: ReadonlyMap<string, unknown>,
+    options?: { readonly overwrite?: boolean | undefined },
+): Cause.Cause<E> => {
+    if (annotations.size === 0) return self;
+    return new CauseImpl(self.reasons.map(f => annotateReasonMap(f as any, annotations, options)));
+};
+
+/** @internal */
+export const causeAnnotate: {
+    (
+        annotations: Context.Context<never>,
+        options?: {
+            readonly overwrite?: boolean | undefined;
+        },
+    ): <E>(self: Cause.Cause<E>) => Cause.Cause<E>;
+    <E>(
+        self: Cause.Cause<E>,
+        annotations: Context.Context<never>,
+        options?: {
+            readonly overwrite?: boolean | undefined;
+        },
+    ): Cause.Cause<E>;
+} = dual(
+    args => isCause(args[0]),
+    <E>(
+        self: Cause.Cause<E>,
+        annotations: Context.Context<never>,
+        options?: {
+            readonly overwrite?: boolean | undefined;
+        },
+    ): Cause.Cause<E> => causeAnnotateMap(self, annotations.mapUnsafe, options),
+);
+
+/** @internal */
+export const isFailReason = <E>(self: Cause.Reason<E>): self is Cause.Fail<E> =>
+    self._tag === "Fail";
+
+/** @internal */
+export const isDieReason = <E>(self: Cause.Reason<E>): self is Cause.Die => self._tag === "Die";
+
+/** @internal */
+export const isInterruptReason = <E>(self: Cause.Reason<E>): self is Cause.Interrupt =>
+    self._tag === "Interrupt";
+
+/** @internal */
+export interface Primitive {
+    readonly [identifier]: string;
+    readonly [contA]:
+        | ((value: unknown, fiber: FiberImpl, exit?: Exit.Exit<any, any>) => Primitive | Yield)
+        | undefined;
+    readonly [contE]:
+        | ((
+              cause: Cause.Cause<unknown>,
+              fiber: FiberImpl,
+              exit?: Exit.Exit<any, any>,
+          ) => Primitive | Yield)
+        | undefined;
+    readonly [contAll]:
+        | ((
+              fiber: FiberImpl,
+          ) => ((value: unknown, fiber: FiberImpl) => Primitive | Yield) | undefined)
+        | undefined;
+    [evaluate](fiber: FiberImpl): Primitive | Yield;
+}
+
+interface PrimitiveClass {
+    new (value: any): Primitive;
+    prototype: any;
+}
+
+function defaultEvaluate(_fiber: FiberImpl): Primitive | Yield {
+    return exitDie(`Effect.evaluate: Not implemented`) as any;
+}
+
+/** @internal */
+export const makePrimitiveProto = <Op extends string>(options: {
+    readonly op: Op;
+    readonly [evaluate]?: (fiber: FiberImpl) => Primitive | Effect.Effect<any, any, any> | Yield;
+    readonly [contA]?: (
+        this: Primitive,
+        value: any,
+        fiber: FiberImpl,
+        exit?: Exit.Exit<any, any>,
+    ) => Primitive | Effect.Effect<any, any, any> | Yield;
+    readonly [contE]?: (
+        this: Primitive,
+        cause: Cause.Cause<any>,
+        fiber: FiberImpl,
+        exit?: Exit.Exit<any, any>,
+    ) => Primitive | Effect.Effect<any, any, any> | Yield;
+    readonly [contAll]?: (
+        this: Primitive,
+        fiber: FiberImpl,
+    ) => void | ((value: any, fiber: FiberImpl) => void);
+}): Primitive =>
+    ({
+        // oxlint-disable-next-line @typescript-eslint/no-misused-spread -- copies the prototype's own members; being Iterable is incidental
+        ...EffectProto,
+        toJSON(this: Primitive) {
+            return {
+                _id: "Effect",
+                op: this[identifier],
+                ...(args in this ? { args: this[args] } : undefined),
+            };
+        },
+        [identifier]: options.op,
+        [evaluate]: options[evaluate] ?? defaultEvaluate,
+        [contA]: options[contA],
+        [contE]: options[contE],
+        [contAll]: options[contAll],
+    }) as any;
+
+/** @internal */
+export const makePrimitive = <Fn extends (...args: Array<any>) => any>(options: {
+    readonly op: string;
+    readonly [evaluate]?: (
+        this: Primitive & {
+            readonly [args]: Parameters<Fn>[0];
+        },
+        fiber: FiberImpl,
+    ) => Primitive | Effect.Effect<any, any, any> | Yield;
+    readonly [contA]?: (
+        this: Primitive & {
+            readonly [args]: Parameters<Fn>[0];
+        },
+        value: any,
+        fiber: FiberImpl,
+        exit?: Exit.Exit<any, any>,
+    ) => Primitive | Effect.Effect<any, any, any> | Yield;
+    readonly [contE]?: (
+        this: Primitive & {
+            readonly [args]: Parameters<Fn>[0];
+        },
+        cause: Cause.Cause<any>,
+        fiber: FiberImpl,
+        exit?: Exit.Exit<any, any>,
+    ) => Primitive | Effect.Effect<any, any, any> | Yield;
+    readonly [contAll]?: (
+        this: Primitive & {
+            readonly [args]: Parameters<Fn>[0];
+        },
+        fiber: FiberImpl,
+    ) => void | ((value: any, fiber: FiberImpl) => void);
+}): Fn => {
+    const Proto = makePrimitiveProto(options as any);
+    const PrimitiveImpl = function (this: any, value: any) {
+        this[args] = value;
+    } as unknown as PrimitiveClass;
+    PrimitiveImpl.prototype = Proto;
+    return function (value: any) {
+        return new PrimitiveImpl(value);
+    } as Fn;
+};
+
+/**
+ * The prototype of an `Exit` primitive, which `Exit`s share with every other primitive except their
+ * `[evaluate]`: the step a fiber takes on the `Exit`. internal/effect.ts installs that step when it
+ * loads. Only a fiber evaluates a primitive (FiberImpl's run loop, the tracer context it calls, and
+ * Queue primitives that loop is evaluating), and every fiber is a FiberImpl from
+ * internal/effect.ts, so the step is installed before any `Exit` can be evaluated, and a
+ * synchronous program that builds `Exit`s without a fiber keeps none of the fiber code.
+ *
+ * @internal
+ */
+export interface ExitProto {
+    readonly _tag: "Success" | "Failure";
+    [evaluate]?: (
+        this: Exit.Exit<unknown, unknown> & { readonly [args]: any },
+        fiber: FiberImpl<unknown, unknown>,
+    ) => Primitive | Yield;
+}
+
+const makeExitProto = (op: "Success" | "Failure", prop: string): ExitProto => {
+    const proto = {
+        [ExitTypeId]: ExitTypeId,
+        _tag: op,
+        get [prop](): any {
+            return (this as any)[args];
+        },
+        // oxlint-disable-next-line @typescript-eslint/no-misused-spread -- copies the prototype's own members; being Iterable is incidental
+        ...EffectProto,
+        [identifier]: op,
+        toString(this: any) {
+            return `${op}(${format(this[args])})`;
+        },
+        toJSON(this: any) {
+            return {
+                _id: "Exit",
+                _tag: op,
+                [prop]: this[args],
+            };
+        },
+        [equalSymbol](this: any, that: any): boolean {
+            return (
+                isExit(that) &&
+                that._tag === this._tag &&
+                protocolEquals(this[args], (that as any)[args])
+            );
+        },
+        [hashSymbol](this: any): number {
+            return hashCombine(hashString(op), protocolHash(this[args]));
+        },
+    };
+    return proto;
+};
+
+const makeExit = <Fn extends (...args: Array<any>) => any>(Proto: ExitProto): Fn => {
+    const ExitPrimitive = function (this: any, value: unknown) {
+        this[args] = value;
+    } as unknown as PrimitiveClass;
+    ExitPrimitive.prototype = Proto;
+    return function (value: unknown) {
+        return new ExitPrimitive(value);
+    } as Fn;
+};
+
+/** @internal */
+export const ExitSuccessProto: ExitProto = makeExitProto("Success", "value");
+
+/** @internal */
+export const exitSucceed: <A>(a: A) => Exit.Exit<A> = makeExit(ExitSuccessProto);
+
+/** @internal */
+export const StackTraceKey = "effect/Cause/StackTrace" satisfies typeof Cause.StackTrace.key;
+
+/** @internal */
+export const InterruptorStackTrace = {
+    key: "effect/Cause/InterruptorStackTrace" satisfies typeof Cause.InterruptorStackTrace.key,
+} as Context.Service<Cause.InterruptorStackTrace, StackFrame>;
+
+/** @internal */
+export const ExitFailureProto: ExitProto = makeExitProto("Failure", "cause");
+
+/** @internal */
+export const exitFailCause: <E>(cause: Cause.Cause<E>) => Exit.Exit<never, E> =
+    makeExit(ExitFailureProto);
+
+/** @internal */
+export const exitFail = <E>(e: E): Exit.Exit<never, E> => exitFailCause(causeFail(e));
+
+/** @internal */
+export const exitDie = (defect: unknown): Exit.Exit<never> => exitFailCause(causeDie(defect));
+
+/** @internal */
+export const withFiber: <A, E = never, R = never>(
+    evaluate: (fiber: FiberImpl<unknown, unknown>) => Effect.Effect<A, E, R>,
+) => Effect.Effect<A, E, R> = makePrimitive({
+    op: "WithFiber",
+    [evaluate](fiber) {
+        return this[args](fiber);
+    },
+});
+
+/**
+ * Accesses the current fiber to compute a value without a separate `succeed`
+ * operation.
+ *
+ * @internal
+ */
+export const withFiberSucceed: <A, R = never>(
+    evaluate: (fiber: FiberImpl<unknown, unknown>) => A,
+) => Effect.Effect<A, never, R> = makePrimitive({
+    op: "WithFiberSucceed",
+    [evaluate](fiber) {
+        const value = this[args](fiber);
+        const cont = fiber.getCont(contA);
+        return cont ? cont[contA](value, fiber) : fiber.yieldWith(exitSucceed(value));
+    },
+});
+
+/** @internal */
+export const YieldableError: new (
+    message?: string,
+    options?: ErrorOptions,
+) => Cause.YieldableError = (function () {
+    class YieldableError extends globalThis.Error {}
+    const proto = makePrimitiveProto({
+        op: "YieldableError",
+        [evaluate]() {
+            return exitFail(this);
+        },
+    });
+    delete (proto as any).toString;
+    Object.assign(YieldableError.prototype, proto);
+    return YieldableError as any;
+})();
+
+/** @internal */
+export const Error: new <A extends Record<string, any> = {}>(
+    args: Types.VoidIfEmpty<{ readonly [P in keyof A]: A[P] }>,
+) => Cause.YieldableError & Readonly<A> = (function () {
+    const plainArgsSymbol = Symbol.for("effect/Data/Error/plainArgs");
+    return class Base extends YieldableError {
+        constructor(args: Record<string, any> | undefined) {
+            super(args?.message, args?.cause ? { cause: args.cause } : undefined);
+            if (args) {
+                InternalRecord.assignProperties(this, args);
+                // @effect-diagnostics-next-line floatingEffect:off
+                Object.defineProperty(this, plainArgsSymbol, {
+                    value: args,
+                    enumerable: false,
+                });
+            }
+        }
+        override toJSON() {
+            // oxlint-disable-next-line @typescript-eslint/no-misused-spread -- serializes the error's own fields; being Iterable is incidental
+            return { ...(this as any)[plainArgsSymbol], ...this };
+        }
+    } as any;
+})();
+
+/** @internal */
+export const TaggedError = <Tag extends string>(
+    tag: Tag,
+): new <A extends Record<string, any> = {}>(
+    args: Types.VoidIfEmpty<{ readonly [P in keyof A as P extends "_tag" ? never : P]: A[P] }>,
+) => Cause.YieldableError & { readonly _tag: Tag } & Readonly<A> => {
+    class Base extends Error<{}> {
+        readonly _tag = tag;
+    }
+    (Base.prototype as any).name = tag;
+    return Base as any;
+};
+
+/** @internal */
+export const NoSuchElementErrorTypeId = "~effect/Cause/NoSuchElementError";
+
+/** @internal */
+export const isNoSuchElementError = (u: unknown): u is Cause.NoSuchElementError =>
+    hasProperty(u, NoSuchElementErrorTypeId);
+
+/** @internal */
+export class NoSuchElementError extends TaggedError("NoSuchElementError") {
+    readonly [NoSuchElementErrorTypeId] = NoSuchElementErrorTypeId;
+    constructor(message?: string) {
+        super({ message } as any);
+    }
+}
+
+/** @internal */
+export const DoneTypeId = "~effect/Cause/Done";
+
+/** @internal */
+export const isDone = (u: unknown): u is Cause.Done => hasProperty(u, DoneTypeId);
+
+const DoneVoid: Cause.Done<void> = {
+    [DoneTypeId]: DoneTypeId,
+    _tag: "Done",
+    value: undefined,
+};
+
+/** @internal */
+export const Done = <A = void>(value?: A): Cause.Done<A> => {
+    if (value === undefined) return DoneVoid as Cause.Done<A>;
+    return {
+        [DoneTypeId]: DoneTypeId,
+        _tag: "Done",
+        value,
+    };
+};
+
+const doneVoid = exitFail(DoneVoid);
+
+/** @internal */
+export const done = <A = void>(value?: A): Effect.Effect<never, Cause.Done<A>> => {
+    if (value === undefined) return doneVoid as any;
+    return exitFail(Done(value));
+};

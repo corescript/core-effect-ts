@@ -28,7 +28,7 @@ import type * as Types from "./Types.ts";
  * **Example** (Linking a type class to a type lambda)
  *
  * ```ts import.meta.vitest
- * import type { HKT } from "effect"
+ * import type { HKT } from "@corescript/std"
  *
  * interface IdentityTypeLambda extends HKT.TypeLambda {
  *   readonly type: this["Target"]
@@ -70,7 +70,7 @@ export declare const URI: unique symbol;
  * **Example** (Defining higher-kinded type classes)
  *
  * ```ts import.meta.vitest
- * import type { HKT } from "effect"
+ * import type { HKT } from "@corescript/std"
  *
  * // Define a Functor type class
  * interface Functor<F extends HKT.TypeLambda> extends HKT.TypeClass<F> {
@@ -117,7 +117,7 @@ export interface TypeClass<F extends TypeLambda> {
  * **Example** (Defining type lambdas)
  *
  * ```ts import.meta.vitest
- * import type { Effect, HKT } from "effect"
+ * import type { Effect, HKT } from "@corescript/std"
  *
  * // TypeLambda for Array<A>
  * interface ArrayTypeLambda extends HKT.TypeLambda {
@@ -166,8 +166,8 @@ export interface TypeLambda {
  * **Example** (Applying type lambdas)
  *
  * ```ts import.meta.vitest
- * import { Option } from "effect"
- * import type { Effect, HKT } from "effect"
+ * import { Option } from "@corescript/std"
+ * import type { Effect, HKT } from "@corescript/std"
  *
  * // Define TypeLambdas
  * interface OptionTypeLambda extends HKT.TypeLambda {

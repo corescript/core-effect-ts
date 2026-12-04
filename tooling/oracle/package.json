@@ -1,0 +1,26 @@
+{
+    "name": "@corescript/oracle",
+    "version": "0.0.0",
+    "private": true,
+    "description": "Upstream effect@4.2.0's own tests, run against @corescript/std.",
+    "license": "MIT",
+    "type": "module",
+    "devDependencies": {
+        "@cloudflare/vitest-plugin": "^1.10.1",
+        "@corescript/std": "workspace:*",
+        "@corescript/vitest": "workspace:*",
+        "@jspm/core": "^2.1.0",
+        "@types/node": "^26.6.11",
+        "@vitest/browser-playwright": "5.1.0",
+        "ajv": "^8.20.0",
+        "ajv-draft-04": "^1.0.0",
+        "fast-check": "^4.10.3",
+        "immer": "^11.2.10",
+        "miniflare": "5.20261127.1-beta",
+        "playwright": "^1.65.1",
+        "tstyche": "^7.2.5",
+        "typescript": "^7.0.2",
+        "vite": "^8.3.8",
+        "vitest": "catalog:"
+    }
+}

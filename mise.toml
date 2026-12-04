@@ -25,7 +25,7 @@ pnpm = "12.21.0"
 postinstall = 'ln -sfn "$(mise where github:markmals/workbench)" "{{config_root}}/.workbench"'
 
 [env]
-# Workspace CLIs (tsdown, vitest, oxfmt, oxlint, tsrs, publint) without a runner prefix. The root
+# Workspace CLIs (tsrs, babel, vitest, oxfmt, oxlint, publint) without a runner prefix. The root
 # manifest installs every shared tool, so one entry covers each member's tasks too.
 _.path = ["{{config_root}}/node_modules/.bin"]
 
@@ -46,8 +46,28 @@ alias = "c"
 description = "The blocking gate: tests, the packed-tarball consumers, every hk linter, records"
 # `hk check --all` runs Oxfmt, Oxlint, tsrs (through `mise run typecheck`), dprint, actionlint and
 # the whitespace checks. Each `<package>:consumer` builds and packs its tarball, so the builds are
-# covered too.
-depends = ["test", "std:consumer"]
+# covered too. The oracle runs upstream Effect's own runtime and type-level tests against the
+# projection, `api:diff` compares its public declarations with effect@4.2.0's, and
+# `intrinsics:check` holds packages/std/corescript-intrinsics.json to the source. The examples'
+# Node tests run here; their Chromium and workerd tests run in CI beside the gate. `docs:test` runs
+# every documented example and `docs:check` holds the committed LLMS.md to its topics.
+# `bench:size:check` holds CS-0002's bundle budgets.
+depends = [
+    "test",
+    "std:consumer",
+    "vitest:consumer",
+    "oracle:test",
+    "oracle:typetest",
+    "oracle:conformance",
+    "layers:check",
+    "api:diff",
+    "intrinsics:check",
+    "examples:web-vite:test",
+    "examples:server-node:test",
+    "docs:test",
+    "docs:check",
+    "bench:size:check",
+]
 run = ["hk check --all", "mise run validate"]
 
 [tasks.fmt]
@@ -84,8 +104,8 @@ run = "pnpm install --frozen-lockfile"
 
 [tasks.build]
 alias = "b"
-description = "Build every published package's dist/ with tsdown"
-depends = ["std:build"]
+description = "Build every published package's dist/: tsrs emits each module, then Babel marks its top-level calls pure"
+depends = ["std:build", "vitest:build"]
 
 [tasks.test]
 alias = "t"
@@ -100,16 +120,39 @@ run = "oxlint --deny-warnings"
 
 [tasks.typecheck]
 description = "Type-check every package's source with tsrs"
-depends = ["deps"]
-run = ["tsrs --project packages/std"]
+# Packages that import @corescript/std or @corescript/vitest by name check against their built
+# declarations.
+depends = ["deps", "std:build", "vitest:build"]
+run = [
+    "tsrs --project packages/std",
+    "tsrs --project packages/vitest",
+    "tsrs --project tooling/oracle",
+    "tsrs --project tooling/benchmarks",
+    "tsrs --project tooling/api-diff",
+    "tsrs --project tooling/layers",
+    "tsrs --project tooling/intrinsics",
+    "tsrs --project examples/web-vite",
+    "tsrs --project examples/server-node",
+    "tsrs --project examples/worker-cf",
+    "tsrs --project examples/worker-cf/tsconfig.node.json",
+    "tsrs --project tooling/docgen",
+    "tsrs --project packages/std/ai-docs",
+]
 
 # ── @corescript/std (packages/std) ───────────────────────────────────────────
 
 [tasks."std:build"]
-description = "Build packages/std/dist/esm with tsdown: one ES module and declaration per source module"
+description = "Build packages/std/dist/esm: one ES module, declaration and source maps per source module"
 depends = ["deps"]
 dir = "packages/std"
-run = "tsdown"
+# As upstream builds `effect`: the compiler emits each module as it is, so bundlers see plain
+# `export * as X` re-exports, and annotate-pure-calls marks top-level calls (prototype objects built
+# with Object.create, for example) `/*#__PURE__*/`, so bundlers drop what a consumer leaves unused.
+run = [
+    "rm -rf dist",
+    "tsrs --project tsconfig.build.json",
+    "babel dist/esm --plugins annotate-pure-calls --out-dir dist/esm --source-maps",
+]
 
 [tasks."std:test"]
 description = "Run @corescript/std's own unit tests once (Vitest)"
@@ -148,6 +191,333 @@ node index.ts
 node require.cjs
 echo "The packed @corescript/std installs, type-checks and runs under Node $(node --version)."
 '''
+
+# ── @corescript/vitest (packages/vitest) ──────────────────────────────────────
+
+[tasks."vitest:build"]
+description = "Build packages/vitest/dist/esm: one ES module, declaration and source maps per source module"
+# Its sources import @corescript/std by name, which resolves to std's built declarations.
+depends = ["deps", "std:build"]
+dir = "packages/vitest"
+run = [
+    "rm -rf dist",
+    "tsrs --project tsconfig.build.json",
+    "babel dist/esm --plugins annotate-pure-calls --out-dir dist/esm --source-maps",
+]
+
+[tasks."vitest:pack"]
+description = "Pack @corescript/vitest into packages/vitest/artifacts/package.tgz and lint it with publint"
+depends = ["vitest:build"]
+dir = "packages/vitest"
+run = [
+    "rm -rf artifacts",
+    "cp ../../LICENSE LICENSE",
+    "pnpm pack --out artifacts/package.tgz",
+    "publint run artifacts/package.tgz --strict",
+]
+
+[tasks."vitest:consumer"]
+description = "Install the packed @corescript/vitest and @corescript/std with npm into a fresh project; type-check its suite with tsrs and run it with Vitest"
+depends = ["std:pack", "vitest:pack"]
+dir = "packages/vitest"
+run = '''
+consumer="$(mktemp -d)"
+trap 'rm -rf "$consumer"' EXIT
+cp -R consumer/. "$consumer"
+cd "$consumer"
+# npm 10 (Node 22) cannot resolve vitest 5's peer set at all ("reading 'edgesOut'"), so peers are
+# not resolved but installed by name: both packages, and the vitest and vite the workspace uses.
+vitest_dir="$(node -p "require('path').dirname(require.resolve('vitest/package.json', { paths: ['{{config_root}}'] }))")"
+vitest_version="$(node -p "require('$vitest_dir/package.json').version")"
+vite_version="$(node -p "require(require.resolve('vite/package.json', { paths: ['$vitest_dir'] })).version")"
+npm install --no-audit --no-fund --legacy-peer-deps \
+    "{{config_root}}/packages/std/artifacts/package.tgz" \
+    "{{config_root}}/packages/vitest/artifacts/package.tgz" \
+    "vitest@$vitest_version" "vite@$vite_version"
+tsrs --project tsconfig.json
+npx vitest run
+echo "The packed @corescript/vitest installs, type-checks and runs its suite under Node $(node --version)."
+'''
+
+# ── The upstream oracle (tooling/oracle) ──────────────────────────────────────
+
+[tasks."oracle:fetch"]
+description = "Check out upstream Effect's tests at the pinned commit (tooling/oracle/upstream.json) into tooling/oracle/upstream/"
+dir = "tooling/oracle"
+# A partial, sparse clone: only the test directories' blobs are downloaded. Idempotent; a checkout
+# at the pinned commit is left alone.
+run = '''
+commit="$(node -p "require('./upstream.json').commit")"
+if [ "$(git -C upstream rev-parse HEAD 2>/dev/null)" = "$commit" ] && [ -L upstream/node_modules ]; then
+    # The checkout is the `effect` target's source of truth, so any edit to a tracked file is undone.
+    if [ -n "$(git -C upstream status --porcelain --untracked-files=no)" ]; then
+        rm -rf upstream/packages/effect/src upstream/packages/vitest/src
+        git -C upstream reset --quiet --hard
+        echo "Restored the upstream checkout to $commit."
+    fi
+    exit 0
+fi
+rm -rf upstream
+git init --quiet upstream
+git -C upstream remote add origin "$(node -p "require('./upstream.json').repository")"
+git -C upstream sparse-checkout set --no-cone $(node -p "require('./upstream.json').paths.join(' ')")
+git -C upstream fetch --quiet --depth 1 --filter=blob:none origin "$commit"
+git -C upstream checkout --quiet FETCH_HEAD
+# Upstream's tests spawn the checkout's own `node_modules/.bin/tsc`; the oracle's dependencies
+# stand in for upstream's.
+ln -s ../node_modules upstream/node_modules
+echo "Upstream tests checked out at $commit."
+'''
+
+[tasks."oracle:stage"]
+description = "Stage the projection for the oracle: a copy of the upstream checkout whose packages/{effect,vitest}/src link to @corescript/std and @corescript/vitest"
+depends = ["oracle:fetch"]
+dir = "tooling/oracle"
+# The tests' subprocesses (`tsc`, `node`) resolve `effect` through the checkout's own package.json
+# files, so the projection's sources must sit where upstream's do. A copy keeps upstream/ pristine
+# for `ORACLE_TARGET=effect`, so both targets can run at once. Modules SchemaAOTCompiler generates
+# import `@corescript/std/…` instead (DEV-003); a subprocess resolves that name through a link to the
+# staged package, whose exports point at the projection's sources as they do for `effect`.
+run = '''
+mkdir -p projection
+rsync -a --delete --exclude /.git --exclude /node_modules --exclude /packages/effect/node_modules \
+    --exclude /packages/effect/src --exclude /packages/vitest/src upstream/ projection/
+ln -sfn ../node_modules projection/node_modules
+ln -sfn ../../../../../packages/std/src projection/packages/effect/src
+ln -sfn ../../../../../packages/vitest/src projection/packages/vitest/src
+mkdir -p projection/packages/effect/node_modules/@corescript
+ln -sfn ../.. projection/packages/effect/node_modules/@corescript/std
+'''
+
+[tasks."oracle:test"]
+description = "Run upstream's covered runtime tests against @corescript/std (ORACLE_TARGET=effect runs them against upstream's own sources)"
+depends = ["deps", "oracle:stage"]
+dir = "tooling/oracle"
+run = "vitest run"
+
+[tasks."oracle:typetest"]
+description = "Run upstream's covered type-level tests (tstyche) against @corescript/std (ORACLE_TARGET=effect runs them against upstream's own sources)"
+depends = ["deps", "oracle:stage"]
+dir = "tooling/oracle"
+run = "node typetest.ts"
+
+[tasks."oracle:conformance:fetch"]
+description = "Check out the shared conformance suite at the commit tooling/oracle/conformance.json pins into tooling/oracle/conformance/"
+dir = "tooling/oracle"
+run = '''
+commit="$(node -p "require('./conformance.json').commit")"
+if [ "$(git -C conformance rev-parse HEAD 2>/dev/null)" = "$commit" ] &&
+    [ -z "$(git -C conformance status --porcelain --untracked-files=no)" ]; then
+    exit 0
+fi
+rm -rf conformance
+git init --quiet conformance
+git -C conformance remote add origin "$(node -p "require('./conformance.json').repository")"
+git -C conformance fetch --quiet --depth 1 origin "$commit"
+git -C conformance checkout --quiet FETCH_HEAD
+echo "Conformance suite checked out at $commit."
+'''
+
+[tasks."oracle:conformance"]
+description = "Run the shared conformance suite's scenarios and vectors against @corescript/std (ORACLE_TARGET=effect runs them against upstream's own sources)"
+depends = ["deps", "oracle:conformance:fetch", "oracle:fetch"]
+dir = "tooling/oracle"
+run = "vitest run --config vitest.conformance.config.ts"
+
+[tasks."oracle:workers"]
+description = "Run upstream's covered runtime tests against @corescript/std inside workerd, the Cloudflare Workers runtime (ORACLE_TARGET=effect runs them against upstream's own sources)"
+# The tests that use a facility workerd lacks are left out; tooling/oracle/workerd.ts says which
+# and why, and workerd-exclusions.json lists them.
+depends = ["deps", "oracle:stage"]
+dir = "tooling/oracle"
+run = "vitest run --config vitest.workers.config.ts"
+
+[tasks."oracle:workers:exclusions"]
+description = "Regenerate tooling/oracle/workerd-exclusions.json: the oracle's tests that use a facility workerd lacks"
+# The copies in adapted/ that replace upstream files import the staged projection checkout's fixtures.
+depends = ["deps", "oracle:stage"]
+dir = "tooling/oracle"
+run = "node workerdExclusions.ts"
+
+[tasks."oracle:conformance:workers"]
+description = "Run the shared conformance suite's scenarios and vectors against @corescript/std inside workerd (ORACLE_TARGET=effect runs them against upstream's own sources)"
+depends = ["deps", "oracle:conformance:fetch", "oracle:fetch"]
+dir = "tooling/oracle"
+run = "vitest run --config vitest.workers.conformance.config.ts"
+
+[tasks."oracle:workers:global-scope"]
+description = "Start a Worker in workerd whose main module imports every public module of the built @corescript/std, and send it one request that runs an Effect program; fail on any error at startup or in the request"
+# workerd evaluates a Worker's modules in global scope, where it disallows I/O, timers and random
+# values. The Worker runs with the default flags and again without Node.js compatibility.
+depends = ["deps", "std:build"]
+dir = "tooling/oracle"
+run = "node workerdGlobalScope.ts"
+
+[tasks."oracle:browser"]
+description = "Run upstream's covered runtime tests and the shared conformance suite against @corescript/std in headless Chromium (ORACLE_TARGET=effect runs them against upstream's own sources)"
+# The tests that use a facility browsers lack are left out; tooling/oracle/browser.ts says which and
+# why, and browser-exclusions.json lists them. CI installs Chromium's system libraries first, which
+# needs root (`playwright install --with-deps chromium`).
+depends = ["deps", "oracle:stage", "oracle:conformance:fetch"]
+dir = "tooling/oracle"
+run = [
+    "pnpm exec playwright install chromium",
+    "vitest run --config vitest.browser.config.ts",
+    "vitest run --config vitest.conformance.browser.config.ts",
+]
+
+[tasks."oracle:browser:exclusions"]
+description = "Regenerate tooling/oracle/browser-exclusions.json: the oracle's tests that use a facility browsers lack"
+# The copies in adapted/ that replace upstream files import the staged projection checkout's fixtures.
+depends = ["deps", "oracle:stage"]
+dir = "tooling/oracle"
+run = "node browserExclusions.ts"
+
+# ── Benchmarks (tooling/benchmarks) ──────────────────────────────────────────
+
+[tasks."bench:size"]
+description = "Bundle, run and measure every consumer fixture against effect@4.2.0 and @corescript/std: sizes, top attributed modules, and out/report.json"
+# CS-0002's pipeline: Rollup, esbuild for TypeScript only, terser, gzip-9 and Brotli-11. See
+# tooling/benchmarks/README.md.
+depends = ["deps", "std:build"]
+dir = "tooling/benchmarks"
+run = "node size.ts"
+
+[tasks."bench:size:check"]
+description = "Run bench:size, then fail listing every projection budget or zero-byte invariant in tooling/benchmarks/budgets.json that does not hold"
+depends = ["deps", "std:build"]
+dir = "tooling/benchmarks"
+run = "node size.ts --check"
+
+[tasks."bench:perf"]
+description = "Run every serial performance benchmark against effect@4.2.0 and @corescript/std in fresh Node processes: median, p95 and RSD per operation, and out/perf.json (BENCH_FILTER=<name> runs one)"
+# Timing depends on the machine, so this is not part of `check`. See tooling/benchmarks/README.md.
+depends = ["deps", "std:build"]
+dir = "tooling/benchmarks"
+run = "node perf.ts"
+
+[tasks."bench:perf:check"]
+description = "Run bench:perf, then fail listing every gate in tooling/benchmarks/perf-gates.json that does not hold"
+depends = ["deps", "std:build"]
+dir = "tooling/benchmarks"
+run = "node perf.ts --check"
+
+# ── API surface (tooling/api-diff) ───────────────────────────────────────────
+
+[tasks."api:diff"]
+description = "Compare @corescript/std's public exports and declarations with effect@4.2.0's; fail on any difference tooling/api-diff/ledger.json does not name, or a ledger entry that matches nothing"
+# Both sides' declarations are emitted by tsrs with the same options, from upstream's sources in the
+# oracle's checkout. See tooling/api-diff/README.md.
+depends = ["deps", "oracle:fetch"]
+dir = "tooling/api-diff"
+run = "node diff.ts"
+
+# ── Layers and hygiene (tooling/layers) ──────────────────────────────────────
+
+[tasks."layers:check"]
+description = "Fail on a value import from a lower CS-0002 layer of @corescript/std to a higher one that tooling/layers/baseline.json does not record, a recorded one that no longer occurs, a module without a layer, or a package without \"sideEffects\": false"
+# tooling/layers/layers.json assigns every module of packages/std/src a layer; check.ts documents
+# the rule. The baseline records the violations of upstream's structure and may only shrink.
+depends = ["deps"]
+dir = "tooling/layers"
+run = "node check.ts"
+
+# ── Compiler contract (tooling/intrinsics) ───────────────────────────────────
+
+[tasks."intrinsics:generate"]
+description = "Write packages/std/corescript-intrinsics.json, CS-0002's cross-host compiler contract, from std's sources and built declarations"
+# Exports, `dual` implementations and JSDoc come from src/; kinds and overloads from dist/esm/, the
+# declarations a native backend binds to. See tooling/intrinsics/README.md.
+depends = ["deps", "std:build"]
+dir = "tooling/intrinsics"
+run = "node intrinsics.ts"
+
+[tasks."intrinsics:check"]
+description = "Fail when packages/std/corescript-intrinsics.json is stale, a dual export neither declares data-first and data-last overloads nor has exactly one signature, a runtime module is not public, an allowlisted factory does not exist, or a PORT export lacks its @corescript-js-only tag"
+depends = ["deps", "std:build"]
+dir = "tooling/intrinsics"
+run = "node intrinsics.ts --check"
+
+# ── Examples (examples/) ─────────────────────────────────────────────────────
+# The preview of the packages: one app per host, written as a user of the packages would. Each
+# imports @corescript/std and @corescript/vitest by name, which resolve to their builds.
+
+[tasks."examples:web-vite"]
+description = "Serve the Vite browser example (examples/web-vite) with Vite's dev server; open the URL it prints"
+depends = ["std:build"]
+dir = "examples/web-vite"
+run = "pnpm exec vite"
+
+[tasks."examples:web-vite:test"]
+description = "Run the Vite browser example's search logic tests under Node"
+depends = ["vitest:build"]
+dir = "examples/web-vite"
+run = "vitest run --project unit"
+
+[tasks."examples:web-vite:browser"]
+description = "Build the Vite browser example and test the built app in headless Chromium"
+# CI installs Chromium's system libraries first, as it does for `oracle:browser`.
+depends = ["vitest:build"]
+dir = "examples/web-vite"
+run = [
+    "pnpm exec playwright install chromium",
+    "pnpm exec vite build",
+    "vitest run --project browser",
+]
+
+[tasks."examples:server-node"]
+description = "Run the Node HTTP server example (examples/server-node) on port 3000, or $PORT"
+depends = ["std:build"]
+dir = "examples/server-node"
+run = "node src/main.ts"
+
+[tasks."examples:server-node:test"]
+description = "Start the Node HTTP server example on a free port and test every route"
+depends = ["vitest:build"]
+dir = "examples/server-node"
+run = "vitest run"
+
+[tasks."examples:worker-cf"]
+description = "Serve the Cloudflare Worker example (examples/worker-cf) in workerd through Miniflare on port 8787, or $PORT"
+depends = ["std:build"]
+dir = "examples/worker-cf"
+run = "node dev.ts"
+
+[tasks."examples:worker-cf:test"]
+description = "Run the Cloudflare Worker example's tests inside workerd"
+depends = ["vitest:build"]
+dir = "examples/worker-cf"
+run = "vitest run"
+
+[tasks."examples:test"]
+description = "Run every example's tests: under Node, in headless Chromium and in workerd"
+depends = [
+    "examples:web-vite:test",
+    "examples:web-vite:browser",
+    "examples:server-node:test",
+    "examples:worker-cf:test",
+]
+
+# ── Docs (tooling/docgen) ────────────────────────────────────────────────────
+
+[tasks."docs:test"]
+description = "Type-check and run under Vitest every JSDoc example of @corescript/std and @corescript/vitest and every LLMS.md topic in packages/std/ai-docs/src (DOCS_TARGET=effect runs upstream's examples of the same modules against upstream's own sources)"
+# Both run against the packages' sources. The `effect` target reads the oracle's checkout.
+depends = ["deps", "oracle:fetch"]
+dir = "tooling/docgen"
+run = ["node typecheck.ts", "vitest run"]
+
+[tasks."docs:llms"]
+description = "Regenerate packages/std/LLMS.md from the topics in packages/std/ai-docs/src"
+depends = ["deps"]
+dir = "tooling/docgen"
+run = "node llms.ts"
+
+[tasks."docs:check"]
+description = "Fail when the committed packages/std/LLMS.md is not what packages/std/ai-docs/src generates"
+depends = ["deps"]
+dir = "tooling/docgen"
+run = "node llms.ts --check"
 
 # ── Releasing ────────────────────────────────────────────────────────────────
 

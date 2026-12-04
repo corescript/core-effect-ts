@@ -9,7 +9,7 @@ updated: 2026-11-30
 
 `core-effect-ts` is the TypeScript-first projection of [Effect](https://effect.website) 4. It publishes `@corescript/std`, Effect's standard library under CoreScript's name, and `@corescript/vitest`, its Vitest integration. They serve two kinds of user at once. Teams and agents writing web apps, servers, and shared domain logic in TypeScript use them today, on browsers, Node, and Cloudflare Workers, as a drop-in for the upstream `effect` package. CoreScript uses them as the public API contract of its standard library: a native back end reads `@corescript/std`'s declarations and its compiler manifest and binds each call to the Effect runtime written natively for its target, such as [`core-effect-swift`](https://github.com/corescript/core-effect-swift) on Apple platforms and [`core-effect-rs`](https://github.com/corescript/core-effect-rs) in Rust. On JavaScript targets, `@corescript/std` is that native runtime.
 
-CoreScript's language and its libraries are governed in [`corescript/evolution`](https://github.com/corescript/evolution). This repository implements what its proposals settle for TypeScript, starting with [CS-0002, the TypeScript-first Effect projection](https://github.com/corescript/evolution/pull/6).
+CoreScript's language and its libraries are governed in [`corescript/evolution`](https://github.com/corescript/evolution). This repository implements what its proposals settle for TypeScript, starting with [CS-0002, the TypeScript-first Effect projection](https://github.com/corescript/evolution/blob/main/proposals/0002-typescript-effect-projection.md).
 
 ## Goals
 
@@ -21,7 +21,7 @@ CoreScript's language and its libraries are governed in [`corescript/evolution`]
 
 ## Minimum viable product
 
-`@corescript/std` and `@corescript/vitest` cover Effect 4.1.7's core surface (pure data types, the fiber runtime with `Context`, `Scope`, `Layer` and `ManagedRuntime`, concurrency and scheduling primitives, streaming, `Schema`, and the testing services) and pass upstream's covered runtime and type-level tests on Node, in a browser, and in `workerd`. They ship the compiler manifest and a version-pinned guide for agents, and three small apps (a browser SPA, a Node server, and a Worker) use them as a real consumer would.
+`@corescript/std` and `@corescript/vitest` cover Effect 4.2.0's core surface (pure data types, the fiber runtime with `Context`, `Scope`, `Layer` and `ManagedRuntime`, concurrency and scheduling primitives, streaming, `Schema`, and the testing services) and pass upstream's covered runtime and type-level tests on Node, in a browser, and in `workerd`. They ship the compiler manifest and a version-pinned guide for agents, and three small apps (a browser SPA, a Node server, and a Worker) use them as a real consumer would.
 
 ## Design principles
 

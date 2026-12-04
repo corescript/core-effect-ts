@@ -40,7 +40,7 @@ type TupleOf_<T, N extends number, R extends Array<unknown>> = `${N}` extends `-
  * **Example** (Checking fixed-length tuples)
  *
  * ```ts import.meta.vitest
- * import type { Types } from "effect"
+ * import type { Types } from "@corescript/std"
  *
  * // Exactly 3 numbers
  * const triple: Types.TupleOf<3, number> = [1, 2, 3]
@@ -80,7 +80,7 @@ export type TupleOf<N extends number, T> = N extends N
  * **Example** (Checking minimum-length tuples)
  *
  * ```ts import.meta.vitest
- * import type { Types } from "effect"
+ * import type { Types } from "@corescript/std"
  *
  * // At least 2 strings
  * const ok1: Types.TupleOfAtLeast<2, string> = ["a", "b"]
@@ -112,7 +112,7 @@ export type TupleOfAtLeast<N extends number, T> = [...TupleOf<N, T>, ...Array<T>
  * **Example** (Extracting tags)
  *
  * ```ts import.meta.vitest
- * import type { Types } from "effect"
+ * import type { Types } from "@corescript/std"
  *
  * type MyError =
  *   | { readonly _tag: "NotFound"; readonly id: string }
@@ -149,7 +149,7 @@ export type Tags<E> = E extends { readonly _tag: string } ? E["_tag"] : never;
  * **Example** (Removing a variant)
  *
  * ```ts import.meta.vitest
- * import type { Types } from "effect"
+ * import type { Types } from "@corescript/std"
  *
  * type MyError =
  *   | { readonly _tag: "NotFound"; readonly id: string }
@@ -186,7 +186,7 @@ export type ExcludeTag<E, K extends string> = Exclude<E, { readonly _tag: K }>;
  * **Example** (Extracting a variant)
  *
  * ```ts import.meta.vitest
- * import type { Types } from "effect"
+ * import type { Types } from "@corescript/std"
  *
  * type MyError =
  *   | { readonly _tag: "NotFound"; readonly id: string }
@@ -229,7 +229,7 @@ export type ExtractTag<E, K extends string> = E extends { readonly _tag: infer T
  * **Example** (Converting a union to an intersection)
  *
  * ```ts import.meta.vitest
- * import type { Types } from "effect"
+ * import type { Types } from "@corescript/std"
  *
  * type Union = { a: string } | { b: number }
  * type Result = Types.UnionToIntersection<Union>
@@ -265,7 +265,7 @@ export type UnionToIntersection<T> = (T extends any ? (x: T) => any : never) ext
  * **Example** (Simplifying an intersection)
  *
  * ```ts import.meta.vitest
- * import type { Types } from "effect"
+ * import type { Types } from "@corescript/std"
  *
  * // Without Simplify: IDE shows { a: number } & { b: string }
  * // With Simplify: IDE shows { a: number; b: string }
@@ -303,7 +303,7 @@ export type Simplify<A> = {
  * **Example** (Checking type equality)
  *
  * ```ts import.meta.vitest
- * import type { Types } from "effect"
+ * import type { Types } from "@corescript/std"
  *
  * type Yes = Types.Equals<{ a: number }, { a: number }> // true
  * type No = Types.Equals<{ a: number }, { a: string }> // false
@@ -333,7 +333,7 @@ export type Equals<X, Y> =
  * **Example** (Choosing a conditional type based on equality)
  *
  * ```ts import.meta.vitest
- * import type { Types } from "effect"
+ * import type { Types } from "@corescript/std"
  *
  * type R1 = Types.EqualsWith<string, string, "same", "diff"> // "same"
  * type R2 = Types.EqualsWith<string, number, "same", "diff"> // "diff"
@@ -364,7 +364,7 @@ export type EqualsWith<A, B, Y, N> =
  * **Example** (Checking key presence)
  *
  * ```ts import.meta.vitest
- * import type { Types } from "effect"
+ * import type { Types } from "@corescript/std"
  *
  * type Yes = Types.Has<{ a: number; b: string }, "a" | "c"> // true
  * type No = Types.Has<{ a: number }, "b" | "c"> // false
@@ -395,7 +395,7 @@ export type Has<A, Key extends string> = (
  * **Example** (Merging with left bias)
  *
  * ```ts import.meta.vitest
- * import type { Types } from "effect"
+ * import type { Types } from "@corescript/std"
  *
  * type Result = Types.MergeLeft<
  *   { a: number; b: number },
@@ -430,7 +430,7 @@ export type MergeLeft<Source, Target> = MergeRight<Target, Source>;
  * **Example** (Right-biased merge)
  *
  * ```ts import.meta.vitest
- * import type { Types } from "effect"
+ * import type { Types } from "@corescript/std"
  *
  * type Result = Types.MergeRight<
  *   { a: number; b: number },
@@ -470,7 +470,7 @@ export type MergeRight<Target, Source> = Simplify<
  * **Example** (Setting concurrency values)
  *
  * ```ts import.meta.vitest
- * import type { Types } from "effect"
+ * import type { Types } from "@corescript/std"
  *
  * const sequential: Types.Concurrency = 1
  * const limited: Types.Concurrency = 5
@@ -498,7 +498,7 @@ export type Concurrency = number | "unbounded";
  * **Example** (Converting shallowly to mutable types)
  *
  * ```ts import.meta.vitest
- * import type { Types } from "effect"
+ * import type { Types } from "@corescript/std"
  *
  * type Obj = Types.Mutable<{
  *   readonly a: string
@@ -552,7 +552,7 @@ type DeepMutableIsOpaque<T> =
  * **Example** (Converting deeply to mutable types)
  *
  * ```ts import.meta.vitest
- * import { DateTime, type Types } from "effect"
+ * import { DateTime, type Types } from "@corescript/std"
  *
  * type Deep = Types.DeepMutable<{
  *   readonly a: string
@@ -604,7 +604,7 @@ export type DeepMutable<T> =
  * **Example** (Controlling inference)
  *
  * ```ts import.meta.vitest
- * import type { Types } from "effect"
+ * import type { Types } from "@corescript/std"
  *
  * function withDefault<T>(value: T, _fallback: Types.NoInfer<T>): T {
  *   return value
@@ -637,7 +637,7 @@ export type NoInfer<A> = [A][A extends any ? 0 : never];
  * **Example** (Defining an invariant phantom type)
  *
  * ```ts import.meta.vitest
- * import type { Types } from "effect"
+ * import type { Types } from "@corescript/std"
  *
  * interface Container<T> {
  *   readonly _phantom: Types.Invariant<T>
@@ -678,7 +678,7 @@ export declare namespace Invariant {
      * **Example** (Extracting the inner type)
      *
      * ```ts import.meta.vitest
-     * import type { Types } from "effect"
+     * import type { Types } from "@corescript/std"
      *
      * type Inner = Types.Invariant.Type<Types.Invariant<number>>
      * // number
@@ -711,7 +711,7 @@ export declare namespace Invariant {
  * **Example** (Defining a covariant phantom type)
  *
  * ```ts import.meta.vitest
- * import type { Types } from "effect"
+ * import type { Types } from "@corescript/std"
  *
  * interface Producer<T> {
  *   readonly _phantom: Types.Covariant<T>
@@ -752,7 +752,7 @@ export declare namespace Covariant {
      * **Example** (Extracting the inner type)
      *
      * ```ts import.meta.vitest
-     * import type { Types } from "effect"
+     * import type { Types } from "@corescript/std"
      *
      * type Inner = Types.Covariant.Type<Types.Covariant<string>>
      * // string
@@ -785,7 +785,7 @@ export declare namespace Covariant {
  * **Example** (Defining a contravariant phantom type)
  *
  * ```ts import.meta.vitest
- * import type { Types } from "effect"
+ * import type { Types } from "@corescript/std"
  *
  * interface Consumer<T> {
  *   readonly _phantom: Types.Contravariant<T>
@@ -829,7 +829,7 @@ export declare namespace Contravariant {
      * **Example** (Extracting the inner type)
      *
      * ```ts import.meta.vitest
-     * import type { Types } from "effect"
+     * import type { Types } from "@corescript/std"
      *
      * type Inner = Types.Contravariant.Type<Types.Contravariant<string>>
      * // string
@@ -873,7 +873,7 @@ export type VoidIfEmpty<S> = keyof S extends never ? void : S;
  * **Example** (Filtering out functions)
  *
  * ```ts import.meta.vitest
- * import type { Types } from "effect"
+ * import type { Types } from "@corescript/std"
  *
  * type Result = Types.NotFunction<string | (() => void) | number>
  * // string | number
@@ -901,7 +901,7 @@ export type NotFunction<T> = T extends Function ? never : T;
  * **Example** (Preventing extra properties)
  *
  * ```ts import.meta.vitest
- * import type { Types } from "effect"
+ * import type { Types } from "@corescript/std"
  *
  * type Expected = { a: number; b: string }
  * type Input = { a: number; b: string; c: boolean }
@@ -981,7 +981,7 @@ export interface unhandled {
  * **Example** (Detecting union types)
  *
  * ```ts import.meta.vitest
- * import type { Types } from "effect"
+ * import type { Types } from "@corescript/std"
  *
  * type Yes = Types.IsUnion<"a" | "b"> // true
  * type No = Types.IsUnion<string> // false
@@ -1010,7 +1010,7 @@ export type IsUnion<T> = [T] extends [UnionToIntersection<T>] ? false : true;
  * **Example** (Extracting reason types)
  *
  * ```ts import.meta.vitest
- * import type { Types } from "effect"
+ * import type { Types } from "@corescript/std"
  *
  * type RateLimitError = { readonly _tag: "RateLimitError"; readonly retryAfter: number }
  * type QuotaError = { readonly _tag: "QuotaError"; readonly limit: number }
@@ -1048,7 +1048,7 @@ export type ReasonOf<E> = E extends { readonly reason: infer R } ? R : never;
  * **Example** (Getting reason tags)
  *
  * ```ts import.meta.vitest
- * import type { Types } from "effect"
+ * import type { Types } from "@corescript/std"
  *
  * type RateLimitError = { readonly _tag: "RateLimitError"; readonly retryAfter: number }
  * type QuotaError = { readonly _tag: "QuotaError"; readonly limit: number }
@@ -1087,7 +1087,7 @@ export type ReasonTags<E> = E extends { readonly reason: { readonly _tag: string
  * **Example** (Extracting a reason variant)
  *
  * ```ts import.meta.vitest
- * import type { Types } from "effect"
+ * import type { Types } from "@corescript/std"
  *
  * type RateLimitError = { readonly _tag: "RateLimitError"; readonly retryAfter: number }
  * type QuotaError = { readonly _tag: "QuotaError"; readonly limit: number }
@@ -1131,7 +1131,7 @@ export type ExtractReason<E, K extends string> = E extends { readonly reason: in
  * **Example** (Narrowing a reason variant)
  *
  * ```ts import.meta.vitest
- * import type { Types } from "effect"
+ * import type { Types } from "@corescript/std"
  *
  * type RateLimitError = { readonly _tag: "RateLimitError"; readonly retryAfter: number }
  * type QuotaError = { readonly _tag: "QuotaError"; readonly limit: number }
@@ -1178,7 +1178,7 @@ export type NarrowReason<E, K extends string> = E extends { readonly reason: inf
  * **Example** (Omitting a reason variant)
  *
  * ```ts import.meta.vitest
- * import type { Types } from "effect"
+ * import type { Types } from "@corescript/std"
  *
  * type RateLimitError = { readonly _tag: "RateLimitError"; readonly retryAfter: number }
  * type QuotaError = { readonly _tag: "QuotaError"; readonly limit: number }
@@ -1226,7 +1226,7 @@ export type OmitReason<E, K extends string> = E extends { readonly reason: infer
  * **Example** (Excluding a reason variant)
  *
  * ```ts import.meta.vitest
- * import type { Types } from "effect"
+ * import type { Types } from "@corescript/std"
  *
  * type RateLimitError = { readonly _tag: "RateLimitError"; readonly retryAfter: number }
  * type QuotaError = { readonly _tag: "QuotaError"; readonly limit: number }

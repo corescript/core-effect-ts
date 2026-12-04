@@ -5,7 +5,9 @@
         "**/artifacts/**",
         // A consumer resolves its package only after `mise run <package>:consumer` installs the
         // packed tarball into a temporary copy, where tsrs type-checks it.
-        "packages/*/consumer/**"
+        "packages/*/consumer/**",
+        // Upstream Effect's tests, trimmed only of cases that import deferred module families.
+        "tooling/oracle/adapted/**"
     ],
     "options": {
         // Type-aware rules run through oxlint-tsgolint against each package's tsconfig.json.
@@ -21,6 +23,47 @@
                 "varsIgnorePattern": "^_",
                 "caughtErrorsIgnorePattern": "^_"
             }
-        ]
-    }
+        ],
+        // Preallocating an array by its length is deliberate in hot paths.
+        "unicorn/no-new-array": "off",
+        // Upstream writes `x?: T | undefined` on purpose; declarations must match effect@4.2.0's.
+        "typescript/no-duplicate-type-constituents": "off",
+        "typescript/no-redundant-type-constituents": "off"
+    },
+    "overrides": [
+        {
+            // CS-0002 Part B's runtime invariants for @corescript/std: Cloudflare Workers and strict
+            // CSP refuse `eval`, `new Function` and `with`, and browsers and Workers have no Node
+            // built-in modules.
+            "files": ["packages/std/src/**"],
+            "rules": {
+                "no-eval": "error",
+                "no-new-func": "error",
+                "no-with": "error",
+                "no-restricted-imports": [
+                    "error",
+                    {
+                        "patterns": [
+                            {
+                                "regex": "^node:",
+                                "message": "CS-0002 Part B: zero `node:*` imports anywhere in packages/std/src/** (Browser and Workers portability)."
+                            },
+                            {
+                                "regex": "^(assert|async_hooks|buffer|child_process|cluster|console|constants|crypto|dgram|diagnostics_channel|dns|domain|events|fs|http|http2|https|inspector|module|net|os|path|perf_hooks|process|punycode|querystring|readline|repl|stream|string_decoder|sys|timers|tls|trace_events|tty|url|util|v8|vm|wasi|worker_threads|zlib)(/.*)?$",
+                                "message": "CS-0002 Part B: no Node built-in module anywhere in packages/std/src/** (Browser and Workers portability)."
+                            }
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            // An LLMS.md topic states an expression's value with a trailing `// =>` comment, which
+            // `mise run docs:test` turns into an assertion, so the expression stands alone.
+            "files": ["packages/std/ai-docs/src/**"],
+            "rules": {
+                "no-unused-expressions": "off"
+            }
+        }
+    ]
 }

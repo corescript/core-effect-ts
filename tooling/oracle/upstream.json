@@ -1,0 +1,15 @@
+{
+    "repository": "https://github.com/Effect-TS/effect.git",
+    "commit": "b16fde22dd9ade441a56c0b05006b171cf3a31a8",
+    "effect": "4.2.0",
+    "paths": [
+        "/tsconfig.base.json",
+        "/packages/effect/package.json",
+        "/packages/effect/src/",
+        "/packages/effect/test/",
+        "/packages/effect/typetest/",
+        "/packages/vitest/package.json",
+        "/packages/vitest/src/",
+        "/packages/vitest/test/"
+    ]
+}

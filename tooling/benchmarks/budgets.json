@@ -1,0 +1,51 @@
+{
+    "target": "projection",
+    "brotliBaseline": "effect",
+    "fixtures": {
+        "option-result": {
+            "gzipBytes": 2500,
+            "zeroBytes": [
+                "internal/effect.ts",
+                "internal/effect.ts#FiberImpl"
+            ]
+        },
+        "core-sync": {
+            "gzipBytes": 6500,
+            "zeroBytes": []
+        },
+        "core-async": {
+            "gzipBytes": 10650,
+            "zeroBytes": []
+        },
+        "stream-fold": {
+            "gzipBytes": 9000,
+            "zeroBytes": []
+        },
+        "layer-managed-runtime": {
+            "gzipBytes": 10650,
+            "zeroBytes": []
+        },
+        "schema-decode-sync": {
+            "gzipBytes": 10100,
+            "zeroBytes": [
+                "internal/effect.ts",
+                "internal/effect.ts#FiberImpl"
+            ]
+        },
+        "schema-is": {
+            "gzipBytes": 8900,
+            "zeroBytes": [
+                "internal/effect.ts",
+                "internal/effect.ts#FiberImpl"
+            ]
+        },
+        "schema-aot": {
+            "gzipBytes": 5000,
+            "zeroBytes": [
+                "SchemaAST.ts",
+                "internal/effect.ts",
+                "internal/effect.ts#FiberImpl"
+            ]
+        }
+    }
+}

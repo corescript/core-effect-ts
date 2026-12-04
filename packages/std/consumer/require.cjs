@@ -11,3 +11,8 @@ const result = pipe(
 if (result !== 42) {
     throw new Error(`pipe: expected 42, received ${result}`);
 }
+
+const intrinsics = require("@corescript/std/corescript-intrinsics.json");
+if (intrinsics.format !== "corescript-intrinsics") {
+    throw new Error(`corescript-intrinsics.json: unexpected format ${intrinsics.format}`);
+}
