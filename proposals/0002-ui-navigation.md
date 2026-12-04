@@ -12,7 +12,7 @@ supersedes: []
 
 ## Summary
 
-Graduate `@corescript/ui-navigation` from a vendored template prototype into a published npm package in `core-effect-ts`, providing a Navigation API router over `@corescript/ui-cell` page cells, `Navigation.redirect` and `Navigation.notFound` outcomes, and typed progressive-enhancement route actions with Pitlane-style installed documentation, consumer verification, and an example preview.
+Graduate `@corescript/ui-navigation` from a vendored template prototype into a published npm package in `core-effect-ts`, providing a Navigation API router over `@corescript/ui-cell` page cells, `Navigation.redirect` and `Navigation.notFound` outcomes, and typed progressive-enhancement route actions with Pitlane-style installed documentation, consumer verification, and an in-repo recreation of `pitlane-tools/contacts-demo`.
 
 ## Motivation
 
@@ -73,6 +73,7 @@ Implementation of this proposal depends on `proposal.0001` (`@corescript/ui-cell
 8. `NavigationRouter` preserves `BrowserRouter`'s host behaviors (scroll, focus, live-region announcements, unload warning, late `#hash`, link intent, shadow roots).
 9. Every public export and every type referenced in a public signature across all eight modules is exported and carries a TSDoc summary, verified in `mise run check`.
 10. The packed tarball installs, type-checks, and runs cleanly in an isolated consumer on Node 22, Node 24, and the pinned Node, and ships standalone Markdown `README.md`, `guides/`, and `INDEX.md`.
+11. The in-repo `examples/contacts-demo/` recreation of [`pitlane-tools/contacts-demo`](https://github.com/pitlane-tools/contacts-demo) runs locally via `mise run examples:contacts-demo` and passes browser (JavaScript-enabled) and `workerd` SSR/no-JS tests covering full contact CRUD, multipart avatar uploads, favorite toggling, URL-driven search, sidebar preservation, active/pending indicators, 404 not-found handling, and Back/Forward traversal.
 
 ### Remaining uncertainty
 
@@ -100,7 +101,7 @@ The direct baseline is the private prototype in `agentic-projects` (`templates/e
 
 ## Proposed solution
 
-Publish `@corescript/ui-navigation` from `packages/ui-navigation/` in `core-effect-ts`, graduating the proven prototype router, drivers, and route actions over `@corescript/ui-cell`, owning `Navigation.redirect` and `Navigation.notFound` via `Cell.Escalated` / `Cell.Escalation`, and pairing it with Pitlane-style installed documentation, consumer checks, Chromium e2e in CI (plus a local Chromium/Firefox/WebKit task), and an `examples/ui-navigation/` preview app.
+Publish `@corescript/ui-navigation` from `packages/ui-navigation/` in `core-effect-ts`, graduating the proven prototype router, drivers, and route actions over `@corescript/ui-cell`, owning `Navigation.redirect` and `Navigation.notFound` via `Cell.Escalated` / `Cell.Escalation`, and pairing it with Pitlane-style installed documentation, consumer checks, Chromium e2e in CI (plus a local Chromium/Firefox/WebKit task), the `examples/ui-navigation/` router preview, and an in-repo recreation of [`pitlane-tools/contacts-demo`](https://github.com/pitlane-tools/contacts-demo) in `examples/contacts-demo/` as a completion prerequisite.
 
 ```ts
 import { Navigation, NavigationRouter, RouteAction, RouteTable } from "@corescript/ui-navigation";
@@ -143,16 +144,16 @@ User clicks link or submits POST form
 - **[VISION.md](../VISION.md)**:
   - Add `@corescript/ui-navigation` beside `@corescript/ui-cell` in the web-only Effect UI packages scope established by `proposal.0001`, noting it peer-depends on `effect` (`~4.2.0`) and `@corescript/ui-cell` until `effect/ui` and `effect/http` are provided by the CoreScript projection.
 - **[AGENTS.md](../AGENTS.md)** and **[README.md](../README.md)**:
-  - Add `packages/ui-navigation/` (`@corescript/ui-navigation`) to the package tables, layout, and command lists (`ui-navigation:build`, `ui-navigation:test`, `ui-navigation:e2e:chromium`, `ui-navigation:e2e`, `ui-navigation:pack`, `ui-navigation:consumer`, `examples:ui-navigation`).
+  - Add `packages/ui-navigation/` (`@corescript/ui-navigation`) and `examples/contacts-demo/` to the package tables, layout, and command lists (`ui-navigation:build`, `ui-navigation:test`, `ui-navigation:e2e:chromium`, `ui-navigation:e2e`, `ui-navigation:pack`, `ui-navigation:consumer`, `examples:ui-navigation`, `examples:contacts-demo`).
   - Document that `ui-navigation:e2e:chromium` runs in CI beside the gate and `ui-navigation:e2e` runs Chromium, Firefox, and WebKit locally.
 - **[knope.toml](../knope.toml)**:
   - Add `[packages.ui-navigation]` with `versioned_files` updating `packages/ui-navigation/package.json` (and `packages/ui-navigation/INDEX.md` if version-stamped) and `changelog = "packages/ui-navigation/CHANGELOG.md"`, releasing independently as `ui-navigation/v<version>`.
 - **[.agents/commit-scopes](../.agents/commit-scopes)**:
   - Add `ui-navigation` as a product commit scope for ongoing maintenance after proposal `0002-ui-navigation` closes.
 - **[mise.toml](../mise.toml)** and **[.github/workflows/ci.yml](../.github/workflows/ci.yml)**:
-  - Add tasks: `ui-navigation:build` (depends on `deps` and `ui-cell:build`), `ui-navigation:test`, `ui-navigation:e2e:chromium`, `ui-navigation:e2e` (Chromium, Firefox, WebKit), `ui-navigation:pack`, `ui-navigation:consumer` (depends on `ui-cell:pack` and `ui-navigation:pack`), and `examples:ui-navigation`.
-  - Wire `ui-navigation:build` into `build`, `ui-navigation:test` into `test`, `packages/ui-navigation` + `examples/ui-navigation` into `typecheck`, `ui-navigation:consumer` into `check` and CI's `node-consumer` matrix (Node 22 and 24).
-  - Wire `ui-navigation:e2e:chromium` into CI's `browser-oracle` job (reusing Playwright Chromium already installed there). Keep Firefox and WebKit out of CI, runnable locally via `mise run ui-navigation:e2e`.
+  - Add tasks: `ui-navigation:build` (depends on `deps` and `ui-cell:build`), `ui-navigation:test`, `ui-navigation:e2e:chromium`, `ui-navigation:e2e` (Chromium, Firefox, WebKit), `ui-navigation:pack`, `ui-navigation:consumer` (depends on `ui-cell:pack` and `ui-navigation:pack`), `examples:ui-navigation`, and `examples:contacts-demo`.
+  - Wire `ui-navigation:build` into `build`, `ui-navigation:test` into `test`, `packages/ui-navigation` + `examples/ui-navigation` + `examples/contacts-demo` into `typecheck`, `ui-navigation:consumer` into `check` and CI's `node-consumer` matrix (Node 22 and 24).
+  - Wire `ui-navigation:e2e:chromium` and `examples/contacts-demo` browser/workerd tests into CI (reusing Playwright Chromium and Miniflare already installed there). Keep Firefox and WebKit out of CI, runnable locally via `mise run ui-navigation:e2e`.
   - Include `packages/ui-navigation` in `tooling/docgen/` documentation checks (`docs:check`, `docs:test`).
 
 ### Package layout and manifest (`packages/ui-navigation/`)
@@ -215,6 +216,25 @@ Reusing the documentation check infrastructure established in `proposal.0001`:
   - `INDEX.md` freshness check;
   - example type-checking (`docs:test`).
 
+### Canonical CRUD demo (`examples/contacts-demo/`)
+
+As a completion prerequisite for this proposal, recreate the owner's canonical CRUD web app ([`pitlane-tools/contacts-demo`](https://github.com/pitlane-tools/contacts-demo)) inside `examples/contacts-demo/`, importing `@corescript/ui-navigation` and `@corescript/ui-cell` by package name against their built `dist/esm` and serving SSR, uploaded avatars, and progressive-enhancement actions in `workerd` via Miniflare (matching `examples/worker-cf`, with local persistence under `.miniflare/` and idempotent seeded contacts, requiring no Wrangler or cloud account):
+
+- **Routes & layout**: Two-pane address book (`#sidebar` + `#detail`) reproducing `contacts-demo`'s layout and styling:
+  - `/` — zero state (`ZeroState` stateless cell view);
+  - `/contacts/:id` — contact detail (`ShowContact` blocking page cell; calls `Navigation.notFound()` when `:id` matches no record, rendering `ContactNotFound` at the destination URL and answering `404` on SSR);
+  - `/contacts/:id/edit` — edit contact form (`EditContact` blocking page cell; calls `Navigation.notFound()` when missing; includes Cancel navigating back);
+  - `/uploads/:key` — serves uploaded avatar files via `HttpRouter` (`404` when absent);
+  - `?q=<term>` — URL-driven search query preserved across routes.
+- **Shell & independent sidebar cell**: `RouteTable`'s `shell` mounts a `ContactsSidebar` cell keyed only by `{ q }`, so clicking between contacts never reloads or remounts the sidebar, while changing `?q=` reloads only the sidebar in place. Active (`.active`) and in-flight destination (`.pending`) link states read `Router` and `Navigation.subscription` directly.
+- **Live URL-driven search (`SearchBar`)**: Plain `<form id="search-form" method="get">` working without JavaScript and enhancing on input via `Navigation.navigate` (`push` on first search, `replace` on subsequent keystrokes, showing the search spinner and superseding earlier in-flight searches).
+- **Progressive-enhancement CRUD actions (`RouteAction` + `RouteActionHttp`)**:
+  - **Create (`POST /contacts`)**: `"New"` form creates a blank contact, invalidates the sidebar `reactivityKeys`, and redirects (`303` / in-app) to `/contacts/:id/edit`.
+  - **Update (`POST /contacts/:id/edit`)**: `enctype="multipart/form-data"` form for `first`, `last`, `bsky`, `notes`, and optional avatar upload (`<input type="file" name="avatar">`, validating allowed image MIME types with `Schema.fromFormData` -> `422` + hydrated `ActionResults` on invalid input, preserving the existing avatar when no new file is uploaded), invalidates contact + sidebar `reactivityKeys`, and redirects to `/contacts/:id`.
+  - **Favorite (`POST /contacts/:id/favorite`)**: toggles `★` / `☆` both without JavaScript (`303` back to `/contacts/:id`) and with JavaScript via `RouteAction` (pending disabled state, invalidating contact + sidebar cells in place without touching history or scroll).
+  - **Delete (`POST /contacts/:id/destroy`)**: confirms deletion in browser JS, deletes the record, invalidates the sidebar `reactivityKeys`, and redirects to `/`.
+- **Document metadata (`Head`)**: per-route `<title>` and `<meta name="description">` (`<Name> · Contacts`, `Edit <Name> · Contacts`, `Not found · Contacts`).
+
 ### Tests
 
 - **`mise run ui-navigation:test`** (in `mise run check`):
@@ -226,6 +246,9 @@ Reusing the documentation check infrastructure established in `proposal.0001`:
   - Runs the same Playwright e2e suite across Chromium, Firefox, and WebKit.
 - **`mise run ui-navigation:consumer`** (in `mise run check` and CI `node-consumer` on Node 22 & 24):
   - Installs packed `@corescript/ui-cell` and `@corescript/ui-navigation` tarballs with `effect@4.2.0` in a fresh directory, type-checks, and runs tests.
+- **`examples/contacts-demo/` tests** (wired into `examples:test` and CI):
+  - `workerd`/Miniflare HTTP & SSR tests covering SSR rendering, `404` on missing contacts, and JavaScript-disabled progressive-enhancement CRUD (`303` create/update/favorite/delete, `422` invalid multipart upload, `/uploads/:key` serving).
+  - Playwright Chromium tests covering live `?q=` search filtering, sidebar preservation across contact selection, active/pending link states, create -> edit (including avatar file upload) -> favorite toggle -> delete flows, 404 not-found navigation, and Back/Forward traversal.
 
 ## Compatibility
 
@@ -249,6 +272,7 @@ Observable browser behaviors preserved from the prototype:
 - `Navigation.Redirect` / `Navigation.redirect` and `Navigation.NotFound` / `Navigation.notFound` (implementing `Cell.Escalated`) plus `Cell.Escalation` wiring in `table.Root`.
 - Installed documentation (`README.md`, `guides/`, generated `INDEX.md`) and complete TSDoc across all eight modules, checked by `tooling/docgen/` in `mise run check`.
 - Example preview app in `examples/ui-navigation/` runnable with `mise run examples:ui-navigation` (covering browser precommit, `?precommit=off` fallback, middleware redirects, route-level not-found, Back/Forward, and workerd `RouteActionHttp` progressive-enhancement POST forms).
+- In-repo recreation of [`pitlane-tools/contacts-demo`](https://github.com/pitlane-tools/contacts-demo) in `examples/contacts-demo/` runnable with `mise run examples:contacts-demo`, with `workerd` SSR/no-JS and Chromium Playwright CRUD tests, as a completion prerequisite for this proposal.
 - Updates to `VISION.md`, `AGENTS.md`, `README.md`, `knope.toml`, `mise.toml`, `.agents/commit-scopes`, `pnpm-workspace.yaml`, and `.github/workflows/ci.yml` (adding `ui-navigation:consumer` to `node-consumer` and `ui-navigation:e2e:chromium` to `browser-oracle`).
 - Knope change file for the initial `@corescript/ui-navigation` release.
 
@@ -263,8 +287,10 @@ Observable browser behaviors preserved from the prototype:
 
 ## Preview
 
-- Artifact: `examples/ui-navigation/` — a browser + `workerd` preview app importing `@corescript/ui-navigation` and `@corescript/ui-cell` by package name (against their built `dist/esm`), runnable locally with `mise run examples:ui-navigation`. It runs the notes app with a guarded archive route (middleware `Navigation.redirect` without showing the guarded URL), route-level `Navigation.notFound`, blocking/pending page transitions, Back/Forward restoration, a POST form that redirects, rejects with field errors, and works with JavaScript disabled via `RouteActionHttp` in Miniflare, plus `?precommit=off` to exercise the non-precommit fallback.
-- Reason: Navigation API interception, precommit loading indicators, cancel-and-replay, and progressive-enhancement POST forms can only be evaluated honestly in a real browser against a real HTTP handler, matching `core-effect-ts`'s owner preview convention.
+- Artifact: `examples/contacts-demo/` (runnable with `mise run examples:contacts-demo`) and `examples/ui-navigation/` (runnable with `mise run examples:ui-navigation`) — both are browser + `workerd` apps importing `@corescript/ui-navigation` and `@corescript/ui-cell` by package name against their built `dist/esm`.
+  - `examples/contacts-demo/` recreates the owner's canonical CRUD address book ([`pitlane-tools/contacts-demo`](https://github.com/pitlane-tools/contacts-demo)) end to end: two-pane shell with an independent `ContactsSidebar` cell, live URL-driven `?q=` search, active/pending link indicators, create/edit/favorite/delete `RouteAction`s (including multipart avatar uploads and `422` validation), `Navigation.notFound()` (with `404` on SSR), Back/Forward traversal, and full JavaScript-disabled progressive enhancement via `RouteActionHttp` in Miniflare.
+  - `examples/ui-navigation/` runs the notes router showcase exercising guarded archive middleware `Navigation.redirect`, `?precommit=off` fallback, blocking/pending transitions, and `RouteActionHttp`.
+- Reason: Real-world CRUD ergonomics, sidebar cell preservation, Navigation API interception, precommit loading indicators, multipart uploads, and JavaScript-disabled progressive enhancement can only be evaluated honestly in a real browser against a real HTTP server, matching `core-effect-ts`'s owner preview convention.
 
 ## Policies and decisions checked
 
