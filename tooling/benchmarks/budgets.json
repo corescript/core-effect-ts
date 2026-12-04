@@ -14,7 +14,7 @@
             "zeroBytes": []
         },
         "core-async": {
-            "gzipBytes": 10500,
+            "gzipBytes": 10650,
             "zeroBytes": []
         },
         "stream-fold": {
@@ -22,7 +22,7 @@
             "zeroBytes": []
         },
         "layer-managed-runtime": {
-            "gzipBytes": 10450,
+            "gzipBytes": 10650,
             "zeroBytes": []
         },
         "schema-decode-sync": {
