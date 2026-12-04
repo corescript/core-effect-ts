@@ -30,7 +30,9 @@ export default defineConfig({
     ],
     resolve: { alias: [...aliases] },
     test: {
-        testTimeout: 10_000,
+        // The first example of a file also pays for transforming the module graph it imports, which
+        // on CI's runners takes more than 10 s for Effect.ts, Schema.ts and Stream.ts.
+        testTimeout: 60_000,
         // An example's own logging is shown only when the example fails.
         silent: "passed-only",
         include:
