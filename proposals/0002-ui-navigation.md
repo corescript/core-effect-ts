@@ -2,7 +2,7 @@
 id: proposal.0002
 title: Add @corescript/ui-navigation Package
 authors: [Mark Malstrom]
-status: draft
+status: awaiting-implementation
 pull-request: https://github.com/corescript/core-effect-ts/pull/4
 issues: []
 supersedes: []
