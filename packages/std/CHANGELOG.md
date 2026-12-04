@@ -1,8 +1,8 @@
----
-std: minor
----
+## 0.1.0 (2026-12-04)
 
-# Add @corescript/std, Effect 4.2.0's standard library as CoreScript's projection
+### Features
+
+#### Add @corescript/std, Effect 4.2.0's standard library as CoreScript's projection
 
 A drop-in for `effect@4.2.0` on browsers, Node and Cloudflare Workers: the same modules at the same subpaths (`@corescript/std/Effect`, `@corescript/std/Schema`, …), checked against upstream's own runtime and type-level tests. `SchemaJITCompiler` is omitted, because it generates code with `new Function`; use `SchemaAOTCompiler` from `@corescript/std/schema` instead. The modules it generates import `@corescript/std/…` rather than `effect/…`, so they resolve without a bundler alias.
 
