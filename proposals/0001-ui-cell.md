@@ -2,7 +2,7 @@
 id: proposal.0001
 title: Add @corescript/ui-cell Package
 authors: [Mark Malstrom]
-status: draft
+status: awaiting-implementation
 pull-request: https://github.com/corescript/core-effect-ts/pull/5
 issues: []
 supersedes: []
@@ -277,6 +277,7 @@ New package, so there are no existing npm consumers in `core-effect-ts`. Templat
 
 - **Switch to the CoreScript projection**: once `@corescript/std` (or a sibling `@corescript/ui` projection package) provides `effect/ui`, replace the `effect` peer dependency with the CoreScript projection package.
 - **Shared doc-check reuse**: proposal `0002` (`@corescript/ui-navigation`) and any future packages in this repo can reuse the same Pitlane-style documentation checks and `INDEX.md` generator introduced here.
+- **Hoisted child preloading (`preload`)**: adding an optional `preload?: (props: P) => ReadonlyArray<Cell.Bound>` option on `Cell.make` would let `get(props)` launch input-derivable child cells in parallel with the parent's `load(props)` completely outside the renderer (recursively across nested levels), kick off non-blocking `pending` children at `t = 0`, preserve per-child error isolation and `Cell.Escalated` bubbling, and cover cells hidden inside headless closures or lazy components without relying on the initial-render walk.
 - **Wider cell walk**: if Effect UI exposes a public prefetch/walk API (UI-28), blocking cells inside headless closures, lazy components, and features could be awaited automatically.
 
 ## Alternatives considered
