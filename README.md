@@ -1,6 +1,6 @@
 # CoreEffect for TypeScript
 
-The TypeScript-first projection of [Effect](https://effect.website) 4. `@corescript/std` provides Effect's standard library from an implementation of CoreScript's own, as a drop-in for `effect@4.1.7` on browsers, Node and Cloudflare Workers; it is also the public API contract that CoreScript's native back ends bind to their own Effect runtimes. [`VISION.md`](VISION.md) carries the long answer, and [CS-0002](https://github.com/corescript/evolution/pull/6) in `corescript/evolution` specifies the projection.
+The TypeScript-first projection of [Effect](https://effect.website) 4. `@corescript/std` provides Effect's standard library from an implementation of CoreScript's own, as a drop-in for `effect@4.2.0` on browsers, Node and Cloudflare Workers; it is also the public API contract that CoreScript's native back ends bind to their own Effect runtimes. [`VISION.md`](VISION.md) carries the long answer, and [CS-0002](https://github.com/corescript/evolution/pull/6) in `corescript/evolution` specifies the projection.
 
 ## Packages
 
@@ -30,10 +30,10 @@ mise run check               # the blocking gate CI runs
 | `mise run oracle:conformance` | run the shared cross-runtime conformance suite against the projection                            |
 | `mise run oracle:browser`     | run the oracle and the conformance suite in headless Chromium                                    |
 | `mise run oracle:workers`     | run the oracle in workerd; `oracle:conformance:workers` and `oracle:workers:global-scope` beside |
-| `mise run api:diff`           | compare every public declaration with effect@4.1.7's                                             |
+| `mise run api:diff`           | compare every public declaration with effect@4.2.0's                                             |
 | `mise run layers:check`       | hold the module graph to CS-0002's layers                                                        |
 | `mise run bench:size`         | bundle CS-0002's fixtures against both packages and report gzip and Brotli sizes                 |
-| `mise run bench:perf`         | time core operations and Schema decoding against effect@4.1.7 in fresh Node processes            |
+| `mise run bench:perf`         | time core operations and Schema decoding against effect@4.2.0 in fresh Node processes            |
 | `mise run docs:test`          | type-check and run every JSDoc example and every LLMS.md example                                 |
 | `mise run docs:llms`          | regenerate `packages/std/LLMS.md`, the agent guide, from `packages/std/ai-docs/src`              |
 | `mise run examples:test`      | test the three example apps under Node, in headless Chromium and in workerd                      |
@@ -49,7 +49,7 @@ mise run check               # the blocking gate CI runs
 | `packages/std/`              | `@corescript/std`: source in `src/`, its outside consumer in `consumer/`                |
 | `packages/vitest/`           | `@corescript/vitest`, laid out the same way                                             |
 | `tooling/oracle/`            | upstream's tests and the conformance suite, run on Node, Chromium and workerd           |
-| `tooling/api-diff/`          | the API comparison with effect@4.1.7 and its ledger                                     |
+| `tooling/api-diff/`          | the API comparison with effect@4.2.0 and its ledger                                     |
 | `tooling/layers/`            | each module's CS-0002 layer and the recorded violations                                 |
 | `tooling/benchmarks/`        | bundle-size fixtures, budgets and attribution                                           |
 | `tooling/docgen/`            | the runner of the documented examples and the LLMS.md generator                         |

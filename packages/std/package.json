@@ -1,7 +1,7 @@
 {
     "name": "@corescript/std",
     "version": "0.0.0",
-    "description": "Effect 4's standard library as one host-native projection: a drop-in for effect@4.1.7 on browsers, Node and Cloudflare Workers.",
+    "description": "Effect 4's standard library as one host-native projection: a drop-in for effect@4.2.0 on browsers, Node and Cloudflare Workers.",
     "keywords": [
         "effect",
         "corescript",

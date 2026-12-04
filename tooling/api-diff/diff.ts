@@ -1,5 +1,5 @@
 /**
- * Compares @corescript/std's public API with effect@4.1.7's: both sides' declarations are emitted
+ * Compares @corescript/std's public API with effect@4.2.0's: both sides' declarations are emitted
  * by the same compiler with the same options, then every public module's export names and
  * normalized declarations are compared. Every difference must be ledgered in ledger.json, and every
  * ledger entry must match a difference. Prints a Markdown summary; out/report.json holds every

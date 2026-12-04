@@ -47,7 +47,7 @@ description = "The blocking gate: tests, the packed-tarball consumers, every hk 
 # `hk check --all` runs Oxfmt, Oxlint, tsrs (through `mise run typecheck`), dprint, actionlint and
 # the whitespace checks. Each `<package>:consumer` builds and packs its tarball, so the builds are
 # covered too. The oracle runs upstream Effect's own runtime and type-level tests against the
-# projection, `api:diff` compares its public declarations with effect@4.1.7's, and
+# projection, `api:diff` compares its public declarations with effect@4.2.0's, and
 # `intrinsics:check` holds packages/std/corescript-intrinsics.json to the source. The examples'
 # Node tests run here; their Chromium and workerd tests run in CI beside the gate. `docs:test` runs
 # every documented example and `docs:check` holds the committed LLMS.md to its topics.
@@ -376,7 +376,7 @@ run = "node browserExclusions.ts"
 # ── Benchmarks (tooling/benchmarks) ──────────────────────────────────────────
 
 [tasks."bench:size"]
-description = "Bundle, run and measure every consumer fixture against effect@4.1.7 and @corescript/std: sizes, top attributed modules, and out/report.json"
+description = "Bundle, run and measure every consumer fixture against effect@4.2.0 and @corescript/std: sizes, top attributed modules, and out/report.json"
 # CS-0002's pipeline: Rollup, esbuild for TypeScript only, terser, gzip-9 and Brotli-11. See
 # tooling/benchmarks/README.md.
 depends = ["deps", "std:build"]
@@ -390,7 +390,7 @@ dir = "tooling/benchmarks"
 run = "node size.ts --check"
 
 [tasks."bench:perf"]
-description = "Run every serial performance benchmark against effect@4.1.7 and @corescript/std in fresh Node processes: median, p95 and RSD per operation, and out/perf.json (BENCH_FILTER=<name> runs one)"
+description = "Run every serial performance benchmark against effect@4.2.0 and @corescript/std in fresh Node processes: median, p95 and RSD per operation, and out/perf.json (BENCH_FILTER=<name> runs one)"
 # Timing depends on the machine, so this is not part of `check`. See tooling/benchmarks/README.md.
 depends = ["deps", "std:build"]
 dir = "tooling/benchmarks"
@@ -405,7 +405,7 @@ run = "node perf.ts --check"
 # ── API surface (tooling/api-diff) ───────────────────────────────────────────
 
 [tasks."api:diff"]
-description = "Compare @corescript/std's public exports and declarations with effect@4.1.7's; fail on any difference tooling/api-diff/ledger.json does not name, or a ledger entry that matches nothing"
+description = "Compare @corescript/std's public exports and declarations with effect@4.2.0's; fail on any difference tooling/api-diff/ledger.json does not name, or a ledger entry that matches nothing"
 # Both sides' declarations are emitted by tsrs with the same options, from upstream's sources in the
 # oracle's checkout. See tooling/api-diff/README.md.
 depends = ["deps", "oracle:fetch"]

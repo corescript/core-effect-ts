@@ -2,7 +2,7 @@
     "name": "@corescript/api-diff",
     "version": "0.0.0",
     "private": true,
-    "description": "Export and signature comparison of @corescript/std's public declarations against effect@4.1.7's.",
+    "description": "Export and signature comparison of @corescript/std's public declarations against effect@4.2.0's.",
     "license": "MIT",
     "type": "module",
     "devDependencies": {

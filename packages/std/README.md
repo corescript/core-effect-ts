@@ -1,6 +1,6 @@
 # @corescript/std
 
-Effect 4's standard library, projected by [CoreScript](https://github.com/corescript/evolution): the API of [`effect@4.1.7`](https://effect.website) from an implementation of CoreScript's own, for browsers, Node and Cloudflare Workers.
+Effect 4's standard library, projected by [CoreScript](https://github.com/corescript/evolution): the API of [`effect@4.2.0`](https://effect.website) from an implementation of CoreScript's own, for browsers, Node and Cloudflare Workers.
 
 ```sh
 npm install @corescript/std

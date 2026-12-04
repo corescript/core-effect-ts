@@ -21,7 +21,7 @@ CoreScript's language and its libraries are governed in [`corescript/evolution`]
 
 ## Minimum viable product
 
-`@corescript/std` and `@corescript/vitest` cover Effect 4.1.7's core surface (pure data types, the fiber runtime with `Context`, `Scope`, `Layer` and `ManagedRuntime`, concurrency and scheduling primitives, streaming, `Schema`, and the testing services) and pass upstream's covered runtime and type-level tests on Node, in a browser, and in `workerd`. They ship the compiler manifest and a version-pinned guide for agents, and three small apps (a browser SPA, a Node server, and a Worker) use them as a real consumer would.
+`@corescript/std` and `@corescript/vitest` cover Effect 4.2.0's core surface (pure data types, the fiber runtime with `Context`, `Scope`, `Layer` and `ManagedRuntime`, concurrency and scheduling primitives, streaming, `Schema`, and the testing services) and pass upstream's covered runtime and type-level tests on Node, in a browser, and in `workerd`. They ship the compiler manifest and a version-pinned guide for agents, and three small apps (a browser SPA, a Node server, and a Worker) use them as a real consumer would.
 
 ## Design principles
 

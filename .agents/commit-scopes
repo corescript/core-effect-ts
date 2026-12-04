@@ -15,7 +15,7 @@ vitest
 # How the packages are built, described and packed: tsdown, package.json exports and files, the
 # consumer fixtures, and the npm publish step.
 packaging
-# tooling/oracle/: upstream effect@4.1.7 runtime and type tests, the API diff, and the conformance
+# tooling/oracle/: upstream effect@4.2.0 runtime and type tests, the API diff, and the conformance
 # runner, run against @corescript/std.
 oracle
 # tooling/benchmarks/: bundle-size budgets, attribution and the serial performance suite.

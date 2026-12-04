@@ -26,7 +26,7 @@
         ],
         // Preallocating an array by its length is deliberate in hot paths.
         "unicorn/no-new-array": "off",
-        // Upstream writes `x?: T | undefined` on purpose; declarations must match effect@4.1.7's.
+        // Upstream writes `x?: T | undefined` on purpose; declarations must match effect@4.2.0's.
         "typescript/no-duplicate-type-constituents": "off",
         "typescript/no-redundant-type-constituents": "off"
     },

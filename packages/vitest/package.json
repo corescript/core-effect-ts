@@ -1,7 +1,7 @@
 {
     "name": "@corescript/vitest",
     "version": "0.0.0",
-    "description": "Vitest integration for @corescript/std: it.effect, it.live, it.scoped, it.layer and it.prop, as in @effect/vitest@4.1.7.",
+    "description": "Vitest integration for @corescript/std: it.effect, it.live, it.scoped, it.layer and it.prop, as in @effect/vitest@4.2.0.",
     "keywords": [
         "corescript",
         "effect",

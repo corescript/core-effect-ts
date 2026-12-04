@@ -1,6 +1,6 @@
 # API surface diff
 
-CS-0002's export and signature gate: every public module of `@corescript/std` is compared with upstream `effect@4.1.7`'s, export by export, and every difference must be named in [`ledger.json`](ledger.json) with the reason CS-0002 gives for it.
+CS-0002's export and signature gate: every public module of `@corescript/std` is compared with upstream `effect@4.2.0`'s, export by export, and every difference must be named in [`ledger.json`](ledger.json) with the reason CS-0002 gives for it.
 
 ```sh
 mise run api:diff   # print the summary and write out/report.json
