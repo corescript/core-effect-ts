@@ -12,13 +12,15 @@ supersedes: []
 
 ## Summary
 
-Graduate the `agentic-projects` frames prototype into `@corescript/ui-cell`, a published npm package in `core-effect-ts` providing Effect-loaded, blocking-by-default UI cells with Pitlane-style installed Markdown documentation, TSDoc checks, consumer verification, and an example app preview.
+Graduate the `agentic-projects` frames prototype into `@corescript/ui-cell`, a published npm package in `core-effect-ts` providing router-free, Effect-loaded UI cells with pure typed errors, blocking-by-default subtree loading, Pitlane-style installed Markdown documentation, TSDoc checks, consumer verification, and an example app preview.
 
 ## Motivation
 
-Effect UI applications currently face a choice between loading data inside individual components (so a page arrives in pieces with scattered loading states and stale redirects happening after the route changes) or coordinating loaders ad hoc at the root. `@corescript/ui-cell` solves this with self-contained data-loading cells: components that own one Effect loader whose typed result becomes their view's props, block navigation or reload until their blocking subtree settles, and reload independently without resetting surrounding component state.
+Effect UI applications currently face a choice between loading data inside individual components (so a page arrives in pieces with scattered loading states) or coordinating loaders ad hoc at the root. `@corescript/ui-cell` solves this with self-contained data-loading cells: components that own one Effect loader whose typed result becomes their view's props, block navigation or reload until their blocking subtree settles, handle typed failures locally, and reload independently without resetting surrounding component state.
 
-Today, this capability exists only as a private vendored prototype named `@corescript/ui-frame` inside `agentic-projects` (`web-utility/packages/ui-frame/` on the `templates/effect` branch). Keeping it vendored forces every template and downstream web app to duplicate its source and tests, prevents independent versioning and npm consumption, and leaves it without built declarations, consumer verification, or installed agent documentation. Graduating it as `@corescript/ui-cell` also aligns its name with what it actually is: a typed, Effect-loaded component boundary rather than an HTML/Remix iframe. Because `@corescript/ui-cell` is web-only TypeScript built on Effect UI rather than a cross-target CoreScript language or standard-library contract, it belongs in `core-effect-ts` rather than `corescript/evolution`.
+Today, this capability exists only as a private vendored prototype named `@corescript/ui-frame` inside `agentic-projects` (`web-utility/packages/ui-frame/` on the `templates/effect` branch). Keeping it vendored forces every template and downstream web app to duplicate its source and tests, prevents independent versioning and npm consumption, and leaves it without built declarations, consumer verification, or installed agent documentation.
+
+Graduating it into `core-effect-ts` as `@corescript/ui-cell` also resolves two conceptual leaks in the prototype: renaming `Frame` to `Cell` drops HTML/Remix iframe baggage in favor of a typed component boundary, and removing HTTP/routing outcomes (`redirect`, `notFound`) from `Cell` keeps `@corescript/ui-cell` purely about Effect data loading and free of any `Router` dependency (`@corescript/ui-navigation` owns navigation outcomes instead). Because `@corescript/ui-cell` is web-only TypeScript built on Effect UI rather than a cross-target CoreScript language or standard-library contract, it belongs in `core-effect-ts` rather than `corescript/evolution`.
 
 ## Domain grounding
 
@@ -32,6 +34,7 @@ Today, this capability exists only as a private vendored prototype named `@cores
   - A child component whose view returns `[]` and later a node, or a headless closure returning `null`, crashes upstream reconciliation (upstream gap UI-26).
 - **Navigation API precommit & Effect UI routing** (grounded in the `agentic-projects` probes and prototype):
   - Precommit handlers hold the URL and browser loading indicator until a destination's data loads, requiring a cell's `get(props)` to settle only once both its own loader and its blocking subtree have loaded and been stored in the mount's query cache.
+  - A blocking child cell inside a routed app may also need to signal a parent-handled control outcome (such as a navigation redirect) without coupling `@corescript/ui-cell` itself to `Router`.
 - **Installed documentation for coding agents** (grounded in Pitlane's `decision.0002`, `policy.0001`, `policy.0003`, `policy.0004`, and `policy.0011`, and Remix 3's installed `INDEX.md` + `guides/` pattern):
   - Coding agents read documentation bundled inside `node_modules/<pkg>` offline and version-matched to the installed release, avoiding drift between training data, live doc sites, and pre-1.0 releases.
   - Complete TSDoc on every public export and every type referenced in public signatures makes installed `.d.ts` files self-describing; standalone plain-Markdown guides and a generated `INDEX.md` make task-level workflows discoverable without a docs site.
@@ -43,9 +46,11 @@ Today, this capability exists only as a private vendored prototype named `@cores
 
 - **Web-only scope in `core-effect-ts`**: `@corescript/ui-cell` pertains strictly to web/TypeScript Effect UI apps; it does not enter `@corescript/std`'s CS-0002 cross-target contract (`tooling/oracle`, `tooling/api-diff`, `tooling/layers`, `tooling/intrinsics`, `tooling/benchmarks`).
 - **Temporary `effect` peer dependency, projection-ready**: Because `effect/ui` is not yet part of `@corescript/std`, `@corescript/ui-cell` peer-depends on `effect` (`~4.2.0`). Using a `peerDependency` ensures a single Effect runtime per program and allows consumers to swap in a CoreScript projection via package-manager or bundler aliases. Once the CoreScript projection covers `effect/ui`, `@corescript/ui-cell` will switch over to it.
-- **Cell model** (settled in the prototype and renamed on graduation):
+- **Pure Effect cell model**:
   - Routes remain flat; nesting comes from cells placed inside views.
-  - Cells take Schema-encoded props (never arbitrary URLs or HTML fragments) and render one view component whose props match the loader's success type.
+  - Cells take Schema-encoded props (never arbitrary URLs or HTML fragments) and render one view component whose props match the loader's success type `V`.
+  - Loaders use standard Effect typed errors (`Effect<V, E | Cell.Escalated, RLoad>`); local failures stay inside the cell and reach `failed(h, error)` with the typed `E | undefined` (never `unknown`), while defects are logged and redacted (`undefined`).
+  - `@corescript/ui-cell` carries no HTTP or routing vocabulary (`redirect`, `notFound`) and `Cell.layer` requires no `Router.Router`. Parent boundaries such as `@corescript/ui-navigation` handle escalated control errors through `Cell.Escalated` and the optional `Cell.Escalation` service.
   - Blocking is decided solely by the absence of a `pending` view.
   - `Cell.reload($)` reloads the nearest enclosing cell with compile-time proof (`Component.Shared<"Cell">`); `MyCell.reload(props?)` targets a specific cell or all entries of it.
   - No patches to `effect` or `effect/ui` are used.
@@ -61,15 +66,15 @@ Today, this capability exists only as a private vendored prototype named `@cores
 4. A reload or props change keeps the previous content visible and marked busy until the new blocking subtree settles.
 5. Server rendering includes the blocking subtree, and hydration fetches nothing that was shipped.
 6. Reloading the nearest cell reaches only that cell, and `Cell.reload($)` compiles only inside a cell.
-7. A loader's success type is checked against its view's props type at compile time.
-8. Every public export and every type referenced in a public signature is exported and carries a TSDoc summary, verified in `mise run check`.
-9. The packed npm tarball installs, type-checks, and runs cleanly in an isolated consumer on Node 22, Node 24, and the pinned Node, and ships standalone Markdown `README.md`, `guides/`, and `INDEX.md`.
+7. A loader's success type `V` is checked against its view's props type, and its typed error `E` flows accurately to `failed(h, error: E | undefined)`.
+8. `Cell.layer` requires no `Router.Router`, and escalated errors (`Cell.Escalated`) bubble out of blocking subtrees and invoke an optional `Cell.Escalation` handler when settled after mount.
+9. Every public export and every type referenced in a public signature is exported and carries a TSDoc summary, verified in `mise run check`.
+10. The packed npm tarball installs, type-checks, and runs cleanly in an isolated consumer on Node 22, Node 24, and the pinned Node, and ships standalone Markdown `README.md`, `guides/`, and `INDEX.md`.
 
 ### Remaining uncertainty
 
 - **What the walk cannot see**: Walking a view with its `init` Model cannot enter headless component closures, unloaded lazy components, or features. Blocking cells mounted only there are not awaited and report `CellNotAwaited` through `Query.Problems` in development.
 - **Effect UI upstream stability**: `effect/ui` is marked unstable in `effect@4.2.0`; the `~4.2.0` peer range isolates breaking changes in future minor `effect` releases until the CoreScript projection absorbs `effect/ui`.
-- **Outcome primitives (`notFound` / `redirect`)**: Whether `notFound` and `redirect` remain built-in `Cell` outcomes or move/split into `@corescript/ui-navigation` or typed Effect errors is open (see Open questions).
 
 ## Existing baseline
 
@@ -77,10 +82,11 @@ The direct baseline is the private prototype in `agentic-projects` (`templates/e
 
 - **Preserve**:
   - The core architecture and behavior: loader-as-query execution, in-memory view walk for blocking descendants, defect containment (defects logged without leaking details to the client), headless `Current` shared-context owner, cell wrapper element (avoiding UI-26), single generic reload Command, `get`, `invalidate`, `reload`, `blocking`, and `tags`.
-  - The full test suite: `TestHost` Play tests, SSR/hydration tests, and compile-time type tests.
+  - The full test suite shape: `TestHost` Play tests, SSR/hydration tests, and compile-time type tests.
   - The interactive notes demo app (`demo/`).
 - **Change / graduate for `core-effect-ts`**:
-  - Rename the package and module from `@corescript/ui-frame` (`Frame`, `frame/<name>`, `Shared<"Frame">`, `FrameNotAwaited`) to `@corescript/ui-cell` (`Cell`, `cell/<name>`, `Shared<"Cell">`, `CellNotAwaited`) so the vocabulary matches a typed data-loading component boundary rather than an HTML/Remix iframe.
+  - Rename the package and module from `@corescript/ui-frame` (`Frame`, `frame/<name>`, `Shared<"Frame">`, `FrameNotAwaited`) to `@corescript/ui-cell` (`Cell`, `cell/<name>`, `Shared<"Cell">`, `CellNotAwaited`).
+  - Remove `NotFound`, `notFound`, `Redirect`, `redirect`, the `notFound` view option, and the `Router.Router` dependency on `Cell.layer`. Replace them with pure Effect typed errors (`failed(h, error: E | undefined)`) plus a router-agnostic `Cell.Escalated` / `Cell.Escalation` mechanism so `@corescript/ui-navigation` (`proposal.0002`) owns `Navigation.redirect` and `Navigation.notFound`.
   - Move from `"private": true` raw TypeScript exports (`".": "./src/index.ts"`) to a built, publishable ESM package (`dist/esm/*.js` + `.d.ts` + `.js.map`), subpath exports, `publint --strict`, `consumer/`, and Knope release integration.
   - Replace `"dependencies": { "effect": "4.2.0" }` with `"peerDependencies": { "effect": "~4.2.0" }` (keeping `"effect": "4.2.0"` in `devDependencies`).
   - Move the `demo/` app out of `packages/ui-cell/` into `examples/ui-cell/` importing `@corescript/ui-cell` by package name so the published package carries no demo code and the example serves as the owner preview.
@@ -89,22 +95,30 @@ The direct baseline is the private prototype in `agentic-projects` (`templates/e
 
 ## Proposed solution
 
-Publish `@corescript/ui-cell` from `packages/ui-cell/` in `core-effect-ts`, graduating the proven prototype behavior under the `Cell` name while adopting this repository's build, consumer, release, and preview standards and Pitlane's installed-documentation practices.
+Publish `@corescript/ui-cell` from `packages/ui-cell/` in `core-effect-ts` as a router-free, pure-Effect data-loading cell boundary, paired with this repository's build, consumer, release, and preview standards and Pitlane's installed-documentation practices.
 
 ```ts
 import { Cell } from "@corescript/ui-cell";
 import { Effect, Schema } from "effect";
 
+class NoteMissing extends Schema.TaggedError<NoteMissing>()("NoteMissing", {
+    id: Schema.String,
+}) {}
+
 export const NoteDetail = Cell.make("NoteDetail", {
     props: Schema.Struct({ id: Schema.String }),
+    error: NoteMissing,
     load: ({ id }) =>
         Effect.gen(function* () {
             const note = yield* GetNote.get({ id });
-            if (note === null) return yield* Cell.notFound();
+            if (note === null) return yield* new NoteMissing({ id });
             return { note, backlinks: yield* Backlinks.get({ id }) };
         }),
     view: NoteDetailView,
-    notFound: h => h.p("This note doesn't exist."),
+    failed: (h, error) =>
+        error?._tag === "NoteMissing"
+            ? h.p(`Note ${error.id} does not exist.`)
+            : h.p("Something went wrong."),
 });
 ```
 
@@ -113,6 +127,8 @@ Cell.get(props)
   → runs loader as query `cell/<name>`
   → walks view's first render (init Model + loader result) to find child cells
   → awaits blocking descendants concurrently
+    → local child failures stay cached inside the child cell
+    → escalated child failures (Cell.Escalated) bubble out to the caller
   → settles with loader result once the entire blocking subtree is stored in Query.Cache
 ```
 
@@ -156,26 +172,34 @@ Cell.get(props)
   - `tsconfig.build.json` emits `dist/esm` (`noEmit: false`, `declaration: true`, `sourceMap: true`, `rewriteRelativeImportExtensions: true`), excluding test files (`src/**/*.test.ts`, `src/test/**`, `src/typetest/**`).
   - `ui-cell:build` runs `tsrs --project tsconfig.build.json` followed by `babel dist/esm --plugins annotate-pure-calls --out-dir dist/esm --source-maps`, matching `std:build` and `vitest:build`.
 - **Consumer verification (`packages/ui-cell/consumer/`)**:
-  - Copied to a fresh temporary directory by `mise run ui-cell:consumer`, installs `packages/ui-cell/artifacts/package.tgz` plus `effect@4.2.0` via `npm install`, type-checks with `tsrs`, and runs a smoke test exercising root barrel (`@corescript/ui-cell`) and subpath (`@corescript/ui-cell/Cell`) imports and `Cell.make` / `Cell.layer` under `TestHost`.
+  - Copied to a fresh temporary directory by `mise run ui-cell:consumer`, installs `packages/ui-cell/artifacts/package.tgz` plus `effect@4.2.0` via `npm install`, type-checks with `tsrs`, and runs a smoke test exercising root barrel (`@corescript/ui-cell`) and subpath (`@corescript/ui-cell/Cell`) imports and `Cell.make` / `Cell.layer` under `TestHost` with no `Router` provided.
 
 ### Public API contract (`packages/ui-cell/src/`)
 
-The public API graduates from the prototype under the `Cell` namespace (subject to resolving the `NotFound` / `Redirect` question in Open questions):
-
 - **`src/index.ts`**: `export * as Cell from "./Cell.ts";`
 - **`src/Cell.ts`**:
-  - **Outcomes**: `NotFound` (`Schema.TaggedError("CellNotFound")`), `notFound()`, `Redirect` (`Schema.TaggedError("CellRedirect")`), `redirect(routes, route)` (pending resolution of Open questions).
-  - **Shared context & nearest-cell reload**: `Status` (`"loading" | "reloading" | "ready" | "failed"`), `CurrentValue`, `Message` (`RequestedReload`), `Current` (`Component.sharedKey` named `"Cell"`), `reload($)` returning `$.send(Current, Message.RequestedReload())`.
-  - **Diagnostics**: `CellNotAwaited` (`Data.TaggedClass("CellNotAwaited")`), reported through `Query.Problems` when a blocking cell mounts below a ready cell with no settled cache entry.
-  - **Services & Layer**: `Services` type and `layer`, provided once at the root of the mounted tree.
-  - **Definition**: `Options<P, V, E, RLoad, RView, RShown>`, `Cell<P, V, E, RLoad, R>`, and `make(name, options)`.
-    - `make` returns a `Component.Mountable` augmented with `blocking: boolean`, `get(props)`, `invalidate(props)`, and `reload(props?)`.
-    - Loader runs as query `cell/<name>` keyed by JSON-encodable `props`.
-    - Blocking (`pending` omitted): `get(props)` runs the loader, walks the view's initial render (`init` Model + loader result, entering component children and slot content, stopping at child cells, skipping headless closures / unloaded lazy components / features), and awaits all blocking descendants concurrently.
-    - Defects in loaders are logged and rendered via `failed(h, undefined)` without leaking defect details across SSR.
+  - **Escalated control errors**:
+    - `EscalatedSymbol` (or `TypeId`) and `interface Escalated { readonly [EscalatedSymbol]: true }`, plus `isEscalated(value: unknown): value is Escalated`. Any error implementing `Escalated` (such as `Navigation.Redirect` or `Navigation.NotFound` from `@corescript/ui-navigation`) is recognized as a control signal that leaves the cell rather than rendering `failed`, without polluting the cell's local error type `E`.
+    - `Escalation` service (`Context.Service<Escalation, Escalation>`) with `{ readonly handle: (error: Escalated) => Effect.Effect<void> }`, optional in the mounted tree's context. When a cell that is already mounted (e.g., a pending cell or a reloaded cell) settles on an `Escalated` failure, the cell dispatches an internal Command that invokes `Escalation.handle(error)` if `Escalation` is provided (and falls back to rendering `failed(h, undefined)` if no `Escalation` service is present). During `get(props)` / blocking child waits, any `Escalated` failure is left unswallowed so it propagates directly to the caller (such as a router's precommit handler or SSR).
+  - **Shared context & nearest-cell reload**:
+    - `Status` (`"loading" | "reloading" | "ready" | "failed"`), `CurrentValue`, `Message` (`RequestedReload`), `Current` (`Component.sharedKey` named `"Cell"`), `reload($)` returning `$.send(Current, Message.RequestedReload())`.
+  - **Diagnostics**:
+    - `CellNotAwaited` (`Data.TaggedClass("CellNotAwaited")`), reported through `Query.Problems` when a blocking cell mounts below a ready cell with no settled cache entry.
+  - **Services & Layer**:
+    - `Services` type and `layer: Layer.Layer<Services>`, requiring **no** `Router.Router`. Provided once at the root of the mounted tree (`Component.provide(Cell.layer)`).
+  - **Definition**: `Options<P, V, E, RLoad, RView, RShown>`, `Cell<P, V, E, RLoad, R>`, and `make(name, options)`:
+    - `props: Schema.Codec<P, unknown>` — JSON-encodable props keying query `cell/<name>`.
+    - `load: (props: P) => Effect.Effect<NoInfer<V>, NoInfer<E> | Escalated, RLoad>` — Effect loader whose success type must equal `view`'s props type `V`, whose local typed failure channel is `E`, and which may also fail with any `Escalated` control signal.
+    - `view: Component.Mountable<V, unknown, RView>` — ordinary Effect UI component receiving `V` as props.
+    - `pending?: (h: Html.H<never>) => View.Content<never, RShown>` — shown until first result; omitting `pending` makes the cell blocking.
+    - `error?: Schema.Codec<E, unknown>` — Schema for the loader's own typed failures `E`.
+    - `failed?: (h: Html.H<never>, error: NoInfer<E> | undefined) => View.Content<never, RShown>` — receives the typed `E` for loader failures and `undefined` for logged/redacted defects (or unhandled escalations with no `Escalation` service); defaults to a plain alert sentence.
+    - `tags?: ReadonlyArray<Query.Tag>` and `staleTime?: Duration.Input`.
+    - `make` returns a `Component.Mountable` augmented with `blocking: boolean`, `get(props): Effect.Effect<V, E | Escalated, Query.Cache | RLoad>`, `invalidate(props)`, and `reload(props?)`.
+    - Blocking walk: `get(props)` runs `load`, walks `view`'s initial render (`init` Model + `V`, entering component children and slot content, stopping at child cells, skipping headless closures / unloaded lazy components / features), and awaits blocking descendants concurrently. Local typed failures and defects in blocking children stay cached inside those children; `Escalated` failures in blocking children fail the parent's `get(props)` with that `Escalated` error.
     - Props change keeps previous content marked busy until the new blocking subtree settles; the view keeps its Model unless given a new `key`.
     - `reload(props)` cascades reloads to descendant cells while holding old content busy; `reload()` without props reloads all mounted entries of that cell without cascading; `tags` allow `Command` / action invalidation in place.
-    - Cell renders one wrapper element carrying the cell name and busy state (avoiding UI-26).
+    - Cell renders one wrapper element (`data-cell="<name>"`, `aria-busy`) avoiding UI-26.
 
 ### Installed documentation & automated checks (Pitlane pattern)
 
@@ -184,13 +208,13 @@ Mimicking Pitlane's installed-documentation architecture without introducing a d
 - **Installed Markdown files shipped in `packages/ui-cell/`**:
   - `README.md`: standalone Markdown covering what `@corescript/ui-cell` does, how to install it (`npm install @corescript/ui-cell` + `effect` peer), a quick-start example importing from `@corescript/ui-cell`, and a pointer to `INDEX.md`.
   - `guides/`: task-oriented plain-Markdown guides that stand alone with no site chrome and use relative links that resolve inside `node_modules/@corescript/ui-cell/`:
-    - `guides/cells-and-loading.md` — defining cells, blocking vs `pending` views, props changes, and failure outcomes;
+    - `guides/cells-and-loading.md` — defining cells, blocking vs `pending` views, props changes, typed `error` schemas, `failed(h, error)`, and `Escalated` / `Escalation`;
     - `guides/reloading-and-invalidation.md` — `Cell.reload($)`, `MyCell.reload(props?)`, `invalidate`, `tags`, and reading `Cell.Current`;
     - `guides/ssr-and-hydration.md` — server rendering, query cache adoption, defect redaction, and `CellNotAwaited`;
     - `guides/upstream-gaps.md` — documented workarounds for Effect UI gaps UI-26, UI-27, and UI-28 (migrated from `agentic-projects`'s `UPSTREAM.md`).
   - `INDEX.md`: generated from `guides/` and `packages/ui-cell/package.json` exports, listing guides by task and every public export subpath, formatted with `dprint`.
 - **TSDoc completeness**:
-  - Every public export of `packages/ui-cell` and every type referenced in its public signatures must be exported and carry a TSDoc summary; primary entry points (`Cell.make`, `Cell.reload`, `Cell.layer`) carry `@example` blocks.
+  - Every public export of `packages/ui-cell` and every type referenced in its public signatures must be exported and carry a TSDoc summary; primary entry points (`Cell.make`, `Cell.reload`, `Cell.layer`, `Cell.Escalation`) carry `@example` blocks.
 - **Automated checks in `tooling/docgen/` (wired into `mise run docs:check` and `mise run check`)**:
   - **TSDoc check**: inspect built `.d.ts` / TypeScript program for `packages/ui-cell` and fail on any undocumented public export or unexported type referenced in a public signature.
   - **Code-fence check**: fail if any fenced code block in `packages/ui-cell/README.md` or `packages/ui-cell/guides/*.md` omits a language tag.
@@ -200,20 +224,20 @@ Mimicking Pitlane's installed-documentation architecture without introducing a d
 
 ### Tests
 
-- `mise run ui-cell:test` runs under Vitest in `happy-dom`:
-  - `src/Cell.play.test.ts` and `src/Cell.edges.play.test.ts`: blocking vs pending cells, fetch counts before and after swap, nearest and targeted reloads, reload cascade, props changes preserving Model, nested failure/defect containment, `CellNotAwaited`, `invalidate`, and `tags` invalidation.
+- `mise run ui-cell:test` runs under Vitest in `happy-dom` (with no `Router` required):
+  - `src/Cell.play.test.ts` and `src/Cell.edges.play.test.ts`: blocking vs pending cells, fetch counts before and after swap, nearest and targeted reloads, reload cascade, props changes preserving Model, typed local failures flowing into `failed(h, error)`, defect containment and redaction, `Cell.Escalated` bubbling through blocking subtrees and invoking `Cell.Escalation` after mount (plus graceful fallback when `Escalation` is not provided), `CellNotAwaited`, `invalidate`, and `tags` invalidation.
   - `src/Cell.ssr.test.ts`: `ssr()` rendering of blocking subtrees, pending cell budgets, zero refetch on hydration, defect redaction.
-- `src/typetest/Cell.typetest.ts` checked during `mise run typecheck`: loader result vs view props mismatch, `Cell.reload($)` outside a cell, and `Cell.make` requirement propagation.
+- `src/typetest/Cell.typetest.ts` checked during `mise run typecheck`: loader result vs view props mismatch, `failed(h, error)` receiving typed `E | undefined` (not polluted by `Escalated`), `Cell.reload($)` outside a cell, `Cell.layer` requiring no `Router`, and `Cell.make` requirement propagation.
 - `mise run ui-cell:consumer` verifies the packed tarball in an isolated project on Node 22, Node 24, and the pinned Node.
 
 ## Compatibility
 
-New package, so there are no existing npm consumers in `core-effect-ts`. Templates in `agentic-projects` migrating from the vendored `@corescript/ui-frame` prototype update their imports and symbol names from `@corescript/ui-frame` (`Frame`) to `@corescript/ui-cell` (`Cell`).
+New package, so there are no existing npm consumers in `core-effect-ts`. Templates in `agentic-projects` migrating from the vendored `@corescript/ui-frame` prototype update imports from `@corescript/ui-frame` (`Frame`) to `@corescript/ui-cell` (`Cell`), move route-level `notFound()`/`redirect()` calls to `@corescript/ui-navigation` (`Navigation.notFound()` / `Navigation.redirect()`), and model cell-local missing states with `Option`/nullable view props or typed `error` Schemas handled in `failed(h, error)`.
 
 ## Implications on adoption
 
 - Consumers install `@corescript/ui-cell` alongside `effect@~4.2.0` as a peer dependency. Because `effect` is a peer dependency, consumers can route `effect` to a CoreScript projection through package-manager or bundler aliases as soon as `effect/ui` is projected.
-- Apps must provide `Cell.layer` once inside the mounted tree (`Component.provide(Cell.layer)`).
+- Apps provide `Cell.layer` once inside the mounted tree (`Component.provide(Cell.layer)`), with no `Router` required.
 - Adoption is incremental and reversible: a cell is an ordinary Effect UI component, and its view component has no cell-specific coupling unless it opts into `Cell.Current` / `Cell.reload($)`.
 - Coding agents working in a consuming repo can read version-matched documentation offline starting at `node_modules/@corescript/ui-cell/INDEX.md`.
 
@@ -228,7 +252,7 @@ New package, so there are no existing npm consumers in `core-effect-ts`. Templat
 
 ### Out of scope
 
-- `@corescript/ui-navigation` (proposed separately in `proposal.0002`).
+- `@corescript/ui-navigation` and navigation-level `redirect` / `notFound` outcomes (proposed separately in `proposal.0002`).
 - Projecting `effect/ui` into `@corescript/std` or a separate `@corescript/ui` runtime package (tracked as a future migration once the projection covers UI).
 - A documentation website, umbrella package, or template-side `AGENTS.md` / skills (those live in consuming template repos such as `agentic-projects`).
 - Switching `agentic-projects` templates from vendored copies to the published npm package (happens in `agentic-projects` after release).
@@ -236,8 +260,8 @@ New package, so there are no existing npm consumers in `core-effect-ts`. Templat
 
 ## Preview
 
-- Artifact: `examples/ui-cell/` — a Vite browser app importing `@corescript/ui-cell` by package name (against its built `dist/esm`), runnable locally with `mise run examples:ui-cell`. It exercises blocking and pending cells, nested cells, nearest and targeted reloads, props changes preserving view Model state, and missing/failed states.
-- Reason: `@corescript/ui-cell` is a browser UI library whose core guarantees (holding old content marked busy during reloads/props changes, one-shot appearance of blocking subtrees, Model preservation) are best judged interactively in a real browser, matching `core-effect-ts`'s owner preview convention.
+- Artifact: `examples/ui-cell/` — a Vite browser app importing `@corescript/ui-cell` by package name (against its built `dist/esm`), runnable locally with `mise run examples:ui-cell`. It exercises blocking and pending cells, nested cells, nearest and targeted reloads, props changes preserving view Model state, typed error rendering in `failed(h, error)`, and `Cell.Escalated` / `Cell.Escalation` bubbling without requiring `@corescript/ui-navigation`.
+- Reason: `@corescript/ui-cell` is a browser UI library whose core guarantees (holding old content marked busy during reloads/props changes, one-shot appearance of blocking subtrees, Model preservation, typed error boundaries) are best judged interactively in a real browser, matching `core-effect-ts`'s owner preview convention.
 
 ## Policies and decisions checked
 
@@ -253,6 +277,8 @@ New package, so there are no existing npm consumers in `core-effect-ts`. Templat
 
 ## Alternatives considered
 
+- **Keep `NotFound` and `Redirect` built into `Cell`** — couples `Cell.layer` to `Router.Router`, injects HTTP/routing vocabulary into a general data-loading component package, and forces `RouteTable` middleware to borrow `Cell.redirect` / `Cell.notFound`. Moving both to `@corescript/ui-navigation` while giving `Cell` pure typed Effect errors and a generic `Escalated` / `Escalation` hook keeps each package cleanly single-purpose.
+- **Move only `Redirect` to `@corescript/ui-navigation` and keep `NotFound` on `Cell`** — keeps a special HTTP-flavored side-channel beside `E` when Effect already provides typed `Schema.TaggedError`s and `Option` for local missing-entity states.
 - **Keep the prototype name `Frame` (`@corescript/ui-frame`)** — carries `<iframe>` / Turbo Frame / Remix 3 Frame expectations (URL `src`, HTML fragments, link/form targeting, swapping components) that this typed-props component boundary deliberately dropped. `Cell` conveys a self-contained, reloadable data-loading unit cleanly and fits Effect's vocabulary.
 - **Name the package `Loader` (`@corescript/ui-loader`)** — accurate for data loading, but risks sounding like a standalone data function rather than a mounted component boundary; `Cell` better captures the component + boundary identity.
 - **Keep the prototype vendored in `agentic-projects`** — avoids publishing overhead, but duplicates code across templates, blocks external consumers, and leaves the package without built declarations, `consumer/` checks, or versioned installed docs.
@@ -262,8 +288,8 @@ New package, so there are no existing npm consumers in `core-effect-ts`. Templat
 
 ## Open questions
 
-- [NEEDS CLARIFICATION: Should `notFound` and `redirect` remain built-in `Cell` outcomes, or should `redirect` (and/or `notFound`) move out of `Cell` into `@corescript/ui-navigation` or pure typed Effect errors now that `Cell` is a componentized data-loading boundary rather than an HTTP/iframe handler?]
+None.
 
 ## Acknowledgments
 
-Remix 3's blocking-by-no-pending-view model and RedwoodJS's Cells shaped this design; the `agentic-projects` `templates/effect` prototype (`proposal.0010`) proved the implementation; Pitlane's installed-documentation policies (`policy.0001`, `policy.0003`, `policy.0004`, `policy.0011`, `decision.0002`) shaped the documentation architecture.
+Remix 3's blocking-by-no-pending-view model and RedwoodJS's Cells shaped this design; the `agentic-projects` `templates/effect` prototype (`proposal.0010`) proved the core mechanics; Pitlane's installed-documentation policies (`policy.0001`, `policy.0003`, `policy.0004`, `policy.0011`, `decision.0002`) shaped the documentation architecture.
