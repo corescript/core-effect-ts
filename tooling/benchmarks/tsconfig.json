@@ -1,7 +1,7 @@
 {
     "extends": "../../tsconfig.base.json",
     "compilerOptions": {
-        // The tool runs under Node. The fixtures and benchmarks are checked against effect@4.1.7's
+        // The tool runs under Node. The fixtures and benchmarks are checked against effect@4.2.0's
         // declarations, the API both targets share.
         "types": ["node"]
     },

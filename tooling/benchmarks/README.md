@@ -2,7 +2,7 @@
 
 CS-0002's bundle size and attribution gate, and its serial performance gate ([Performance](#performance)). Consumer fixtures are bundled against two targets with the pipeline the proposal's study used, so the numbers here compare directly with the ones the proposal quotes:
 
-- `effect`: the published `effect@4.1.7` package, through its `dist/` modules and their source maps. The package ships its `src/**/*.ts`, which those maps name.
+- `effect`: the published `effect@4.2.0` package, through its `dist/` modules and their source maps. The package ships its `src/**/*.ts`, which those maps name.
 - `projection`: `@corescript/std`, through `packages/std/dist/esm` (the tasks run `std:build` first), whose maps name `packages/std/src`.
 
 ```sh
@@ -43,9 +43,9 @@ Each `fixtures/<name>.ts` is one entry point that imports from `effect` or `effe
 // expect: 42
 ```
 
-Modules the fixtures share live in `fixtures/shared/`. A fixture that imports `./shared/<module>.codec.js` gets a module exporting `decode<Name>`, which behaves as `Schema.decodeUnknownSync(<Name>)`, for each Schema `./shared/<module>.ts` exports, generated per target by that target's own `SchemaAOTCompiler` at measurement time. For the projection it is the standalone module `SchemaAOTCompiler.compileModule` writes, which imports only the standalone runtime, never `./shared/<module>.ts`; a Schema it cannot specialize fails the run. effect@4.1.7 has no standalone modules, so for it the module is what upstream's `SchemaAOTCompiler/Build` would write, importing `./shared/<module>.ts` and installing a decoder for each Schema, followed by the `decode<Name>` exports. A `<module>.codec.d.ts` beside the source lets the import type-check.
+Modules the fixtures share live in `fixtures/shared/`. A fixture that imports `./shared/<module>.codec.js` gets a module exporting `decode<Name>`, which behaves as `Schema.decodeUnknownSync(<Name>)`, for each Schema `./shared/<module>.ts` exports, generated per target by that target's own `SchemaAOTCompiler` at measurement time. For the projection it is the standalone module `SchemaAOTCompiler.compileModule` writes, which imports only the standalone runtime, never `./shared/<module>.ts`; a Schema it cannot specialize fails the run. effect@4.2.0 has no standalone modules, so for it the module is what upstream's `SchemaAOTCompiler/Build` would write, importing `./shared/<module>.ts` and installing a decoder for each Schema, followed by the `decode<Name>` exports. A `<module>.codec.d.ts` beside the source lets the import type-check.
 
-To add a fixture, write `fixtures/<name>.ts` with its `// expect:` line, add its budget to `budgets.json`, and run `mise run bench:size`. The fixtures are type-checked against `effect@4.1.7`'s declarations by `mise run typecheck`.
+To add a fixture, write `fixtures/<name>.ts` with its `// expect:` line, add its budget to `budgets.json`, and run `mise run bench:size`. The fixtures are type-checked against `effect@4.2.0`'s declarations by `mise run typecheck`.
 
 ## Performance
 
@@ -83,4 +83,4 @@ BENCH_FILTER=hashmap mise run bench:perf  # one benchmark; `hashmap/lookup` meas
 
 `bench:perf:check` fails on a gate that does not hold, a benchmark that `perf-gates.json` does not name, a name that is not a benchmark, and any benchmark run that fails. Noisy cases are listed but not gated. It is not part of `mise run check`, because timings depend on the machine.
 
-To add a benchmark, write `perf/<name>.ts`, which passes its cases to `benchmark` from `perf/shared/harness.ts` and awaits it, name it in `perf-gates.json`, and run `BENCH_FILTER=<name> mise run bench:perf`. The benchmarks are type-checked against `effect@4.1.7`'s declarations by `mise run typecheck`.
+To add a benchmark, write `perf/<name>.ts`, which passes its cases to `benchmark` from `perf/shared/harness.ts` and awaits it, name it in `perf-gates.json`, and run `BENCH_FILTER=<name> mise run bench:perf`. The benchmarks are type-checked against `effect@4.2.0`'s declarations by `mise run typecheck`.

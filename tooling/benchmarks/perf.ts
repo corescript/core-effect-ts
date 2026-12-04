@@ -1,5 +1,5 @@
 /**
- * Runs every `perf/<name>.ts` benchmark against `effect@4.1.7` and `@corescript/std` in fresh Node
+ * Runs every `perf/<name>.ts` benchmark against `effect@4.2.0` and `@corescript/std` in fresh Node
  * processes, serially, and prints each case's median, p95 and RSD per operation with the gate
  * perf-gates.json sets for it. `out/perf.json` holds every sample and the environment. With
  * `--check`, every gate that does not hold fails the run. `BENCH_FILTER=<name>[,<name>…]` measures

@@ -2,7 +2,7 @@
     "name": "@corescript/benchmarks",
     "version": "0.0.0",
     "private": true,
-    "description": "Bundle size and attribution of consumer fixtures, and serial runtime performance, against effect@4.1.7 and @corescript/std.",
+    "description": "Bundle size and attribution of consumer fixtures, and serial runtime performance, against effect@4.2.0 and @corescript/std.",
     "license": "MIT",
     "type": "module",
     "devDependencies": {
@@ -10,7 +10,7 @@
         "@jridgewell/sourcemap-codec": "^1.6.0",
         "@rollup/plugin-node-resolve": "^16.0.3",
         "@types/node": "^26.6.11",
-        "effect": "4.1.7",
+        "effect": "4.2.0",
         "esbuild": "0.28.2",
         "oxc-parser": "^0.160.0",
         "rollup": "4.68.8",

@@ -1,5 +1,5 @@
 /**
- * Bundles every consumer fixture against `effect@4.1.7` and `@corescript/std` with the pipeline
+ * Bundles every consumer fixture against `effect@4.2.0` and `@corescript/std` with the pipeline
  * CS-0002 pins, runs each bundle, and prints a table of minified, gzip-9 and Brotli-11 sizes with the
  * original modules that weigh the most. `out/report.json` holds the full attribution. With
  * `--check`, every budget or invariant in budgets.json the projection breaks fails the run.
