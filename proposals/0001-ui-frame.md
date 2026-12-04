@@ -3,7 +3,7 @@ id: proposal.0001
 title: Add @corescript/ui-frame Package
 authors: [Mark Malstrom]
 status: draft
-pull-request: ""
+pull-request: https://github.com/corescript/core-effect-ts/pull/3
 issues: []
 supersedes: []
 ---
