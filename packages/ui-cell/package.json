@@ -1,0 +1,62 @@
+{
+    "name": "@corescript/ui-cell",
+    "version": "0.0.0",
+    "description": "Cells for Effect UI: components that own one Effect loader whose result becomes their view's props, block until their subtree loads, and keep typed failures local.",
+    "keywords": [
+        "corescript",
+        "effect",
+        "effect-ui",
+        "ui",
+        "data-loading"
+    ],
+    "homepage": "https://github.com/corescript/core-effect-ts/tree/main/packages/ui-cell#readme",
+    "bugs": {
+        "url": "https://github.com/corescript/core-effect-ts/issues"
+    },
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/corescript/core-effect-ts.git",
+        "directory": "packages/ui-cell"
+    },
+    "license": "MIT",
+    "sideEffects": false,
+    "type": "module",
+    "exports": {
+        "./package.json": "./package.json",
+        "./INDEX.md": "./INDEX.md",
+        "./guides/*": "./guides/*",
+        ".": {
+            "types": "./dist/esm/index.d.ts",
+            "default": "./dist/esm/index.js"
+        },
+        "./*": {
+            "types": "./dist/esm/*.d.ts",
+            "default": "./dist/esm/*.js"
+        },
+        "./internal/*": null,
+        "./index": null
+    },
+    "types": "./dist/esm/index.d.ts",
+    "files": [
+        "dist",
+        "src",
+        "!src/**/*.test.ts",
+        "!src/test",
+        "!src/typetest",
+        "README.md",
+        "INDEX.md",
+        "guides"
+    ],
+    "devDependencies": {
+        "@effect/vitest": "catalog:",
+        "effect": "catalog:",
+        "happy-dom": "catalog:",
+        "vitest": "catalog:"
+    },
+    "peerDependencies": {
+        "effect": "~4.2.0"
+    },
+    "engines": {
+        "node": ">=22.12"
+    }
+}

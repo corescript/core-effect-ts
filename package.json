@@ -2,7 +2,7 @@
     "name": "core-effect-ts",
     "version": "0.0.0",
     "private": true,
-    "description": "The TypeScript-first projection of Effect 4: @corescript/std and @corescript/vitest.",
+    "description": "The TypeScript-first projection of Effect 4 and web-only Effect UI packages.",
     "homepage": "https://github.com/corescript/core-effect-ts#readme",
     "bugs": {
         "url": "https://github.com/corescript/core-effect-ts/issues"

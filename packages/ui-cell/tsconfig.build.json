@@ -1,0 +1,14 @@
+{
+    // The published package: one ES module, declaration and source map per source module.
+    "extends": "./tsconfig.json",
+    "compilerOptions": {
+        "noEmit": false,
+        "sourceMap": true,
+        "rootDir": "src",
+        "outDir": "dist/esm",
+        "rewriteRelativeImportExtensions": true
+    },
+    "include": ["src"],
+    // Tests, their fixtures and the type tests live beside the code but are not published.
+    "exclude": ["src/**/*.test.ts", "src/test/**", "src/typetest/**"]
+}

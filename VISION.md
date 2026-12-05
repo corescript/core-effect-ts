@@ -1,6 +1,6 @@
 ---
 title: A Vision for CoreEffect for TypeScript
-updated: 2026-11-30
+updated: 2026-12-04
 ---
 
 # A Vision for CoreEffect for TypeScript
@@ -10,6 +10,8 @@ updated: 2026-11-30
 `core-effect-ts` is the TypeScript-first projection of [Effect](https://effect.website) 4. It publishes `@corescript/std`, Effect's standard library under CoreScript's name, and `@corescript/vitest`, its Vitest integration. They serve two kinds of user at once. Teams and agents writing web apps, servers, and shared domain logic in TypeScript use them today, on browsers, Node, and Cloudflare Workers, as a drop-in for the upstream `effect` package. CoreScript uses them as the public API contract of its standard library: a native back end reads `@corescript/std`'s declarations and its compiler manifest and binds each call to the Effect runtime written natively for its target, such as [`core-effect-swift`](https://github.com/corescript/core-effect-swift) on Apple platforms and [`core-effect-rs`](https://github.com/corescript/core-effect-rs) in Rust. On JavaScript targets, `@corescript/std` is that native runtime.
 
 CoreScript's language and its libraries are governed in [`corescript/evolution`](https://github.com/corescript/evolution). This repository implements what its proposals settle for TypeScript, starting with [CS-0002, the TypeScript-first Effect projection](https://github.com/corescript/evolution/blob/main/proposals/0002-typescript-effect-projection.md).
+
+The repository also publishes web-only packages built on Effect UI (`effect/ui`), starting with `@corescript/ui-cell`, whose cells load a component's data with an Effect and hold a navigation or reload until their blocking subtree has loaded. They apply only to web TypeScript hosts and have no cross-target native binding, so they are proposed and built here, in this repository's `proposals/`, rather than in `corescript/evolution`. They are not part of CS-0002's contract: the oracle, the API diff, the layer check, the compiler manifest and the benchmarks cover `@corescript/std` alone.
 
 ## Goals
 
@@ -37,12 +39,13 @@ CoreScript's language and its libraries are governed in [`corescript/evolution`]
 
 ## Non-goals
 
-- **Depending on the `effect` package at run time.** A wrapper could not move module boundaries, decouple the schema kernel from the fiber runtime, or own the compiler contract.
+- **The projection packages depending on the `effect` package at run time.** For `@corescript/std` and `@corescript/vitest`, a wrapper could not move module boundaries, decouple the schema kernel from the fiber runtime, or own the compiler contract. The web Effect UI packages are the exception: until `@corescript/std` projects `effect/ui`, they declare `effect` (`~4.2.0`) as a peer dependency, so a program still has one Effect runtime and its consumer supplies either upstream `effect` or, through a package-manager or bundler alias, a CoreScript projection. Each package moves its peer dependency to the CoreScript projection once that projection covers `effect/ui`.
 - **A new, smaller Effect API.** It would give up upstream's tests, the bundler alias, and what agents already know about Effect, for a few kilobytes that a compatible projection can mostly recover.
 - **Running two Effect runtimes in one program.** The projection replaces `effect`; it is not designed to run beside it.
 
 ## Revision history
 
-| Date       | Change               | Related proposal                                                                   |
-| ---------- | -------------------- | ---------------------------------------------------------------------------------- |
-| 2026-11-30 | Created this vision. | [CS-0002 (`corescript/evolution`)](https://github.com/corescript/evolution/pull/6) |
+| Date       | Change                                                                                                                                                     | Related proposal                                                                   |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| 2026-11-30 | Created this vision.                                                                                                                                       | [CS-0002 (`corescript/evolution`)](https://github.com/corescript/evolution/pull/6) |
+| 2026-12-04 | Added the web-only Effect UI packages, starting with `@corescript/ui-cell`, and narrowed the non-goal of depending on `effect` to the projection packages. | [proposal.0001](proposals/0001-ui-cell.md)                                         |
