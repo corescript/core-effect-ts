@@ -2,13 +2,15 @@
 id: proposal.0001
 title: Add @corescript/ui-cell Package
 authors: [Mark Malstrom]
-status: awaiting-implementation
+status: draft
 pull-request: https://github.com/corescript/core-effect-ts/pull/5
 issues: []
 supersedes: []
 ---
 
 # Add `@corescript/ui-cell` Package
+
+> Design reopened. The standalone Cell boundary and its relationship to Navigation are being reconsidered. The Detailed design below records the previous candidate, not an approved implementation contract. Further implementation is paused until the replacement model is reviewed.
 
 ## Summary
 
@@ -75,6 +77,21 @@ Graduating it into `core-effect-ts` as `@corescript/ui-cell` also resolves two c
 
 - **What the walk cannot see**: Walking a view with its `init` Model cannot enter headless component closures, unloaded lazy components, or features. Blocking cells mounted only there are not awaited and report `CellNotAwaited` through `Query.Problems` in development.
 - **Effect UI upstream stability**: `effect/ui` is marked unstable in `effect@4.2.0`; the `~4.2.0` peer range isolates breaking changes in future minor `effect` releases until the CoreScript projection absorbs `effect/ui`.
+
+### Constraints exposed by integration
+
+The preliminary implementation at [`4a9d158`](https://github.com/corescript/core-effect-ts/commit/4a9d158a6e7fa0c061f570499e04297449cb438c) passes its standard gate and CI, but four isolated adversarial reproductions contradict its loading guarantees ([findings](https://github.com/corescript/core-effect-ts/pull/5#issuecomment-7428969230)):
+
+- A generic escalated error cannot be shipped through `Schema.Unknown`. Server rendering reports `EncodeFailed`, and dispatching its handler through a query change also reports `ServerCommandIssued`.
+- A targeted reload discovers descendants from their placer's initial Model, so it leaves a currently visible child introduced after init stale.
+- A parent's `get` can require only its own loader services while awaiting a child that requires more. The call compiles without the child's service, contains the resulting defect, and returns success.
+- A required outer shared read stops the synthetic render before it discovers an unconditional blocking child, so the parent settles before that child loads.
+
+These failures expose three distinct relationships: data reads form a dependency graph, mounted components form a containment tree, and a navigation has a destination-readiness boundary. Neither data dependencies nor mounted containment can be recovered completely from an initial render.
+
+Ambient loader-read tracking is feasible with an Effect-context recorder. Atom-backed tracking is also feasible, but needs retention and explicit restoration of dependency descriptors after hydration; serializing values alone does not restore the edges. Neither mechanism discovers a child that exists only in an unexecuted view. These experiments establish constraints, not a selected replacement architecture.
+
+The Navigation prototype already gives the persistent shell a `page` slot and owns preparation, commit handoff, cancellation, and settlement, but delegates readiness to `RootFrame.get`. [Proposal 0002](https://github.com/corescript/core-effect-ts/blob/0002-ui-navigation/proposals/0002-ui-navigation.md) currently makes that Cell dependency a prerequisite. A router-owned outlet is a candidate for reconsidering that ownership. Effect UI's existing [`View.Outlet`](https://github.com/Effect-TS/effect/blob/b16fde22dd9ade441a56c0b05006b171cf3a31a8/packages/effect/src/ui/View.ts#L68-L91) is a slot-content marker, not a navigation preparation boundary.
 
 ## Existing baseline
 
@@ -293,7 +310,10 @@ New package, so there are no existing npm consumers in `core-effect-ts`. Templat
 
 ## Open questions
 
-None.
+- [NEEDS CLARIFICATION: Should navigation readiness belong to a router-owned outlet or matched route branch instead of a standalone Cell package?]
+- [NEEDS CLARIFICATION: Which destination loaders must settle before URL commit, and which independent regions may load afterward?]
+- [NEEDS CLARIFICATION: What establishes an outlet's identity across route changes, and which layout state and data must survive those changes?]
+- [NEEDS CLARIFICATION: Does a separate router-free loading boundary still solve a necessary problem once Navigation owns its destination lifecycle?]
 
 ## Acknowledgments
 
