@@ -1,13 +1,16 @@
 # CoreEffect for TypeScript
 
-The TypeScript-first projection of [Effect](https://effect.website) 4. `@corescript/std` provides Effect's standard library from an implementation of CoreScript's own, as a drop-in for `effect@4.2.0` on browsers, Node and Cloudflare Workers; it is also the public API contract that CoreScript's native back ends bind to their own Effect runtimes. [`VISION.md`](VISION.md) carries the long answer, and [CS-0002](https://github.com/corescript/evolution/blob/main/proposals/0002-typescript-effect-projection.md) in `corescript/evolution` specifies the projection.
+The TypeScript-first projection of [Effect](https://effect.website) 4. `@corescript/std` provides Effect's standard library from an implementation of CoreScript's own, as a drop-in for `effect@4.2.0` on browsers, Node and Cloudflare Workers; it is also the public API contract that CoreScript's native back ends bind to their own Effect runtimes. [`VISION.md`](VISION.md) carries the long answer, and [CS-0002](https://github.com/corescript/evolution/blob/main/proposals/0002-typescript-effect-projection.md) in `corescript/evolution` specifies the projection. The repository also publishes web-only packages built on Effect UI, starting with `@corescript/ui-cell`.
 
 ## Packages
 
-| Package                                     | npm                  | What it is                                   |
-| ------------------------------------------- | -------------------- | -------------------------------------------- |
-| [`packages/std`](packages/std#readme)       | `@corescript/std`    | Effect 4's standard library, as a projection |
-| [`packages/vitest`](packages/vitest#readme) | `@corescript/vitest` | Vitest integration, as `@effect/vitest`      |
+| Package                                       | npm                   | What it is                                                                 |
+| --------------------------------------------- | --------------------- | -------------------------------------------------------------------------- |
+| [`packages/std`](packages/std#readme)         | `@corescript/std`     | Effect 4's standard library, as a projection                               |
+| [`packages/vitest`](packages/vitest#readme)   | `@corescript/vitest`  | Vitest integration, as `@effect/vitest`                                    |
+| [`packages/ui-cell`](packages/ui-cell#readme) | `@corescript/ui-cell` | Effect UI cells: components that load their data with an Effect (web only) |
+
+`@corescript/ui-cell` builds on Effect UI (`effect/ui`), which `@corescript/std` does not project yet, so it peer-depends on `effect` (`~4.2.0`) rather than on `@corescript/std`. CS-0002's oracle, API diff, layer check, compiler manifest and benchmarks cover `@corescript/std` and leave it out; its changes are proposed in this repository's `proposals/`.
 
 ## Develop it
 
@@ -25,6 +28,10 @@ mise run check               # the blocking gate CI runs
 | `mise run build`              | build every package's `dist/`: one ES module, declaration and source map per module              |
 | `mise run std:pack`           | pack `@corescript/std` exactly as npm will receive it; lint it                                   |
 | `mise run std:consumer`       | install that tarball into a fresh project with npm; type-check and run it under Node             |
+| `mise run ui-cell:build`      | build `@corescript/ui-cell`'s `dist/`                                                            |
+| `mise run ui-cell:test`       | run `@corescript/ui-cell`'s tests in happy-dom; name test files after it to run only those       |
+| `mise run ui-cell:pack`       | pack `@corescript/ui-cell` exactly as npm will receive it; lint it                               |
+| `mise run ui-cell:consumer`   | install that tarball and `effect` into a fresh project; type-check it and run its cells on Node  |
 | `mise run oracle:test`        | run upstream Effect's own runtime tests against the projection on Node                           |
 | `mise run oracle:typetest`    | run upstream's type-level tests (tstyche) against the projection                                 |
 | `mise run oracle:conformance` | run the shared cross-runtime conformance suite against the projection                            |
@@ -36,7 +43,10 @@ mise run check               # the blocking gate CI runs
 | `mise run bench:perf`         | time core operations and Schema decoding against effect@4.2.0 in fresh Node processes            |
 | `mise run docs:test`          | type-check and run every JSDoc example and every LLMS.md example                                 |
 | `mise run docs:llms`          | regenerate `packages/std/LLMS.md`, the agent guide, from `packages/std/ai-docs/src`              |
-| `mise run examples:test`      | test the three example apps under Node, in headless Chromium and in workerd                      |
+| `mise run docs:ui-cell`       | regenerate `packages/ui-cell/INDEX.md` from its guides and its public modules                    |
+| `mise run docs:check`         | fail on a stale LLMS.md or INDEX.md, or on `@corescript/ui-cell` docs that break their checks    |
+| `mise run examples:ui-cell`   | serve the `@corescript/ui-cell` preview with Vite; open the URL it prints                        |
+| `mise run examples:test`      | test the example apps under Node, in headless Chromium and in workerd                            |
 | `mise run check`              | the gate: tests, the consumers, the Node oracle, formatting, lint, types, records                |
 | `mise run fmt`                | format and apply safe lint fixes                                                                 |
 | `mise run status`             | where the work stands: phase, next action, who acts                                              |
@@ -44,22 +54,23 @@ mise run check               # the blocking gate CI runs
 
 ## Layout
 
-| Path                         | Holds                                                                                   |
-| ---------------------------- | --------------------------------------------------------------------------------------- |
-| `packages/std/`              | `@corescript/std`: source in `src/`, its outside consumer in `consumer/`                |
-| `packages/vitest/`           | `@corescript/vitest`, laid out the same way                                             |
-| `tooling/oracle/`            | upstream's tests and the conformance suite, run on Node, Chromium and workerd           |
-| `tooling/api-diff/`          | the API comparison with effect@4.2.0 and its ledger                                     |
-| `tooling/layers/`            | each module's CS-0002 layer and the recorded violations                                 |
-| `tooling/benchmarks/`        | bundle-size fixtures, budgets and attribution                                           |
-| `tooling/docgen/`            | the runner of the documented examples and the LLMS.md generator                         |
-| `examples/`                  | the preview: a Vite SPA, a Node HTTP server and a Cloudflare Worker using both packages |
-| `tsconfig.base.json`         | the strict compiler settings every package extends                                      |
-| `pnpm-workspace.yaml`        | the workspace members and the shared tool versions                                      |
-| `knope.toml`                 | versioning, changelogs and release steps, one Knope package per npm package             |
-| `.github/workflows/`         | CI, release preparation, release and npm publishing                                     |
-| `.env.schema`                | every environment variable the project reads (Varlock)                                  |
-| `proposals/`, `VISION.md`, … | the Workbench process record                                                            |
+| Path                         | Holds                                                                                                                                                                     |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `packages/std/`              | `@corescript/std`: source in `src/`, its outside consumer in `consumer/`                                                                                                  |
+| `packages/vitest/`           | `@corescript/vitest`, laid out the same way                                                                                                                               |
+| `packages/ui-cell/`          | `@corescript/ui-cell`, laid out the same way, with `README.md`, `guides/` and `INDEX.md`                                                                                  |
+| `tooling/oracle/`            | upstream's tests and the conformance suite, run on Node, Chromium and workerd                                                                                             |
+| `tooling/api-diff/`          | the API comparison with effect@4.2.0 and its ledger                                                                                                                       |
+| `tooling/layers/`            | each module's CS-0002 layer and the recorded violations                                                                                                                   |
+| `tooling/benchmarks/`        | bundle-size fixtures, budgets and attribution                                                                                                                             |
+| `tooling/docgen/`            | the runner of the documented examples, the LLMS.md and INDEX.md generators, and the checks of `@corescript/ui-cell`'s docs                                                |
+| `examples/`                  | the preview: a Vite SPA, a Node HTTP server and a Cloudflare Worker using `@corescript/std` and `@corescript/vitest`, and a Vite app of cells using `@corescript/ui-cell` |
+| `tsconfig.base.json`         | the strict compiler settings every package extends                                                                                                                        |
+| `pnpm-workspace.yaml`        | the workspace members and the shared tool versions                                                                                                                        |
+| `knope.toml`                 | versioning, changelogs and release steps, one Knope package per npm package                                                                                               |
+| `.github/workflows/`         | CI, release preparation, release and npm publishing                                                                                                                       |
+| `.env.schema`                | every environment variable the project reads (Varlock)                                                                                                                    |
+| `proposals/`, `VISION.md`, … | the Workbench process record                                                                                                                                              |
 
 ## Releasing
 

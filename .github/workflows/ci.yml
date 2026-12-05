@@ -79,3 +79,4 @@ jobs:
             - run: mise install node pnpm
             - run: mise run std:consumer
             - run: mise run vitest:consumer
+            - run: mise run ui-cell:consumer

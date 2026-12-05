@@ -25,6 +25,15 @@ versioned_files = [
 ]
 changelog = "packages/vitest/CHANGELOG.md"
 
+[packages.ui-cell]
+versioned_files = [
+    { path = "packages/ui-cell/package.json", regex = '"version": "(?<version>[^"]+)"' },
+    # INDEX.md names the version it documents, and `mise run docs:check` fails on the release pull
+    # request unless it moves with package.json.
+    { path = "packages/ui-cell/INDEX.md", regex = "pinned to `@corescript/ui-cell@(?<version>[^`]+)`" },
+]
+changelog = "packages/ui-cell/CHANGELOG.md"
+
 [changes]
 ignore_conventional_commits = true
 

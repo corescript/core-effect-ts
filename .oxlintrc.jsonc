@@ -32,10 +32,10 @@
     },
     "overrides": [
         {
-            // CS-0002 Part B's runtime invariants for @corescript/std: Cloudflare Workers and strict
-            // CSP refuse `eval`, `new Function` and `with`, and browsers and Workers have no Node
-            // built-in modules.
-            "files": ["packages/std/src/**"],
+            // CS-0002 Part B's runtime invariants, which @corescript/ui-cell's published source
+            // keeps too: Cloudflare Workers and strict CSP refuse `eval`, `new Function` and `with`,
+            // and browsers and Workers have no Node built-in modules.
+            "files": ["packages/std/src/**", "packages/ui-cell/src/**"],
             "rules": {
                 "no-eval": "error",
                 "no-new-func": "error",
@@ -46,11 +46,11 @@
                         "patterns": [
                             {
                                 "regex": "^node:",
-                                "message": "CS-0002 Part B: zero `node:*` imports anywhere in packages/std/src/** (Browser and Workers portability)."
+                                "message": "CS-0002 Part B: zero `node:*` imports in published source (Browser and Workers portability)."
                             },
                             {
                                 "regex": "^(assert|async_hooks|buffer|child_process|cluster|console|constants|crypto|dgram|diagnostics_channel|dns|domain|events|fs|http|http2|https|inspector|module|net|os|path|perf_hooks|process|punycode|querystring|readline|repl|stream|string_decoder|sys|timers|tls|trace_events|tty|url|util|v8|vm|wasi|worker_threads|zlib)(/.*)?$",
-                                "message": "CS-0002 Part B: no Node built-in module anywhere in packages/std/src/** (Browser and Workers portability)."
+                                "message": "CS-0002 Part B: no Node built-in module in published source (Browser and Workers portability)."
                             }
                         ]
                     }

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Notes on cells</title>
+        <style>
+            body { font: 16px/1.5 system-ui, sans-serif; margin: 2rem; max-width: 48rem; }
+            nav { display: flex; gap: 1rem; margin-bottom: 1rem; }
+            [data-cell] { display: block; border: 1px dashed #bbb; border-radius: 6px; padding: 0.5rem 0.75rem; margin: 0.5rem 0; }
+            [data-cell][aria-busy="true"] { opacity: 0.6; }
+            [data-cell]::before { content: attr(data-cell); display: block; font-size: 0.75rem; color: #777; }
+            [data-cell][aria-busy="true"]::before { content: attr(data-cell) " · busy"; }
+            [data-cell="Author"] { display: inline-block; margin: 0 0 0 0.25rem; padding: 0 0.4rem; }
+            [data-cell="Author"]::before { display: inline; margin-right: 0.25rem; }
+            [role="status"] { min-height: 1.5em; color: #555; }
+            button { margin-right: 0.5rem; }
+            button[aria-pressed="true"] { font-weight: 600; }
+            .runs { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 1rem; font-size: 0.875rem; color: #555; }
+            .runs ul { display: flex; flex-wrap: wrap; gap: 0 1rem; list-style: none; margin: 0; padding: 0; }
+            .runs li { font-variant-numeric: tabular-nums; }
+        </style>
+    </head>
+    <body>
+        <div id="app"></div>
+        <script type="module" src="/src/main.ts"></script>
+    </body>
+</html>

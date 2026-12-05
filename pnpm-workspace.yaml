@@ -18,10 +18,16 @@ allowBuilds:
 catalog:
   "@babel/cli": ^8.1.4
   "@babel/core": ^8.1.4
+  # `@effect/vitest` and `effect` are exact: @corescript/ui-cell builds and tests against the
+  # upstream Effect its `~4.2.0` peer range names, whose Effect UI (`effect/ui`) is still unstable.
+  "@effect/vitest": 4.2.0
   babel-plugin-annotate-pure-calls: ^0.5.0
+  effect: 4.2.0
+  happy-dom: ^21.0.4
   oxfmt: ^0.79.0
   oxlint: ^1.94.0
   oxlint-tsgolint: ^7.0.2007
   publint: ^0.3.25
   tsrs: 0.25.0-ts7.1.0-beta
+  vite: ^8.3.8
   vitest: ^5.1.0

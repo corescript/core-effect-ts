@@ -2,12 +2,13 @@
     "name": "@corescript/docgen",
     "version": "0.0.0",
     "private": true,
-    "description": "Runs the JSDoc examples of @corescript/std and @corescript/vitest and the LLMS.md examples under Vitest, type-checks them, and generates LLMS.md.",
+    "description": "Runs the JSDoc examples of @corescript/std and @corescript/vitest and the LLMS.md examples under Vitest, type-checks them, and generates LLMS.md; checks the installed documentation of @corescript/ui-cell and generates its INDEX.md.",
     "license": "MIT",
     "type": "module",
     "devDependencies": {
         "@corescript/std": "workspace:*",
         "@types/node": "^26.6.11",
+        "oxc-parser": "^0.160.0",
         "rolldown": "1.2.19",
         "vite": "^8.3.8",
         "vitest": "catalog:"

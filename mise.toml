@@ -50,12 +50,15 @@ description = "The blocking gate: tests, the packed-tarball consumers, every hk 
 # projection, `api:diff` compares its public declarations with effect@4.2.0's, and
 # `intrinsics:check` holds packages/std/corescript-intrinsics.json to the source. The examples'
 # Node tests run here; their Chromium and workerd tests run in CI beside the gate. `docs:test` runs
-# every documented example and `docs:check` holds the committed LLMS.md to its topics.
-# `bench:size:check` holds CS-0002's bundle budgets.
+# every documented example of @corescript/std and @corescript/vitest, `docs:check` holds the
+# committed LLMS.md to its topics and @corescript/ui-cell's installed documentation to its
+# policies, and `docs:installed:test` tests those policy checks. `bench:size:check` holds CS-0002's
+# bundle budgets.
 depends = [
     "test",
     "std:consumer",
     "vitest:consumer",
+    "ui-cell:consumer",
     "oracle:test",
     "oracle:typetest",
     "oracle:conformance",
@@ -64,7 +67,9 @@ depends = [
     "intrinsics:check",
     "examples:web-vite:test",
     "examples:server-node:test",
+    "examples:ui-cell:test",
     "docs:test",
+    "docs:installed:test",
     "docs:check",
     "bench:size:check",
 ]
@@ -105,12 +110,12 @@ run = "pnpm install --frozen-lockfile"
 [tasks.build]
 alias = "b"
 description = "Build every published package's dist/: tsrs emits each module, then Babel marks its top-level calls pure"
-depends = ["std:build", "vitest:build"]
+depends = ["std:build", "vitest:build", "ui-cell:build"]
 
 [tasks.test]
 alias = "t"
 description = "Run every package's own unit tests once (Vitest)"
-depends = ["std:test"]
+depends = ["std:test", "ui-cell:test"]
 
 [tasks.lint]
 alias = "l"
@@ -120,12 +125,14 @@ run = "oxlint --deny-warnings"
 
 [tasks.typecheck]
 description = "Type-check every package's source with tsrs"
-# Packages that import @corescript/std or @corescript/vitest by name check against their built
-# declarations.
-depends = ["deps", "std:build", "vitest:build"]
+# Packages that import @corescript/std, @corescript/vitest or @corescript/ui-cell by name check
+# against their built declarations. packages/ui-cell's project includes its tests and the type
+# tests in src/typetest, which only this check runs.
+depends = ["deps", "std:build", "vitest:build", "ui-cell:build"]
 run = [
     "tsrs --project packages/std",
     "tsrs --project packages/vitest",
+    "tsrs --project packages/ui-cell",
     "tsrs --project tooling/oracle",
     "tsrs --project tooling/benchmarks",
     "tsrs --project tooling/api-diff",
@@ -135,6 +142,7 @@ run = [
     "tsrs --project examples/server-node",
     "tsrs --project examples/worker-cf",
     "tsrs --project examples/worker-cf/tsconfig.node.json",
+    "tsrs --project examples/ui-cell",
     "tsrs --project tooling/docgen",
     "tsrs --project packages/std/ai-docs",
 ]
@@ -237,6 +245,57 @@ npm install --no-audit --no-fund --legacy-peer-deps \
 tsrs --project tsconfig.json
 npx vitest run
 echo "The packed @corescript/vitest installs, type-checks and runs its suite under Node $(node --version)."
+'''
+
+# ── @corescript/ui-cell (packages/ui-cell) ───────────────────────────────────
+# Built on upstream `effect` (its Effect UI, `effect/ui`, is not projected yet), which it takes as a
+# peer dependency.
+
+[tasks."ui-cell:build"]
+description = "Build packages/ui-cell/dist/esm: one ES module, declaration and source maps per source module"
+depends = ["deps"]
+dir = "packages/ui-cell"
+run = [
+    "rm -rf dist",
+    "tsrs --project tsconfig.build.json",
+    "babel dist/esm --plugins annotate-pure-calls --out-dir dist/esm --source-maps",
+]
+
+[tasks."ui-cell:test"]
+description = "Run @corescript/ui-cell's tests once in happy-dom (Vitest); test files or Vitest filters after the task name run only those: `mise run ui-cell:test src/Cell.ssr.test.ts`"
+depends = ["deps"]
+dir = "packages/ui-cell"
+run = "vitest run"
+
+[tasks."ui-cell:pack"]
+description = "Pack @corescript/ui-cell into packages/ui-cell/artifacts/package.tgz and lint it with publint"
+depends = ["ui-cell:build"]
+dir = "packages/ui-cell"
+run = [
+    "rm -rf artifacts",
+    "cp ../../LICENSE LICENSE",
+    "pnpm pack --out artifacts/package.tgz",
+    "publint run artifacts/package.tgz --strict",
+]
+
+[tasks."ui-cell:consumer"]
+description = "Install the packed @corescript/ui-cell and its effect peer with npm into a fresh project; type-check it with tsrs and run it on Effect UI's TestHost under Node"
+depends = ["ui-cell:pack"]
+dir = "packages/ui-cell"
+run = '''
+consumer="$(mktemp -d)"
+trap 'rm -rf "$consumer"' EXIT
+# The consumer supplies the `effect` peer at the version the package is built and tested against.
+effect_version="$(node -p "require('./node_modules/effect/package.json').version")"
+cp -R consumer/. "$consumer"
+cd "$consumer"
+npm install --no-audit --no-fund \
+    "{{config_root}}/packages/ui-cell/artifacts/package.tgz" "effect@$effect_version"
+tsrs --project tsconfig.json
+node index.ts
+node require.cjs
+node docs.cjs
+echo "The packed @corescript/ui-cell installs, type-checks and runs under Node $(node --version)."
 '''
 
 # ── The upstream oracle (tooling/oracle) ──────────────────────────────────────
@@ -440,7 +499,7 @@ run = "node intrinsics.ts --check"
 
 # ── Examples (examples/) ─────────────────────────────────────────────────────
 # The preview of the packages: one app per host, written as a user of the packages would. Each
-# imports @corescript/std and @corescript/vitest by name, which resolve to their builds.
+# imports the packages it previews by name, which resolve to their builds.
 
 [tasks."examples:web-vite"]
 description = "Serve the Vite browser example (examples/web-vite) with Vite's dev server; open the URL it prints"
@@ -489,6 +548,18 @@ depends = ["vitest:build"]
 dir = "examples/worker-cf"
 run = "vitest run"
 
+[tasks."examples:ui-cell"]
+description = "Serve the @corescript/ui-cell preview (examples/ui-cell) with Vite's dev server; open the URL it prints"
+depends = ["ui-cell:build"]
+dir = "examples/ui-cell"
+run = "pnpm exec vite"
+
+[tasks."examples:ui-cell:test"]
+description = "Run the @corescript/ui-cell preview's tests under Node"
+depends = ["ui-cell:build"]
+dir = "examples/ui-cell"
+run = "vitest run"
+
 [tasks."examples:test"]
 description = "Run every example's tests: under Node, in headless Chromium and in workerd"
 depends = [
@@ -496,6 +567,7 @@ depends = [
     "examples:web-vite:browser",
     "examples:server-node:test",
     "examples:worker-cf:test",
+    "examples:ui-cell:test",
 ]
 
 # ── Docs (tooling/docgen) ────────────────────────────────────────────────────
@@ -513,11 +585,24 @@ depends = ["deps"]
 dir = "tooling/docgen"
 run = "node llms.ts"
 
-[tasks."docs:check"]
-description = "Fail when the committed packages/std/LLMS.md is not what packages/std/ai-docs/src generates"
+[tasks."docs:ui-cell"]
+description = "Regenerate packages/ui-cell/INDEX.md from its guides and the public modules of its build"
+depends = ["deps", "ui-cell:build"]
+dir = "tooling/docgen"
+run = "node uiCell.ts"
+
+[tasks."docs:installed:test"]
+description = "Run the tests of the installed-documentation checks and the INDEX.md generator (Vitest)"
 depends = ["deps"]
 dir = "tooling/docgen"
-run = "node llms.ts --check"
+run = "vitest run --config vitest.installed.config.ts"
+
+[tasks."docs:check"]
+description = "Fail when the committed packages/std/LLMS.md is not what packages/std/ai-docs/src generates, or when @corescript/ui-cell's installed documentation breaks its policies: a public export or a type a public signature names without TSDoc or not exported, a code fence without a language, a README without an install command and an import, a stale INDEX.md, or an example that does not type-check"
+# The TSDoc and example checks read packages/ui-cell's built declarations.
+depends = ["deps", "ui-cell:build"]
+dir = "tooling/docgen"
+run = ["node llms.ts --check", "node uiCell.ts --check"]
 
 # ── Releasing ────────────────────────────────────────────────────────────────
 
