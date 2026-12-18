@@ -10,7 +10,8 @@
         "tooling/oracle/adapted/**"
     ],
     "options": {
-        // Type-aware rules run through oxlint-tsgolint against each package's tsconfig.json.
+        // Type-aware rules run through tsrs-lint, the backend Oxlint uses when tsrs is installed,
+        // against each package's tsconfig.json.
         "typeAware": true
     },
     "rules": {
