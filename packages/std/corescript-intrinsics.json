@@ -4,7 +4,7 @@
     "documentation": "https://github.com/corescript/core-effect-ts/blob/main/tooling/intrinsics/README.md",
     "idScheme": "<Module>.<export>: the namespace a barrel of the package exports the module as, then the export name; a member of an exported namespace appends .<member>.",
     "dualScheme": "dual.resolution is \"overloads\" when dual.dataFirst and dual.dataLast index the declared call signatures, or \"signature\" when one generic signature serves both forms by the types of its arguments; dual.arity is null when a predicate on the arguments picks the form.",
-    "package": { "name": "@corescript/std", "version": "0.0.0" },
+    "package": { "name": "@corescript/std", "version": "0.1.0" },
     "upstream": {
         "name": "effect",
         "version": "4.2.0",
